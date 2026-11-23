@@ -1,0 +1,12 @@
+<architecture version="1" id="kowloon-shared-facade-study" validation="premap">
+  <city>
+    <road id="street" position="-3 -1.8 0" length="38" width="8"/>
+    <sidewalk id="pavement" position="-3 0 0.15" length="38" width="1.8"/>
+    <building id="shophouse" facade="shophouse" facade-kit="shared" position="0 0 0.15"
+              floors="3" seed="9" pavement="false"/>
+    <building id="verandah" facade="verandah" facade-kit="shared" position="11 0 0.15"
+              floors="5" seed="8" pavement="false"/>
+    <building id="postwar" facade="postwar" facade-kit="shared" position="22 0 0.15"
+              floors="6" seed="6" pavement="false"/>
+  </city>
+</architecture>

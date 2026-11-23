@@ -1,0 +1,12 @@
+<architecture version="1" id="kowloon-facade-poc" validation="premap">
+  <city>
+    <road id="street" position="-3 -1.8 0" length="35" width="8"/>
+    <sidewalk id="pavement" position="-3 0 0.15" length="35" width="1.8"/>
+    <building id="narrow" facade="shophouse" facade-kit="legacy" position="0 0 0.15" width="6" depth="7"
+              floors="3" seed="9" pavement="false"/>
+    <building id="rounded" facade="verandah" facade-kit="legacy" position="7 0 0.15" width="10" depth="8"
+              floors="4" seed="4" pavement="false"/>
+    <building id="wide" facade="postwar" facade-kit="legacy" position="18 0 0.15" width="12" depth="8"
+              floors="6" seed="6" pavement="false"/>
+  </city>
+</architecture>

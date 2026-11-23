@@ -1,6 +1,34 @@
 # Kowloon building construction study
 
+`facade-poc.aml` compares the earlier construction of three named
+`<city><building>` layouts along one pavement. The narrow shophouse uses tall paired windows, the
+rounded corner uses continuous verandahs, and the taller postwar block uses
+horizontal window banks. Use a SuperSpec build with the `facade` attribute to
+open the study. The layouts take inspiration from
+[618 Shanghai Street](https://www.gohk.gov.hk/en/spots/spot_detail.php?spot=618+Shanghai+Street),
+[Lui Seng Chun](https://www.amo.gov.hk/en/historic-buildings/monuments/kowloon/monuments_131/index.html),
+and [Ki Lung Street](https://panoramastreetline.com/sham-shui-po-ki-lung-street-hong-kong-china-P4750).
+
+`shared-facade-study.aml` uses `facade-kit="shared"` on three equally wide lots.
+The same narrow casements make single windows, paired openings, and wide
+window banks. The study uses the shipped concrete finish with three paint
+tints and existing shutters, shop stock, awnings, and balconies.
+
+`projected-facade-study.aml` adds enclosed projections to the same kit. The
+cantilever projects horizontally from the first upper storey. The staggered
+front shifts individual window bays using the building seed. The rounded
+verandah joins straight balcony runs around the street corner.
+
+`dressed-facade-study.aml` exercises the shared kit selected by default for
+named layouts in the SuperSpec `kowloon-facades-milestone` build. The deep
+shophouse and the postwar block show two depths of overhang, from the second
+storey to the roof. Medium adds signs, paper notices, balcony brackets and
+downpipes, with the layered plaster and concrete finish in the material bake.
+
 `level.aml` demonstrates a three-story trapezoid tenement with the shared wall and roof finishes, chamfered story bands, layered windows, service vents and scupper runoff. `views.json` provides repeatable exterior and roof cameras. Textures reference the existing dressing-demo library.
+
+Use a [historical SuperSpec build](../../demos/README.md#historical-building-dresser-studies)
+for the host-based source and commands in this study.
 
 ```sh
 npm run --silent levelspec -- preview projects/kowloon-buildings/level.aml

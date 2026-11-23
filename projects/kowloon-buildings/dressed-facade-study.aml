@@ -1,0 +1,16 @@
+<architecture version="1" id="kowloon-dressed-facade-study" validation="premap">
+  <city>
+    <road id="street" position="-4 -1.8 0" length="67" width="9"/>
+    <sidewalk id="pavement" position="-4 0 0.15" length="67" width="1.8"/>
+    <building id="deep-shophouse" facade="shophouse" projection="overbuild"
+              position="0 0 0.15" floors="3" seed="9" pavement="false"/>
+    <building id="cantilever" facade="shophouse" projection="cantilever"
+              position="11 0 0.15" floors="4" seed="9" pavement="false"/>
+    <building id="verandah" facade="verandah" position="23 0 0.15"
+              floors="5" seed="8" pavement="false"/>
+    <building id="staggered" facade="postwar" projection="staggered"
+              position="36 0 0.15" floors="6" seed="6" pavement="false"/>
+    <building id="deep-postwar" facade="postwar" projection="overbuild"
+              position="49 0 0.15" floors="5" seed="6" pavement="false"/>
+  </city>
+</architecture>
