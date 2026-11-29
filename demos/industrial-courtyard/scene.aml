@@ -1,13 +1,13 @@
 <architecture version="1" id="industrial-courtyard" name="Industrial Courtyard"
               units="meters" validation="premap" theme="industrial-photographic"
               lighting-fixtures="service-bay-fixture-a service-bay-fixture-b" curve-tolerance="0.004">
-  <material id="wall-concrete" role="wall-concrete" color="#bbbdbf" roughness="0.81"/>
+  <material id="wall-concrete" role="wall-concrete" color="#bbbdbf" roughness="0.81" recipe-mapping="metric"/>
   <material id="power-wall-concrete" role="wall-concrete" color="#d7d7d5" roughness="0.70"
-            recipe-parameters='{"tint":[0.77,0.78,0.80],"roughness":0.70}'/>
+            recipe-mapping="metric" recipe-parameters='{"tint":[0.77,0.78,0.80],"roughness":0.70}'/>
   <material id="floor-concrete" role="wall-concrete" color="#8e939a" roughness="0.82"
-            recipe-parameters='{"tint":[0.29,0.31,0.34],"mottleScale":0.8,"roughness":0.82}'/>
+            recipe-mapping="metric" recipe-parameters='{"tint":[0.29,0.31,0.34],"mottleScale":0.8,"roughness":0.82}'/>
   <material id="paving-tile" role="paving-tile" color="#969998" roughness="0.79"
-            recipe-parameters='{"tint":[0.33,0.36,0.37],"roughness":0.79}'/>
+            recipe-mapping="metric" recipe-parameters='{"tint":[0.33,0.36,0.37],"roughness":0.79}'/>
   <material id="service-metal" role="service-metal" color="#353a3f" roughness="0.49" metalness="0.65"/>
   <material id="bench-wood" role="bench-wood" color="#925f42" roughness="0.62"/>
   <material id="window-metal" color="#25262a" roughness="0.49" metalness="0.39"/>

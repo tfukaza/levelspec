@@ -95,6 +95,10 @@ ItemSpecs. The cable jackets use the Industrial molded-rubber MaterialSpec
 with independent pigments. Small local finishes cover the opening sill,
 window shims, planting soil and fixture lenses.
 
+The architectural concrete and paving use metric MaterialSpec projection.
+The curved Standard items use authored meter UVs so a pattern follows the
+shaft and the corner's inner and outer faces at the same physical scale.
+
 The centered bed measures 3.24 by 1.54 m. Both trees sit at the 3.70 m soil
 datum with canopy envelope heights of about 3.2 and 2.9 m.
 `garden-grass-origin` is the planting-bed center, and `garden-soil-plan`
