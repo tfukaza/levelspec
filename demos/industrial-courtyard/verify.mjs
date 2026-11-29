@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { mkdir, open, readFile, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { mkdir, open, readFile, readdir, writeFile } from "node:fs/promises";
+import { join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -45,6 +45,18 @@ const receipts = [];
 const entries = new Map();
 let physical;
 
+/** Fingerprint the built render programs and their visible page shell. */
+async function viewerHash() {
+  const files = (await readdir(viewer, { recursive: true })).filter(file => /\.(html|css|js)$/.test(file)).sort();
+  const hash = createHash("sha256");
+  for (const file of files) {
+    const source = join(viewer, file);
+    hash.update(relative(viewer, source).replaceAll("\\", "/") + "\0");
+    hash.update(createHash("sha256").update(await readFile(source)).digest());
+  }
+  return hash.digest("hex");
+}
+
 /** Sample pane interiors so edge antialiasing and mullion geometry cannot dominate the comparison. */
 function medianColor(image, x, y) {
   const values = [[], [], []];
@@ -65,6 +77,8 @@ async function compareRenderers(report) {
   const other = report.renderer === "webgl" ? "webgpu" : "webgl";
   const previous = JSON.parse(await readFile(join(output, "verification", other, "receipt.json"), "utf8"));
   assert.equal(previous.collisionKey, report.collisionKey, "renderer receipts must cover the same courtyard");
+  assert.equal(previous.viewerHash, report.viewerHash, "renderer receipts must use the same built viewer");
+  assert.deepEqual(previous.cameraViews, report.cameraViews, "renderer receipts must use the same saved cameras");
   assert.ok(report.entries[variant], "the parity check requires the photographic day variant");
   assert.equal(previous.entries?.[variant], report.entries[variant], "renderer receipts must use the same visual GLB");
   const image = async receipt => {
@@ -81,9 +95,11 @@ async function compareRenderers(report) {
       `${feature} differs between ${report.renderer} [${a}] and ${other} [${b}]`);
     console.log(`${feature} RGB medians ${report.renderer} [${a}] and ${other} [${b}]`);
   }
-  const sky = medianColor(active, .5, .195);
-  assert.ok(sky[0] >= 195 && sky[0] <= 225 && sky[2] - sky[0] >= 5,
-    `daylight opening should keep a pale blue sky like the reference, got [${sky}]`);
+  for (const [renderer, frame] of [[report.renderer, active], [other, baseline]]) {
+    const sky = medianColor(frame, .5, .195);
+    assert.ok(sky[0] >= 195 && sky[0] <= 225 && sky[2] - sky[0] >= 5,
+      `${renderer} daylight opening should keep a pale blue sky, got [${sky}]`);
+  }
 }
 
 /** Reads the delivered glTF metadata without loading texture, geometry or lighting buffers. */
@@ -155,6 +171,7 @@ function verifyLeadClearance(declaration, bed, radius) {
   }
 }
 
+const builtViewer = await viewerHash();
 const studio = spawn(values.studio ?? studioExecutable(), ["serve", "--ui", viewer, "--artifacts", delivery],
   { windowsHide: true, stdio: ["ignore", "ignore", "pipe"] });
 const exited = once(studio, "close");
@@ -288,10 +305,11 @@ try {
     }
   }
   assert.deepEqual(browserErrors, []);
+  assert.equal(await viewerHash(), builtViewer, "the built viewer changed while captures were running");
   const report = { renderer: values.renderer, collisionKey: physical?.collisionKey, routes: physical?.routes.length,
-    entries: Object.fromEntries(entries), views: receipts };
-  await writeFile(join(screenshots, "receipt.json"), JSON.stringify(report, null, 2) + "\n");
+    viewerHash: builtViewer, cameraViews: views, entries: Object.fromEntries(entries), views: receipts };
   if (values.compare) await compareRenderers(report);
+  await writeFile(join(screenshots, "receipt.json"), JSON.stringify(report, null, 2) + "\n");
   console.log(`Verified ${receipts.length} delivered views and their canonical collision in ${values.renderer}.`);
 } finally {
   try { await browser?.close(); }
