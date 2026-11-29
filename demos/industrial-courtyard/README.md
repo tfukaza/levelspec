@@ -16,11 +16,14 @@ and gold route east around the raised bed. The floor is smooth concrete
 with a short tile threshold at the south entrance.
 
 The Industrial courtyard-window ItemSpec uses the study's parametric
-frame, gasket, spacer and glass assembly. The lower windows use three
-0.825 m bays and the two upper levels use ten bays per run. Thin invisible
-panes provide collision independently of the visual ItemSpec. The roof
-opening, coping and gallery noses follow the source model. The lower
-plug-wall aperture looks through the gallery to the far storey joint.
+frame, gasket, spacer and glass assembly. All runs use a 0.825 m bay pitch,
+with three bays in each lower opening and ten in each elevated run. The
+frame fronts face the court on all floors, giving the center panes roughly
+0.739 m of clear width. The two elevated rows share their mullion grid and
+glazing planes. The concrete edges project 0.33 m into the lightwell from
+that glazing datum. Thin invisible panes provide collision independently
+of the visual ItemSpec. The lower plug-wall aperture looks through the
+gallery to the far storey joint.
 The bench and both active fixtures sit behind the saved overview camera.
 An inferred skylight above that gallery lights the lower aperture's far
 wall. It sits east of the original view cone, where direct sun can

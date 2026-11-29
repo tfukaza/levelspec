@@ -247,11 +247,15 @@ try {
     const gallery = floors.get("second-gallery");
     assert.equal(slabCovers(gallery, 0, 6.6), false, `${variant} lower aperture sightline`);
     assert.equal(slabCovers(gallery, 2, 6.6), true, `${variant} side of the gallery behind the aperture`);
-    assert.equal(slabCovers(gallery, -2.70, 0), false, `${variant} gallery lightwell`);
-    assert.equal(slabCovers(gallery, -2.80, 0), true, `${variant} gallery nose below the upper window`);
     const roof = floors.get("gallery-roof");
     assert.equal(slabCovers(roof, 1.5, 6.3), false, `${variant} offset skylight illuminating the lower aperture`);
     assert.equal(slabCovers(roof, 0, 6.3), true, `${variant} roof over the upper aperture's sightline`);
+    for (const slab of [floors.get("first-gallery"), gallery, roof]) {
+      for (const side of [-1, 1]) {
+        assert.equal(slabCovers(slab, side * 2.74, 0), false, `${variant} ${slab.id} lightwell edge`);
+        assert.equal(slabCovers(slab, side * 2.76, 0), true, `${variant} ${slab.id} projecting nose`);
+      }
+    }
     const windows = [...objects.values()].filter(({ attributes }) =>
       attributes.src === "@sci-fi-industrial/window/courtyard-window.item.json");
     const windowRows = windows.map(({ attributes }) => JSON.parse(attributes.parameters));
@@ -259,6 +263,16 @@ try {
     for (const [height, bays, count] of [[3.3, 3, 6], [3.13, 10, 2], [2.78, 10, 2]]) {
       assert.equal(windowRows.filter(row => row.width === 0.825 && row.height === height && row.bayCount === bays).length, count,
         `${variant} ${bays}-bay windows at height ${height} m`);
+    }
+    for (const { id, matrix } of windows) {
+      const [, [nx, ny], , [x, y]] = matrix;
+      assert.ok(nx * x + ny * y > 0, `${variant} ${id} presents the frame front to the court`);
+    }
+    for (const side of ["west", "east"]) {
+      const middle = objects.get(`${side}-middle-window`).matrix;
+      const upper = objects.get(`${side}-upper-window`).matrix;
+      assert.deepEqual(middle[3].slice(0, 2), upper[3].slice(0, 2), `${variant} ${side} stacked window anchors`);
+      assert.deepEqual(middle.slice(0, 2), upper.slice(0, 2), `${variant} ${side} stacked mullion grid`);
     }
     const bed = declarations.get("garden-kerb-plan").attributes.points;
     for (const axis of [0, 1]) {

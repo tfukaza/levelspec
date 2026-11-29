@@ -25,15 +25,16 @@
   <profile id="courtyard-floor-plan"
            points="-5 -11; 5 -11; 5 -9; 7 -9; 7 -1.50; 11 -1.50; 11 1.50; 7 1.50;
                    7 9.85; -7 9.85; -7 2; -10 2; -10 -2; -7 -2; -7 -9; -5 -9"/>
+  <!-- The gallery and roof noses share the same lightwell edge beside both glazed wings. -->
   <profile id="gallery-plan" points="-7.30 -9.30; 7.30 -9.30; 7.30 9.30; -7.30 9.30">
-    <hole points="-2.50 -4; -2.50 4; 2.50 4; 2.50 -4"/>
+    <hole points="-2.75 -4; -2.75 4; 2.75 4; 2.75 -4"/>
   </profile>
   <profile id="upper-gallery-plan" points="-7.04 -9.01; 7.04 -9.01; 7.04 9.01; -7.04 9.01">
     <hole points="-2.75 -4.25; -2.75 4.28; -0.75 4.28; -0.75 8.68;
                   0.75 8.68; 0.75 4.28; 2.75 4.28; 2.75 -4.25"/>
   </profile>
   <profile id="roof-plan" points="-7.14 -9.10; 7.14 -9.10; 7.14 9.10; -7.14 9.10">
-    <hole points="-2.95 -4.45; -2.95 4.45; 2.95 4.45; 2.95 -4.45"/>
+    <hole points="-2.75 -4.45; -2.75 4.45; 2.75 4.45; 2.75 -4.45"/>
     <!-- An offset skylight admits daylight to the north gallery beyond the power-wall opening. -->
     <hole points="0.70 5.52; 0.70 7.06; 2.36 7.06; 2.36 5.52"/>
   </profile>
@@ -112,7 +113,7 @@
   <box id="north-walk-parapet-east" position="6.83 8.70 3.5" width="0.17" depth="0.98" height="1.02"
        material="wall-concrete"/>
 
-  <!-- The original window assembly is visual. The thin panes below own collision. -->
+  <!-- Window fronts face the court. The thin panes below own collision. -->
   <visual-item id="north-west-window" src="@sci-fi-industrial/window/courtyard-window.item.json"
                position="-4.488 8.75 3.5"
                parameters='{"width":0.825,"height":3.30,"bayCount":3}'/>
@@ -124,24 +125,24 @@
   <box id="north-east-glass" position="2 8.729 3.5" width="2.5" depth="0.012" height="3.3"
        visible="false"/>
   <visual-item id="west-south-window" src="@sci-fi-industrial/window/courtyard-window.item.json"
-               position="-6.75 -4.012 3.5" rotation="0 0 -90"
+               position="-6.75 -6.487 3.5" rotation="0 0 90"
                parameters='{"width":0.825,"height":3.30,"bayCount":3}'/>
-  <box id="west-south-glass" position="-6.771 -6.5 3.5" width="0.012" depth="2.5" height="3.3"
+  <box id="west-south-glass" position="-6.741 -6.5 3.5" width="0.012" depth="2.5" height="3.3"
        visible="false"/>
   <visual-item id="west-north-window" src="@sci-fi-industrial/window/courtyard-window.item.json"
-               position="-6.75 6.488 3.5" rotation="0 0 -90"
+               position="-6.75 4.013 3.5" rotation="0 0 90"
                parameters='{"width":0.825,"height":3.30,"bayCount":3}'/>
-  <box id="west-north-glass" position="-6.771 4 3.5" width="0.012" depth="2.5" height="3.3"
+  <box id="west-north-glass" position="-6.741 4 3.5" width="0.012" depth="2.5" height="3.3"
        visible="false"/>
   <visual-item id="east-south-window" src="@sci-fi-industrial/window/courtyard-window.item.json"
-               position="6.75 -6.488 3.5" rotation="0 0 90"
+               position="6.75 -4.013 3.5" rotation="0 0 -90"
                parameters='{"width":0.825,"height":3.30,"bayCount":3}'/>
-  <box id="east-south-glass" position="6.759 -6.5 3.5" width="0.012" depth="2.5" height="3.3"
+  <box id="east-south-glass" position="6.729 -6.5 3.5" width="0.012" depth="2.5" height="3.3"
        visible="false"/>
   <visual-item id="east-north-window" src="@sci-fi-industrial/window/courtyard-window.item.json"
-               position="6.75 4.012 3.5" rotation="0 0 90"
+               position="6.75 6.487 3.5" rotation="0 0 -90"
                parameters='{"width":0.825,"height":3.30,"bayCount":3}'/>
-  <box id="east-north-glass" position="6.759 4 3.5" width="0.012" depth="2.5" height="3.3"
+  <box id="east-north-glass" position="6.729 4 3.5" width="0.012" depth="2.5" height="3.3"
        visible="false"/>
 
   <visual-item id="west-middle-window" src="@sci-fi-industrial/window/courtyard-window.item.json"
@@ -155,14 +156,14 @@
   <box id="east-middle-glass" position="3.059 -4.125 7.05" width="0.012" depth="8.25" height="3.13"
        visible="false"/>
   <visual-item id="west-upper-window" src="@sci-fi-industrial/window/courtyard-window.item.json"
-               position="-3.33 -4.125 10.4" rotation="0 0 90"
+               position="-3.08 -4.125 10.4" rotation="0 0 90"
                parameters='{"width":0.825,"height":2.78,"bayCount":10}'/>
-  <box id="west-upper-glass" position="-3.321 -4.125 10.4" width="0.012" depth="8.25" height="2.78"
+  <box id="west-upper-glass" position="-3.071 -4.125 10.4" width="0.012" depth="8.25" height="2.78"
        visible="false"/>
   <visual-item id="east-upper-window" src="@sci-fi-industrial/window/courtyard-window.item.json"
-               position="3.33 4.125 10.4" rotation="0 0 -90"
+               position="3.08 4.125 10.4" rotation="0 0 -90"
                parameters='{"width":0.825,"height":2.78,"bayCount":10}'/>
-  <box id="east-upper-glass" position="3.309 -4.125 10.4" width="0.012" depth="8.25" height="2.78"
+  <box id="east-upper-glass" position="3.059 -4.125 10.4" width="0.012" depth="8.25" height="2.78"
        visible="false"/>
 
   <!-- Shims close each 2.50 m opening around its 2.475 m lower window assembly. -->
@@ -174,21 +175,21 @@
        material="window-metal" collidable="false"/>
   <box id="north-east-right-window-shim" position="4.487 8.686 3.5" width="0.013" depth="0.115" height="3.30"
        material="window-metal" collidable="false"/>
-  <box id="west-south-left-window-shim" position="-6.814 -6.5 3.5" width="0.115" depth="0.013" height="3.30"
+  <box id="west-south-left-window-shim" position="-6.801 -6.5 3.5" width="0.115" depth="0.013" height="3.30"
        material="window-metal" collidable="false"/>
-  <box id="west-south-right-window-shim" position="-6.814 -4.012 3.5" width="0.115" depth="0.012" height="3.30"
+  <box id="west-south-right-window-shim" position="-6.801 -4.012 3.5" width="0.115" depth="0.012" height="3.30"
        material="window-metal" collidable="false"/>
-  <box id="west-north-left-window-shim" position="-6.814 4 3.5" width="0.115" depth="0.013" height="3.30"
+  <box id="west-north-left-window-shim" position="-6.801 4 3.5" width="0.115" depth="0.013" height="3.30"
        material="window-metal" collidable="false"/>
-  <box id="west-north-right-window-shim" position="-6.814 6.488 3.5" width="0.115" depth="0.012" height="3.30"
+  <box id="west-north-right-window-shim" position="-6.801 6.488 3.5" width="0.115" depth="0.012" height="3.30"
        material="window-metal" collidable="false"/>
-  <box id="east-south-left-window-shim" position="6.699 -6.5 3.5" width="0.115" depth="0.012" height="3.30"
+  <box id="east-south-left-window-shim" position="6.686 -6.5 3.5" width="0.115" depth="0.012" height="3.30"
        material="window-metal" collidable="false"/>
-  <box id="east-south-right-window-shim" position="6.699 -4.013 3.5" width="0.115" depth="0.013" height="3.30"
+  <box id="east-south-right-window-shim" position="6.686 -4.013 3.5" width="0.115" depth="0.013" height="3.30"
        material="window-metal" collidable="false"/>
-  <box id="east-north-left-window-shim" position="6.699 4 3.5" width="0.115" depth="0.012" height="3.30"
+  <box id="east-north-left-window-shim" position="6.686 4 3.5" width="0.115" depth="0.012" height="3.30"
        material="window-metal" collidable="false"/>
-  <box id="east-north-right-window-shim" position="6.699 6.487 3.5" width="0.115" depth="0.013" height="3.30"
+  <box id="east-north-right-window-shim" position="6.686 6.487 3.5" width="0.115" depth="0.013" height="3.30"
        material="window-metal" collidable="false"/>
 
   <!-- The upper galleries are supported perimeter wings. Their lightwell stays open to the sky. -->
@@ -238,13 +239,13 @@
        material="wall-concrete"/>
   <box id="east-middle-north-jamb" position="3.005 4.125 7.05" width="0.15" depth="0.125" height="3.13"
        material="wall-concrete"/>
-  <box id="west-upper-south-jamb" position="-3.405 -4.25 10.4" width="0.15" depth="0.125" height="2.78"
+  <box id="west-upper-south-jamb" position="-3.155 -4.25 10.4" width="0.15" depth="0.125" height="2.78"
        material="wall-concrete"/>
-  <box id="west-upper-north-jamb" position="-3.405 4.125 10.4" width="0.15" depth="0.125" height="2.78"
+  <box id="west-upper-north-jamb" position="-3.155 4.125 10.4" width="0.15" depth="0.125" height="2.78"
        material="wall-concrete"/>
-  <box id="east-upper-south-jamb" position="3.255 -4.25 10.4" width="0.15" depth="0.125" height="2.78"
+  <box id="east-upper-south-jamb" position="3.005 -4.25 10.4" width="0.15" depth="0.125" height="2.78"
        material="wall-concrete"/>
-  <box id="east-upper-north-jamb" position="3.255 4.125 10.4" width="0.15" depth="0.125" height="2.78"
+  <box id="east-upper-north-jamb" position="3.005 4.125 10.4" width="0.15" depth="0.125" height="2.78"
        material="wall-concrete"/>
 
   <!-- The original wall mounts and floor ports are linked by curved runs around the garden:
