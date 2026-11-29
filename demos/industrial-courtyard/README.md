@@ -2,18 +2,25 @@
 
 The shared layout is [scene.aml](scene.aml). It adapts the Stoa Industrial
 Windows study from the ground-level view of the three hanging cables. The
-original 3.50 m courtyard datum, open lightwell, stacked glazed galleries,
-staggered plug mounts and cable paths are retained. The courtyard has one
-walkable level with the basement, its stairs and bridges removed. The small
-garden sits beyond the feet of the cables, under the open roof.
+3.50 m courtyard datum, open lightwell, stacked glazed galleries, staggered
+plug mounts and floor ports are retained. The courtyard has one walkable
+level. The compact garden is centered under the open roof, with a clear
+walking loop around the raised bed and open approaches on three sides.
 
 Use [views.json](views.json) for the original square composition, plug detail,
 and an orthographic layout inspection. The overview uses the study's
 `[0, -5.6, 4.95]` camera and 85° field of view. Socket and plug-body ItemSpecs
-retain the stock meshes. All three leads use the study's cubic curves and
-original red, orange and gold source tints. Standard brushed metal,
-Industrial molded rubber and the alternate garden assets resolve through
-their normal recipe and foliage bindings.
+retain the stock meshes. Red, orange and gold leads keep the upper drops
+and original port locations. Below the drops, orange routes west and red
+and gold route east around the raised bed. The floor is smooth concrete
+with a short tile threshold at the south entrance.
+
+The Industrial courtyard-window ItemSpec uses the study's parametric
+frame, gasket, spacer and glass assembly. The lower windows use three
+0.825 m bays and the two upper levels use ten bays per run. Thin invisible
+panes provide collision independently of the visual ItemSpec. The north
+outer façade and the lower aperture sill preserve the depth seen through
+the plug wall.
 
 ## Build and publish
 
@@ -48,24 +55,27 @@ demo is bundled.
 
 | Material role | Receivers |
 | --- | --- |
-| `wall-concrete` | Enclosure, gallery slabs, plug wall and garden kerb |
-| `paving-tile` | Continuous entry and courtyard paving |
-| `service-metal` | Trim, bench supports and fixtures |
+| `wall-concrete` | Enclosure, gallery slabs, plug wall, smooth courtyard floor and garden kerb |
+| `paving-tile` | South entry threshold |
+| `service-metal` | Floor ports, bench supports and fixtures |
 | `bench-wood` | Bench seat |
-| `window-glass`, `window-metal` | Glazed bands and their dark mullions |
-| `garden-soil` | Raised planting bed |
-| `fixture-diffuser` | Gallery fixture lenses |
 
-Tree origins are `garden-tree-a` and `garden-tree-b`. Both sit at the soil
-elevation of 3.70 m. `garden-grass-origin` is the planting-bed center, and
-`garden-soil-plan` defines its clipped polygon. The two bay lighting origins
-are `service-bay-fixture-a` and `service-bay-fixture-b`.
+The window assemblies and connectors resolve material slots from their
+ItemSpecs. The cable jackets use the Industrial molded-rubber MaterialSpec
+with independent pigments. Small local finishes cover the opening sill,
+window shims, planting soil and fixture lenses.
+
+The centered bed measures 3.24 by 1.54 m. Both trees sit at the 3.70 m soil
+datum with canopy envelope heights of about 3.2 and 2.9 m.
+`garden-grass-origin` is the planting-bed center, and `garden-soil-plan`
+defines its clipped polygon. The two bay lighting origins are
+`service-bay-fixture-a` and `service-bay-fixture-b`.
 
 ## Physical checks
 
 ```sh
 superspec validate demos/industrial-courtyard/scene.aml --json
-superspec build demos/industrial-courtyard/scene.aml --out generated/industrial-courtyard --json
+superspec build demos/industrial-courtyard/scene.aml --out generated/industrial-courtyard/layout-check --json
 ```
 
 The native validator finds six ground-level corridors covering the south
