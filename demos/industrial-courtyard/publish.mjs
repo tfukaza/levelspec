@@ -10,7 +10,7 @@ const { values } = parseArgs({ options: {
   engine: { type: "string" },
   superspec: { type: "string" },
   variant: { type: "string", multiple: true },
-  resolution: { type: "string", default: "512" },
+  resolution: { type: "string", default: "1024" },
   probes: { type: "string", default: "2" },
   reflections: { type: "string", default: "96" },
   preview: { type: "boolean" },

@@ -66,7 +66,7 @@ async function verifyDeliveredGlazing(file) {
     return material?.alphaMode === "BLEND" &&
       material.extras?.materialSpec?.live?.some(operation => operation.id === "reflectionProbe");
   }));
-  assert.ok(panes.length > 0, `${file} has no transparent reflective window glass`);
+  assert.equal(panes.length, 58, `${file} transparent reflective window panes`);
   for (const { attributes } of panes) {
     assert.ok(Number.isInteger(attributes.TEXCOORD_0), `${file} window glass is missing its surface UVs`);
     assert.equal(attributes.TEXCOORD_1, undefined, `${file} window glass must bypass opaque lightmap UVs`);
