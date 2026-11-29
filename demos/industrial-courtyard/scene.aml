@@ -29,10 +29,17 @@
     <hole points="-2.50 -4; -2.50 4; 2.50 4; 2.50 -4"/>
   </profile>
   <profile id="upper-gallery-plan" points="-7.04 -9.01; 7.04 -9.01; 7.04 9.01; -7.04 9.01">
-    <hole points="-3.08 -4.25; -3.08 4.28; 3.08 4.28; 3.08 -4.25"/>
+    <hole points="-2.75 -4.25; -2.75 4.28; -0.75 4.28; -0.75 8.68;
+                  0.75 8.68; 0.75 4.28; 2.75 4.28; 2.75 -4.25"/>
   </profile>
   <profile id="roof-plan" points="-7.14 -9.10; 7.14 -9.10; 7.14 9.10; -7.14 9.10">
-    <hole points="-3.29 -4.25; -3.29 4.28; 3.29 4.28; 3.29 -4.25"/>
+    <hole points="-2.95 -4.45; -2.95 4.45; 2.95 4.45; 2.95 -4.45"/>
+  </profile>
+  <profile id="lightwell-parapet-plan" points="-3.00 -4.50; 3.00 -4.50; 3.00 4.50; -3.00 4.50">
+    <hole points="-2.75 -4.25; -2.75 4.25; 2.75 4.25; 2.75 -4.25"/>
+  </profile>
+  <profile id="lightwell-coping-plan" points="-3.05 -4.55; 3.05 -4.55; 3.05 4.55; -3.05 4.55">
+    <hole points="-2.70 -4.20; -2.70 4.20; 2.70 4.20; 2.70 -4.20"/>
   </profile>
   <profile id="garden-kerb-plan" points="-1.62 -0.57; -1.42 -0.77; 1.42 -0.77; 1.62 -0.57;
               1.62 0.57; 1.42 0.77; -1.42 0.77; -1.62 0.57">
@@ -51,6 +58,10 @@
         playable="false" material="wall-concrete"/>
   <slab id="gallery-roof" profile="roof-plan" elevation="13.40" thickness="0.22"
         playable="false" material="wall-concrete"/>
+  <slab id="lightwell-parapet" profile="lightwell-parapet-plan" elevation="14.15" thickness="0.75"
+        playable="false" material="power-wall-concrete"/>
+  <slab id="lightwell-coping" profile="lightwell-coping-plan" elevation="14.23" thickness="0.08"
+        playable="false" material="power-wall-concrete"/>
 
   <!-- Lower piers and windows retain the covered walk around the courtyard. The south, east
        and west entries open directly to the exterior walks. -->
@@ -180,12 +191,13 @@
 
   <!-- The upper galleries are supported perimeter wings. Their lightwell stays open to the sky. -->
   <path id="power-wall-axis" points="-3.34 4.375 7.05; 3.34 4.375 7.05"/>
-  <wall id="power-wall" path="power-wall-axis" thickness="0.25" height="7.18" material="power-wall-concrete"/>
+  <wall id="power-wall" path="power-wall-axis" thickness="0.25" height="6.35" material="power-wall-concrete"/>
   <opening id="power-wall-lower-aperture" host="power-wall" shape="rectangle" center="3.34 1.90"
            width="0.90" height="1.10"/>
   <opening id="power-wall-upper-aperture" host="power-wall" shape="rectangle" center="3.34 5.00"
            width="0.90" height="1.10"/>
-  <box id="power-wall-lower-sill" position="-0.45 4.43 8.73" width="0.90" depth="0.07" height="0.03"
+  <!-- The intermediate line visible through the lower aperture is the far storey edge. -->
+  <box id="north-facade-storey-edge" position="-0.75 8.621 10.37" width="1.50" depth="0.05" height="0.03"
        material="window-metal" collidable="false"/>
   <path id="north-upper-facade-axis" points="-6.77 8.775 7.05; 6.77 8.775 7.05"/>
   <wall id="north-upper-facade" path="north-upper-facade-axis" thickness="0.25" height="6.13"
@@ -231,10 +243,6 @@
   <box id="east-upper-south-jamb" position="3.255 -4.25 10.4" width="0.15" depth="0.125" height="2.78"
        material="wall-concrete"/>
   <box id="east-upper-north-jamb" position="3.255 4.125 10.4" width="0.15" depth="0.125" height="2.78"
-       material="wall-concrete"/>
-  <box id="west-upper-glass-ledge" position="-3.49 -4.25 10.18" width="0.45" depth="8.5" height="0.22"
-       material="wall-concrete"/>
-  <box id="east-upper-glass-ledge" position="3.04 -4.25 10.18" width="0.45" depth="8.5" height="0.22"
        material="wall-concrete"/>
 
   <!-- The original wall mounts and floor ports are linked by curved runs around the garden:
@@ -308,7 +316,7 @@
   <foliage id="tree-b" frame="garden-tree-b" role="courtyard-tree" scale="0.58 0.58 0.58" rotation="0 0 -34"/>
   <foliage id="grass" frame="garden-grass-origin" role="courtyard-grass" width="2.73" depth="1.22"/>
 
-  <coordinate-frame id="garden-bench" position="5.73 2.65 3.50"/>
+  <coordinate-frame id="garden-bench" position="5.73 -7.45 3.50"/>
   <box id="bench-leg-a" frame="garden-bench" position="-0.68 -0.16 0" width="0.09" depth="0.32" height="0.40"
        material="service-metal"/>
   <box id="bench-leg-b" frame="garden-bench" position="0.59 -0.16 0" width="0.09" depth="0.32" height="0.40"
@@ -325,10 +333,10 @@
     <box id="lens" position="-0.57 -0.048 -0.018" width="1.14" depth="0.096" height="0.018"
          material="fixture-diffuser" collidable="false"/>
   </definition>
-  <coordinate-frame id="service-bay-fixture-a" position="-3.82 4.94 6.73"/>
-  <coordinate-frame id="service-bay-fixture-b" position="3.82 4.94 6.73"/>
-  <instance id="service-fixture-a" ref="service-fixture" position="-3.82 4.94 6.73"/>
-  <instance id="service-fixture-b" ref="service-fixture" position="3.82 4.94 6.73"/>
+  <coordinate-frame id="service-bay-fixture-a" position="-3.82 -6.55 6.73"/>
+  <coordinate-frame id="service-bay-fixture-b" position="3.82 -6.55 6.73"/>
+  <instance id="service-fixture-a" ref="service-fixture" frame="service-bay-fixture-a"/>
+  <instance id="service-fixture-b" ref="service-fixture" frame="service-bay-fixture-b"/>
 
   <player radius="0.35" height="1.80" step="0.23" slope="42" crouch="1.10"/>
   <marker id="entry" position="0 -10.05 3.50" element="courtyard-floor" kind="attacker_spawn" movement="land"/>

@@ -18,9 +18,10 @@ with a short tile threshold at the south entrance.
 The Industrial courtyard-window ItemSpec uses the study's parametric
 frame, gasket, spacer and glass assembly. The lower windows use three
 0.825 m bays and the two upper levels use ten bays per run. Thin invisible
-panes provide collision independently of the visual ItemSpec. The north
-outer façade and the lower aperture sill preserve the depth seen through
-the plug wall.
+panes provide collision independently of the visual ItemSpec. The roof
+opening, coping and gallery noses follow the source model. The lower
+plug-wall aperture looks through the gallery to the far storey joint.
+The bench and both active fixtures sit behind the saved overview camera.
 
 ## Build and publish
 
@@ -31,7 +32,7 @@ profile. The source, camera views and collision are shared.
 node demos/industrial-courtyard/variant.mjs
 node --experimental-transform-types demos/industrial-courtyard/publish.mjs --superspec /path/to/superspec
 node demos/industrial-courtyard/verify.mjs --studio /path/to/superspec-studio
-node demos/industrial-courtyard/verify.mjs --studio /path/to/superspec-studio --renderer webgl
+node demos/industrial-courtyard/verify.mjs --studio /path/to/superspec-studio --renderer webgl --compare
 ```
 
 Build the SuperSpec native viewer before running the browser checks.
@@ -41,7 +42,9 @@ canonical collision, and the game record under
 fits the full window assemblies. The checks open the game
 record's visual entry at all four real-time presets and capture the same
 two cameras in each. Collision geometry and the six sampled routes must
-match across all four variants.
+match across all four variants. The second pass compares the photographic
+overview from the same visual GLB, checking the two glazed sides and the
+daylight opening against the expected color ranges.
 
 For a still, use `superspec bake ... --ultra` and SuperSpec's
 `tools/capture-still.mjs` with one of the two named perspective views.

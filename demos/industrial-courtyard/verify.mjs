@@ -7,6 +7,7 @@ import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { PNG } from "pngjs";
 
 const { values } = parseArgs({ options: {
   out: { type: "string" },
@@ -15,6 +16,7 @@ const { values } = parseArgs({ options: {
   studio: { type: "string" },
   renderer: { type: "string", default: "webgpu" },
   variant: { type: "string", multiple: true },
+  compare: { type: "boolean" },
 } });
 const root = fileURLToPath(new URL(".", import.meta.url));
 const output = resolve(values.out ?? join(root, "../../generated/industrial-courtyard"));
@@ -40,7 +42,49 @@ const mounts = [
 ];
 const presets = { "very-low": ".very-low", low: ".low", medium: "", high: "" };
 const receipts = [];
+const entries = new Map();
 let physical;
+
+/** Sample pane interiors so edge antialiasing and mullion geometry cannot dominate the comparison. */
+function medianColor(image, x, y) {
+  const values = [[], [], []];
+  const centerX = Math.floor(x * image.width);
+  const centerY = Math.floor(y * image.height);
+  for (let row = centerY - 4; row <= centerY + 4; ++row) {
+    for (let column = centerX - 4; column <= centerX + 4; ++column) {
+      const offset = 4 * (row * image.width + column);
+      for (let channel = 0; channel < 3; ++channel) values[channel].push(image.data[offset + channel]);
+    }
+  }
+  return values.map(channel => channel.sort((a, b) => a - b)[Math.floor(channel.length / 2)]);
+}
+
+/** Compare matching packed inputs. A stale receipt cannot qualify a current scene. */
+async function compareRenderers(report) {
+  const variant = "photographic-day";
+  const other = report.renderer === "webgl" ? "webgpu" : "webgl";
+  const previous = JSON.parse(await readFile(join(output, "verification", other, "receipt.json"), "utf8"));
+  assert.equal(previous.collisionKey, report.collisionKey, "renderer receipts must cover the same courtyard");
+  assert.ok(report.entries[variant], "the parity check requires the photographic day variant");
+  assert.equal(previous.entries?.[variant], report.entries[variant], "renderer receipts must use the same visual GLB");
+  const image = async receipt => {
+    const frame = receipt.views.find(view => view.variant === variant && view.preset === "high" && view.view === "courtyard-overview");
+    assert.ok(frame, `${receipt.renderer} photographic overview at Very High`);
+    return PNG.sync.read(await readFile(frame.screenshot));
+  };
+  const [active, baseline] = await Promise.all([image(report), image(previous)]);
+  assert.deepEqual([active.width, active.height], [baseline.width, baseline.height]);
+  for (const [feature, x, y] of [["west glazing", .32, .41], ["east glazing", .68, .41]]) {
+    const a = medianColor(active, x, y);
+    const b = medianColor(baseline, x, y);
+    assert.ok(a.every((channel, index) => Math.abs(channel - b[index]) <= 16),
+      `${feature} differs between ${report.renderer} [${a}] and ${other} [${b}]`);
+    console.log(`${feature} RGB medians ${report.renderer} [${a}] and ${other} [${b}]`);
+  }
+  const sky = medianColor(active, .5, .195);
+  assert.ok(sky[0] >= 195 && sky[0] <= 225 && sky[2] - sky[0] >= 5,
+    `daylight opening should keep a pale blue sky like the reference, got [${sky}]`);
+}
 
 /** Reads the delivered glTF metadata without loading texture, geometry or lighting buffers. */
 async function readSceneJson(file) {
@@ -71,6 +115,18 @@ async function verifyDeliveredGlazing(file) {
     assert.ok(Number.isInteger(attributes.TEXCOORD_0), `${file} window glass is missing its surface UVs`);
     assert.equal(attributes.TEXCOORD_1, undefined, `${file} window glass must bypass opaque lightmap UVs`);
   }
+}
+
+/** Checks coverage against a published slab's triangulated top in domain XY. */
+function slabCovers(slab, x, y) {
+  return slab.triangles.some(triangle => {
+    const edges = triangle.map((index, edge) => {
+      const [ax, ay] = slab.points[index];
+      const [bx, by] = slab.points[triangle[(edge + 1) % 3]];
+      return (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+    });
+    return edges.every(value => value >= 0) || edges.every(value => value <= 0);
+  });
 }
 
 /** Checks that each cubic run clears a conservative rectangle enclosing the raised garden in XY. */
@@ -144,6 +200,16 @@ try {
     assert.equal(manifest.style.indirect.look, variant.startsWith("painterly") ? "painted" : "smooth");
     const objects = new Map(manifest.architecture.objects.map(object => [object.id, object]));
     const declarations = new Map(manifest.architecture.declarations.map(declaration => [declaration.id, declaration]));
+    const floors = new Map(manifest.architecture.floors.map(floor => [floor.id, floor]));
+    const coping = floors.get("lightwell-coping");
+    const [, opening] = coping.loops;
+    assert.deepEqual([Math.max(...opening.map(([x]) => x)), Math.max(...opening.map(([, y]) => y))],
+      [2.70, 4.20], `${variant} lightwell crest dimensions`);
+    const gallery = floors.get("second-gallery");
+    assert.equal(slabCovers(gallery, 0, 6.6), false, `${variant} lower aperture sightline`);
+    assert.equal(slabCovers(gallery, 2, 6.6), true, `${variant} side of the gallery behind the aperture`);
+    assert.equal(slabCovers(gallery, -2.70, 0), false, `${variant} gallery lightwell`);
+    assert.equal(slabCovers(gallery, -2.80, 0), true, `${variant} gallery nose below the upper window`);
     const windows = [...objects.values()].filter(({ attributes }) =>
       attributes.src === "@sci-fi-industrial/window/courtyard-window.item.json");
     const windowRows = windows.map(({ attributes }) => JSON.parse(attributes.parameters));
@@ -176,6 +242,7 @@ try {
     for (const suffix of new Set(Object.values(presets))) {
       await verifyDeliveredGlazing(join(path, `scene${suffix}.glb`));
     }
+    entries.set(variant, createHash("sha256").update(await readFile(join(path, "scene.glb"))).digest("hex"));
     for (const [preset, suffix] of Object.entries(presets)) {
       for (const view of views) {
         await page.setViewportSize({ width: 960, height: Math.round(960 / (view.frameAspect ?? 16 / 9)) });
@@ -221,9 +288,10 @@ try {
     }
   }
   assert.deepEqual(browserErrors, []);
-  await writeFile(join(screenshots, "receipt.json"), JSON.stringify({
-    renderer: values.renderer, collisionKey: physical?.collisionKey, routes: physical?.routes.length, views: receipts,
-  }, null, 2) + "\n");
+  const report = { renderer: values.renderer, collisionKey: physical?.collisionKey, routes: physical?.routes.length,
+    entries: Object.fromEntries(entries), views: receipts };
+  await writeFile(join(screenshots, "receipt.json"), JSON.stringify(report, null, 2) + "\n");
+  if (values.compare) await compareRenderers(report);
   console.log(`Verified ${receipts.length} delivered views and their canonical collision in ${values.renderer}.`);
 } finally {
   try { await browser?.close(); }
