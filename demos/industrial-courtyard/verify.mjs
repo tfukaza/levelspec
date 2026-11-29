@@ -71,6 +71,20 @@ function medianColor(image, x, y) {
   return values.map(channel => channel.sort((a, b) => a - b)[Math.floor(channel.length / 2)]);
 }
 
+/** The west gallery has dark rails with narrow highlights at this camera. */
+function brightRailShare(image) {
+  const left = Math.ceil(image.width * .242), right = Math.floor(image.width * .328);
+  const top = Math.ceil(image.height * .169), bottom = Math.floor(image.height * .307);
+  let highlights = 0;
+  for (let row = top; row < bottom; ++row) {
+    for (let column = left; column < right; ++column) {
+      const offset = 4 * (row * image.width + column);
+      if (Math.min(...image.data.subarray(offset, offset + 3)) > 190) ++highlights;
+    }
+  }
+  return highlights / ((right - left) * (bottom - top));
+}
+
 /** Compare matching packed inputs. A stale receipt cannot qualify a current scene. */
 async function compareRenderers(report) {
   const variant = "photographic-day";
@@ -83,7 +97,7 @@ async function compareRenderers(report) {
   assert.equal(previous.entries?.[variant], report.entries[variant], "renderer receipts must use the same visual GLB");
   const image = async receipt => {
     const frame = receipt.views.find(view => view.variant === variant && view.preset === "high" && view.view === "courtyard-overview");
-    assert.ok(frame, `${receipt.renderer} photographic overview at Very High`);
+    assert.ok(frame, `${receipt.renderer} photographic overview at High`);
     return PNG.sync.read(await readFile(frame.screenshot));
   };
   const [active, baseline] = await Promise.all([image(report), image(previous)]);
@@ -99,6 +113,11 @@ async function compareRenderers(report) {
     const sky = medianColor(frame, .5, .195);
     assert.ok(sky[0] >= 195 && sky[0] <= 225 && sky[2] - sky[0] >= 5,
       `${renderer} daylight opening should keep a pale blue sky, got [${sky}]`);
+    const lower = medianColor(frame, .495, .454), upper = medianColor(frame, .49, .321);
+    assert.ok(lower[0] >= 120 && upper[0] <= 65,
+      `${renderer} should keep daylight in the lower opening and shade in the upper opening, got [${lower}] and [${upper}]`);
+    const railShare = brightRailShare(frame);
+    assert.ok(railShare <= .006, `${renderer} west rails have ${(railShare * 100).toFixed(2)}% near-white pixels`);
   }
 }
 
@@ -121,6 +140,9 @@ async function readSceneJson(file) {
 /** Ensures the transparent panes keep their surface UVs and skip the opaque lightmap UVs. */
 async function verifyDeliveredGlazing(file) {
   const model = await readSceneJson(file);
+  const look = model.extras?.superspec;
+  assert.equal(look?.style?.version, 1, `${file} lost the compiled document look`);
+  assert.equal(look.legacyMaterialDefaults, undefined, `${file} requested legacy material defaults`);
   const panes = model.meshes.flatMap(mesh => mesh.primitives.filter(primitive => {
     const material = model.materials[primitive.material];
     return material?.alphaMode === "BLEND" &&

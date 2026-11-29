@@ -47,7 +47,9 @@ record's visual entry at all four real-time presets and capture the same
 two cameras in each. Collision geometry and the six sampled routes must
 match across all four variants. The second pass compares the photographic
 overview from the same visual GLB, checking the two glazed sides and the
-daylight opening against the expected color ranges.
+daylight opening against the expected color ranges. It also checks that
+daylight reaches the lower plug-wall aperture, the upper aperture stays
+shaded, and near-white pixels cover at most 0.6% of the sampled west rails.
 
 For a still, use `superspec bake ... --ultra` and SuperSpec's
 `tools/capture-still.mjs` with one of the two named perspective views.
