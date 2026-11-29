@@ -1,0 +1,98 @@
+<architecture version="1" id="modern-industrial-bench" name="Modern Industrial Bench Demo" validation="premap"
+              theme="sci-fi-industrial">
+  <material id="modern-concrete" color="#ffffff" roughness="1" metalness="0" repeat="0.5"
+            texture="modern-concrete-color.png" normal-texture="modern-concrete-normal.png"
+            normal-scale="1" metallic-roughness-texture="modern-concrete-roughness.png"/>
+  <material id="modern-concrete-floor" color="#e8ebed" roughness="0.75" metalness="0" repeat="0.5"
+            texture="modern-concrete-color.png" normal-texture="modern-concrete-normal.png"
+            normal-scale="1" metallic-roughness-texture="modern-concrete-roughness.png"/>
+  <material id="modern-wall-substrate" color="#c4cbd0" roughness="0.48" metalness="0.44"/>
+  <material id="modern-wall-panel" color="#d7dce0" roughness="0.27" metalness="0.58"/>
+  <material id="modern-kick-plate" color="#777f86" roughness="0.35" metalness="0.63"/>
+  <material id="modern-vent-shadow" color="#242b30" roughness="0.75"/>
+  <material id="modern-graphite" color="#454a4d" roughness="0.37" metalness="0.54"/>
+  <material id="modern-diffuser" color="#d9e5ea" roughness="0.46" emissive="#c7ddea" emissive-strength="0.85"/>
+
+  <profile id="floor-plan" points="-0.35 -0.42; 4.47 -0.42; 4.47 4.48; -0.35 4.48"/>
+  <profile id="soffit-plan" points="0 -0.34; 4.27 -0.34; 4.27 0.74; 0 0.74"/>
+  <path id="clerestory-axis" points="0 -0.17 0; 4.27 -0.17 0"/>
+  <path id="side-axis" points="-0.17 0 0; -0.17 4.34 0"/>
+
+  <slab id="floor" profile="floor-plan" thickness="0.19" material="modern-concrete-floor"/>
+  <wall id="clerestory" path="clerestory-axis" thickness="0.34" height="2.68" material="modern-wall-substrate"/>
+  <wall id="side-wall" path="side-axis" thickness="0.34" height="2.82" material="modern-wall-substrate"/>
+  <slab id="soffit" profile="soffit-plan" thickness="0.14" elevation="2.82" playable="false" material="modern-concrete"/>
+
+  <!-- Three 1.325 m bays share mullions inside the 2.34 m tall opening. -->
+  <profile id="observation-outline" points="0 0; 3.975 0; 3.975 2.340; 0 2.340"/>
+  <opening id="observation-aperture" host="clerestory" shape="profile" profile="observation-outline" center="0.148 0.170"/>
+  <glazing id="observation-collision" opening="observation-aperture" offset="-0.021" depth="0.012"
+           visible="false" collidable="true"/>
+  <visual-mesh id="observation-window" label="Three-bay industrial observation window"
+               src="full-floor-window-array.glb" position="0.148 -0.170 0.170" collidable="false"/>
+
+  <!-- Cladding panels leave recessed joints and carry their own clearance at the socket mounts. -->
+  <definition id="socket-cladding-bay">
+    <box id="lower" width="1.154" depth="0.016" height="1.028" material="modern-wall-panel" collidable="false"/>
+    <opening id="mount-clearance" host="lower" shape="circle" center="0.577 0.523" radius="0.344" collidable="false"/>
+    <box id="upper" position="0 0 1.044" width="1.154" depth="0.016" height="1.552" material="modern-wall-panel" collidable="false"/>
+  </definition>
+  <instance id="socket-cladding-1" ref="socket-cladding-bay" position="0.014 0.673 0.212" rotation="0 0 90"/>
+  <instance id="socket-cladding-2" ref="socket-cladding-bay" position="0.014 1.843 0.212" rotation="0 0 90"/>
+  <instance id="socket-cladding-3" ref="socket-cladding-bay" position="0.014 3.013 0.212" rotation="0 0 90"/>
+  <box id="side-corner-lower" position="-0.002 0.031 0.212" width="0.016" depth="0.626" height="1.028" material="modern-wall-panel" collidable="false"/>
+  <box id="side-corner-upper" position="-0.002 0.031 1.256" width="0.016" depth="0.626" height="1.552" material="modern-wall-panel" collidable="false"/>
+  <box id="side-end-lower" position="-0.002 4.183 0.212" width="0.016" depth="0.146" height="1.028" material="modern-wall-panel" collidable="false"/>
+  <box id="side-end-upper" position="-0.002 4.183 1.256" width="0.016" depth="0.146" height="1.552" material="modern-wall-panel" collidable="false"/>
+
+  <box id="clerestory-jamb-left" position="0.024 -0.002 0.182" width="0.112" depth="0.016" height="2.328" material="modern-wall-panel" collidable="false"/>
+  <box id="clerestory-jamb-right" position="4.135 -0.002 0.182" width="0.119" depth="0.016" height="2.328" material="modern-wall-panel" collidable="false"/>
+  <box id="clerestory-header" position="0.024 -0.002 2.522" width="4.230" depth="0.016" height="0.146" material="modern-wall-panel" collidable="false"/>
+
+  <box id="side-skirting" position="0 0.015 0.014" width="0.028" depth="4.300" height="0.182" material="modern-graphite"/>
+  <box id="back-skirting" position="0.028 0 0.014" width="4.206" depth="0.028" height="0.148" material="modern-graphite"/>
+  <box id="side-kick-plate" position="0.027 0.029 0.046" width="0.008" depth="4.276" height="0.133" material="modern-kick-plate" collidable="false"/>
+  <box id="back-kick-plate" position="0.035 0.027 0.046" width="4.189" depth="0.008" height="0.101" material="modern-kick-plate" collidable="false"/>
+
+  <definition id="wall-vent">
+    <box id="housing" width="0.290" depth="0.020" height="0.115" material="modern-graphite" collidable="false"/>
+    <box id="slot-bed" position="0.017 0.019 0.016" width="0.256" depth="0.004" height="0.083" material="modern-vent-shadow" collidable="false"/>
+    <box id="blade-1" position="0.023 0.022 0.027" rotation="-24 0 0" width="0.244" depth="0.011" height="0.008" material="modern-kick-plate" collidable="false"/>
+    <box id="blade-2" position="0.023 0.022 0.048" rotation="-24 0 0" width="0.244" depth="0.011" height="0.008" material="modern-kick-plate" collidable="false"/>
+    <box id="blade-3" position="0.023 0.022 0.069" rotation="-24 0 0" width="0.244" depth="0.011" height="0.008" material="modern-kick-plate" collidable="false"/>
+    <box id="blade-4" position="0.023 0.022 0.090" rotation="-24 0 0" width="0.244" depth="0.011" height="0.008" material="modern-kick-plate" collidable="false"/>
+  </definition>
+  <instance id="side-wall-vent" ref="wall-vent" position="0.013 0.510 0.440" rotation="0 0 -90"/>
+  <instance id="side-wall-return-vent" ref="wall-vent" position="0.013 4.260 0.440" rotation="0 0 -90"/>
+
+  <box id="soffit-fascia" position="0 0.740 2.65" width="4.27" depth="0.045" height="0.17" material="modern-graphite"/>
+  <box id="light-channel" position="0.34 0.56 2.643" width="3.59" depth="0.09" height="0.037" material="modern-graphite"/>
+  <box id="light-diffuser" position="0.38 0.582 2.636" width="3.51" depth="0.046" height="0.007" material="modern-diffuser"/>
+  <!-- Each plug and socket share the assembled mating origin. -->
+  <opening id="power-socket-recess-1" host="side-wall" shape="circle" center="1.25 0.735" radius="0.332"/>
+  <opening id="power-socket-recess-2" host="side-wall" shape="circle" center="2.42 0.735" radius="0.332"/>
+  <opening id="power-socket-recess-3" host="side-wall" shape="circle" center="3.59 0.735" radius="0.332"/>
+  <coordinate-frame id="power-connector-mount-1" position="0 1.25 0.735"/>
+  <coordinate-frame id="power-connector-mount-2" position="0 2.42 0.735"/>
+  <coordinate-frame id="power-connector-mount-3" position="0 3.59 0.735"/>
+  <visual-item id="high-voltage-socket-1" label="High-voltage industrial socket 1"
+               src="@sci-fi-industrial/power/socket.item.json" frame="power-connector-mount-1"/>
+  <visual-item id="high-voltage-socket-2" label="High-voltage industrial socket 2"
+               src="@sci-fi-industrial/power/socket.item.json" frame="power-connector-mount-2"/>
+  <visual-item id="high-voltage-socket-3" label="High-voltage industrial socket 3"
+               src="@sci-fi-industrial/power/socket.item.json" frame="power-connector-mount-3"/>
+  <visual-item id="high-voltage-plug-1" label="High-voltage industrial plug 1"
+               src="@sci-fi-industrial/power/plug-body.item.json" frame="power-connector-mount-1"/>
+  <visual-item id="high-voltage-plug-2" label="High-voltage industrial plug 2"
+               src="@sci-fi-industrial/power/plug-body.item.json" frame="power-connector-mount-2"/>
+  <visual-item id="high-voltage-plug-3" label="High-voltage industrial plug 3"
+               src="@sci-fi-industrial/power/plug-body.item.json" frame="power-connector-mount-3"/>
+  <visual-item id="high-voltage-cables" label="Bundled high-voltage cables"
+               src="@sci-fi-industrial/power/cable-bundle.item.json" frame="power-connector-mount-2"/>
+  <visual-item id="critical-power-sign-01" label="重要電源 01"
+               src="@sci-fi-industrial/signs/critical-power-01.item.json" frame="power-connector-mount-1" position="0 0 0.915"/>
+  <visual-item id="critical-power-sign-02" label="重要電源 02"
+               src="@sci-fi-industrial/signs/critical-power-02.item.json" frame="power-connector-mount-2" position="0 0 0.915"/>
+  <visual-item id="critical-power-sign-03" label="重要電源 03"
+               src="@sci-fi-industrial/signs/critical-power-03.item.json" frame="power-connector-mount-3" position="0 0 0.915"/>
+</architecture>
