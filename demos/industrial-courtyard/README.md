@@ -29,6 +29,18 @@ An inferred skylight above that gallery lights the lower aperture's far
 wall. It sits east of the original view cone, where direct sun can
 illuminate that surface in the physical bake.
 
+The first floor includes a round concrete pillar and four curved inside
+returns. The Standard circular-pillar ItemSpec sweeps a capped round shaft
+and the curved-wall ItemSpec sweeps a closed wall section around an arc.
+Their curved surfaces and ends have separate material slots. Pillar radius
+and height, and wall radius, sweep, thickness and height, can be edited
+through ItemSpec controls. The courtyard's visible assemblies use the
+active theme's concrete finish. Native AML supplies canonical collision
+from a matching round pillar and a closed corner outline with two
+circular arcs. The collision outline uses the scene's 4 mm curve
+tolerance. The exported corner contours bound the visual-to-collision
+offset below 4 mm at both wall faces.
+
 ## Build and publish
 
 The generated variants differ only in the root theme and LightingSpec

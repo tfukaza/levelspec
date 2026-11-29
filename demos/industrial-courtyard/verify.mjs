@@ -175,6 +175,29 @@ function slabCovers(slab, x, y) {
   });
 }
 
+/** Verifies catalog ownership and the separate canonical physical envelope of each curved piece. */
+function verifyCurvedReceivers(manifest, objects, variant) {
+  const column = ["courtyard-column", "courtyard-column-collision", "circular-pillar"];
+  const corners = ["nw", "ne", "sw", "se"].map(direction => [
+    `ground-rounded-${direction}/wall`, `ground-rounded-${direction}/collision`, "curved-wall",
+  ]);
+  const colliders = new Set(manifest.colliders);
+  for (const [visualId, physicalId, item] of [column, ...corners]) {
+    const label = `${variant} ${visualId}`;
+    assert.equal(objects.get(visualId)?.attributes.src, `@standard/concrete/${item}.item.json`, label);
+    const rendered = manifest.meshes.filter(mesh => mesh.objectId === visualId && mesh.visible);
+    assert.ok(rendered.length > 0 && rendered.every(mesh => !colliders.has(mesh.id)), label);
+    const physical = manifest.meshes.find(mesh => mesh.objectId === physicalId && colliders.has(mesh.id));
+    assert.equal(physical?.visible, false, `${label} missing a separate invisible collider`);
+    for (const axis of [0, 1, 2]) {
+      const min = Math.min(...rendered.map(mesh => mesh.bounds[0][axis]));
+      const max = Math.max(...rendered.map(mesh => mesh.bounds[1][axis]));
+      assert.ok(Math.abs(min - physical.bounds[0][axis]) <= 0.001, `${label} collision minimum`);
+      assert.ok(Math.abs(max - physical.bounds[1][axis]) <= 0.001, `${label} collision maximum`);
+    }
+  }
+}
+
 /** Checks that each cubic run clears a conservative rectangle enclosing the raised garden in XY. */
 function verifyLeadClearance(declaration, bed, radius) {
   const minX = Math.min(...bed.map(point => point[0]));
@@ -247,6 +270,7 @@ try {
     assert.equal(manifest.lighting.lights.some(light => light.role === "sun"), variant.endsWith("-day"));
     assert.equal(manifest.style.indirect.look, variant.startsWith("painterly") ? "painted" : "smooth");
     const objects = new Map(manifest.architecture.objects.map(object => [object.id, object]));
+    verifyCurvedReceivers(manifest, objects, variant);
     const declarations = new Map(manifest.architecture.declarations.map(declaration => [declaration.id, declaration]));
     const floors = new Map(manifest.architecture.floors.map(floor => [floor.id, floor]));
     const coping = floors.get("lightwell-coping");

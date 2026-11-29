@@ -94,6 +94,31 @@
        material="wall-concrete"/>
   <box id="south-pier-east" position="2.1 -8.88 3.5" width="4.8" depth="0.25" height="3.3"
        material="wall-concrete"/>
+
+  <!-- Collision follows the ItemSpec radii with the level's curve tolerance. -->
+  <path id="ground-corner-collision-outline" points="0 -0.20 0" closed="true">
+    <arc center="0 1.30 0" radii="1.50 1.50" start="-90" sweep="90"/>
+    <line to="1.30 1.30 0"/>
+    <arc center="0 1.30 0" radii="1.30 1.30" start="0" sweep="-90"/>
+  </path>
+  <profile id="ground-corner-collision-plan" paths="ground-corner-collision-outline"/>
+  <definition id="ground-rounded-corner">
+    <visual-item id="wall" src="@standard/concrete/curved-wall.item.json"
+                 parameters='{"radius":1.3,"height":3.30,"thickness":0.2,"sweep":90,"segments":32}'/>
+    <slab id="collision" profile="ground-corner-collision-plan" elevation="3.30" thickness="3.30"
+          visible="false" playable="false"/>
+  </definition>
+  <instance id="ground-rounded-nw" ref="ground-rounded-corner" position="-5.35 8.63 3.50" rotation="0 0 180"/>
+  <instance id="ground-rounded-ne" ref="ground-rounded-corner" position="6.65 7.33 3.50" rotation="0 0 90"/>
+  <instance id="ground-rounded-sw" ref="ground-rounded-corner" position="-6.65 -7.33 3.50" rotation="0 0 -90"/>
+  <instance id="ground-rounded-se" ref="ground-rounded-corner" position="5.35 -8.63 3.50"/>
+
+  <coordinate-frame id="courtyard-column-origin" position="-4.40 5.00 3.50"/>
+  <visual-item id="courtyard-column" src="@standard/concrete/circular-pillar.item.json"
+               frame="courtyard-column-origin" parameters='{"radius":0.42,"height":3.30,"segments":48}'/>
+  <cylinder id="courtyard-column-collision" frame="courtyard-column-origin" radius="0.42" height="3.30"
+            segments="48" visible="false"/>
+
   <box id="east-path-rail-north" position="7 1.41 3.5" width="3.98" depth="0.09" height="0.91"
        material="wall-concrete"/>
   <box id="east-path-rail-south" position="7 -1.5 3.5" width="3.98" depth="0.09" height="0.91"
