@@ -22,6 +22,9 @@ panes provide collision independently of the visual ItemSpec. The roof
 opening, coping and gallery noses follow the source model. The lower
 plug-wall aperture looks through the gallery to the far storey joint.
 The bench and both active fixtures sit behind the saved overview camera.
+An inferred skylight above that gallery lights the lower aperture's far
+wall. It sits east of the original view cone, where direct sun can
+illuminate that surface in the physical bake.
 
 ## Build and publish
 

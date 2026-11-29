@@ -34,6 +34,8 @@
   </profile>
   <profile id="roof-plan" points="-7.14 -9.10; 7.14 -9.10; 7.14 9.10; -7.14 9.10">
     <hole points="-2.95 -4.45; -2.95 4.45; 2.95 4.45; 2.95 -4.45"/>
+    <!-- An offset skylight admits daylight to the north gallery beyond the power-wall opening. -->
+    <hole points="0.70 5.52; 0.70 7.06; 2.36 7.06; 2.36 5.52"/>
   </profile>
   <profile id="lightwell-parapet-plan" points="-3.00 -4.50; 3.00 -4.50; 3.00 4.50; -3.00 4.50">
     <hole points="-2.75 -4.25; -2.75 4.25; 2.75 4.25; 2.75 -4.25"/>

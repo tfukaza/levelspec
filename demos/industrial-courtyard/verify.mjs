@@ -227,6 +227,9 @@ try {
     assert.equal(slabCovers(gallery, 2, 6.6), true, `${variant} side of the gallery behind the aperture`);
     assert.equal(slabCovers(gallery, -2.70, 0), false, `${variant} gallery lightwell`);
     assert.equal(slabCovers(gallery, -2.80, 0), true, `${variant} gallery nose below the upper window`);
+    const roof = floors.get("gallery-roof");
+    assert.equal(slabCovers(roof, 1.5, 6.3), false, `${variant} offset skylight illuminating the lower aperture`);
+    assert.equal(slabCovers(roof, 0, 6.3), true, `${variant} roof over the upper aperture's sightline`);
     const windows = [...objects.values()].filter(({ attributes }) =>
       attributes.src === "@sci-fi-industrial/window/courtyard-window.item.json");
     const windowRows = windows.map(({ attributes }) => JSON.parse(attributes.parameters));
