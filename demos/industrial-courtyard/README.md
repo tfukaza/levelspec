@@ -44,8 +44,14 @@ node demos/industrial-courtyard/verify.mjs --studio /path/to/superspec-studio --
 Build the SuperSpec native viewer before running the browser checks.
 The publisher writes the standard, reduced and minimal deliveries,
 canonical collision, and the game record under
-`generated/industrial-courtyard/delivery`. The default 1024-pixel lightmap
-fits the full window assemblies. The checks open the game
+`generated/industrial-courtyard/delivery`. Game delivery uses the production
+MaterialSpec bake. The standard delivery uses a 2048-pixel lighting page,
+0.35 m irradiance probes and 256-pixel reflection captures. The reduced
+and minimal deliveries use a separate 1024-pixel lighting page, 1.5 m
+probes and 128-pixel captures, along with their own texture budgets.
+`--resolution` and `--mobile-resolution` override the page sizes.
+`--probes` and `--reflections` set the same budget in both bakes.
+The checks open the game
 record's visual entry at all four real-time presets and capture the same
 two cameras in each. Collision geometry and the six sampled routes must
 match across all four variants. The second pass compares the photographic

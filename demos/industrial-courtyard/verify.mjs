@@ -137,12 +137,20 @@ async function readSceneJson(file) {
   }
 }
 
-/** Ensures the transparent panes keep their surface UVs and skip the opaque lightmap UVs. */
-async function verifyDeliveredGlazing(file) {
+/** Checks the actual lighting page and the glazing's independent surface UVs. */
+async function verifyDeliveredVisual(file, bake) {
   const model = await readSceneJson(file);
   const look = model.extras?.superspec;
   assert.equal(look?.style?.version, 1, `${file} lost the compiled document look`);
   assert.equal(look.legacyMaterialDefaults, undefined, `${file} requested legacy material defaults`);
+  assert.equal(bake.materialProfile, "production", `${file} must publish production materials`);
+  const lighting = model.scenes[model.scene ?? 0].extras.superspec.lighting;
+  assert.deepEqual([lighting.lightmap.width, lighting.lightmap.height], [bake.lightmap.width, bake.lightmap.height],
+    `${file} lost the published lightmap dimensions`);
+  assert.deepEqual(lighting.probes.dimensions, bake.probes.dimensions, `${file} lost the published probe grid`);
+  assert.equal(lighting.probes.spacing, bake.probes.spacing, `${file} lost the published probe spacing`);
+  assert.deepEqual([lighting.reflections.width, lighting.reflections.height, lighting.reflections.probes.length],
+    [bake.reflections.width, bake.reflections.height, bake.reflections.count], `${file} lost the published reflection resolution`);
   const panes = model.meshes.flatMap(mesh => mesh.primitives.filter(primitive => {
     const material = model.materials[primitive.material];
     return material?.alphaMode === "BLEND" &&
@@ -217,10 +225,11 @@ try {
   page.on("console", event => { if (event.type() === "error") browserErrors.push(event.text()); });
   for (const variant of variants) {
     const path = join(delivery, variant);
-    const [game, manifest, collision] = await Promise.all([
+    const [game, manifest, collision, published] = await Promise.all([
       readFile(join(path, "game.json"), "utf8").then(JSON.parse),
       readFile(join(path, "manifest.json"), "utf8").then(JSON.parse),
       readFile(join(path, "collision.glb")),
+      readFile(join(path, "delivery.json"), "utf8").then(JSON.parse),
     ]);
     const routes = manifest.validation.routes.map(({ id, verifiedRoutes, path }) => [id, verifiedRoutes, path]);
     assert.equal(routes.length, 6);
@@ -296,7 +305,7 @@ try {
       assert.ok(height >= 2.6 && height <= 3.9, `${variant} ${id} must stand 2.6–3.9 m above the soil`);
     }
     for (const suffix of new Set(Object.values(presets))) {
-      await verifyDeliveredGlazing(join(path, `scene${suffix}.glb`));
+      await verifyDeliveredVisual(join(path, `scene${suffix}.glb`), suffix ? published.mobileBake : published.bake);
     }
     entries.set(variant, createHash("sha256").update(await readFile(join(path, "scene.glb"))).digest("hex"));
     for (const [preset, suffix] of Object.entries(presets)) {
