@@ -137,12 +137,35 @@ async function readSceneJson(file) {
   }
 }
 
-/** Checks the actual lighting page and the glazing's independent surface UVs. */
-async function verifyDeliveredVisual(file, bake) {
+/** Checks the lighting page and the independent glazing and foliage surface data. */
+async function verifyDeliveredVisual(file, bake, painterly) {
   const model = await readSceneJson(file);
   const look = model.extras?.superspec;
   assert.equal(look?.style?.version, 1, `${file} lost the compiled document look`);
   assert.equal(look.legacyMaterialDefaults, undefined, `${file} requested legacy material defaults`);
+  if (painterly) {
+    const delivered = (plant, part) => model.nodes
+      .filter(node => node.name?.startsWith(`${plant}/`) && node.name.includes(part) && node.mesh !== undefined)
+      .flatMap(node => model.meshes[node.mesh].primitives);
+    for (const plant of ["tree-a", "tree-b", "grass"]) {
+      const brushes = delivered(plant, plant === "grass" ? "/clump-" : "/leaves/");
+      assert.ok(brushes.length, `${file} is missing ${plant} brush geometry`);
+      for (const { material, attributes } of brushes) {
+        const surface = model.materials[material];
+        assert.equal(surface.alphaMode, "MASK", `${file} is missing fitted brush coverage`);
+        assert.ok(surface.pbrMetallicRoughness.baseColorTexture && attributes.COLOR_0 !== undefined,
+          `${file} is missing ${plant} brush pigment or coverage`);
+      }
+    }
+    for (const plant of ["tree-a", "tree-b"]) for (const level of [2, 3]) {
+      const shell = delivered(plant, `/hull/lod${level}`);
+      assert.ok(shell.length, `${file} is missing ${plant} canopy LOD ${level}`);
+      for (const { material, attributes } of shell) {
+        assert.ok(model.materials[material].normalTexture && attributes.TEXCOORD_0 !== undefined,
+          `${file} is missing ${plant} leaf normals on canopy LOD ${level}`);
+      }
+    }
+  }
   assert.equal(bake.materialProfile, "production", `${file} must publish production materials`);
   const lighting = model.scenes[model.scene ?? 0].extras.superspec.lighting;
   assert.deepEqual([lighting.lightmap.width, lighting.lightmap.height], [bake.lightmap.width, bake.lightmap.height],
@@ -177,12 +200,14 @@ function slabCovers(slab, x, y) {
 
 /** Verifies catalog ownership and the separate canonical physical envelope of each curved piece. */
 function verifyCurvedReceivers(manifest, objects, variant) {
-  const column = ["courtyard-column", "courtyard-column-collision", "circular-pillar"];
+  const columns = ["west", "east"].map(side => [
+    `courtyard-column-${side}/shaft`, `courtyard-column-${side}/collision`, "circular-pillar",
+  ]);
   const corners = ["nw", "ne", "sw", "se"].map(direction => [
     `ground-rounded-${direction}/wall`, `ground-rounded-${direction}/collision`, "curved-wall",
   ]);
   const colliders = new Set(manifest.colliders);
-  for (const [visualId, physicalId, item] of [column, ...corners]) {
+  for (const [visualId, physicalId, item] of [...columns, ...corners]) {
     const label = `${variant} ${visualId}`;
     assert.equal(objects.get(visualId)?.attributes.src, `@standard/concrete/${item}.item.json`, label);
     const rendered = manifest.meshes.filter(mesh => mesh.objectId === visualId && mesh.visible);
@@ -306,6 +331,13 @@ try {
       const upper = objects.get(`${side}-upper-window`).matrix;
       assert.deepEqual(middle[3].slice(0, 2), upper[3].slice(0, 2), `${variant} ${side} stacked window anchors`);
       assert.deepEqual(middle.slice(0, 2), upper.slice(0, 2), `${variant} ${side} stacked mullion grid`);
+      const benchId = `courtyard-bench-${side}/seat`;
+      const [[xx, xy]] = objects.get(benchId).matrix;
+      assert.ok(Math.abs(xx) < 1e-9 && Math.abs(Math.abs(xy) - 1) < 1e-9,
+        `${variant} ${side} bench runs along its wall`);
+      const seat = manifest.meshes.find(mesh => mesh.objectId === benchId && mesh.visible);
+      const wallGap = 6.65 - Math.max(...seat.bounds.map(([x]) => Math.abs(x)));
+      assert.ok(wallGap > 0.02 && wallGap < 0.15, `${variant} ${side} bench sits next to its pier`);
     }
     const bed = declarations.get("garden-kerb-plan").attributes.points;
     for (const axis of [0, 1]) {
@@ -323,13 +355,19 @@ try {
     }
     assert.ok(manifest.batches.some(batch => batch.objectId === "grass" && batch.visible));
     const soilElevation = objects.get("garden-bed").attributes.elevation;
+    const [back, front] = ["tree-a", "tree-b"].map(id => objects.get(id).matrix[3]);
+    const [cameraX, cameraY] = overview.target.map((coordinate, axis) => coordinate - overview.position[axis]);
+    const [treeX, treeY] = back.map((coordinate, axis) => coordinate - front[axis]);
+    assert.ok(treeY > 0 && Math.abs(treeX * cameraY - treeY * cameraX) < 1e-9,
+      `${variant} both tree anchors follow the overview axis`);
     for (const id of ["tree-a", "tree-b"]) {
       const batches = manifest.batches.filter(batch => batch.objectId === id && batch.visible);
       const height = Math.max(...batches.map(batch => batch.bounds[1][2])) - soilElevation;
       assert.ok(height >= 2.6 && height <= 3.9, `${variant} ${id} must stand 2.6–3.9 m above the soil`);
     }
     for (const suffix of new Set(Object.values(presets))) {
-      await verifyDeliveredVisual(join(path, `scene${suffix}.glb`), suffix ? published.mobileBake : published.bake);
+      await verifyDeliveredVisual(join(path, `scene${suffix}.glb`), suffix ? published.mobileBake : published.bake,
+        variant.startsWith("painterly-"));
     }
     entries.set(variant, createHash("sha256").update(await readFile(join(path, "scene.glb"))).digest("hex"));
     for (const [preset, suffix] of Object.entries(presets)) {

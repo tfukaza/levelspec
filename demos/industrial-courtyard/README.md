@@ -24,19 +24,20 @@ glazing planes. The concrete edges project 0.33 m into the lightwell from
 that glazing datum. Thin invisible panes provide collision independently
 of the visual ItemSpec. The lower plug-wall aperture looks through the
 gallery to the far storey joint.
-The bench and both active fixtures sit behind the saved overview camera.
-An inferred skylight above that gallery lights the lower aperture's far
+Two benches run along the east and west walls beside the north piers, with the two active
+fixtures behind the saved overview camera.
+An inferred skylight above the opposite gallery lights the lower aperture's far
 wall. It sits east of the original view cone, where direct sun can
 illuminate that surface in the physical bake.
 
-The first floor includes a round concrete pillar and four curved inside
+The first floor includes paired round concrete pillars and four curved inside
 returns. The Standard circular-pillar ItemSpec sweeps a capped round shaft
 and the curved-wall ItemSpec sweeps a closed wall section around an arc.
 Their curved surfaces and ends have separate material slots. Pillar radius
 and height, and wall radius, sweep, thickness and height, can be edited
 through ItemSpec controls. The courtyard's visible assemblies use the
 active theme's concrete finish. Native AML supplies canonical collision
-from a matching round pillar and a closed corner outline with two
+from matching round pillars and a closed corner outline with two
 circular arcs. The collision outline uses the scene's 4 mm curve
 tolerance. The exported corner contours bound the visual-to-collision
 offset below 4 mm at both wall faces.
@@ -99,8 +100,9 @@ The architectural concrete and paving use metric MaterialSpec projection.
 The curved Standard items use authored meter UVs so a pattern follows the
 shaft and the corner's inner and outer faces at the same physical scale.
 
-The centered bed measures 3.24 by 1.54 m. Both trees sit at the 3.70 m soil
-datum with canopy envelope heights of about 3.2 and 2.9 m.
+The centered bed measures 1.54 m across by 3.24 m long. The two tree anchors
+follow the overview axis north–south at the 3.70 m soil datum. The taller
+tree is farther from the camera so the two crowns read at different depths.
 `garden-grass-origin` is the planting-bed center, and `garden-soil-plan`
 defines its clipped polygon. The two bay lighting origins are
 `service-bay-fixture-a` and `service-bay-fixture-b`.

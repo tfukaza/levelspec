@@ -44,13 +44,13 @@
   <profile id="lightwell-coping-plan" points="-3.05 -4.55; 3.05 -4.55; 3.05 4.55; -3.05 4.55">
     <hole points="-2.70 -4.20; -2.70 4.20; 2.70 4.20; 2.70 -4.20"/>
   </profile>
-  <profile id="garden-kerb-plan" points="-1.62 -0.57; -1.42 -0.77; 1.42 -0.77; 1.62 -0.57;
-              1.62 0.57; 1.42 0.77; -1.42 0.77; -1.62 0.57">
-    <hole points="-1.50 -0.52; -1.50 0.52; -1.37 0.65; 1.37 0.65;
-                  1.50 0.52; 1.50 -0.52; 1.37 -0.65; -1.37 -0.65"/>
+  <profile id="garden-kerb-plan" points="0.57 -1.62; 0.77 -1.42; 0.77 1.42; 0.57 1.62;
+              -0.57 1.62; -0.77 1.42; -0.77 -1.42; -0.57 -1.62">
+    <hole points="0.52 -1.50; -0.52 -1.50; -0.65 -1.37; -0.65 1.37;
+                  -0.52 1.50; 0.52 1.50; 0.65 1.37; 0.65 -1.37"/>
   </profile>
-  <profile id="garden-soil-plan" points="-1.50 -0.52; -1.37 -0.65; 1.37 -0.65; 1.50 -0.52;
-              1.50 0.52; 1.37 0.65; -1.37 0.65; -1.50 0.52"/>
+  <profile id="garden-soil-plan" points="0.52 -1.50; 0.65 -1.37; 0.65 1.37; 0.52 1.50;
+              -0.52 1.50; -0.65 1.37; -0.65 -1.37; -0.52 -1.50"/>
   <slab id="courtyard-floor" profile="courtyard-floor-plan" elevation="3.50" thickness="0.25"
         playable="true" material="floor-concrete"/>
   <box id="south-entry-tile-threshold" position="-2.1 -9.45 3.50" width="4.20" depth="0.58" height="0.008"
@@ -113,11 +113,13 @@
   <instance id="ground-rounded-sw" ref="ground-rounded-corner" position="-6.65 -7.33 3.50" rotation="0 0 -90"/>
   <instance id="ground-rounded-se" ref="ground-rounded-corner" position="5.35 -8.63 3.50"/>
 
-  <coordinate-frame id="courtyard-column-origin" position="-4.40 5.00 3.50"/>
-  <visual-item id="courtyard-column" src="@standard/concrete/circular-pillar.item.json"
-               frame="courtyard-column-origin" parameters='{"radius":0.42,"height":3.30,"segments":48}'/>
-  <cylinder id="courtyard-column-collision" frame="courtyard-column-origin" radius="0.42" height="3.30"
-            segments="48" visible="false"/>
+  <definition id="courtyard-round-column">
+    <visual-item id="shaft" src="@standard/concrete/circular-pillar.item.json"
+                 parameters='{"radius":0.42,"height":3.30,"segments":48}'/>
+    <cylinder id="collision" radius="0.42" height="3.30" segments="48" visible="false"/>
+  </definition>
+  <instance id="courtyard-column-west" ref="courtyard-round-column" position="-4.40 5.00 3.50"/>
+  <instance id="courtyard-column-east" ref="courtyard-round-column" position="4.40 5.00 3.50"/>
 
   <box id="east-path-rail-north" position="7 1.41 3.5" width="3.98" depth="0.09" height="0.91"
        material="wall-concrete"/>
@@ -332,25 +334,25 @@
   <box id="gold-suspended-lead-proxy" position="0.01 2.08 3.84" width="0.24" depth="0.4" height="1.59"
        material="service-metal" visible="false"/>
 
-  <!-- The planted bed is centered under the lightwell, with both side aisles left open. -->
+  <!-- The planted bed and the row of trees follow the overview camera's northward axis. -->
   <slab id="garden-kerb" profile="garden-kerb-plan" elevation="3.76" thickness="0.26"
         playable="false" material="wall-concrete"/>
   <slab id="garden-bed" profile="garden-soil-plan" elevation="3.70" thickness="0.20"
         playable="false" material="garden-soil"/>
-  <coordinate-frame id="garden-tree-a" position="-0.94 0.12 3.70"/>
-  <coordinate-frame id="garden-tree-b" position="0.95 -0.11 3.70"/>
+  <coordinate-frame id="garden-tree-a" position="-0.22 0.82 3.70"/>
+  <coordinate-frame id="garden-tree-b" position="-0.22 -0.98 3.70"/>
   <coordinate-frame id="garden-grass-origin" position="0 0 3.70"/>
-  <foliage id="tree-a" frame="garden-tree-a" role="courtyard-tree" scale="0.65 0.65 0.65" rotation="0 0 19"/>
+  <foliage id="tree-a" frame="garden-tree-a" role="courtyard-tree" scale="0.76 0.76 0.76" rotation="0 0 19"/>
   <foliage id="tree-b" frame="garden-tree-b" role="courtyard-tree" scale="0.58 0.58 0.58" rotation="0 0 -34"/>
-  <foliage id="grass" frame="garden-grass-origin" role="courtyard-grass" width="2.73" depth="1.22"/>
+  <foliage id="grass" frame="garden-grass-origin" role="courtyard-grass" width="1.22" depth="2.73"/>
 
-  <coordinate-frame id="garden-bench" position="5.73 -7.45 3.50"/>
-  <box id="bench-leg-a" frame="garden-bench" position="-0.68 -0.16 0" width="0.09" depth="0.32" height="0.40"
-       material="service-metal"/>
-  <box id="bench-leg-b" frame="garden-bench" position="0.59 -0.16 0" width="0.09" depth="0.32" height="0.40"
-       material="service-metal"/>
-  <box id="bench-seat" frame="garden-bench" position="-0.90 -0.24 0.40" width="1.80" depth="0.48" height="0.06"
-       material="bench-wood"/>
+  <definition id="courtyard-wall-bench">
+    <box id="leg-a" position="-0.68 -0.16 0" width="0.09" depth="0.32" height="0.40" material="service-metal"/>
+    <box id="leg-b" position="0.59 -0.16 0" width="0.09" depth="0.32" height="0.40" material="service-metal"/>
+    <box id="seat" position="-0.90 -0.24 0.40" width="1.80" depth="0.48" height="0.06" material="bench-wood"/>
+  </definition>
+  <instance id="courtyard-bench-west" ref="courtyard-wall-bench" position="-6.35 6.75 3.50" rotation="0 0 90"/>
+  <instance id="courtyard-bench-east" ref="courtyard-wall-bench" position="6.35 6.75 3.50" rotation="0 0 -90"/>
   <visual-item id="service-lining" src="@standard/concrete/wall-panel.item.json"
                position="-6.58 -5.2 3.92" rotation="0 0 90"
                parameters='{"width":1.8,"height":2.12,"thickness":0.08}'/>
