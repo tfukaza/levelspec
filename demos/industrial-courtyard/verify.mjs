@@ -156,7 +156,23 @@ async function verifyDeliveredVisual(file, bake, painterly) {
         `${file} is missing ${plant} ${part} pigment or texture`);
     }
   };
-  for (const plant of ["tree-a", "tree-b"]) checkPaint(plant, "/leaves/", "MASK");
+  for (const plant of ["tree-a", "tree-b"]) {
+    checkPaint(plant, "/leaves/", "MASK");
+    for (const { material } of delivered(plant, "/leaves/")) {
+      const surface = model.materials[material];
+      assert.ok(surface.normalTexture && surface.occlusionTexture,
+        `${file} is missing ${plant}'s leaf normal or occlusion map`);
+      assert.equal(surface.extras?.foliageClusterNormals, true);
+      assert.equal(surface.extras?.castsShadow, false);
+      if (painterly) assert.ok(surface.extras?.foliageLighting?.strength > 0);
+    }
+    const proxies = delivered(plant, "/shadow");
+    assert.equal(proxies.length, 1, `${file} needs one canopy shadow proxy for ${plant}`);
+    const proxy = model.materials[proxies[0].material];
+    assert.equal(proxy.extras?.shadowOnly, true);
+    assert.equal(proxy.extras?.castsShadow, true);
+    assert.equal(proxy.pbrMetallicRoughness.baseColorFactor[3], 0);
+  }
   assert.ok(delivered("grass", "/turf").some(({ attributes }) => attributes.COLOR_0 !== undefined),
     `${file} is missing the painted turf receiver`);
   checkPaint("grass", "/soft/lod/", "BLEND");
@@ -169,6 +185,13 @@ async function verifyDeliveredVisual(file, bake, painterly) {
         assert.ok(model.materials[material].normalTexture && attributes.TEXCOORD_0 !== undefined,
           `${file} is missing ${plant} leaf normals on canopy LOD ${level}`);
       }
+    }
+  } else {
+    for (const plant of ["tree-a", "tree-b"]) {
+      assert.equal(delivered(plant, "/hull/lod0").length + delivered(plant, "/hull/lod1").length, 0,
+        `${file} is drawing a shell through ${plant}'s near sprigs`);
+      assert.ok(delivered(plant, "/hull/lod2").some(({ material }) => model.materials[material].normalTexture),
+        `${file} is missing ${plant}'s leaf normals on the distant crown`);
     }
   }
   assert.equal(bake.materialProfile, "production", `${file} must publish production materials`);
