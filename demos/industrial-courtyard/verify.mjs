@@ -360,11 +360,13 @@ try {
     const [treeX, treeY] = back.map((coordinate, axis) => coordinate - front[axis]);
     assert.ok(treeY > 0 && Math.abs(treeX * cameraY - treeY * cameraX) < 1e-9,
       `${variant} both tree anchors follow the overview axis`);
-    for (const id of ["tree-a", "tree-b"]) {
+    const treeHeights = ["tree-a", "tree-b"].map(id => {
       const batches = manifest.batches.filter(batch => batch.objectId === id && batch.visible);
       const height = Math.max(...batches.map(batch => batch.bounds[1][2])) - soilElevation;
-      assert.ok(height >= 2.6 && height <= 3.9, `${variant} ${id} must stand 2.6–3.9 m above the soil`);
-    }
+      assert.ok(height >= 2.6 && height <= 4.3, `${variant} ${id} draw bounds must stand 2.6–4.3 m above the soil`);
+      return height;
+    });
+    assert.ok(treeHeights[0] > treeHeights[1], `${variant} the rear crown must clear the front tree`);
     for (const suffix of new Set(Object.values(presets))) {
       await verifyDeliveredVisual(join(path, `scene${suffix}.glb`), suffix ? published.mobileBake : published.bake,
         variant.startsWith("painterly-"));
