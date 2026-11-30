@@ -58,11 +58,15 @@
     <floor host="ramp" material="builtin:concrete" face="top" windows="false"/>
     <floor host="stairs" material="builtin:concrete" face="top" windows="false"/>
     <floor host="bridge" material="builtin:concrete" face="top" windows="false"/>
-    <building host="background-west" material="builtin:plaster" face="front" windows="true" stories="4" shops="1" texture-density="16" base-wall="building-west-base"/>
-    <building host="background-east" material="builtin:plaster" face="front" windows="true" stories="5" shops="1" texture-density="16" base-wall="building-east-base"/>
     <floor host="back-street" material="builtin:concrete" face="top" windows="false"/>
-    <building host="shop-row" material="builtin:plaster" face="front" windows="true" stories="5" shops="1" texture-density="16"/>
   </dressing>
+  <city>
+    <building id="background-west" position="-0.11 11.89 0" footprint="0 0; 8.11 0; 8.11 5; 0 5" floors="4" seed="5" ground-shops="false" pavement="false"/>
+    <building id="background-east" position="8 11.89 0" footprint="0 0; 6 0; 6 5; 0 5" floors="5" seed="9" ground-shops="false" pavement="false"/>
+    <building id="shop-row-west" position="-8 24 0" width="10" depth="8" floors="5" seed="4" pavement="false"/>
+    <building id="shop-row-center" position="2 24 0" width="10" depth="8" floors="5" seed="6" pavement="false"/>
+    <building id="shop-row-east" position="12 24 0" width="10" depth="8" floors="5" seed="7" pavement="false"/>
+  </city>
   <material id="concrete" color="#aebbc5" repeat="1" roughness="0.85" metalness="0"/>
   <material id="blue" color="#63869f" repeat="1" roughness="0.65" metalness="0"/>
   <material id="sand" color="#c5aa80" repeat="1" roughness="0.8" metalness="0"/>
@@ -79,8 +83,8 @@
   </group>
   <assembly id="migration:static-walls" coincident-material="retained-face">
     <wall id="courtyard.e0" group="ground" dynamic="false" path="courtyard.e0:path" thickness="0.22" height="3" alignment="center" fit-floor="courtyard" span-floors="false" join="miter"/>
-    <wall id="building-west-base" group="ground" dynamic="false" path="building-west-base:path" thickness="0.22" height="3" alignment="center" fit-floor="courtyard" span-floors="false" join="miter"/>
-    <wall id="building-east-base" group="ground" dynamic="false" path="building-east-base:path" thickness="0.22" height="3" alignment="center" fit-floor="courtyard" span-floors="false" join="miter"/>
+    <wall id="building-west-base" group="ground" dynamic="false" visible="false" path="building-west-base:path" thickness="0.22" height="3" alignment="center" fit-floor="courtyard" span-floors="false" join="miter"/>
+    <wall id="building-east-base" group="ground" dynamic="false" visible="false" path="building-east-base:path" thickness="0.22" height="3" alignment="center" fit-floor="courtyard" span-floors="false" join="miter"/>
     <wall id="courtyard.e3" group="ground" dynamic="false" path="courtyard.e3:path" thickness="0.22" height="3" alignment="center" fit-floor="courtyard" span-floors="false" join="miter"/>
     <wall id="partition" material="blue" group="ground" dynamic="false" path="partition:path" thickness="0.22" height="1.4" alignment="center" span-floors="false" join="miter"/>
     <wall id="well.e0" group="ground" dynamic="false" path="well.e0:path" thickness="0.22" height="0.7" alignment="center" span-floors="false" join="miter"/>
@@ -102,10 +106,7 @@
     <retaining-wall id="stairs.join" group="ground" lower="stairs.e1:path" upper="bridge.e3:path" lower-floor="stairs" upper-floor="bridge" thickness="0.22" height="3" mode="open"/>
   </assembly>
   <opening id="east.door:opening" group="ground" host="east.door" shape="rectangle" mode="through" center="1.5 1.05" width="3" height="2.1" radius="0.5" radii="0.5 0.5" offset="0"/>
-  <box id="background-west" position="-0.11 11.89 0" group="ground" collidable="false" width="8.11" depth="5" height="11.8" radius="0.5" top-radius="0" anchor="corner"/>
-  <box id="background-east" position="8 11.89 0" group="ground" collidable="false" width="6" depth="5" height="14.6" radius="0.5" top-radius="0" anchor="corner"/>
   <slab id="back-street" material="builtin:concrete" group="ground" collidable="false" profile="street:profile" thickness="0.2" flat="false" playable="true" elevation="0"/>
-  <box id="shop-row" position="-8 24 0" group="ground" collidable="false" width="30" depth="8" height="15.35" radius="0.5" top-radius="0" anchor="corner"/>
   <player radius="0.35" height="1.8" step="0.45" slope="42" crouch="1.1" vault="0" rappel="false" ladder="false"/>
   <marker id="spawn" position="2 2 0" movement="land" kind="attacker_spawn" group="ground" element="courtyard"/>
   <marker id="objective" position="25 5 3" movement="land" kind="objective" group="upper" element="bridge"/>

@@ -6,7 +6,7 @@ project sources and frozen review evidence indiscriminately.
 
 | Source | Canonical demo | Disposition |
 | --- | --- | --- |
-| Former editor courtyard | `demos/courtyard/scene.aml` | Already moved with its original three companions. |
+| Former editor courtyard | `demos/archive/kowloon-courtyard/scene.aml` | Archived with its original three companions. |
 | `examples/dust2.aml` | `demos/dust2/scene.aml` | Byte-identical complete sample map; no companions. Update maintained sample acceptance and reference commands. |
 | `projects/kowloon-signs/material-study.aml` | `demos/sign-weathering/scene.aml` | Preserve IDs, geometry and material parameters. Change only companion references as listed below. |
 

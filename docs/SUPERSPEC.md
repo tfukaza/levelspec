@@ -42,9 +42,10 @@ CI requires the published SuperSpec commit matching the content pin. Supply its
 variable after publishing. Until that revision exists remotely, CI reports the
 missing prerequisite instead of selecting an arbitrary branch.
 
-The [demo library](../demos/README.md) owns the courtyard, sign-weathering material
-study and Dust II map. The courtyard retains its original companion paths. Open the whole folder, or select an AML file and
-its companions together. Historical study evidence remains under `projects/`;
+The [demo library](../demos/README.md) owns the Industrial Courtyard,
+sign-weathering material study and Dust II map. The [demo archive](../demos/archive/README.md)
+preserves Kowloon Courtyard with its original companions. Open its entire folder
+in the Kowloon Archive editor. Historical study evidence remains under `projects/`;
 scripts that depended on the already-retired Node backend are not revived by this
 extraction. Active Blender ingestion adapters write implementation catalogs and
 images into SuperSpec and retain source art in LevelSpec.

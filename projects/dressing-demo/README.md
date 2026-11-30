@@ -9,8 +9,8 @@ turns 90 degrees at a landing and climbs to a lookout 1.8 m above the street.
 The corner house shops are exterior scenery, with the walkway ending at their
 thresholds.
 
-Run `npm run dev` and select **Open AML folder** to open
-[`demos/courtyard`](../../demos/courtyard/scene.aml), the canonical interactive demo.
+Select **Open AML folder** in the Kowloon Archive editor to open the archived
+[Kowloon Courtyard](../../demos/archive/kowloon-courtyard/scene.aml).
 See [procedural dressing](../../docs/DRESSING.md) for supported AML, builds and
 limitations. This project retains its authored variants, shared artwork and review
 evidence; the former preset buttons are no longer part of the editor.

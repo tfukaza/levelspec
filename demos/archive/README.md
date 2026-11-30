@@ -2,13 +2,27 @@
 
 The Level editor opens the [Industrial Courtyard](../industrial-courtyard/README.md),
 which incorporates the industrial connectors, concrete and glazing from the
-earlier work. These bench scenes preserve the authored layouts used in prior
-material and lighting studies.
+earlier work. This archive preserves the former Kowloon showcase and the
+earlier material and lighting studies.
 
 | Scene | Study |
 | --- | --- |
+| [Kowloon Courtyard](kowloon-courtyard/scene.aml) | Playable courtyard with a ramp, stairs, a bridge, and Kowloon ItemSpec façades |
 | [Kowloon Bench](kowloon-bench/scene.aml) | Open casements, tiled wall, timber seat and service fixtures |
 | [Modern Industrial Bench](modern-industrial-bench/scene.aml) | Stock Industrial connectors in an observation room with fitted glazing and finishes |
+
+## Kowloon Courtyard
+
+Use the [Kowloon Archive distribution](../../../superspec/README.md#kowloon-archive).
+Open the entire `kowloon-courtyard` folder in its editor to include the three local
+textures, or run the archive compiler on its `scene.aml`.
+
+The courtyard keeps its original building lots and native boundary walls. Five
+ItemSpec placements supply the street façades. The ItemSpec families set the
+storey heights and details, so the skyline and storefront appearance differ
+from the earlier building-dresser captures.
+
+## Bench studies
 
 Run the legacy publisher from the sibling SuperSpec checkout. It reads these
 AML sources and provides the textures, window assets and baked lighting used

@@ -2,8 +2,9 @@
 
 Historical preview and review evidence. Its `main.ts` and `build.ts` import the
 retired TypeScript material/compiler implementation, so the page and rebuild
-commands below are no longer maintained entry points. Use the [courtyard demo](../../demos/courtyard/scene.aml)
-with the common SuperSpec editor for current AML review. The original study code,
+commands below are no longer maintained entry points. Open the archived
+[Kowloon Courtyard](../../demos/archive/kowloon-courtyard/scene.aml) in the
+Kowloon Archive editor for AML review. The original study code,
 images and recorded behavior remain here for reference.
 
 ## Original study workflow
