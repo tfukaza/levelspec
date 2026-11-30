@@ -342,8 +342,8 @@
   <coordinate-frame id="garden-tree-a" position="-0.22 0.82 3.70"/>
   <coordinate-frame id="garden-tree-b" position="-0.22 -0.98 3.70"/>
   <coordinate-frame id="garden-grass-origin" position="0 0 3.70"/>
-  <foliage id="tree-a" frame="garden-tree-a" role="courtyard-tree" scale="0.76 0.76 0.76" rotation="0 0 19"/>
-  <foliage id="tree-b" frame="garden-tree-b" role="courtyard-tree" scale="0.58 0.58 0.58" rotation="0 0 -34"/>
+  <foliage id="tree-a" frame="garden-tree-a" role="courtyard-tree" scale="0.385 0.385 0.385" rotation="0 0 19"/>
+  <foliage id="tree-b" frame="garden-tree-b" role="courtyard-tree" scale="0.31 0.31 0.31" rotation="0 0 -34"/>
   <foliage id="grass" frame="garden-grass-origin" role="courtyard-grass" width="1.22" depth="2.73"/>
 
   <definition id="courtyard-wall-bench">

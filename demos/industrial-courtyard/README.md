@@ -103,6 +103,9 @@ shaft and the corner's inner and outer faces at the same physical scale.
 The centered bed measures 1.54 m across by 3.24 m long. The two tree anchors
 follow the overview axis north–south at the 3.70 m soil datum. The taller
 tree is farther from the camera so the two crowns read at different depths.
+`courtyard-tree` binds the Gaussian Birch in the painterly variant and the
+Stoa sprig-card Street tree in the photographic variant. Both use the Standard
+painted grass for `courtyard-grass`.
 `garden-grass-origin` is the planting-bed center, and `garden-soil-plan`
 defines its clipped polygon. The two bay lighting origins are
 `service-bay-fixture-a` and `service-bay-fixture-b`.

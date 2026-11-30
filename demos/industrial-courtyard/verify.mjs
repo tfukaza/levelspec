@@ -143,20 +143,25 @@ async function verifyDeliveredVisual(file, bake, painterly) {
   const look = model.extras?.superspec;
   assert.equal(look?.style?.version, 1, `${file} lost the compiled document look`);
   assert.equal(look.legacyMaterialDefaults, undefined, `${file} requested legacy material defaults`);
-  if (painterly) {
-    const delivered = (plant, part) => model.nodes
-      .filter(node => node.name?.startsWith(`${plant}/`) && node.name.includes(part) && node.mesh !== undefined)
-      .flatMap(node => model.meshes[node.mesh].primitives);
-    for (const plant of ["tree-a", "tree-b", "grass"]) {
-      const brushes = delivered(plant, plant === "grass" ? "/clump-" : "/leaves/");
-      assert.ok(brushes.length, `${file} is missing ${plant} brush geometry`);
-      for (const { material, attributes } of brushes) {
-        const surface = model.materials[material];
-        assert.equal(surface.alphaMode, "MASK", `${file} is missing fitted brush coverage`);
-        assert.ok(surface.pbrMetallicRoughness.baseColorTexture && attributes.COLOR_0 !== undefined,
-          `${file} is missing ${plant} brush pigment or coverage`);
-      }
+  const delivered = (plant, part) => model.nodes
+    .filter(node => node.name?.startsWith(`${plant}/`) && node.name.includes(part) && node.mesh !== undefined)
+    .flatMap(node => model.meshes[node.mesh].primitives);
+  const checkPaint = (plant, part, alphaMode) => {
+    const draws = delivered(plant, part);
+    assert.ok(draws.length, `${file} is missing ${plant} ${part}`);
+    for (const { material, attributes } of draws) {
+      const surface = model.materials[material];
+      assert.equal(surface.alphaMode, alphaMode, `${file} is missing ${plant} ${part} coverage`);
+      assert.ok(surface.pbrMetallicRoughness.baseColorTexture && attributes.COLOR_0 !== undefined,
+        `${file} is missing ${plant} ${part} pigment or texture`);
     }
+  };
+  for (const plant of ["tree-a", "tree-b"]) checkPaint(plant, "/leaves/", "MASK");
+  assert.ok(delivered("grass", "/turf").some(({ attributes }) => attributes.COLOR_0 !== undefined),
+    `${file} is missing the painted turf receiver`);
+  checkPaint("grass", "/soft/lod/", "BLEND");
+  checkPaint("grass", "/tall/lod/", "MASK");
+  if (painterly) {
     for (const plant of ["tree-a", "tree-b"]) for (const level of [2, 3]) {
       const shell = delivered(plant, `/hull/lod${level}`);
       assert.ok(shell.length, `${file} is missing ${plant} canopy LOD ${level}`);
