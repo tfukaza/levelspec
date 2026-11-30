@@ -27,22 +27,22 @@
                    7 9.85; -7 9.85; -7 2; -10 2; -10 -2; -7 -2; -7 -9; -5 -9"/>
   <!-- The gallery and roof noses share the same lightwell edge beside both glazed wings. -->
   <profile id="gallery-plan" points="-7.30 -9.30; 7.30 -9.30; 7.30 9.30; -7.30 9.30">
-    <hole points="-2.75 -4; -2.75 4; 2.75 4; 2.75 -4"/>
+    <hole points="-3.35 -4.825; -3.35 4; 3.35 4; 3.35 -4.825"/>
   </profile>
   <profile id="upper-gallery-plan" points="-7.04 -9.01; 7.04 -9.01; 7.04 9.01; -7.04 9.01">
-    <hole points="-2.75 -4.25; -2.75 4.28; -0.75 4.28; -0.75 8.68;
-                  0.75 8.68; 0.75 4.28; 2.75 4.28; 2.75 -4.25"/>
+    <hole points="-3.35 -5.075; -3.35 4.28; -0.75 4.28; -0.75 8.68;
+                  0.75 8.68; 0.75 4.28; 3.35 4.28; 3.35 -5.075"/>
   </profile>
   <profile id="roof-plan" points="-7.14 -9.10; 7.14 -9.10; 7.14 9.10; -7.14 9.10">
-    <hole points="-2.75 -4.45; -2.75 4.45; 2.75 4.45; 2.75 -4.45"/>
+    <hole points="-3.35 -5.275; -3.35 4.45; 3.35 4.45; 3.35 -5.275"/>
     <!-- An offset skylight admits daylight to the north gallery beyond the power-wall opening. -->
     <hole points="0.70 5.52; 0.70 7.06; 2.36 7.06; 2.36 5.52"/>
   </profile>
-  <profile id="lightwell-parapet-plan" points="-3.00 -4.50; 3.00 -4.50; 3.00 4.50; -3.00 4.50">
-    <hole points="-2.75 -4.25; -2.75 4.25; 2.75 4.25; 2.75 -4.25"/>
+  <profile id="lightwell-parapet-plan" points="-3.60 -5.325; 3.60 -5.325; 3.60 4.50; -3.60 4.50">
+    <hole points="-3.35 -5.075; -3.35 4.25; 3.35 4.25; 3.35 -5.075"/>
   </profile>
-  <profile id="lightwell-coping-plan" points="-3.05 -4.55; 3.05 -4.55; 3.05 4.55; -3.05 4.55">
-    <hole points="-2.70 -4.20; -2.70 4.20; 2.70 4.20; 2.70 -4.20"/>
+  <profile id="lightwell-coping-plan" points="-3.65 -5.375; 3.65 -5.375; 3.65 4.55; -3.65 4.55">
+    <hole points="-3.30 -5.025; -3.30 4.20; 3.30 4.20; 3.30 -5.025"/>
   </profile>
   <profile id="garden-kerb-plan" points="0.57 -1.62; 0.77 -1.42; 0.77 1.42; 0.57 1.62;
               -0.57 1.62; -0.77 1.42; -0.77 -1.42; -0.57 -1.62">
@@ -173,24 +173,24 @@
        visible="false"/>
 
   <visual-item id="west-middle-window" src="@sci-fi-industrial/window/courtyard-window.item.json"
-               position="-3.08 -4.125 7.05" rotation="0 0 90"
-               parameters='{"width":0.825,"height":3.13,"bayCount":10}'/>
-  <box id="west-middle-glass" position="-3.071 -4.125 7.05" width="0.012" depth="8.25" height="3.13"
+               position="-3.68 -4.95 7.05" rotation="0 0 90"
+               parameters='{"width":0.825,"height":3.13,"bayCount":11}'/>
+  <box id="west-middle-glass" position="-3.671 -4.95 7.05" width="0.012" depth="9.075" height="3.13"
        visible="false"/>
   <visual-item id="east-middle-window" src="@sci-fi-industrial/window/courtyard-window.item.json"
-               position="3.08 4.125 7.05" rotation="0 0 -90"
-               parameters='{"width":0.825,"height":3.13,"bayCount":10}'/>
-  <box id="east-middle-glass" position="3.059 -4.125 7.05" width="0.012" depth="8.25" height="3.13"
+               position="3.68 4.125 7.05" rotation="0 0 -90"
+               parameters='{"width":0.825,"height":3.13,"bayCount":11}'/>
+  <box id="east-middle-glass" position="3.659 -4.95 7.05" width="0.012" depth="9.075" height="3.13"
        visible="false"/>
   <visual-item id="west-upper-window" src="@sci-fi-industrial/window/courtyard-window.item.json"
-               position="-3.08 -4.125 10.4" rotation="0 0 90"
-               parameters='{"width":0.825,"height":2.78,"bayCount":10}'/>
-  <box id="west-upper-glass" position="-3.071 -4.125 10.4" width="0.012" depth="8.25" height="2.78"
+               position="-3.68 -4.95 10.4" rotation="0 0 90"
+               parameters='{"width":0.825,"height":2.78,"bayCount":11}'/>
+  <box id="west-upper-glass" position="-3.671 -4.95 10.4" width="0.012" depth="9.075" height="2.78"
        visible="false"/>
   <visual-item id="east-upper-window" src="@sci-fi-industrial/window/courtyard-window.item.json"
-               position="3.08 4.125 10.4" rotation="0 0 -90"
-               parameters='{"width":0.825,"height":2.78,"bayCount":10}'/>
-  <box id="east-upper-glass" position="3.059 -4.125 10.4" width="0.012" depth="8.25" height="2.78"
+               position="3.68 4.125 10.4" rotation="0 0 -90"
+               parameters='{"width":0.825,"height":2.78,"bayCount":11}'/>
+  <box id="east-upper-glass" position="3.659 -4.95 10.4" width="0.012" depth="9.075" height="2.78"
        visible="false"/>
 
   <!-- Shims close each 2.50 m opening around its 2.475 m lower window assembly. -->
@@ -220,11 +220,11 @@
        material="window-metal" collidable="false"/>
 
   <!-- The upper galleries are supported perimeter wings. Their lightwell stays open to the sky. -->
-  <path id="power-wall-axis" points="-3.34 4.375 7.05; 3.34 4.375 7.05"/>
+  <path id="power-wall-axis" points="-3.94 4.375 7.05; 3.94 4.375 7.05"/>
   <wall id="power-wall" path="power-wall-axis" thickness="0.25" height="6.35" material="power-wall-concrete"/>
-  <opening id="power-wall-lower-aperture" host="power-wall" shape="rectangle" center="3.34 1.90"
+  <opening id="power-wall-lower-aperture" host="power-wall" shape="rectangle" center="3.94 1.90"
            width="0.90" height="1.10"/>
-  <opening id="power-wall-upper-aperture" host="power-wall" shape="rectangle" center="3.34 5.00"
+  <opening id="power-wall-upper-aperture" host="power-wall" shape="rectangle" center="3.94 5.00"
            width="0.90" height="1.10"/>
   <!-- The intermediate line visible through the lower aperture is the far storey edge. -->
   <box id="north-facade-storey-edge" position="-0.75 8.621 10.37" width="1.50" depth="0.05" height="0.03"
@@ -256,23 +256,23 @@
        material="wall-concrete"/>
   <box id="upper-south-envelope" position="-6.77 -8.88 7.05" width="13.54" depth="0.25" height="6.13"
        material="wall-concrete"/>
-  <box id="upper-south-lightwell-wall" position="-3.34 -4.49 7.05" width="6.68" depth="0.24" height="6.13"
+  <box id="upper-south-lightwell-wall" position="-3.94 -5.315 7.05" width="7.88" depth="0.24" height="6.13"
        material="wall-concrete"/>
-  <box id="west-middle-south-jamb" position="-3.155 -4.25 7.05" width="0.15" depth="0.125" height="3.13"
+  <box id="west-middle-south-jamb" position="-3.755 -5.075 7.05" width="0.15" depth="0.125" height="3.13"
        material="wall-concrete"/>
-  <box id="west-middle-north-jamb" position="-3.155 4.125 7.05" width="0.15" depth="0.125" height="3.13"
+  <box id="west-middle-north-jamb" position="-3.755 4.125 7.05" width="0.15" depth="0.125" height="3.13"
        material="wall-concrete"/>
-  <box id="east-middle-south-jamb" position="3.005 -4.25 7.05" width="0.15" depth="0.125" height="3.13"
+  <box id="east-middle-south-jamb" position="3.605 -5.075 7.05" width="0.15" depth="0.125" height="3.13"
        material="wall-concrete"/>
-  <box id="east-middle-north-jamb" position="3.005 4.125 7.05" width="0.15" depth="0.125" height="3.13"
+  <box id="east-middle-north-jamb" position="3.605 4.125 7.05" width="0.15" depth="0.125" height="3.13"
        material="wall-concrete"/>
-  <box id="west-upper-south-jamb" position="-3.155 -4.25 10.4" width="0.15" depth="0.125" height="2.78"
+  <box id="west-upper-south-jamb" position="-3.755 -5.075 10.4" width="0.15" depth="0.125" height="2.78"
        material="wall-concrete"/>
-  <box id="west-upper-north-jamb" position="-3.155 4.125 10.4" width="0.15" depth="0.125" height="2.78"
+  <box id="west-upper-north-jamb" position="-3.755 4.125 10.4" width="0.15" depth="0.125" height="2.78"
        material="wall-concrete"/>
-  <box id="east-upper-south-jamb" position="3.005 -4.25 10.4" width="0.15" depth="0.125" height="2.78"
+  <box id="east-upper-south-jamb" position="3.605 -5.075 10.4" width="0.15" depth="0.125" height="2.78"
        material="wall-concrete"/>
-  <box id="east-upper-north-jamb" position="3.005 4.125 10.4" width="0.15" depth="0.125" height="2.78"
+  <box id="east-upper-north-jamb" position="3.605 4.125 10.4" width="0.15" depth="0.125" height="2.78"
        material="wall-concrete"/>
 
   <!-- The original wall mounts and floor ports are linked by curved runs around the garden:
@@ -334,15 +334,15 @@
   <box id="gold-suspended-lead-proxy" position="0.01 2.08 3.84" width="0.24" depth="0.4" height="1.59"
        material="service-metal" visible="false"/>
 
-  <!-- The planted bed and the row of trees follow the overview camera's northward axis. -->
+  <!-- The raised rear crown reaches the daylight opening above the shaded part of the garden. -->
   <slab id="garden-kerb" profile="garden-kerb-plan" elevation="3.76" thickness="0.26"
         playable="false" material="wall-concrete"/>
   <slab id="garden-bed" profile="garden-soil-plan" elevation="3.70" thickness="0.20"
         playable="false" material="garden-soil"/>
-  <coordinate-frame id="garden-tree-a" position="-0.22 0.82 3.70"/>
-  <coordinate-frame id="garden-tree-b" position="-0.22 -0.98 3.70"/>
+  <coordinate-frame id="garden-tree-a" position="-0.45 0.98 3.70"/>
+  <coordinate-frame id="garden-tree-b" position="-0.45 -0.98 3.70"/>
   <coordinate-frame id="garden-grass-origin" position="0 0 3.70"/>
-  <foliage id="tree-a" frame="garden-tree-a" role="courtyard-tree" scale="0.385 0.385 0.385" rotation="0 0 19"/>
+  <foliage id="tree-a" frame="garden-tree-a" role="courtyard-tree" scale="0.35 0.35 0.50" rotation="0 0 -170"/>
   <foliage id="tree-b" frame="garden-tree-b" role="courtyard-tree" scale="0.31 0.31 0.31" rotation="0 0 -34"/>
   <foliage id="grass" frame="garden-grass-origin" role="courtyard-grass" width="1.22" depth="2.73"/>
 

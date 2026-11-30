@@ -6,6 +6,8 @@ Windows study from the ground-level view of the three hanging cables. The
 plug mounts and floor ports are retained. The courtyard has one walkable
 level. The compact garden is centered under the open roof, with a clear
 walking loop around the raised bed and open approaches on three sides.
+The glazed lightwell is 6.70 m wide, with one extra bay toward the south
+to bring daylight farther into the courtyard.
 
 Use [views.json](views.json) for the original square composition, plug detail,
 and an orthographic layout inspection. The overview uses the study's
@@ -17,7 +19,7 @@ with a short tile threshold at the south entrance.
 
 The Industrial courtyard-window ItemSpec uses the study's parametric
 frame, gasket, spacer and glass assembly. All runs use a 0.825 m bay pitch,
-with three bays in each lower opening and ten in each elevated run. The
+with three bays in each lower opening and eleven in each elevated run. The
 frame fronts face the court on all floors, giving the center panes roughly
 0.739 m of clear width. The two elevated rows share their mullion grid and
 glazing planes. The concrete edges project 0.33 m into the lightwell from
@@ -102,7 +104,8 @@ shaft and the corner's inner and outer faces at the same physical scale.
 
 The centered bed measures 1.54 m across by 3.24 m long. The two tree anchors
 follow the overview axis north–south at the 3.70 m soil datum. The taller
-tree is farther from the camera so the two crowns read at different depths.
+rear tree reaches into the shared day rig's sun path near the top of its
+crown. Its lower branches and the shorter front tree sit under the gallery shade.
 `courtyard-tree` binds the Gaussian Birch in the painterly variant and the
 Stoa sprig-card Street tree in the photographic variant. Both use the Standard
 painted grass for `courtyard-grass`.

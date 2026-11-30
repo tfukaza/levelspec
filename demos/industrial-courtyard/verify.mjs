@@ -207,7 +207,7 @@ async function verifyDeliveredVisual(file, bake, painterly) {
     return material?.alphaMode === "BLEND" &&
       material.extras?.materialSpec?.live?.some(operation => operation.id === "reflectionProbe");
   }));
-  assert.equal(panes.length, 58, `${file} transparent reflective window panes`);
+  assert.equal(panes.length, 62, `${file} transparent reflective window panes`);
   for (const { attributes } of panes) {
     assert.ok(Number.isInteger(attributes.TEXCOORD_0), `${file} window glass is missing its surface UVs`);
     assert.equal(attributes.TEXCOORD_1, undefined, `${file} window glass must bypass opaque lightmap UVs`);
@@ -328,8 +328,11 @@ try {
     const floors = new Map(manifest.architecture.floors.map(floor => [floor.id, floor]));
     const coping = floors.get("lightwell-coping");
     const [, opening] = coping.loops;
-    assert.deepEqual([Math.max(...opening.map(([x]) => x)), Math.max(...opening.map(([, y]) => y))],
-      [2.70, 4.20], `${variant} lightwell crest dimensions`);
+    assert.deepEqual([
+      Math.max(...opening.map(([x]) => x)),
+      Math.min(...opening.map(([, y]) => y)),
+      Math.max(...opening.map(([, y]) => y)),
+    ], [3.30, -5.025, 4.20], `${variant} lightwell crest dimensions`);
     const gallery = floors.get("second-gallery");
     assert.equal(slabCovers(gallery, 0, 6.6), false, `${variant} lower aperture sightline`);
     assert.equal(slabCovers(gallery, 2, 6.6), true, `${variant} side of the gallery behind the aperture`);
@@ -338,15 +341,15 @@ try {
     assert.equal(slabCovers(roof, 0, 6.3), true, `${variant} roof over the upper aperture's sightline`);
     for (const slab of [floors.get("first-gallery"), gallery, roof]) {
       for (const side of [-1, 1]) {
-        assert.equal(slabCovers(slab, side * 2.74, 0), false, `${variant} ${slab.id} lightwell edge`);
-        assert.equal(slabCovers(slab, side * 2.76, 0), true, `${variant} ${slab.id} projecting nose`);
+        assert.equal(slabCovers(slab, side * 3.34, 0), false, `${variant} ${slab.id} lightwell edge`);
+        assert.equal(slabCovers(slab, side * 3.36, 0), true, `${variant} ${slab.id} projecting nose`);
       }
     }
     const windows = [...objects.values()].filter(({ attributes }) =>
       attributes.src === "@sci-fi-industrial/window/courtyard-window.item.json");
     const windowRows = windows.map(({ attributes }) => JSON.parse(attributes.parameters));
     assert.equal(windowRows.length, 10, `${variant} courtyard window runs`);
-    for (const [height, bays, count] of [[3.3, 3, 6], [3.13, 10, 2], [2.78, 10, 2]]) {
+    for (const [height, bays, count] of [[3.3, 3, 6], [3.13, 11, 2], [2.78, 11, 2]]) {
       assert.equal(windowRows.filter(row => row.width === 0.825 && row.height === height && row.bayCount === bays).length, count,
         `${variant} ${bays}-bay windows at height ${height} m`);
     }
@@ -371,7 +374,7 @@ try {
     for (const axis of [0, 1]) {
       const coordinates = bed.map(point => point[axis]);
       assert.ok(Math.abs(Math.min(...coordinates) + Math.max(...coordinates)) < 0.05,
-        `${variant} garden must be centered under the lightwell`);
+        `${variant} garden must stay centered on the courtyard datum`);
     }
     const cableSection = declarations.get("cable-cross-section").attributes.points;
     const cableRadius = Math.max(...cableSection.map(([x, y]) => Math.hypot(x, y)));
@@ -391,7 +394,9 @@ try {
     const treeHeights = ["tree-a", "tree-b"].map(id => {
       const batches = manifest.batches.filter(batch => batch.objectId === id && batch.visible);
       const height = Math.max(...batches.map(batch => batch.bounds[1][2])) - soilElevation;
-      assert.ok(height >= 2.6 && height <= 4.3, `${variant} ${id} draw bounds must stand 2.6–4.3 m above the soil`);
+      const [minHeight, maxHeight] = id === "tree-a" ? [4.3, 5.5] : [2.6, 4.3];
+      assert.ok(height >= minHeight && height <= maxHeight,
+        `${variant} ${id} draw bounds must stand ${minHeight}–${maxHeight} m above the soil`);
       return height;
     });
     assert.ok(treeHeights[0] > treeHeights[1], `${variant} the rear crown must clear the front tree`);
