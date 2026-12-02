@@ -1,7 +1,8 @@
 import { makeProp } from '../../../superspec/tools/plaza-generator/geometry.mjs';
-import { stoaMetricKit } from '../../../superspec/tools/plaza-generator/metric-kit.mjs';
+import { apronDrawing, cargoFootprints, fitAprons } from './floor-loading.mjs';
 import { drawProp } from '../../../superspec/tools/plaza-generator/symbols.mjs';
 import { floorFinishDefinitions } from '../../../superspec/tools/plaza-generator/floor-finish.mjs';
+import { fitFreightRoad, freightOutline, freightEdges } from './floor-road.mjs';
 
 export const sharedFloorDefinitions = floorFinishDefinitions(['asphalt', 'granite']);
 
@@ -141,7 +142,7 @@ function planNetwork(level, grid) {
     else dest = end[0]<0 ? 'approach'+sign : 'dockE'+sign;
     link(dest,stair.id);
   }
-  const used = new Set(), missing = [], paths = [], apronPaths = [];
+  const used = new Set(), missing = [], paths = [];
   const nodes = new Map([...anchors].map(([name,xy])=>{
     const index=snap(xy,grid);
     // A displaced stair approach could create a diagonal or blocked last
@@ -156,13 +157,8 @@ function planNetwork(level, grid) {
     const coords = path.map(point);
     if (ends.has(b)) coords.push(ends.get(b));
     paths.push(coords);
-    if (level.id === 'street' && (
-      (a.startsWith('quay') && b.startsWith('dock')) ||
-      (a.startsWith('dockE') && b==='colonnade') ||
-      (a==='east' && b==='colonnade')
-    )) apronPaths.push(coords);
   }
-  return {paths, apronPaths, missing};
+  return {paths, missing};
 }
 
 function segments(paths) {
@@ -200,7 +196,7 @@ const finishes = {
   slab: ['#cccac0',4,3,'#aaa99c'],
   hall: ['#d9d6c4',2.4,1.2,'#b6b29f'],
   sett: ['#bdc2b8',2,1,'#989e93'],
-  asphalt: ['#787e79',6,6,'#626b67'],
+  asphalt: ['#adada5',6,6,'#93978f'],
   steel: ['#84938e',1,.5,'#546762'],
 };
 function definitions(id) {
@@ -229,7 +225,7 @@ function definitions(id) {
   patterns.push(pattern('hatch',.52,.52,'<path d="M-.13 .13l.52 .52M.13 -.13l.52 .52" stroke="#d7ae62" stroke-width=".15"/>'));
   patterns.push(pattern('drain',.18,.3,'<rect width=".18" height=".3" fill="#77817a"/><path d="M.07 .04v.22" stroke="#384944" stroke-width=".07"/>'));
   patterns.push(`<g id="${id('skid-mark')}" fill="none" stroke="#efe3be" stroke-width=".055" stroke-linejoin="round"><rect x="-.6" y="-.4" width="1.2" height=".8" rx=".035"/><path d="M-.52 -.19H.52m-1.04 .38H.52M-.35 -.38v.76m.70 -.76v.76"/></g>`);
-  patterns.push(`<g id="${id('arrow')}" fill="#e7d9a6"><path d="M-.59 -.072H.16v-.24L.65 0 .16 .31V.072h-.75z"/></g>`);
+  patterns.push(`<g id="${id('arrow')}" fill="#faf7e8"><path d="M-.69 -.09H.13v-.25L.67 0 .13 .34V.09h-.82z"/></g>`);
   patterns.push(`<g id="${id('cover')}" stroke="#5a6961" stroke-width=".05"><circle r=".36" fill="#89938a"/><circle r=".28" fill="none"/><path d="M-.15 -.1h.3m-.33 .1h.36m-.33 .1h.3"/><path d="M-.29 0h.04m.5 0h.04" stroke="#d2d2b9"/></g>`);
   return patterns.join('');
 }
@@ -239,7 +235,7 @@ function finish(r,l) {
     case 'hall':case 'balcony':return 'hall';
     case 'court':return 'sett';
     case 'bridge':case 'landing':return 'steel';
-    case 'connector':case 'nook':return 'asphalt';
+    case 'connector':case 'nook':return 'slab';
     case 'terrace':case 'alley':return 'sett';
     default:return l==='street'?'slab':'dock';
   }
@@ -270,7 +266,7 @@ function clearBox(r, level, grid) {
 // Fit a rectangular pocket with its full long edge on an existing straight route.
 // Its mouth is open onto the aisle; preserve orthogonal transit through the junction,
 // and keep both the stripes and access envelope clear of stairs, screens and spawns.
-function fitPockets(lines, primary, level, grid, seed) {
+function fitPockets(lines, level, grid, seed, road) {
   const tries=[];
   const sizes = level.id==='street' ? [[10.5,4],[7.6,3.2],[5.4,2.5],[3.5,1.8]] : [[4.8,2.15],[3.1,1.65]];
   for (const run of lines) {
@@ -278,9 +274,7 @@ function fitPockets(lines, primary, level, grid, seed) {
     for (const [length,depth] of sizes) {
       for (let a=Math.ceil(run.lo+.6); a+length<=run.hi-.5; a+=1) {
         for (const sign of [-1,1]) {
-          const alongside = primary.some(s=>s.axis===run.axis && s.fixed===run.fixed && a>=s.lo && a+length<=s.hi);
-          const shoulder = alongside ? 1.55 : .82;
-          const offset = run.fixed+sign*shoulder;
+          const offset = run.fixed+sign*.82;
           const b = sign>0?offset:offset-depth;
           const r = h?box(a,b,length,depth):box(b,a,depth,length);
           if (!clearBox(pad(r,.25), level, grid)) continue;
@@ -294,12 +288,12 @@ function fitPockets(lines, primary, level, grid, seed) {
           })) continue;
           const floor = level.floors.find(f=>inside(f,r.x+r.w/2,r.y+r.h/2));
           if (['bridge','balcony','landing','connector','nook'].includes(floor.kind)) continue;
-          const service = ['base','lane-head','forecourt','colonnade'].includes(floor.kind);
-          if (service && !alongside && length>5.4) continue;
+          if (level.id==='street' && ['base','lane-head','forecourt'].includes(floor.kind))continue;
+          if(road?.sections.some(s=>Math.hypot(s.x-Math.max(r.x,Math.min(r.x+r.w,s.x)),s.y-Math.max(r.y,Math.min(r.y+r.h,s.y)))<s.halfWidth+.65))continue;
+          if (floor.kind==='colonnade' && length>5.4) continue;
           const origin = h ? [sign>0?a:a+length,offset] : [offset,sign>0?a+length:a];
           const angle = h ? (sign>0?0:180) : (sign>0?-90:90);
-          tries.push({r,length,depth,origin,angle,floor,service,alongside,
-            score:length+seedScore(a,b,seed)*2+(alongside?4:0)});
+          tries.push({r,length,depth,origin,angle,floor,score:length+seedScore(a,b,seed)*2});
         }
       }
     }
@@ -308,16 +302,15 @@ function fitPockets(lines, primary, level, grid, seed) {
   const fitted=[];
   for (const bay of tries) {
     if (fitted.some(p=>overlap(pad(p.r,2.2),bay.r))) continue;
-    if (fitted.filter(p=>p.floor===bay.floor).length>=(bay.floor.kind==='base'?4:2)) continue;
+    if (fitted.filter(p=>p.floor===bay.floor).length>=2) continue;
     fitted.push(bay);
   }
   return fitted;
 }
 function pocketDrawing(p,index,id) {
   const [x,y]=p.origin, w=p.length,h=p.depth;
-  const pi=p.service?'#e5b85e':'#e5ddae';
-  const name = p.service ? 'LD' : 'SV';
-  const bays = p.equipment ? p.equipmentSlots : w>=7 ? 3 : w>=4.5 ? 2 : 1;
+  const pi='#e5ddae';
+  const bays = w>=7 ? 3 : w>=4.5 ? 2 : 1;
   const pitch=(w-.62)/bays;
   const details=[];
   for (let i=0;i<bays;i++) {
@@ -325,129 +318,26 @@ function pocketDrawing(p,index,id) {
     const s=.4;
     const top=h-.46;
     details.push(`<path d="M${left+s} .26H${left}v${s}M${right-s-.08} .26h${s}v${s}M${left} ${top-s}v${s}h${s}M${right-s-.08} ${top}h${s}v-${s}" stroke="${pi}" stroke-width=".09" fill="none"/>`);
-    if (i===0 && p.equipment) {
-      const role=p.equipment;
-      const symbolX=p.equipmentX, symbolY=p.equipmentY;
-      details.push(`<use href="#${id('equipment-'+role)}" x="${number(symbolX)}" y="${number(symbolY)}"/>`);
-    } else if (p.service && (bays===1?index%2===0:i!==bays-1)) {
-      details.push(`<use href="#${id('skid-mark')}" x="${(left+right)/2}" y="${h/2-.08}"/>`);
-    }
   }
   const textTurn=p.angle===180?180:p.angle===-90?180:0;
-  const textX=p.service && bays>1?w-pitch/2-.3:w/2;
-  const textY=bays===1 && (p.equipment || (p.service && index%2===0))?.23:h/2;
   return `<g transform="translate(${x} ${y}) rotate(${p.angle})">
-    ${rect(box(0,0,w,h),`fill="url(#${id(p.service?'dock':'steel')})"`)}
+    ${rect(box(0,0,w,h),`fill="url(#${id('steel')})"`)}
     <path d="M0 0V${h}H${w}V0" fill="none" stroke="#4e5951" stroke-width=".075"/>
     ${rect(box(.05,h-.34,w-.10,.29),`fill="url(#${id('hatch')})"`)}
     ${details.join('')}
-    <g transform="translate(${textX} ${textY}) rotate(${textTurn}) scale(1 -1)" text-anchor="middle" font-family="monospace" font-size=".38" font-weight="bold" fill="#484e46"><text>${name} ${String(index+1).padStart(2,'0')}</text></g>
+    <g transform="translate(${w/2} ${h/2}) rotate(${textTurn}) scale(1 -1)" text-anchor="middle" font-family="monospace" font-size=".38" font-weight="bold" fill="#484e46"><text>SV ${String(index+1).padStart(2,'0')}</text></g>
   </g>`;
 }
 
-// Through lanes expand inside unobstructed forecourt rectangles. The concrete
-// spans the lane itself, so a driver sees a working floor with an open mouth
-// even where the thin shoulder alone cannot accommodate parked equipment.
-function fitAprons(primary,level,grid,seed) {
-  const choices=[];
-  for(const r of primary) {
-    const horizontal=r.axis==='h';
-    for(const [w,h] of [[12,5.3],[10.5,5],[8,4.5]]) {
-      for(let a=Math.ceil(r.lo);a+w<=r.hi;a+=.5) {
-        for(const sign of [-1,1]) {
-          const b=sign>0?r.fixed-1.5:r.fixed+1.5-h;
-          const bounds=horizontal?box(a,b,w,h):box(b,a,h,w);
-          if(!clearBox(pad(bounds,.09),level,grid))continue;
-          const x=bounds.x+bounds.w/2,y=bounds.y+bounds.h/2;
-          if(Math.abs(y)<10)continue;
-          const origin=horizontal?[sign>0?a:a+w,sign>0?b:b+h]:[sign>0?b:b+h,sign>0?a+w:a];
-          choices.push({r:bounds,w,h,origin,angle:horizontal?(sign>0?0:180):(sign>0?-90:90),
-            score:w*h+seedScore(x,y,seed)*4});
-        }
-      }
-    }
-  }
-  choices.sort((a,b)=>b.score-a.score);
-  const chosen=[];
-  for(const c of choices) {
-    if(chosen.some(p=>Math.sign(p.r.y)===Math.sign(c.r.y))) continue;
-    chosen.push(c);
-  }
-  return chosen;
-}
 
-function apronDrawing(a,i,id) {
-  const {w,h,origin,angle}=a;
-  const wheelSide=h-.49;
-  const marks=[];
-  for(let x=1.25;x<=w-1.7;x+=2.5) {
-    marks.push(`<path d="M${x-.7} ${wheelSide-.18}v.18h1.4v-.18" fill="none" stroke="#ddad5a" stroke-width=".12"/>`);
-    marks.push(`<use href="#${id('skid-mark')}" x="${x}" y="${wheelSide-.71}"/>`);
-  }
-  return `<g transform="translate(${origin}) rotate(${angle})">${rect(box(0,0,w,h),`fill="url(#${id('dock')})"`)}
-  <path d="M0 .12h${w}M.3 ${h-.15}h${w-.6}" fill="none" stroke="#716e5b" stroke-width=".095"/>
-  ${rect(box(.29,h-.34,w-.58,.22),`fill="url(#${id('hatch')})"`)}
-  <path d="M.3 1.5h${w-.6}" fill="none" stroke="#eee0b7" stroke-width=".10" stroke-dasharray="1.1 .8"/>
-  ${marks.join('')}<title>Transfer apron ${i+1}, ${w} × ${h} m</title></g>`;
-}
-
-function roadDetails(lines,level,grid,id) {
-  const symbols=[];
-  for(const run of lines) {
-    if(run.hi-run.lo<8)continue;
-    const h=run.axis==='h';
-    const positions=run.hi-run.lo>18?[.27,.73]:[.54];
-    for(const t of positions) {
-      const a=run.lo+(run.hi-run.lo)*t;
-      const x=h?a:run.fixed,y=h?run.fixed:a;
-      if(!clearBox(box(x-.7,y-.7,1.4,1.4),level,grid))continue;
-      const angle=h?(y>0?0:180):-90;
-      symbols.push(`<use href="#${id('arrow')}" transform="translate(${number(x)} ${number(y)}) rotate(${angle})"/>`);
-    }
-  }
-  return symbols.join('');
-}
-
-const equipmentFootprints={
-  forklift:[3.35,1.6],
-  'cooling-unit':[2.65,1.72],
-  pallets:stoaMetricKit.pallets,
-  'pump-skid':[1.8,1.12],
-};
-
-function fitEquipment(pockets,level,grid,runs,id) {
-  const inventory=[];
-  // Leave most spaces empty. The wider north dock can take a parked forklift,
-  // while the service yard uses small cooled skids, pumps and timber pallets.
-  const requests=[['forklift',1],['cooling-unit',-1],['pallets',1],['pump-skid',-1],['pallets',-1],['cooling-unit',1]];
-  for(const [role,sign] of requests) {
-    const [w,h]=equipmentFootprints[role];
-    for(const p of pockets) {
-      if(!p.service || p.equipment || Math.sign(p.r.y)!==sign)continue;
-      // A forklift uses an unpartitioned stall if two standard cargo
-      // positions would paint a divider underneath its forks.
-      const slots=p.length>=7 && (p.length-.62)/2>=w+.35?2:1;
-      const slotWidth=(p.length-.62)/slots;
-      if(w+.35>slotWidth || h+.6>p.depth) continue;
-      const x=.3+slotWidth/2,y=p.depth/2-.055;
-      const a=p.angle*Math.PI/180,c=Math.round(Math.cos(a)),s=Math.round(Math.sin(a));
-      const cx=p.origin[0]+c*x-s*y,cy=p.origin[1]+s*x+c*y;
-      const bounds=box(cx-(c?w:h)/2,cy-(c?h:w)/2,c?w:h,c?h:w);
-      if(!clearBox(pad(bounds,.2),level,grid))continue;
-      const crosses=runs.some(r=>overlap(pad(bounds,.58),r.axis==='h'
-        ?box(r.lo,r.fixed,r.hi-r.lo,.001):box(r.fixed,r.lo,.001,r.hi-r.lo)));
-      if(crosses)continue;
-      Object.assign(p,{equipment:role,equipmentX:x,equipmentY:y,equipmentSlots:slots});
-      inventory.push(role);
-      break;
-    }
-  }
+function yardEquipment(aprons,id) {
+  const inventory=aprons.flatMap(a=>a.cargo.map(c=>c.role));
   const defs=[...new Set(inventory)].map(role=>
-    `<g id="${id('equipment-'+role)}">${drawProp(makeProp(role,[0,0],0,equipmentFootprints[role],'stoa'))}</g>`).join('');
+    `<g id="${id('equipment-'+role)}">${drawProp({...makeProp(role,[0,0],0,cargoFootprints[role],'stoa'),finish:'teal'})}</g>`).join('');
   return {inventory,defs};
 }
 
-function serviceCovers(level,grid,lines,pockets,seed,id) {
+function serviceCovers(level,grid,lines,pockets,seed,id,road) {
   const drawn=[], taken=[];
   for (const f of level.floors) {
     if (Math.min(f.w,f.h)<2.5) continue;
@@ -459,6 +349,7 @@ function serviceCovers(level,grid,lines,pockets,seed,id) {
       const horizontal = Math.min(y-f.y,f.y+f.h-y)<Math.min(x-f.x,f.x+f.w-x);
       const r = horizontal?box(x-.72,y-.2,1.44,.4):box(x-.2,y-.72,.4,1.44);
       if (!clearBox(pad(r,.20),level,grid) || pockets.some(p=>overlap(pad(p.r,.4),r))) continue;
+      if(road?.sections.some(s=>Math.hypot(s.x-x,s.y-y)<s.halfWidth+.85)) continue;
       if (lines.some(s=>s.axis==='h' ? x>=s.lo-.5 && x<=s.hi+.5 && Math.abs(y-s.fixed)<1.3
         : y>=s.lo-.5 && y<=s.hi+.5 && Math.abs(x-s.fixed)<1.3)) continue;
       candidates.push({x,y,r,horizontal,score:seedScore(x,y,seed)});
@@ -478,33 +369,47 @@ function serviceCovers(level,grid,lines,pockets,seed,id) {
   return {markup:drawn.join(''),count:drawn.length};
 }
 
+function drawFreightYard(road,aprons,id) {
+  const rightOffsets=new Map(aprons.flatMap(a=>[...a.offsets]));
+  const outline=freightOutline(road.sections,{rightOffsets});
+  const edges=freightEdges(road.sections,{rightOffsets,inset:.21});
+  const symbols=[];
+  let nextArrow=7;
+  for(const section of road.sections) {
+    if(section.s<nextArrow || road.length-section.s<4) continue;
+    const angle=Math.atan2(-section.nx,section.ny)*180/Math.PI;
+    symbols.push(`<use href="#${id('arrow')}" transform="translate(${number(section.x)} ${number(section.y)}) rotate(${number(angle)})"/>`);
+    nextArrow=section.s+12;
+  }
+  const floor=`<path data-freight-pavement="" d="${outline}" fill="url(#${id('asphalt')})" stroke="#68716b" stroke-width=".085" stroke-linejoin="round"/>`;
+  const work=aprons.map((a,i)=>apronDrawing(a,i,id)).join('');
+  // Both stripe runs follow the outside of the yard, leaving each loading mouth open.
+  const stripe=`<path data-yard-edge="" d="${edges.left} ${edges.right}" fill="none" stroke="#efbb52" stroke-width=".105" stroke-linejoin="round"/>`;
+  return floor+work+stripe+symbols.join('');
+}
+
 export function floorTreatment(level, {prefix='floor',seed=17}={}) {
   const id = name => `${prefix}-${level.id}-${name}`;
   const grid=supportGrid(level);
   const network=planNetwork(level,grid);
   const runs=segments(network.paths);
-  const primary=segments(network.apronPaths);
-  const aprons=fitAprons(primary,level,grid,seed);
-  const pockets=fitPockets(runs,primary,level,grid,seed).filter(p=>!aprons.some(a=>overlap(pad(a.r,.2),p.r)));
-  const equipment=fitEquipment(pockets,level,grid,runs,id);
-  const covers=serviceCovers(level,grid,runs,[...pockets,...aprons],seed,id);
+  const road=level.id==='street' ? fitFreightRoad(level) : null;
+  const aprons=fitAprons(road,level,seed,runs,r=>clearBox(r,level,grid));
+  const pockets=fitPockets(runs,level,grid,seed,road).filter(p=>!aprons.some(a=>overlap(pad(a.r,.2),p.r)));
+  const equipment=yardEquipment(aprons,id);
+  const covers=serviceCovers(level,grid,runs,[...pockets,...aprons],seed,id,road);
   const path=runs.map(line).join(' ');
-  const deck=level.id!=='street';
   const masks = `<mask id="${id('support')}" maskUnits="userSpaceOnUse" x="-33" y="-33" width="66" height="66"><g fill="white">${level.floors.map(r=>rect(r)).join('')}</g><g fill="black">${grid.blocks.map(r=>rect(r)).join('')}</g></mask>`;
   const travel = `<path d="${path}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
   const defs=definitions(id)+equipment.defs+masks+`<g id="${id('axis')}">${travel}</g>`;
   const axis = (color,width,extra='')=>`<use href="#${id('axis')}" stroke="${color}" stroke-width="${width}" ${extra}/>`;
   const surface=level.floors.map(r=>rect(r,`fill="url(#${id(finish(r,level.id))})"`)).join('');
   const bays=pockets.map((p,i)=>pocketDrawing(p,i,id)).join('');
-  // Neutral paths inside the building remain part of its pale tiled floor.
-  // The apron changes material at the hall threshold, keeping the service lanes legible.
-  const roadway = primary.map(line).join(' ');
-  const road = (fill,width) => `<path d="${roadway}" stroke="${fill}" stroke-width="${width}" fill="none" stroke-linejoin="round" stroke-linecap="square"/>`;
   const routes=`<g mask="url(#${id('support')})">${axis('#153e40',.33)}${axis('#91e3d4',.16)}</g>`;
-  const pavement=deck?'':road('#58625d',3.22)+road('#d4b273',3.12)+road(`url(#${id('asphalt')})`,2.94)+roadDetails(primary,level,grid,id);
-  const paint=`<g mask="url(#${id('support')})">${pavement}${aprons.map((a,i)=>apronDrawing(a,i,id)).join('')}${bays}${covers.markup}</g>`;
+  const pavement=road?drawFreightYard(road,aprons,id):'';
+  const paint=`<g mask="url(#${id('support')})">${pavement}${bays}${covers.markup}</g>`;
   return {defs,surface,paint,routes,
-    stats:{routeLinks:network.paths.length,missing:network.missing,equipment:equipment.inventory,transferAprons:aprons.map(a=>[a.w,a.h]),loadingPockets:pockets.filter(p=>p.service).length,
-      servicePockets:pockets.filter(p=>!p.service).length,serviceCovers:covers.count,straightRuns:runs.length},
+    stats:{routeLinks:network.paths.length,missing:network.missing,equipment:equipment.inventory,transferAprons:aprons.map(a=>[a.w,a.h]),
+      loadingPockets:aprons.reduce((count,a)=>count+a.marks.length,0),servicePockets:pockets.length,serviceCovers:covers.count,straightRuns:runs.length},
   };
 }

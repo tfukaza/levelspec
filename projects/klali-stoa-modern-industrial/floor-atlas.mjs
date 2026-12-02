@@ -9,6 +9,7 @@ import { floorTreatment } from "./floor-treatment.mjs";
 const out = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL("../../generated/stoa-floor-atlas/", import.meta.url));
 const seed = Number(process.argv[3] ?? 17);
 const reference = process.argv[4];
+const previousStreet = process.argv[5] ? await readFile(process.argv[5],"utf8") : null;
 if (!Number.isSafeInteger(seed)) throw Error("Supply an integer floor-layout seed.");
 const survey = readFloorSurvey();
 const treatments = new Map(survey.levels.map(level=>{
@@ -51,7 +52,7 @@ const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="v
 <aside><p class="mono" id="datum"></p><h2 id="title"></h2><p class="note" id="note"></p>
 <section><h3>Surveyed geometry</h3><div id="metrics"></div></section>
 <section><h3>Reading the plan</h3><div class="key"><i class="swatch structure"></i><span>Solid building or boundary</span><i class="swatch stair"></i><span>Stairs · arrow points uphill</span><i class="swatch plant"></i><span>Planted bed</span><i class="swatch datum"></i><span>Other floor in this projection</span></div></section>
-<section><a class="download" id="download" download>Download this SVG</a><a class="download" href="connections.png">Trace all seven stairs</a><a class="download" href="comparison.png">Compare with survey</a>${reference?'<a class="download" href="forecourt-study.png">Compare with port concept</a>':''}</section></aside></div></main>
+<section><a class="download" id="download" download>Download this SVG</a><a class="download" href="connections.png">Trace all seven stairs</a><a class="download" href="comparison.png">Compare with survey</a>${reference?'<a class="download" href="forecourt-study.png">Compare with port concept</a>':''}${reference&&previousStreet?'<a class="download" href="road-revision.png">See the road revision</a>':''}</section></aside></div></main>
 ${templates}<script>
 const views=${JSON.stringify(views)}, facts=${JSON.stringify(Object.fromEntries(Object.keys(views).map(id=>{
  const lv=survey.levels.filter(l=>id==="composite"||id===l.id);
@@ -108,10 +109,14 @@ try{
     const bytes=await readFile(reference);
     const w=bytes.readUInt32BE(16), h=bytes.readUInt32BE(20);
     const concept=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${w*.058} ${h*.17} ${w*.885} ${h*.70}"><image width="${w}" height="${h}" href="data:image/png;base64,${bytes.toString("base64")}"/></svg>`;
-    const crop=plates.street.svg.replace('viewBox="-36 -36.6 72 73.2"','class="unlabelled" viewBox="-32 -32 64 23"');
+    const forecourt=svg=>svg.replace('viewBox="-36 -36.6 72 73.2"','class="unlabelled" viewBox="-32 -32 64 23"');
+    const crop=forecourt(plates.street.svg);
     await sheet("forecourt-study.png","North freight yard","Concept and measured layout · North up · Existing walls and stair landings retained.",[
       ["AI freight-apron reference",concept],["Generated on the Stoa survey",crop],
     ],1860);
+    if(previousStreet) await sheet("road-revision.png","Freight road and loading yard","The two Stoa plans share the same scale, survey and orientation.",[
+      ["Port concept",concept],["Previous procedural plan",forecourt(previousStreet)],["Revised procedural plan",crop],
+    ],2550);
   }
 }finally{await browser.close();}
 console.log(out);
