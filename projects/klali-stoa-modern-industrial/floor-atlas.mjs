@@ -1,15 +1,21 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
 import { launchBrowser } from "../../../superspec/tools/browser.mjs";
 import { readFloorSurvey } from "./floor-survey.mjs";
 import { drawPlan, views } from "./floor-drawing.mjs";
 import { floorTreatment } from "./floor-treatment.mjs";
 
-const out = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL("../../generated/stoa-floor-atlas/", import.meta.url));
-const seed = Number(process.argv[3] ?? 17);
-const reference = process.argv[4];
-const previousStreet = process.argv[5] ? await readFile(process.argv[5],"utf8") : null;
+const {positionals,values}=parseArgs({allowPositionals:true,options:{
+  "before-paving":{type:"string"}, "freight-study":{type:"string"},
+}});
+const [outputPath,seedText,reference,previousStreetPath]=positionals;
+const out = outputPath ? resolve(outputPath) : fileURLToPath(new URL("../../generated/stoa-floor-atlas/", import.meta.url));
+const seed = Number(seedText ?? 17);
+const previousStreet = previousStreetPath ? await readFile(previousStreetPath,"utf8") : null;
+const previousPaving = values["before-paving"] ? await readFile(values["before-paving"],"utf8") : null;
+const artPath=values["freight-study"];
 if (!Number.isSafeInteger(seed)) throw Error("Supply an integer floor-layout seed.");
 const survey = readFloorSurvey();
 const treatments = new Map(survey.levels.map(level=>{
@@ -52,7 +58,7 @@ const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="v
 <aside><p class="mono" id="datum"></p><h2 id="title"></h2><p class="note" id="note"></p>
 <section><h3>Surveyed geometry</h3><div id="metrics"></div></section>
 <section><h3>Reading the plan</h3><div class="key"><i class="swatch structure"></i><span>Solid building or boundary</span><i class="swatch stair"></i><span>Stairs · arrow points uphill</span><i class="swatch plant"></i><span>Planted bed</span><i class="swatch datum"></i><span>Other floor in this projection</span></div></section>
-<section><a class="download" id="download" download>Download this SVG</a><a class="download" href="connections.png">Trace all seven stairs</a><a class="download" href="comparison.png">Compare with survey</a>${reference?'<a class="download" href="forecourt-study.png">Compare with port concept</a>':''}${reference&&previousStreet?'<a class="download" href="road-revision.png">See the road revision</a>':''}</section></aside></div></main>
+<section><a class="download" id="download" download>Download this SVG</a><a class="download" href="connections.png">Trace all seven stairs</a><a class="download" href="comparison.png">Compare with survey</a>${reference?'<a class="download" href="forecourt-study.png">Compare with port concept</a>':''}${reference&&previousStreet?'<a class="download" href="road-revision.png">See the road revision</a>':''}${reference&&previousPaving?'<a class="download" href="paving-study.png">Inspect the striped paving</a>':''}${artPath?'<a class="download" href="freight-style-study.png">See the AI freight study</a>':''}</section></aside></div></main>
 ${templates}<script>
 const views=${JSON.stringify(views)}, facts=${JSON.stringify(Object.fromEntries(Object.keys(views).map(id=>{
  const lv=survey.levels.filter(l=>id==="composite"||id===l.id);
@@ -108,7 +114,8 @@ try{
   if(reference){
     const bytes=await readFile(reference);
     const w=bytes.readUInt32BE(16), h=bytes.readUInt32BE(20);
-    const concept=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${w*.058} ${h*.17} ${w*.885} ${h*.70}"><image width="${w}" height="${h}" href="data:image/png;base64,${bytes.toString("base64")}"/></svg>`;
+    const referenceCrop=(x,y,width,height)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${w*x} ${h*y} ${w*width} ${h*height}"><image width="${w}" height="${h}" href="data:image/png;base64,${bytes.toString("base64")}"/></svg>`;
+    const concept=referenceCrop(.058,.17,.885,.70);
     const forecourt=svg=>svg.replace('viewBox="-36 -36.6 72 73.2"','class="unlabelled" viewBox="-32 -32 64 23"');
     const crop=forecourt(plates.street.svg);
     await sheet("forecourt-study.png","North freight yard","Concept and measured layout · North up · Existing walls and stair landings retained.",[
@@ -117,6 +124,21 @@ try{
     if(previousStreet) await sheet("road-revision.png","Freight road and loading yard","The two Stoa plans share the same scale, survey and orientation.",[
       ["Port concept",concept],["Previous procedural plan",forecourt(previousStreet)],["Revised procedural plan",crop],
     ],2550);
+    if(previousPaving) {
+      const detail=svg=>svg.replace('viewBox="-36 -36.6 72 73.2"','class="unlabelled" viewBox="-3 -31.5 34 13"');
+      await sheet("paving-study.png","Striped quay paving","North forecourt · The two Stoa details share the same scale and crop.",[
+        ["Freight concept · paving detail",referenceCrop(.39,.274,.52,.31)],
+        ["Previous Stoa paving",detail(previousPaving)],["Generated striped courses",detail(plates.street.svg)],
+      ],2160);
+    }
+  }
+  if(artPath) {
+    const art=await readFile(artPath);
+    const image=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><image width="1000" height="1000" href="data:image/png;base64,${art.toString("base64")}"/></svg>`;
+    const plan=plates.composite.svg.replace('viewBox="-36 -36.6 72 73.2"','class="unlabelled" viewBox="-33 -33 66 66"');
+    await sheet("freight-style-study.png","Stoa as a freight yard","North up · Both plans show the full 64 × 64 m site.",[
+      ["AI freight-yard interpretation",image],["Procedural plan on the Stoa survey",plan],
+    ],2080);
   }
 }finally{await browser.close();}
 console.log(out);

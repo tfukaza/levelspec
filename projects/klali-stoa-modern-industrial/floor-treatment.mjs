@@ -4,7 +4,7 @@ import { drawProp } from '../../../superspec/tools/plaza-generator/symbols.mjs';
 import { floorFinishDefinitions } from '../../../superspec/tools/plaza-generator/floor-finish.mjs';
 import { fitFreightRoad, freightOutline, freightEdges } from './floor-road.mjs';
 
-export const sharedFloorDefinitions = floorFinishDefinitions(['asphalt', 'granite']);
+export const sharedFloorDefinitions = floorFinishDefinitions(['asphalt', 'granite', 'quay-stripe']);
 
 const step = .5;
 const side = 129;
@@ -241,6 +241,15 @@ function finish(r,l) {
   }
 }
 
+function stripedField(floor) {
+  if(!['base','forecourt','court','terrace'].includes(floor.kind)) return '';
+  // The long courses run east–west across all fields. Reflect the world-space
+  // Y coordinate once so the bands climb the same way as in the parcel editor.
+  const margin=1;
+  const field=box(floor.x+margin,-floor.y-floor.h+margin,floor.w-2*margin,floor.h-2*margin);
+  return rect(field,'data-finish="quay-stripe" fill="url(#finish-quay-stripe)" stroke="#a4a79e" stroke-width=".035"');
+}
+
 const seedScore = (x,y,seed) => {
   const n = Math.sin(x*127.1+y*311.7+seed*74.7)*43758.5453;
   return n-Math.floor(n);
@@ -381,7 +390,7 @@ function drawFreightYard(road,aprons,id) {
     symbols.push(`<use href="#${id('arrow')}" transform="translate(${number(section.x)} ${number(section.y)}) rotate(${number(angle)})"/>`);
     nextArrow=section.s+12;
   }
-  const floor=`<path data-freight-pavement="" d="${outline}" fill="url(#${id('asphalt')})" stroke="#68716b" stroke-width=".085" stroke-linejoin="round"/>`;
+  const floor=`<g fill="url(#${id('asphalt')})" stroke="#68716b" stroke-width=".085" stroke-linejoin="round"><path id="${id('road-outline')}" data-freight-pavement="" d="${outline}"/></g>`;
   const work=aprons.map((a,i)=>apronDrawing(a,i,id)).join('');
   // Both stripe runs follow the outside of the yard, leaving each loading mouth open.
   const stripe=`<path data-yard-edge="" d="${edges.left} ${edges.right}" fill="none" stroke="#efbb52" stroke-width=".105" stroke-linejoin="round"/>`;
@@ -401,9 +410,13 @@ export function floorTreatment(level, {prefix='floor',seed=17}={}) {
   const path=runs.map(line).join(' ');
   const masks = `<mask id="${id('support')}" maskUnits="userSpaceOnUse" x="-33" y="-33" width="66" height="66"><g fill="white">${level.floors.map(r=>rect(r)).join('')}</g><g fill="black">${grid.blocks.map(r=>rect(r)).join('')}</g></mask>`;
   const travel = `<path d="${path}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
-  const defs=definitions(id)+equipment.defs+masks+`<g id="${id('axis')}">${travel}</g>`;
+  // The same path cuts a quiet concrete margin around both the lane and its flared loading bays.
+  const fieldMask=road?`<mask id="${id('tile-margin')}" maskUnits="userSpaceOnUse" x="-33" y="-33" width="66" height="66"><rect x="-33" y="-33" width="66" height="66" fill="white"/><use href="#${id('road-outline')}" fill="black" stroke="black" stroke-width="1.6" stroke-linejoin="round"/></mask>`:'';
+  const defs=definitions(id)+equipment.defs+masks+fieldMask+`<g id="${id('axis')}">${travel}</g>`;
   const axis = (color,width,extra='')=>`<use href="#${id('axis')}" stroke="${color}" stroke-width="${width}" ${extra}/>`;
-  const surface=level.floors.map(r=>rect(r,`fill="url(#${id(finish(r,level.id))})"`)).join('');
+  const base=level.floors.map(r=>rect(r,`fill="url(#${id(finish(r,level.id))})"`)).join('');
+  const fields=level.floors.map(stripedField).join('');
+  const surface=base+`<g${road?` mask="url(#${id('tile-margin')})"`:''}><g transform="scale(1 -1)">${fields}</g></g>`;
   const bays=pockets.map((p,i)=>pocketDrawing(p,i,id)).join('');
   const routes=`<g mask="url(#${id('support')})">${axis('#153e40',.33)}${axis('#91e3d4',.16)}</g>`;
   const pavement=road?drawFreightYard(road,aprons,id):'';
