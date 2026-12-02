@@ -232,22 +232,48 @@ function definitions(id) {
 function finish(r,l) {
   switch (r.kind) {
     case 'base':return r.y>0?'dock':'slab';
-    case 'hall':case 'balcony':return 'hall';
-    case 'court':return 'sett';
+    case 'hall':case 'balcony':case 'terrace':return 'hall';
+    case 'court':case 'alley':return 'sett';
     case 'bridge':case 'landing':return 'steel';
     case 'connector':case 'nook':return 'slab';
-    case 'terrace':case 'alley':return 'sett';
     default:return l==='street'?'slab':'dock';
   }
 }
 
-function stripedField(floor) {
-  if(!['base','forecourt','court','terrace'].includes(floor.kind)) return '';
-  // The long courses run east–west across all fields. Reflect the world-space
-  // Y coordinate once so the bands climb the same way as in the parcel editor.
-  const margin=1;
-  const field=box(floor.x+margin,-floor.y-floor.h+margin,floor.w-2*margin,floor.h-2*margin);
-  return rect(field,'data-finish="quay-stripe" fill="url(#finish-quay-stripe)" stroke="#a4a79e" stroke-width=".035"');
+function northHallFrontage(level,id) {
+  const hall=level.floors.find(f=>f.kind==='hall');
+  if(!hall || level.id!=='street') return null;
+  const face=hall.y+hall.h;
+  const court=level.floors.find(f=>f.kind==='forecourt' && f.y===face && f.x<=hall.x && f.x+f.w>=hall.x+hall.w);
+  if(!court) return null;
+  const stair=level.stairs.find(s=>s.low[1]===face && s.x+s.w===hall.x && s.x>=court.x);
+  const walls=level.obstacles.filter(o=>['wall','column'].includes(o.kind) && o.y+o.h===face &&
+    o.x>=hall.x && o.x+o.w<=hall.x+hall.w).sort((a,b)=>a.x-b.x);
+  // Use the clear jamb-to-jamb opening, excluding small construction joints.
+  const bays=walls.slice(1).map((next,i)=>({left:walls[i].x+walls[i].w,right:next.x}))
+    .filter(b=>b.right-b.left>=1.5).sort((a,b)=>(b.right-b.left)-(a.right-a.left));
+  if(!stair || !bays.length) return null;
+  const door=bays[0];
+  const beds=level.obstacles.filter(o=>o.kind==='planter' && o.y>=face &&
+    inside(court,o.x,o.y) && inside(court,o.x+o.w,o.y+o.h)).sort((a,b)=>a.y-b.y);
+  const west=beds.find(b=>b.x+b.w<=door.left && b.x>=stair.x+stair.w);
+  const east=beds.find(b=>b.x>=door.right && b.x+b.w<=hall.x+hall.w);
+  if(!west || !east) return null;
+  const course=.5;
+  // Landing and doorway returns use whole courses wide enough for a public walk.
+  const landingWidth=Math.min(2,Math.floor(stair.w/course)*course);
+  const doorReturn=Math.min(1.5,Math.floor((door.right-door.left)/course)*course);
+  if(landingWidth<course || west.y-face<landingWidth || east.y-face<doorReturn) return null;
+  const landingInside=stair.x+stair.w, landingOutside=landingInside-landingWidth;
+  const planterWalk=`M${landingOutside} ${face}H${landingInside}V${west.y-landingWidth}H${west.x+west.w}V${west.y}H${landingOutside}Z`;
+  const entranceWalk=`M${door.left} ${face}H${door.right}V${east.y-doorReturn}H${east.x+east.w}V${east.y}H${door.left}Z`;
+  // Continue the hall's quieter stone into the stair landing and out to the two
+  // planter kerbs. Both inlaid paths share course phase at the actual doorway.
+  const stone=`M${stair.x} ${face}H${hall.x+hall.w}V${east.y}H${east.x}V${east.y+east.h}H${door.left}V${west.y}H${stair.x}Z`;
+  const stripe=id('frontage-inlay');
+  const defs=`<pattern id="${stripe}" href="#finish-quay-stripe" patternTransform="translate(${door.left} ${face}) scale(1 -1)"/>`;
+  const surface=`<g data-frontage="${court.id}" mask="url(#${id('tile-margin')})"><path d="${stone}" fill="url(#${id(finish(hall,level.id))})"/><g fill="url(#${stripe})" data-finish="quay-stripe"><path data-access="${stair.id}" d="${planterWalk}"/><path data-access="${hall.id}" d="${entranceWalk}"/></g></g>`;
+  return {defs,surface};
 }
 
 const seedScore = (x,y,seed) => {
@@ -412,11 +438,11 @@ export function floorTreatment(level, {prefix='floor',seed=17}={}) {
   const travel = `<path d="${path}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
   // The same path cuts a quiet concrete margin around both the lane and its flared loading bays.
   const fieldMask=road?`<mask id="${id('tile-margin')}" maskUnits="userSpaceOnUse" x="-33" y="-33" width="66" height="66"><rect x="-33" y="-33" width="66" height="66" fill="white"/><use href="#${id('road-outline')}" fill="black" stroke="black" stroke-width="1.6" stroke-linejoin="round"/></mask>`:'';
-  const defs=definitions(id)+equipment.defs+masks+fieldMask+`<g id="${id('axis')}">${travel}</g>`;
+  const frontage=northHallFrontage(level,id);
+  const defs=definitions(id)+(frontage?.defs??'')+equipment.defs+masks+fieldMask+`<g id="${id('axis')}">${travel}</g>`;
   const axis = (color,width,extra='')=>`<use href="#${id('axis')}" stroke="${color}" stroke-width="${width}" ${extra}/>`;
   const base=level.floors.map(r=>rect(r,`fill="url(#${id(finish(r,level.id))})"`)).join('');
-  const fields=level.floors.map(stripedField).join('');
-  const surface=base+`<g${road?` mask="url(#${id('tile-margin')})"`:''}><g transform="scale(1 -1)">${fields}</g></g>`;
+  const surface=base+(frontage?.surface??'');
   const bays=pockets.map((p,i)=>pocketDrawing(p,i,id)).join('');
   const routes=`<g mask="url(#${id('support')})">${axis('#153e40',.33)}${axis('#91e3d4',.16)}</g>`;
   const pavement=road?drawFreightYard(road,aprons,id):'';
