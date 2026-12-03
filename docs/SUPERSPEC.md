@@ -19,7 +19,8 @@ Use `npm run levelspec -- <arguments>` for the native CLI, `npm run dev` for its
 browser editor and `npm run test:engine` for AML source and sample-map acceptance.
 `tools/rust.ps1 build` builds the pinned SuperSpec native CLI. Its `wasm` task
 builds the shared browser host and writes its bindings to the generated viewer
-inputs. `RUST_CLI` selects an explicit built native executable for testing.
+inputs. Set `CARGO_TARGET_DIR` to the shared external Cargo build directory.
+`RUST_CLI` selects an explicitly built native executable for testing.
 
 The same development server exposes `/material.html` and `/item.html` for the
 MaterialSpec and ItemSpec studios. Save their editable projects, then use
@@ -42,13 +43,11 @@ CI requires the published SuperSpec commit matching the content pin. Supply its
 variable after publishing. Until that revision exists remotely, CI reports the
 missing prerequisite instead of selecting an arbitrary branch.
 
-The [demo library](../demos/README.md) owns the Industrial Courtyard,
-sign-weathering material study and Dust II map. The [demo archive](../demos/archive/README.md)
-preserves Kowloon Courtyard with its original companions. Open its entire folder
-in the Kowloon Archive editor. Historical study evidence remains under `projects/`;
-scripts that depended on the already-retired Node backend are not revived by this
-extraction. Active Blender ingestion adapters write implementation catalogs and
-images into SuperSpec and retain source art in LevelSpec.
+SuperSpec owns the bundled Industrial Courtyard. LevelSpec owns the
+[Modern Industrial Stoa project](../projects/klali-stoa-modern-industrial/README.md)
+and the [sample maps](../examples/README.md). The [demo archive](../demos/archive/README.md)
+and [project archive](../projects/archive/README.md) preserve earlier sources and
+companion art. Use SuperSpec v0.1 and its version 1 formats for current authoring.
 
 [Demo migration](reviews/superspec-demo-migration.md) records the relocated-source,
 companion and browser checks. [Study disposition](reviews/superspec-study-disposition.md)

@@ -16,7 +16,6 @@ See [SuperSpec consumer setup](SUPERSPEC.md) for the current implementation boun
 | Seeded generation and image tracing | [Producers](PRODUCERS.md) |
 | Shared material defaults, PBR mapping and authored overrides | [Material library](MATERIALS.md) |
 | Material and item editors, typed recipes, saved bundles and WorldSpec placement | [SuperSpec authoring](../../superspec/docs/AUTHORING.md) |
-| Kowloon floors, walls, procedural buildings, and boundary attachments | [Procedural dressing](DRESSING.md) |
 | Kowloon generation bottlenecks, profiling, and Rust parallelization boundaries | [Performance analysis](PERFORMANCE.md) |
 | Rust implementation, browser Wasm, Three.js integration and cutover gates | [Rust implementation plan](RUST_REWRITE.md) |
 | Current native/Wasm compiler, live Three.js editor, evidence and remaining milestones | [Rust implementation progress](RUST_PROGRESS.md) |
@@ -90,6 +89,8 @@ as meshes. Premap validity does not verify gameplay reachability. Optional nativ
 prerequisites and unavailable checks must be reported explicitly.
 
 ## Historical evidence
+
+[Kowloon procedural dressing](DRESSING.md) describes the archived implementation.
 
 [Archived records](archive/README.md) and [revision-scoped reviews](reviews/) preserve
 past findings. They do not supersede these guides or current CLI help.

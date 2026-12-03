@@ -1,39 +1,13 @@
 # Archived demos
 
-The Level editor opens the [Industrial Courtyard](../industrial-courtyard/README.md),
-which incorporates the industrial connectors, concrete and glazing from the
-earlier work. This archive preserves the former Kowloon showcase and the
-earlier material and lighting studies.
+The maintained [Industrial Courtyard](../../../superspec/demos/industrial-courtyard/README.md)
+opens in the SuperSpec Level editor. These demos preserve sources and companions
+from earlier revisions. Reproduce them with their original toolchain revision.
 
 | Scene | Study |
 | --- | --- |
-| [Kowloon Courtyard](kowloon-courtyard/scene.aml) | Playable courtyard with a ramp, stairs, a bridge, and Kowloon ItemSpec façades |
-| [Kowloon Bench](kowloon-bench/scene.aml) | Open casements, tiled wall, timber seat and service fixtures |
-| [Modern Industrial Bench](modern-industrial-bench/scene.aml) | Stock Industrial connectors in an observation room with fitted glazing and finishes |
-
-## Kowloon Courtyard
-
-Use the [Kowloon Archive distribution](../../../superspec/README.md#kowloon-archive).
-Open the entire `kowloon-courtyard` folder in its editor to include the three local
-textures, or run the archive compiler on its `scene.aml`.
-
-The courtyard keeps its original building lots and native boundary walls. Five
-ItemSpec placements supply the street façades. The ItemSpec families set the
-storey heights and details, so the skyline and storefront appearance differ
-from the earlier building-dresser captures.
-
-## Bench studies
-
-Run the legacy publisher from the sibling SuperSpec checkout. It reads these
-AML sources and provides the textures, window assets and baked lighting used
-by the original bench publications. Build the SuperSpec native and headless
-tools before running it.
-
-```sh
-node --experimental-transform-types tools/kowloon-export/publish-bench-demo.mjs
-node --experimental-transform-types tools/kowloon-export/publish-bench-demo.mjs --modern-industrial
-```
-
-Both commands publish under SuperSpec's `generated/demos` directory.
-Pass `--diffuse-only` for the diffuse reference render. Environment variables
-`RUST_CLI` and `STUDIO_CLI` select specific compiler executables.
+| [Kowloon Courtyard](kowloon-courtyard/scene.aml) | Playable courtyard and Kowloon façades |
+| [Kowloon Bench](kowloon-bench/scene.aml) | Open casements, tiled wall and service fixtures |
+| [Modern Industrial Bench](modern-industrial-bench/scene.aml) | Early industrial connectors and glazing |
+| [Sign weathering](sign-weathering/scene.aml) | Lettering, paint and corrosion |
+| [Industrial Courtyard snapshot](industrial-courtyard/README.md) | LevelSpec's original publication workflow |

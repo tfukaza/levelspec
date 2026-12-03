@@ -7,7 +7,6 @@
     "dev": "node tools/superspec.mjs npm dev",
     "dev:rust": "node tools/superspec.mjs npm dev:rust",
     "build:viewer": "node tools/superspec.mjs npm build:viewer",
-    "build:rust-ui": "node tools/superspec.mjs npm build:rust-ui",
     "check": "node tools/superspec.mjs npm check",
     "test": "node tools/superspec.mjs npm test",
     "test:rust:packet": "node tools/superspec.mjs npm test:rust:packet",

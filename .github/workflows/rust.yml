@@ -46,13 +46,24 @@ jobs:
           path: superspec
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: '24'
+          node-version: '24.16.0'
+      - name: Use an external Cargo target directory
+        shell: pwsh
+        run: '"CARGO_TARGET_DIR=$env:RUNNER_TEMP/superspec-target" >> $env:GITHUB_ENV'
       - run: node tools/superspec.mjs verify
       - run: cargo check --manifest-path ../superspec/Cargo.toml --workspace --all-targets --locked
       - run: node tools/superspec.mjs test-harness
       - run: cargo build --manifest-path ../superspec/Cargo.toml -p superspec-cli --release --locked
       - run: node tools/superspec.mjs run validate examples/daiban.aml --json
       - run: node tools/superspec.mjs run validate demos/dust2/scene.aml --json
+      - name: Check Modern Industrial Stoa
+        shell: pwsh
+        run: |
+          $suffix = if ($IsWindows) { '.exe' } else { '' }
+          $env:RUST_CLI = Join-Path $env:CARGO_TARGET_DIR "release/superspec$suffix"
+          node projects/klali-stoa-modern-industrial/port.mjs --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --test projects/klali-stoa-modern-industrial/layout.test.mjs projects/klali-stoa-modern-industrial/office-delivery.test.mjs
   browser:
     needs: revision
     runs-on: ubuntu-latest
@@ -71,22 +82,25 @@ jobs:
           path: superspec
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: '24'
+          node-version: '24.16.0'
           cache: npm
           cache-dependency-path: |
             levelspec/package-lock.json
             superspec/package-lock.json
+      - name: Use an external Cargo target directory
+        shell: pwsh
+        run: '"CARGO_TARGET_DIR=$env:RUNNER_TEMP/superspec-target" >> $env:GITHUB_ENV'
       - run: node tools/superspec.mjs verify
         working-directory: levelspec
       - run: rustup target add wasm32-unknown-unknown
       - run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - run: cargo build -p superspec-cli --release --locked
       - run: cargo build -p superspec-wasm --target wasm32-unknown-unknown --release --locked
-      - run: wasm-bindgen --target web --out-dir generated/wasm target/wasm32-unknown-unknown/release/superspec_wasm.wasm
+      - run: wasm-bindgen --target web --out-dir generated/wasm "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/superspec_wasm.wasm"
       - run: npm ci
       - run: npm ci
         working-directory: levelspec
-      - run: npm run build:rust-ui
+      - run: npm run build:viewer
         working-directory: levelspec
       - run: npm run check
         working-directory: levelspec

@@ -40,7 +40,7 @@ export async function nativeCommand() {
   const engine = await verifyEngine();
   const executable = process.env.RUST_CLI
     ? resolve(process.env.RUST_CLI)
-    : resolve(engine.root, `target/release/superspec${process.platform === "win32" ? ".exe" : ""}`);
+    : resolve(process.env.CARGO_TARGET_DIR ?? resolve(engine.root, "target"), "release", `superspec${process.platform === "win32" ? ".exe" : ""}`);
   await requireFile(executable, "Build the SuperSpec native CLI before running this command.");
   return { ...engine, executable };
 }
@@ -48,7 +48,7 @@ export async function nativeCommand() {
 /** Selects the same distribution's authoring CLI while allowing an explicit built artifact. */
 export async function studioCommand() {
   const engine = await verifyEngine();
-  const directory = process.env.RUST_CLI ? dirname(resolve(process.env.RUST_CLI)) : resolve(engine.root, "target/release");
+  const directory = process.env.RUST_CLI ? dirname(resolve(process.env.RUST_CLI)) : resolve(process.env.CARGO_TARGET_DIR ?? resolve(engine.root, "target"), "release");
   const executable = process.env.STUDIO_CLI ? resolve(process.env.STUDIO_CLI)
     : resolve(directory, `superspec-studio${process.platform === "win32" ? ".exe" : ""}`);
   await requireFile(executable, "Build the SuperSpec authoring CLI before running this command.");
@@ -101,9 +101,9 @@ async function main([command, ...args]) {
   }
   if (command === "npm") {
     const [script, ...forwarded] = args;
-    const supported = new Set(["dev", "dev:rust", "check", "test", "build:viewer", "build:rust-ui", "test:rust:packet", "test:rust:browser", "test:preview:browser", "test:export:browser", "test:studio:browser"]);
+    const supported = new Set(["dev", "dev:rust", "check", "test", "build:viewer", "test:rust:packet", "test:rust:browser", "test:preview:browser", "test:export:browser", "test:studio:browser"]);
     if (!supported.has(script)) throw new Error(`Unsupported SuperSpec npm script ${script ?? "(missing)"}.`);
-    if (["dev", "dev:rust", "check", "build:viewer", "build:rust-ui", "test:export:browser"].includes(script)) {
+    if (["dev", "dev:rust", "check", "build:viewer", "test:export:browser"].includes(script)) {
       await requireFile(resolve(engine.root, "generated/wasm/superspec_wasm.js"), "Build SuperSpec Wasm first.");
       await requireFile(resolve(engine.root, "generated/wasm/superspec_wasm_bg.wasm"), "Build SuperSpec Wasm first.");
     }

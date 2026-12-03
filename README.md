@@ -6,11 +6,12 @@ materials, exports and shared preview. LevelSpec owns the authoring harnesses,
 demos, projects and reference evidence.
 
 The [sample map index](projects/README.md#sample-maps) links the retained AML
-maps. The [Klali Stoa project](projects/klali-stoa/README.md) shows how an AML
+maps. The [Klali Stoa project](projects/klali-stoa-modern-industrial/README.md) shows how an AML
 level passes through SuperSpec and into a game.
 
 ## Run
 
+Set `CARGO_TARGET_DIR` to the shared Cargo build directory outside the checkout.
 Keep this checkout beside `superspec/`. The implementation is selected by
 `superspec.lock.json`; `tools/superspec.mjs` verifies its complete source and asset
 fingerprint before launching it. See [SuperSpec setup](../superspec/README.md).
@@ -20,7 +21,7 @@ npm ci
 npm --prefix ../superspec ci
 ./tools/rust.ps1 build
 ./tools/rust.ps1 wasm
-npm run build:rust-ui
+npm run build:viewer
 npm run levelspec -- init projects/my-level
 npm run levelspec -- validate projects/my-level/level.aml --json
 npm run levelspec -- preview projects/my-level/level.aml

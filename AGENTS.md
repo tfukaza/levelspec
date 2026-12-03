@@ -64,7 +64,8 @@ Start with [current documentation](docs/README.md), not historical plans.
 - `../superspec/crates`: AML reader, geometry, scene builds, materials, validation, exports and native/Wasm hosts.
 - `../superspec/editor`, `../superspec/browser`, `../superspec/assets/materials`: UI, shared browser infrastructure and catalog images.
 - `examples`: maintained Daiban source. `tests/engine` checks Daiban and the Dust II demo against the pinned SuperSpec dependency.
-- `demos`: courtyard, sign-weathering material study and Dust II complete-map AML folders with their companions. Open them through SuperSpec's Open AML controls.
+- `demos`: native sample maps and earlier demo sources. SuperSpec owns Industrial Courtyard.
+- `projects/archive`: historical project sources, including Kowloon and the Old Hong Kong Stoa.
 - `tools/fixtures/courtyard`: native source variants for bake tooling and compiler acceptance, not a second interactive site.
 - `../superspec/crates/*/tests` and `../superspec/tests`: focused native, Wasm and browser contracts.
 - `docs`: current guides; `docs/archive`, `docs/plans`, `docs/reviews`: historical evidence/plans.

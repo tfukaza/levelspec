@@ -7,13 +7,16 @@ test failures. Original prop models are retained in each asset project's
 `source-models/`; [their inventory](source-models.json) records hashes. They are
 source assets, while disposable captures, reports and caches stay outside Git.
 
+See the [project archive](archive/README.md) for Old Hong Kong Stoa and
+Kowloon studies.
+
 ## Sample maps
 
 - [Ninefold, Galini and Last Light reboots](reboot-study/README.md)
 - [Dragon Ford](dragon-ford/README.md)
 - [Fusion](fusion/README.md)
 - [Tidebreak](tidebreak/README.md)
-- [Klali Stoa](klali-stoa/README.md), the AML-to-game example
+- [Klali Stoa · Modern Industrial](klali-stoa-modern-industrial/README.md), the AML-to-game example
 
 The original blockouts were moved to `levelspec-map-archive/batch-1/projects`
 beside the LevelSpec checkout. [The earlier repository snapshot](https://github.com/tfukaza/levelspec/tree/14ae2704d66f1eaacf0cf24d17ad4e5db8b45839/projects)

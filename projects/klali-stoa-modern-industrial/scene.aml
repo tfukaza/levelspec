@@ -1,0 +1,1223 @@
+<architecture version="1" id="klali-stoa-modern-industrial" name="Stoa · Modern Industrial"
+              units="meters" validation="premap" theme="modern-industrial"
+              lighting-profile="stoa-painterly.lighting.ts">
+  <!-- Klali Stoa brush survey. The original index is retained in each brush ID. -->
+  <material id="m-white" role="wall-concrete" color="#bbbdbf" roughness="0.81" recipe-mapping="metric"
+            recipe-parameters='{"tint":[0.47,0.45,0.403],"baseContrastReduction":0.54}'/>
+  <material id="m-floor" role="wall-concrete" color="#8e939a" roughness="0.82"
+            recipe-mapping="metric" recipe-preview-resolution="512"
+            recipe-parameters='{"tint":[0.38,0.37,0.35],"mottleScale":0.8,"roughness":0.77,"baseContrastReduction":0.35,"detailSize":0.6}'/>
+  <material id="m-pave" role="paving-tile" color="#969998" roughness="0.79"
+            recipe-mapping="metric" recipe-parameters='{"tint":[0.33,0.36,0.37],"roughness":0.79}'/>
+  <material id="m-dark" role="service-metal" color="#353a3f" roughness="0.49" metalness="0.65"/>
+  <material id="m-wood" role="bench-wood" color="#925f42" roughness="0.62" recipe-mapping="metric"/>
+  <material id="m-lamp" color="#e5dcc5" roughness="0.47" emissive="#ffe9ba" emissive-strength="0.35"/>
+  <material id="m-roof" color="#777c80" roughness="0.86"/>
+  <material id="m-orange" color="#b8794c" roughness="0.71"/>
+  <material id="m-blue" color="#4d6680" roughness="0.71"/>
+  <material id="m-teal" color="#5c8380" roughness="0.71"/>
+  <material id="m-yellow" color="#be9a55" roughness="0.71"/>
+  <material id="m-soil" color="#51503c" roughness="0.98"/>
+  <material id="m-backdrop" color="#a5a7a5" roughness="0.90"/>
+  <box id="brush-0" position="-7 -9 -4" width="14" depth="18" height="4" material="m-floor" visible="false"/>
+  <box id="brush-0-support" position="-7 -9 -4" width="14" depth="18" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-1" position="7 -9 -4" width="4" depth="18" height="4" material="m-floor" visible="false"/>
+  <box id="brush-1-support" position="7 -9 -4" width="4" depth="18" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-2" position="-10 -2 -4" width="3" depth="4" height="4" material="m-floor" visible="false"/>
+  <box id="brush-2-support" position="-10 -2 -4" width="3" depth="4" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-3" position="-19 -2 -4" width="9" depth="4" height="4" material="m-floor" visible="false"/>
+  <box id="brush-3-support" position="-19 -2 -4" width="9" depth="4" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-4" position="10 -2 -4" width="9" depth="4" height="4" material="m-floor" visible="false"/>
+  <box id="brush-4-support" position="10 -2 -4" width="9" depth="4" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-5" position="-31 -9 -4" width="12" depth="18" height="2" material="m-pave" visible="false"/>
+  <box id="brush-5-support" position="-31 -9 -4" width="12" depth="18" height="1.95" material="m-pave" collidable="false"/>
+  <box id="brush-6" position="19 -20 -4" width="12" depth="40" height="4" material="m-floor" visible="false"/>
+  <box id="brush-6-support" position="19 -20 -4" width="12" depth="40" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-7" position="-23 -2 -4" width="0.125" depth="4" height="2.0625" material="m-white" visible="false"/>
+  <box id="brush-8" position="-22.875 -2 -4" width="0.125" depth="4" height="2.125" material="m-white" visible="false"/>
+  <box id="brush-9" position="-22.75 -2 -4" width="0.125" depth="4" height="2.1875" material="m-white" visible="false"/>
+  <box id="brush-10" position="-22.625 -2 -4" width="0.125" depth="4" height="2.25" material="m-white" visible="false"/>
+  <box id="brush-11" position="-22.5 -2 -4" width="0.125" depth="4" height="2.3125" material="m-white" visible="false"/>
+  <box id="brush-12" position="-22.375 -2 -4" width="0.125" depth="4" height="2.375" material="m-white" visible="false"/>
+  <box id="brush-13" position="-22.25 -2 -4" width="0.125" depth="4" height="2.4375" material="m-white" visible="false"/>
+  <box id="brush-14" position="-22.125 -2 -4" width="0.125" depth="4" height="2.5" material="m-white" visible="false"/>
+  <box id="brush-15" position="-22 -2 -4" width="0.125" depth="4" height="2.5625" material="m-white" visible="false"/>
+  <box id="brush-16" position="-21.875 -2 -4" width="0.125" depth="4" height="2.625" material="m-white" visible="false"/>
+  <box id="brush-17" position="-21.75 -2 -4" width="0.125" depth="4" height="2.6875" material="m-white" visible="false"/>
+  <box id="brush-18" position="-21.625 -2 -4" width="0.125" depth="4" height="2.75" material="m-white" visible="false"/>
+  <box id="brush-19" position="-21.5 -2 -4" width="0.125" depth="4" height="2.8125" material="m-white" visible="false"/>
+  <box id="brush-20" position="-21.375 -2 -4" width="0.125" depth="4" height="2.875" material="m-white" visible="false"/>
+  <box id="brush-21" position="-21.25 -2 -4" width="0.125" depth="4" height="2.9375" material="m-white" visible="false"/>
+  <box id="brush-22" position="-21.125 -2 -4" width="0.125" depth="4" height="3" material="m-white" visible="false"/>
+  <box id="brush-23" position="-21 -2 -4" width="0.125" depth="4" height="3.0625" material="m-white" visible="false"/>
+  <box id="brush-24" position="-20.875 -2 -4" width="0.125" depth="4" height="3.125" material="m-white" visible="false"/>
+  <box id="brush-25" position="-20.75 -2 -4" width="0.125" depth="4" height="3.1875" material="m-white" visible="false"/>
+  <box id="brush-26" position="-20.625 -2 -4" width="0.125" depth="4" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-27" position="-20.5 -2 -4" width="0.125" depth="4" height="3.3125" material="m-white" visible="false"/>
+  <box id="brush-28" position="-20.375 -2 -4" width="0.125" depth="4" height="3.375" material="m-white" visible="false"/>
+  <box id="brush-29" position="-20.25 -2 -4" width="0.125" depth="4" height="3.4375" material="m-white" visible="false"/>
+  <box id="brush-30" position="-20.125 -2 -4" width="0.125" depth="4" height="3.5" material="m-white" visible="false"/>
+  <box id="brush-31" position="-20 -2 -4" width="0.125" depth="4" height="3.5625" material="m-white" visible="false"/>
+  <box id="brush-32" position="-19.875 -2 -4" width="0.125" depth="4" height="3.625" material="m-white" visible="false"/>
+  <box id="brush-33" position="-19.75 -2 -4" width="0.125" depth="4" height="3.6875" material="m-white" visible="false"/>
+  <box id="brush-34" position="-19.625 -2 -4" width="0.125" depth="4" height="3.75" material="m-white" visible="false"/>
+  <box id="brush-35" position="-19.5 -2 -4" width="0.125" depth="4" height="3.8125" material="m-white" visible="false"/>
+  <box id="brush-36" position="-19.375 -2 -4" width="0.125" depth="4" height="3.875" material="m-white" visible="false"/>
+  <box id="brush-37" position="-19.25 -2 -4" width="0.125" depth="4" height="3.9375" material="m-white" visible="false"/>
+  <box id="brush-38" position="-19.125 -2 -4" width="0.125" depth="4" height="4" material="m-white" visible="false"/>
+  <box id="brush-39" position="-23 -2 -4" width="0.25" depth="4" height="2.0938" material="m-yellow" collidable="false"/>
+  <box id="brush-40" position="-22.75 -2 -4" width="0.25" depth="4" height="2.2188" material="m-white" collidable="false"/>
+  <box id="brush-41" position="-22.5 -2 -4" width="0.25" depth="4" height="2.3438" material="m-white" collidable="false"/>
+  <box id="brush-42" position="-22.25 -2 -4" width="0.25" depth="4" height="2.4688" material="m-white" collidable="false"/>
+  <box id="brush-43" position="-22 -2 -4" width="0.25" depth="4" height="2.5938" material="m-white" collidable="false"/>
+  <box id="brush-44" position="-21.75 -2 -4" width="0.25" depth="4" height="2.7188" material="m-white" collidable="false"/>
+  <box id="brush-45" position="-21.5 -2 -4" width="0.25" depth="4" height="2.8438" material="m-white" collidable="false"/>
+  <box id="brush-46" position="-21.25 -2 -4" width="0.25" depth="4" height="2.9688" material="m-white" collidable="false"/>
+  <box id="brush-47" position="-21 -2 -4" width="0.25" depth="4" height="3.0938" material="m-white" collidable="false"/>
+  <box id="brush-48" position="-20.75 -2 -4" width="0.25" depth="4" height="3.2188" material="m-white" collidable="false"/>
+  <box id="brush-49" position="-20.5 -2 -4" width="0.25" depth="4" height="3.3438" material="m-white" collidable="false"/>
+  <box id="brush-50" position="-20.25 -2 -4" width="0.25" depth="4" height="3.4688" material="m-white" collidable="false"/>
+  <box id="brush-51" position="-20 -2 -4" width="0.25" depth="4" height="3.5938" material="m-white" collidable="false"/>
+  <box id="brush-52" position="-19.75 -2 -4" width="0.25" depth="4" height="3.7188" material="m-white" collidable="false"/>
+  <box id="brush-53" position="-19.5 -2 -4" width="0.25" depth="4" height="3.8438" material="m-white" collidable="false"/>
+  <box id="brush-54" position="-19.25 -2 -4" width="0.25" depth="4" height="3.9688" material="m-yellow" collidable="false"/>
+  <box id="brush-55" position="-29 -3 -2" width="3.5" depth="6" height="1.2" material="m-white" visible="false"/>
+  <box id="brush-55-body" position="-29 -3 -2" width="3.5" depth="6" height="1.14" material="m-white" collidable="false"/>
+  <box id="brush-55-kerb-south" position="-29 -3 -0.86" width="3.5" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-55-kerb-north" position="-29 2.85 -0.86" width="3.5" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-55-kerb-west" position="-29 -2.85 -0.86" width="0.15" depth="5.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-55-kerb-east" position="-25.65 -2.85 -0.86" width="0.15" depth="5.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-55-soil" position="-28.85 -2.85 -0.86" width="3.2" depth="5.7" height="0.001" material="m-soil" collidable="false"/>
+  <foliage id="grass-55" role="courtyard-grass" position="-27.25 0 -0.858" width="3.2" depth="5.7"/>
+  <foliage id="tree-shrub-55-0" src="@standard/trees/painterly/boxwood-mound.tree.json" position="-27.25 -1.824 -0.86" rotation="0 0 90" scale="0.68 0.5 0.4"/>
+  <foliage id="tree-shrub-55-1" src="@standard/trees/painterly/boxwood-mound.tree.json" position="-27.25 1.824 -0.86" rotation="0 0 270" scale="0.68 0.5 0.4"/>
+  <box id="brush-57" position="-20.4 6.4 -2" width="0.8" depth="0.8" height="7" material="m-yellow"/>
+  <box id="brush-58" position="-20.4 -7.2 -2" width="0.8" depth="0.8" height="7" material="m-yellow"/>
+  <box id="brush-59" position="-30.5 8.2 -2" width="11" depth="0.3" height="0.02" material="m-yellow" collidable="false"/>
+  <box id="brush-60" position="-30.5 -8.5 -2" width="11" depth="0.3" height="0.02" material="m-yellow" collidable="false"/>
+  <box id="brush-61" position="-30.5 -8.2 -2" width="0.3" depth="16.4" height="0.02" material="m-yellow" collidable="false"/>
+  <box id="brush-62" position="-19.8 -8.2 -2" width="0.3" depth="16.4" height="0.02" material="m-yellow" collidable="false"/>
+  <box id="brush-63" position="-7 -9 3.25" width="14" depth="18" height="0.25" material="m-white" visible="false"/>
+  <box id="brush-64" position="-10 -2 3.25" width="3" depth="4" height="0.25" material="m-white"/>
+  <box id="brush-65" position="7 -1.5 3.25" width="16" depth="3" height="0.25" material="m-white" visible="false"/>
+  <box id="brush-66" position="23 -12 3.25" width="8" depth="24" height="0.25" material="m-white"/>
+  <box id="brush-67" position="7 1.35 3.5" width="16" depth="0.15" height="1" material="m-dark" visible="false"/>
+  <box id="brush-68" position="7 -1.5 3.5" width="16" depth="0.15" height="1" material="m-dark" visible="false"/>
+  <box id="brush-69" position="19 3 0" width="2.3" depth="0.6" height="3.25" material="m-teal"/>
+  <box id="brush-70" position="20.7 -3.6 0" width="2.3" depth="0.6" height="3.25" material="m-teal"/>
+  <box id="brush-71" position="-1.5 -1.5 0" width="3" depth="3" height="3.25" material="m-dark"/>
+  <box id="brush-72" position="-7.3 4 6.8" width="14.6" depth="5.3" height="0.25" material="m-white" visible="false"/>
+  <box id="brush-73" position="-7.3 -9.3 6.8" width="14.6" depth="5.3" height="0.25" material="m-white" visible="false"/>
+  <box id="brush-74" position="-7.3 -4 6.8" width="4.8" depth="8" height="0.25" material="m-white" visible="false"/>
+  <box id="brush-75" position="2.5 -4 6.8" width="4.8" depth="8" height="0.25" material="m-white" visible="false"/>
+  <box id="brush-76" position="-1.5 -2 3.5" width="3" depth="4" height="0.9" material="m-white" visible="false"/>
+  <box id="brush-76-body" position="-1.5 -2 3.5" width="3" depth="4" height="0.84" material="m-white" collidable="false"/>
+  <box id="brush-76-kerb-south" position="-1.5 -2 4.34" width="3" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-76-kerb-north" position="-1.5 1.85 4.34" width="3" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-76-kerb-west" position="-1.5 -1.85 4.34" width="0.15" depth="3.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-76-kerb-east" position="1.35 -1.85 4.34" width="0.15" depth="3.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-76-soil" position="-1.35 -1.85 4.34" width="2.7" depth="3.7" height="0.001" material="m-soil" collidable="false"/>
+  <foliage id="grass-76" role="courtyard-grass" position="0 0 4.342" width="2.7" depth="3.7"/>
+  <box id="brush-78" position="-6.5 -3.7 0" width="6.5" depth="0.3" height="3.25" material="m-yellow" visible="false"/>
+  <box id="brush-79" position="0 3.4 0" width="6.5" depth="0.3" height="3.25" material="m-yellow" visible="false"/>
+  <box id="brush-80" position="6.5 7 0" width="0.5" depth="1.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-81" position="6.5 4 0" width="0.5" depth="3" height="1.1" material="m-white" visible="false"/>
+  <box id="brush-82" position="6.5 4 2.3" width="0.5" depth="3" height="0.95" material="m-white" visible="false"/>
+  <box id="brush-83" position="6.5 1.5 0" width="0.5" depth="2.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-84" position="6.5 -4 0" width="0.5" depth="2.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-85" position="6.5 -7 0" width="0.5" depth="3" height="1.1" material="m-white" visible="false"/>
+  <box id="brush-86" position="6.5 -7 2.3" width="0.5" depth="3" height="0.95" material="m-white" visible="false"/>
+  <box id="brush-87" position="6.5 -8.5 0" width="0.5" depth="1.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-88" position="-5.4 -2 3.19" width="1.2" depth="4" height="0.06" material="m-lamp" collidable="false" lighting-fixture="runtime"/>
+  <box id="brush-89" position="4.2 -2 3.19" width="1.2" depth="4" height="0.06" material="m-lamp" collidable="false" lighting-fixture="runtime"/>
+  <box id="brush-90" position="-7 1.5 0" width="0.5" depth="7" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-91" position="-7 -8.5 0" width="0.5" depth="7" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-92" position="6.5 6.5 3.5" width="0.5" depth="2" height="3.3" material="m-white" visible="false"/>
+  <box id="brush-93" position="6.5 4 3.5" width="0.5" depth="2.5" height="1" material="m-white" visible="false"/>
+  <box id="brush-94" position="6.5 4 5.9" width="0.5" depth="2.5" height="0.9" material="m-white" visible="false"/>
+  <box id="brush-95" position="6.5 1.5 3.5" width="0.5" depth="2.5" height="3.3" material="m-white" visible="false"/>
+  <box id="brush-96" position="6.5 -4 3.5" width="0.5" depth="2.5" height="3.3" material="m-white" visible="false"/>
+  <box id="brush-97" position="6.5 -6.5 3.5" width="0.5" depth="2.5" height="1" material="m-white" visible="false"/>
+  <box id="brush-98" position="6.5 -6.5 5.9" width="0.5" depth="2.5" height="0.9" material="m-white" visible="false"/>
+  <box id="brush-99" position="6.5 -8.5 3.5" width="0.5" depth="2" height="3.3" material="m-white" visible="false"/>
+  <box id="brush-100" position="-7 1.5 3.5" width="0.5" depth="7" height="3.3" material="m-white" visible="false"/>
+  <box id="brush-101" position="-7 -8.5 3.5" width="0.5" depth="7" height="3.3" material="m-white" visible="false"/>
+  <box id="brush-102" position="23 11.4 0" width="0.6" depth="0.6" height="3.25" material="m-white"/>
+  <box id="brush-103" position="23 8.3 0" width="0.6" depth="0.6" height="3.25" material="m-white"/>
+  <box id="brush-104" position="23 5 0" width="0.6" depth="0.6" height="3.25" material="m-white"/>
+  <box id="brush-105" position="23 1.7 0" width="0.6" depth="0.6" height="3.25" material="m-white"/>
+  <box id="brush-106" position="23 -2.3 0" width="0.6" depth="0.6" height="3.25" material="m-white"/>
+  <box id="brush-107" position="23 -5.6 0" width="0.6" depth="0.6" height="3.25" material="m-white"/>
+  <box id="brush-108" position="23 -8.9 0" width="0.6" depth="0.6" height="3.25" material="m-white"/>
+  <box id="brush-109" position="23 -12 0" width="0.6" depth="0.6" height="3.25" material="m-white"/>
+  <box id="brush-110" position="23 7 3.5" width="0.15" depth="5" height="1" material="m-white"/>
+  <box id="brush-111" position="23 1.5 3.5" width="0.15" depth="3.5" height="1" material="m-white"/>
+  <box id="brush-112" position="23 -5 3.5" width="0.15" depth="3.5" height="1" material="m-white"/>
+  <box id="brush-113" position="23 -12 3.5" width="0.15" depth="5" height="1" material="m-white"/>
+  <box id="brush-114" position="26 -0.3 3.5" width="5" depth="0.6" height="3" material="m-teal"/>
+  <box id="brush-115" position="30.9 -12 0" width="0.1" depth="24" height="3.25" material="m-teal" collidable="false"/>
+  <box id="brush-116" position="23.6 -12 0" width="0.6" depth="24" height="0.02" material="m-teal" collidable="false"/>
+  <box id="brush-117" position="26.4 7.9 3.19" width="0.9" depth="3.2" height="0.06" material="m-lamp" collidable="false" lighting-fixture="baked"/>
+  <box id="brush-118" position="26.4 1.9 3.19" width="0.9" depth="3.2" height="0.06" material="m-lamp" collidable="false" lighting-fixture="baked"/>
+  <box id="brush-119" position="26.4 -5.1 3.19" width="0.9" depth="3.2" height="0.06" material="m-lamp" collidable="false" lighting-fixture="baked"/>
+  <box id="brush-120" position="26.4 -11.1 3.19" width="0.9" depth="3.2" height="0.06" material="m-lamp" collidable="false" lighting-fixture="baked"/>
+  <box id="brush-121" position="13 -0.4 3.19" width="3" depth="0.8" height="0.06" material="m-lamp" collidable="false" lighting-fixture="baked"/>
+  <box id="brush-122" position="25 4.4 0" width="1.85" depth="1.2" height="2.2" material="m-teal"/>
+  <box id="brush-123" position="28.4 7 0" width="1.8" depth="1.2" height="1.1" material="m-wood"/>
+  <box id="brush-124" position="23.6 -5.6 0" width="2.4" depth="1.2" height="2.2" material="m-teal"/>
+  <box id="brush-125" position="28.4 -8.2 0" width="1.8" depth="1.2" height="1.1" material="m-wood"/>
+  <box id="brush-126" position="8.9 4.8 0" width="2.1" depth="1.4" height="2.2" material="m-wood"/>
+  <box id="brush-127" position="7 -6.2 0" width="2.1" depth="1.4" height="2.2" material="m-wood"/>
+  <foliage id="tree-128" role="courtyard-mature-tree" position="-27.25 1.5 -0.86" rotation="0 0 -170"/>
+  <foliage id="tree-131" role="courtyard-young-tree" position="-27.25 -1.5 -0.86" rotation="0 0 -34"/>
+  <box id="brush-134" position="-31 -13 -0.3" width="0.05" depth="26" height="0.3" material="m-yellow" collidable="false"/>
+  <box id="brush-135" position="-19.05 2 -0.3" width="0.05" depth="7" height="0.3" material="m-yellow" collidable="false"/>
+  <box id="brush-136" position="-19.05 -9 -0.3" width="0.05" depth="7" height="0.3" material="m-yellow" collidable="false"/>
+  <box id="brush-137" position="23.3 1.6 3.5" width="0.3" depth="10.2" height="0.02" material="m-teal" collidable="false"/>
+  <box id="brush-138" position="23.3 -11.8 3.5" width="0.3" depth="10.2" height="0.02" material="m-teal" collidable="false"/>
+  <visual-item id="bench-139" src="@standard/wood/bench.item.json" position="30.55 6 3.5" rotation="0 0 90" parameters='{"length":2.4,"finish":"Painterly"}'/>
+  <visual-item id="bench-142" src="@standard/wood/bench.item.json" position="30.55 -6 3.5" rotation="0 0 90" parameters='{"length":2.4,"finish":"Painterly"}'/>
+  <box id="brush-145" position="22.96 6.96 4.5" width="0.23" depth="5.08" height="0.07" material="m-dark" collidable="false"/>
+  <box id="brush-146" position="22.96 1.46 4.5" width="0.23" depth="3.58" height="0.07" material="m-dark" collidable="false"/>
+  <box id="brush-147" position="22.96 -5.04 4.5" width="0.23" depth="3.58" height="0.07" material="m-dark" collidable="false"/>
+  <box id="brush-148" position="22.96 -12.04 4.5" width="0.23" depth="5.08" height="0.07" material="m-dark" collidable="false"/>
+  <box id="brush-149" position="25.96 -0.34 6.5" width="5.08" depth="0.68" height="0.07" material="m-dark" collidable="false"/>
+  <box id="brush-150" position="7 1.31 4.5" width="15.96" depth="0.23" height="0.07" material="m-white" collidable="false"/>
+  <box id="brush-151" position="7 -1.54 4.5" width="15.96" depth="0.23" height="0.07" material="m-white" collidable="false"/>
+  <box id="brush-156" position="-31 20 -4" width="62" depth="11" height="4" material="m-floor" visible="false"/>
+  <box id="brush-156-support" position="-31 20 -4" width="62" depth="11" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-157" position="-10 9 -4" width="20" depth="11" height="4" material="m-floor" visible="false"/>
+  <box id="brush-157-support" position="-10 9 -4" width="20" depth="11" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-158" position="-31 13 -4" width="12" depth="7" height="4" material="m-floor" visible="false"/>
+  <box id="brush-158-support" position="-31 13 -4" width="12" depth="7" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-159" position="-19 14 -4" width="3" depth="4" height="4" material="m-floor" visible="false"/>
+  <box id="brush-159-support" position="-19 14 -4" width="3" depth="4" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-160" position="16 14 -4" width="3" depth="4" height="4" material="m-floor" visible="false"/>
+  <box id="brush-160-support" position="16 14 -4" width="3" depth="4" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-161" position="-31 9 -4" width="12" depth="0.125" height="2.0625" material="m-white" visible="false"/>
+  <box id="brush-162" position="-31 9.125 -4" width="12" depth="0.125" height="2.125" material="m-white" visible="false"/>
+  <box id="brush-163" position="-31 9.25 -4" width="12" depth="0.125" height="2.1875" material="m-white" visible="false"/>
+  <box id="brush-164" position="-31 9.375 -4" width="12" depth="0.125" height="2.25" material="m-white" visible="false"/>
+  <box id="brush-165" position="-31 9.5 -4" width="12" depth="0.125" height="2.3125" material="m-white" visible="false"/>
+  <box id="brush-166" position="-31 9.625 -4" width="12" depth="0.125" height="2.375" material="m-white" visible="false"/>
+  <box id="brush-167" position="-31 9.75 -4" width="12" depth="0.125" height="2.4375" material="m-white" visible="false"/>
+  <box id="brush-168" position="-31 9.875 -4" width="12" depth="0.125" height="2.5" material="m-white" visible="false"/>
+  <box id="brush-169" position="-31 10 -4" width="12" depth="0.125" height="2.5625" material="m-white" visible="false"/>
+  <box id="brush-170" position="-31 10.125 -4" width="12" depth="0.125" height="2.625" material="m-white" visible="false"/>
+  <box id="brush-171" position="-31 10.25 -4" width="12" depth="0.125" height="2.6875" material="m-white" visible="false"/>
+  <box id="brush-172" position="-31 10.375 -4" width="12" depth="0.125" height="2.75" material="m-white" visible="false"/>
+  <box id="brush-173" position="-31 10.5 -4" width="12" depth="0.125" height="2.8125" material="m-white" visible="false"/>
+  <box id="brush-174" position="-31 10.625 -4" width="12" depth="0.125" height="2.875" material="m-white" visible="false"/>
+  <box id="brush-175" position="-31 10.75 -4" width="12" depth="0.125" height="2.9375" material="m-white" visible="false"/>
+  <box id="brush-176" position="-31 10.875 -4" width="12" depth="0.125" height="3" material="m-white" visible="false"/>
+  <box id="brush-177" position="-31 11 -4" width="12" depth="0.125" height="3.0625" material="m-white" visible="false"/>
+  <box id="brush-178" position="-31 11.125 -4" width="12" depth="0.125" height="3.125" material="m-white" visible="false"/>
+  <box id="brush-179" position="-31 11.25 -4" width="12" depth="0.125" height="3.1875" material="m-white" visible="false"/>
+  <box id="brush-180" position="-31 11.375 -4" width="12" depth="0.125" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-181" position="-31 11.5 -4" width="12" depth="0.125" height="3.3125" material="m-white" visible="false"/>
+  <box id="brush-182" position="-31 11.625 -4" width="12" depth="0.125" height="3.375" material="m-white" visible="false"/>
+  <box id="brush-183" position="-31 11.75 -4" width="12" depth="0.125" height="3.4375" material="m-white" visible="false"/>
+  <box id="brush-184" position="-31 11.875 -4" width="12" depth="0.125" height="3.5" material="m-white" visible="false"/>
+  <box id="brush-185" position="-31 12 -4" width="12" depth="0.125" height="3.5625" material="m-white" visible="false"/>
+  <box id="brush-186" position="-31 12.125 -4" width="12" depth="0.125" height="3.625" material="m-white" visible="false"/>
+  <box id="brush-187" position="-31 12.25 -4" width="12" depth="0.125" height="3.6875" material="m-white" visible="false"/>
+  <box id="brush-188" position="-31 12.375 -4" width="12" depth="0.125" height="3.75" material="m-white" visible="false"/>
+  <box id="brush-189" position="-31 12.5 -4" width="12" depth="0.125" height="3.8125" material="m-white" visible="false"/>
+  <box id="brush-190" position="-31 12.625 -4" width="12" depth="0.125" height="3.875" material="m-white" visible="false"/>
+  <box id="brush-191" position="-31 12.75 -4" width="12" depth="0.125" height="3.9375" material="m-white" visible="false"/>
+  <box id="brush-192" position="-31 12.875 -4" width="12" depth="0.125" height="4" material="m-white" visible="false"/>
+  <box id="brush-193" position="-31 9 -4" width="12" depth="0.25" height="2.0938" material="m-yellow" collidable="false"/>
+  <box id="brush-194" position="-31 9.25 -4" width="12" depth="0.25" height="2.2188" material="m-white" collidable="false"/>
+  <box id="brush-195" position="-31 9.5 -4" width="12" depth="0.25" height="2.3438" material="m-white" collidable="false"/>
+  <box id="brush-196" position="-31 9.75 -4" width="12" depth="0.25" height="2.4688" material="m-white" collidable="false"/>
+  <box id="brush-197" position="-31 10 -4" width="12" depth="0.25" height="2.5938" material="m-white" collidable="false"/>
+  <box id="brush-198" position="-31 10.25 -4" width="12" depth="0.25" height="2.7188" material="m-white" collidable="false"/>
+  <box id="brush-199" position="-31 10.5 -4" width="12" depth="0.25" height="2.8438" material="m-white" collidable="false"/>
+  <box id="brush-200" position="-31 10.75 -4" width="12" depth="0.25" height="2.9688" material="m-white" collidable="false"/>
+  <box id="brush-201" position="-31 11 -4" width="12" depth="0.25" height="3.0938" material="m-white" collidable="false"/>
+  <box id="brush-202" position="-31 11.25 -4" width="12" depth="0.25" height="3.2188" material="m-white" collidable="false"/>
+  <box id="brush-203" position="-31 11.5 -4" width="12" depth="0.25" height="3.3438" material="m-white" collidable="false"/>
+  <box id="brush-204" position="-31 11.75 -4" width="12" depth="0.25" height="3.4688" material="m-white" collidable="false"/>
+  <box id="brush-205" position="-31 12 -4" width="12" depth="0.25" height="3.5938" material="m-white" collidable="false"/>
+  <box id="brush-206" position="-31 12.25 -4" width="12" depth="0.25" height="3.7188" material="m-white" collidable="false"/>
+  <box id="brush-207" position="-31 12.5 -4" width="12" depth="0.25" height="3.8438" material="m-white" collidable="false"/>
+  <box id="brush-208" position="-31 12.75 -4" width="12" depth="0.25" height="3.9688" material="m-yellow" collidable="false"/>
+  <box id="brush-209" position="-10 8.875 -4" width="3" depth="0.125" height="4.0625" material="m-white" visible="false"/>
+  <box id="brush-210" position="-10 8.75 -4" width="3" depth="0.125" height="4.125" material="m-white" visible="false"/>
+  <box id="brush-211" position="-10 8.625 -4" width="3" depth="0.125" height="4.1875" material="m-white" visible="false"/>
+  <box id="brush-212" position="-10 8.5 -4" width="3" depth="0.125" height="4.25" material="m-white" visible="false"/>
+  <box id="brush-213" position="-10 8.375 -4" width="3" depth="0.125" height="4.3125" material="m-white" visible="false"/>
+  <box id="brush-214" position="-10 8.25 -4" width="3" depth="0.125" height="4.375" material="m-white" visible="false"/>
+  <box id="brush-215" position="-10 8.125 -4" width="3" depth="0.125" height="4.4375" material="m-white" visible="false"/>
+  <box id="brush-216" position="-10 8 -4" width="3" depth="0.125" height="4.5" material="m-white" visible="false"/>
+  <box id="brush-217" position="-10 7.875 -4" width="3" depth="0.125" height="4.5625" material="m-white" visible="false"/>
+  <box id="brush-218" position="-10 7.75 -4" width="3" depth="0.125" height="4.625" material="m-white" visible="false"/>
+  <box id="brush-219" position="-10 7.625 -4" width="3" depth="0.125" height="4.6875" material="m-white" visible="false"/>
+  <box id="brush-220" position="-10 7.5 -4" width="3" depth="0.125" height="4.75" material="m-white" visible="false"/>
+  <box id="brush-221" position="-10 7.375 -4" width="3" depth="0.125" height="4.8125" material="m-white" visible="false"/>
+  <box id="brush-222" position="-10 7.25 -4" width="3" depth="0.125" height="4.875" material="m-white" visible="false"/>
+  <box id="brush-223" position="-10 7.125 -4" width="3" depth="0.125" height="4.9375" material="m-white" visible="false"/>
+  <box id="brush-224" position="-10 7 -4" width="3" depth="0.125" height="5" material="m-white" visible="false"/>
+  <box id="brush-225" position="-10 6.875 -4" width="3" depth="0.125" height="5.0625" material="m-white" visible="false"/>
+  <box id="brush-226" position="-10 6.75 -4" width="3" depth="0.125" height="5.125" material="m-white" visible="false"/>
+  <box id="brush-227" position="-10 6.625 -4" width="3" depth="0.125" height="5.1875" material="m-white" visible="false"/>
+  <box id="brush-228" position="-10 6.5 -4" width="3" depth="0.125" height="5.25" material="m-white" visible="false"/>
+  <box id="brush-229" position="-10 6.375 -4" width="3" depth="0.125" height="5.3125" material="m-white" visible="false"/>
+  <box id="brush-230" position="-10 6.25 -4" width="3" depth="0.125" height="5.375" material="m-white" visible="false"/>
+  <box id="brush-231" position="-10 6.125 -4" width="3" depth="0.125" height="5.4375" material="m-white" visible="false"/>
+  <box id="brush-232" position="-10 6 -4" width="3" depth="0.125" height="5.5" material="m-white" visible="false"/>
+  <box id="brush-233" position="-10 5.875 -4" width="3" depth="0.125" height="5.5625" material="m-white" visible="false"/>
+  <box id="brush-234" position="-10 5.75 -4" width="3" depth="0.125" height="5.625" material="m-white" visible="false"/>
+  <box id="brush-235" position="-10 5.625 -4" width="3" depth="0.125" height="5.6875" material="m-white" visible="false"/>
+  <box id="brush-236" position="-10 5.5 -4" width="3" depth="0.125" height="5.75" material="m-white" visible="false"/>
+  <box id="brush-237" position="-10 5.375 -4" width="3" depth="0.125" height="5.8125" material="m-white" visible="false"/>
+  <box id="brush-238" position="-10 5.25 -4" width="3" depth="0.125" height="5.875" material="m-white" visible="false"/>
+  <box id="brush-239" position="-10 5.125 -4" width="3" depth="0.125" height="5.9375" material="m-white" visible="false"/>
+  <box id="brush-240" position="-10 5 -4" width="3" depth="0.125" height="6" material="m-white" visible="false"/>
+  <box id="brush-241" position="-10 4.875 -4" width="3" depth="0.125" height="6.0625" material="m-white" visible="false"/>
+  <box id="brush-242" position="-10 4.75 -4" width="3" depth="0.125" height="6.125" material="m-white" visible="false"/>
+  <box id="brush-243" position="-10 4.625 -4" width="3" depth="0.125" height="6.1875" material="m-white" visible="false"/>
+  <box id="brush-244" position="-10 4.5 -4" width="3" depth="0.125" height="6.25" material="m-white" visible="false"/>
+  <box id="brush-245" position="-10 4.375 -4" width="3" depth="0.125" height="6.3125" material="m-white" visible="false"/>
+  <box id="brush-246" position="-10 4.25 -4" width="3" depth="0.125" height="6.375" material="m-white" visible="false"/>
+  <box id="brush-247" position="-10 4.125 -4" width="3" depth="0.125" height="6.4375" material="m-white" visible="false"/>
+  <box id="brush-248" position="-10 4 -4" width="3" depth="0.125" height="6.5" material="m-white" visible="false"/>
+  <box id="brush-249" position="-10 3.875 -4" width="3" depth="0.125" height="6.5625" material="m-white" visible="false"/>
+  <box id="brush-250" position="-10 3.75 -4" width="3" depth="0.125" height="6.625" material="m-white" visible="false"/>
+  <box id="brush-251" position="-10 3.625 -4" width="3" depth="0.125" height="6.6875" material="m-white" visible="false"/>
+  <box id="brush-252" position="-10 3.5 -4" width="3" depth="0.125" height="6.75" material="m-white" visible="false"/>
+  <box id="brush-253" position="-10 3.375 -4" width="3" depth="0.125" height="6.8125" material="m-white" visible="false"/>
+  <box id="brush-254" position="-10 3.25 -4" width="3" depth="0.125" height="6.875" material="m-white" visible="false"/>
+  <box id="brush-255" position="-10 3.125 -4" width="3" depth="0.125" height="6.9375" material="m-white" visible="false"/>
+  <box id="brush-256" position="-10 3 -4" width="3" depth="0.125" height="7" material="m-white" visible="false"/>
+  <box id="brush-257" position="-10 2.875 -4" width="3" depth="0.125" height="7.0625" material="m-white" visible="false"/>
+  <box id="brush-258" position="-10 2.75 -4" width="3" depth="0.125" height="7.125" material="m-white" visible="false"/>
+  <box id="brush-259" position="-10 2.625 -4" width="3" depth="0.125" height="7.1875" material="m-white" visible="false"/>
+  <box id="brush-260" position="-10 2.5 -4" width="3" depth="0.125" height="7.25" material="m-white" visible="false"/>
+  <box id="brush-261" position="-10 2.375 -4" width="3" depth="0.125" height="7.3125" material="m-white" visible="false"/>
+  <box id="brush-262" position="-10 2.25 -4" width="3" depth="0.125" height="7.375" material="m-white" visible="false"/>
+  <box id="brush-263" position="-10 2.125 -4" width="3" depth="0.125" height="7.4375" material="m-white" visible="false"/>
+  <box id="brush-264" position="-10 2 -4" width="3" depth="0.125" height="7.5" material="m-white" visible="false"/>
+  <box id="brush-265" position="-10 8.75 -4" width="3" depth="0.25" height="4.0938" material="m-orange" collidable="false"/>
+  <box id="brush-266" position="-10 8.5 -4" width="3" depth="0.25" height="4.2188" material="m-white" collidable="false"/>
+  <box id="brush-267" position="-10 8.25 -4" width="3" depth="0.25" height="4.3438" material="m-white" collidable="false"/>
+  <box id="brush-268" position="-10 8 -4" width="3" depth="0.25" height="4.4688" material="m-white" collidable="false"/>
+  <box id="brush-269" position="-10 7.75 -4" width="3" depth="0.25" height="4.5938" material="m-white" collidable="false"/>
+  <box id="brush-270" position="-10 7.5 -4" width="3" depth="0.25" height="4.7188" material="m-white" collidable="false"/>
+  <box id="brush-271" position="-10 7.25 -4" width="3" depth="0.25" height="4.8438" material="m-white" collidable="false"/>
+  <box id="brush-272" position="-10 7 -4" width="3" depth="0.25" height="4.9688" material="m-white" collidable="false"/>
+  <box id="brush-273" position="-10 6.75 -4" width="3" depth="0.25" height="5.0938" material="m-white" collidable="false"/>
+  <box id="brush-274" position="-10 6.5 -4" width="3" depth="0.25" height="5.2188" material="m-white" collidable="false"/>
+  <box id="brush-275" position="-10 6.25 -4" width="3" depth="0.25" height="5.3438" material="m-white" collidable="false"/>
+  <box id="brush-276" position="-10 6 -4" width="3" depth="0.25" height="5.4688" material="m-white" collidable="false"/>
+  <box id="brush-277" position="-10 5.75 -4" width="3" depth="0.25" height="5.5938" material="m-white" collidable="false"/>
+  <box id="brush-278" position="-10 5.5 -4" width="3" depth="0.25" height="5.7188" material="m-white" collidable="false"/>
+  <box id="brush-279" position="-10 5.25 -4" width="3" depth="0.25" height="5.8438" material="m-white" collidable="false"/>
+  <box id="brush-280" position="-10 5 -4" width="3" depth="0.25" height="5.9688" material="m-white" collidable="false"/>
+  <box id="brush-281" position="-10 4.75 -4" width="3" depth="0.25" height="6.0938" material="m-white" collidable="false"/>
+  <box id="brush-282" position="-10 4.5 -4" width="3" depth="0.25" height="6.2188" material="m-white" collidable="false"/>
+  <box id="brush-283" position="-10 4.25 -4" width="3" depth="0.25" height="6.3438" material="m-white" collidable="false"/>
+  <box id="brush-284" position="-10 4 -4" width="3" depth="0.25" height="6.4688" material="m-white" collidable="false"/>
+  <box id="brush-285" position="-10 3.75 -4" width="3" depth="0.25" height="6.5938" material="m-white" collidable="false"/>
+  <box id="brush-286" position="-10 3.5 -4" width="3" depth="0.25" height="6.7188" material="m-white" collidable="false"/>
+  <box id="brush-287" position="-10 3.25 -4" width="3" depth="0.25" height="6.8438" material="m-white" collidable="false"/>
+  <box id="brush-288" position="-10 3 -4" width="3" depth="0.25" height="6.9688" material="m-white" collidable="false"/>
+  <box id="brush-289" position="-10 2.75 -4" width="3" depth="0.25" height="7.0938" material="m-white" collidable="false"/>
+  <box id="brush-290" position="-10 2.5 -4" width="3" depth="0.25" height="7.2188" material="m-white" collidable="false"/>
+  <box id="brush-291" position="-10 2.25 -4" width="3" depth="0.25" height="7.3438" material="m-white" collidable="false"/>
+  <box id="brush-292" position="-10 2 -4" width="3" depth="0.25" height="7.4688" material="m-orange" collidable="false"/>
+  <box id="brush-293" position="27 18.875 -4" width="4" depth="0.125" height="4.0625" material="m-white" visible="false"/>
+  <box id="brush-294" position="27 18.75 -4" width="4" depth="0.125" height="4.125" material="m-white" visible="false"/>
+  <box id="brush-295" position="27 18.625 -4" width="4" depth="0.125" height="4.1875" material="m-white" visible="false"/>
+  <box id="brush-296" position="27 18.5 -4" width="4" depth="0.125" height="4.25" material="m-white" visible="false"/>
+  <box id="brush-297" position="27 18.375 -4" width="4" depth="0.125" height="4.3125" material="m-white" visible="false"/>
+  <box id="brush-298" position="27 18.25 -4" width="4" depth="0.125" height="4.375" material="m-white" visible="false"/>
+  <box id="brush-299" position="27 18.125 -4" width="4" depth="0.125" height="4.4375" material="m-white" visible="false"/>
+  <box id="brush-300" position="27 18 -4" width="4" depth="0.125" height="4.5" material="m-white" visible="false"/>
+  <box id="brush-301" position="27 17.875 -4" width="4" depth="0.125" height="4.5625" material="m-white" visible="false"/>
+  <box id="brush-302" position="27 17.75 -4" width="4" depth="0.125" height="4.625" material="m-white" visible="false"/>
+  <box id="brush-303" position="27 17.625 -4" width="4" depth="0.125" height="4.6875" material="m-white" visible="false"/>
+  <box id="brush-304" position="27 17.5 -4" width="4" depth="0.125" height="4.75" material="m-white" visible="false"/>
+  <box id="brush-305" position="27 17.375 -4" width="4" depth="0.125" height="4.8125" material="m-white" visible="false"/>
+  <box id="brush-306" position="27 17.25 -4" width="4" depth="0.125" height="4.875" material="m-white" visible="false"/>
+  <box id="brush-307" position="27 17.125 -4" width="4" depth="0.125" height="4.9375" material="m-white" visible="false"/>
+  <box id="brush-308" position="27 17 -4" width="4" depth="0.125" height="5" material="m-white" visible="false"/>
+  <box id="brush-309" position="27 16.875 -4" width="4" depth="0.125" height="5.0625" material="m-white" visible="false"/>
+  <box id="brush-310" position="27 16.75 -4" width="4" depth="0.125" height="5.125" material="m-white" visible="false"/>
+  <box id="brush-311" position="27 16.625 -4" width="4" depth="0.125" height="5.1875" material="m-white" visible="false"/>
+  <box id="brush-312" position="27 16.5 -4" width="4" depth="0.125" height="5.25" material="m-white" visible="false"/>
+  <box id="brush-313" position="27 16.375 -4" width="4" depth="0.125" height="5.3125" material="m-white" visible="false"/>
+  <box id="brush-314" position="27 16.25 -4" width="4" depth="0.125" height="5.375" material="m-white" visible="false"/>
+  <box id="brush-315" position="27 16.125 -4" width="4" depth="0.125" height="5.4375" material="m-white" visible="false"/>
+  <box id="brush-316" position="27 16 -4" width="4" depth="0.125" height="5.5" material="m-white" visible="false"/>
+  <box id="brush-317" position="27 15.875 -4" width="4" depth="0.125" height="5.5625" material="m-white" visible="false"/>
+  <box id="brush-318" position="27 15.75 -4" width="4" depth="0.125" height="5.625" material="m-white" visible="false"/>
+  <box id="brush-319" position="27 15.625 -4" width="4" depth="0.125" height="5.6875" material="m-white" visible="false"/>
+  <box id="brush-320" position="27 15.5 -4" width="4" depth="0.125" height="5.75" material="m-white" visible="false"/>
+  <box id="brush-321" position="27 15.375 -4" width="4" depth="0.125" height="5.8125" material="m-white" visible="false"/>
+  <box id="brush-322" position="27 15.25 -4" width="4" depth="0.125" height="5.875" material="m-white" visible="false"/>
+  <box id="brush-323" position="27 15.125 -4" width="4" depth="0.125" height="5.9375" material="m-white" visible="false"/>
+  <box id="brush-324" position="27 15 -4" width="4" depth="0.125" height="6" material="m-white" visible="false"/>
+  <box id="brush-325" position="27 14.875 -4" width="4" depth="0.125" height="6.0625" material="m-white" visible="false"/>
+  <box id="brush-326" position="27 14.75 -4" width="4" depth="0.125" height="6.125" material="m-white" visible="false"/>
+  <box id="brush-327" position="27 14.625 -4" width="4" depth="0.125" height="6.1875" material="m-white" visible="false"/>
+  <box id="brush-328" position="27 14.5 -4" width="4" depth="0.125" height="6.25" material="m-white" visible="false"/>
+  <box id="brush-329" position="27 14.375 -4" width="4" depth="0.125" height="6.3125" material="m-white" visible="false"/>
+  <box id="brush-330" position="27 14.25 -4" width="4" depth="0.125" height="6.375" material="m-white" visible="false"/>
+  <box id="brush-331" position="27 14.125 -4" width="4" depth="0.125" height="6.4375" material="m-white" visible="false"/>
+  <box id="brush-332" position="27 14 -4" width="4" depth="0.125" height="6.5" material="m-white" visible="false"/>
+  <box id="brush-333" position="27 13.875 -4" width="4" depth="0.125" height="6.5625" material="m-white" visible="false"/>
+  <box id="brush-334" position="27 13.75 -4" width="4" depth="0.125" height="6.625" material="m-white" visible="false"/>
+  <box id="brush-335" position="27 13.625 -4" width="4" depth="0.125" height="6.6875" material="m-white" visible="false"/>
+  <box id="brush-336" position="27 13.5 -4" width="4" depth="0.125" height="6.75" material="m-white" visible="false"/>
+  <box id="brush-337" position="27 13.375 -4" width="4" depth="0.125" height="6.8125" material="m-white" visible="false"/>
+  <box id="brush-338" position="27 13.25 -4" width="4" depth="0.125" height="6.875" material="m-white" visible="false"/>
+  <box id="brush-339" position="27 13.125 -4" width="4" depth="0.125" height="6.9375" material="m-white" visible="false"/>
+  <box id="brush-340" position="27 13 -4" width="4" depth="0.125" height="7" material="m-white" visible="false"/>
+  <box id="brush-341" position="27 12.875 -4" width="4" depth="0.125" height="7.0625" material="m-white" visible="false"/>
+  <box id="brush-342" position="27 12.75 -4" width="4" depth="0.125" height="7.125" material="m-white" visible="false"/>
+  <box id="brush-343" position="27 12.625 -4" width="4" depth="0.125" height="7.1875" material="m-white" visible="false"/>
+  <box id="brush-344" position="27 12.5 -4" width="4" depth="0.125" height="7.25" material="m-white" visible="false"/>
+  <box id="brush-345" position="27 12.375 -4" width="4" depth="0.125" height="7.3125" material="m-white" visible="false"/>
+  <box id="brush-346" position="27 12.25 -4" width="4" depth="0.125" height="7.375" material="m-white" visible="false"/>
+  <box id="brush-347" position="27 12.125 -4" width="4" depth="0.125" height="7.4375" material="m-white" visible="false"/>
+  <box id="brush-348" position="27 12 -4" width="4" depth="0.125" height="7.5" material="m-white" visible="false"/>
+  <box id="brush-349" position="27 18.75 -4" width="4" depth="0.25" height="4.0938" material="m-teal" collidable="false"/>
+  <box id="brush-350" position="27 18.5 -4" width="4" depth="0.25" height="4.2188" material="m-white" collidable="false"/>
+  <box id="brush-351" position="27 18.25 -4" width="4" depth="0.25" height="4.3438" material="m-white" collidable="false"/>
+  <box id="brush-352" position="27 18 -4" width="4" depth="0.25" height="4.4688" material="m-white" collidable="false"/>
+  <box id="brush-353" position="27 17.75 -4" width="4" depth="0.25" height="4.5938" material="m-white" collidable="false"/>
+  <box id="brush-354" position="27 17.5 -4" width="4" depth="0.25" height="4.7188" material="m-white" collidable="false"/>
+  <box id="brush-355" position="27 17.25 -4" width="4" depth="0.25" height="4.8438" material="m-white" collidable="false"/>
+  <box id="brush-356" position="27 17 -4" width="4" depth="0.25" height="4.9688" material="m-white" collidable="false"/>
+  <box id="brush-357" position="27 16.75 -4" width="4" depth="0.25" height="5.0938" material="m-white" collidable="false"/>
+  <box id="brush-358" position="27 16.5 -4" width="4" depth="0.25" height="5.2188" material="m-white" collidable="false"/>
+  <box id="brush-359" position="27 16.25 -4" width="4" depth="0.25" height="5.3438" material="m-white" collidable="false"/>
+  <box id="brush-360" position="27 16 -4" width="4" depth="0.25" height="5.4688" material="m-white" collidable="false"/>
+  <box id="brush-361" position="27 15.75 -4" width="4" depth="0.25" height="5.5938" material="m-white" collidable="false"/>
+  <box id="brush-362" position="27 15.5 -4" width="4" depth="0.25" height="5.7188" material="m-white" collidable="false"/>
+  <box id="brush-363" position="27 15.25 -4" width="4" depth="0.25" height="5.8438" material="m-white" collidable="false"/>
+  <box id="brush-364" position="27 15 -4" width="4" depth="0.25" height="5.9688" material="m-white" collidable="false"/>
+  <box id="brush-365" position="27 14.75 -4" width="4" depth="0.25" height="6.0938" material="m-white" collidable="false"/>
+  <box id="brush-366" position="27 14.5 -4" width="4" depth="0.25" height="6.2188" material="m-white" collidable="false"/>
+  <box id="brush-367" position="27 14.25 -4" width="4" depth="0.25" height="6.3438" material="m-white" collidable="false"/>
+  <box id="brush-368" position="27 14 -4" width="4" depth="0.25" height="6.4688" material="m-white" collidable="false"/>
+  <box id="brush-369" position="27 13.75 -4" width="4" depth="0.25" height="6.5938" material="m-white" collidable="false"/>
+  <box id="brush-370" position="27 13.5 -4" width="4" depth="0.25" height="6.7188" material="m-white" collidable="false"/>
+  <box id="brush-371" position="27 13.25 -4" width="4" depth="0.25" height="6.8438" material="m-white" collidable="false"/>
+  <box id="brush-372" position="27 13 -4" width="4" depth="0.25" height="6.9688" material="m-white" collidable="false"/>
+  <box id="brush-373" position="27 12.75 -4" width="4" depth="0.25" height="7.0938" material="m-white" collidable="false"/>
+  <box id="brush-374" position="27 12.5 -4" width="4" depth="0.25" height="7.2188" material="m-white" collidable="false"/>
+  <box id="brush-375" position="27 12.25 -4" width="4" depth="0.25" height="7.3438" material="m-white" collidable="false"/>
+  <box id="brush-376" position="27 12 -4" width="4" depth="0.25" height="7.4688" material="m-teal" collidable="false"/>
+  <box id="brush-377" position="26.85 17.25 0" width="0.15" depth="1.75" height="1.875" material="m-white"/>
+  <box id="brush-378" position="26.85 15.5 0" width="0.15" depth="1.75" height="2.75" material="m-white"/>
+  <box id="brush-379" position="26.85 13.75 0" width="0.15" depth="1.75" height="3.625" material="m-white"/>
+  <box id="brush-380" position="26.85 12 0" width="0.15" depth="1.75" height="4.5" material="m-white"/>
+  <box id="brush-381" position="23 11.85 3.5" width="4" depth="0.15" height="1" material="m-white" visible="false"/>
+  <box id="brush-381-finish" position="23.15 11.85 3.5" width="3.85" depth="0.15" height="1" material="m-white" collidable="false"/>
+  <box id="brush-382" position="-7 8.5 0" width="1" depth="0.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-383" position="-6 8.5 0" width="3" depth="0.5" height="1.1" material="m-white" visible="false"/>
+  <box id="brush-384" position="-6 8.5 2.3" width="3" depth="0.5" height="0.95" material="m-white" visible="false"/>
+  <box id="brush-385" position="-3 8.5 0" width="1.5" depth="0.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-386" position="1.5 8.5 0" width="1.5" depth="0.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-387" position="3 8.5 0" width="3" depth="0.5" height="1.1" material="m-white" visible="false"/>
+  <box id="brush-388" position="3 8.5 2.3" width="3" depth="0.5" height="0.95" material="m-white" visible="false"/>
+  <box id="brush-389" position="6 8.5 0" width="1" depth="0.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-390" position="-7 8.5 3.5" width="2.5" depth="0.5" height="3.3" material="m-white" visible="false"/>
+  <box id="brush-391" position="-0.75 8.5 3.5" width="1.5" depth="0.5" height="3.3" material="m-white" visible="false"/>
+  <box id="brush-392" position="4.5 8.5 3.5" width="2.5" depth="0.5" height="3.3" material="m-white" visible="false"/>
+  <box id="brush-393" position="-5 9 3.25" width="10" depth="2" height="0.25" material="m-white" visible="false"/>
+  <box id="brush-394" position="-5 10.85 3.5" width="4" depth="0.15" height="1" material="m-orange"/>
+  <box id="brush-395" position="1 10.85 3.5" width="4" depth="0.15" height="1" material="m-orange"/>
+  <box id="brush-396" position="-5 9 3.5" width="0.15" depth="1.85" height="1" material="m-orange"/>
+  <box id="brush-397" position="4.85 9 3.5" width="0.15" depth="1.85" height="1" material="m-orange"/>
+  <box id="brush-399" position="-4.25 4.75 0" width="0.5" depth="0.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-400" position="3.75 4.75 0" width="0.5" depth="0.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-401" position="-4 5.3 3.5" width="2.5" depth="0.3" height="1.1" material="m-orange"/>
+  <box id="brush-402" position="-2 5 3.19" width="4" depth="1.2" height="0.06" material="m-lamp" collidable="false" lighting-fixture="baked"/>
+  <box id="brush-403" position="-2 5 6.74" width="4" depth="1.2" height="0.06" material="m-lamp" collidable="false" lighting-fixture="baked"/>
+  <box id="brush-404" position="-6.5 14.5 0" width="3" depth="1" height="1.1" material="m-white" visible="false"/>
+  <box id="brush-404-body" position="-6.5 14.5 0" width="3" depth="1" height="1.04" material="m-white" collidable="false"/>
+  <box id="brush-404-kerb-south" position="-6.5 14.5 1.04" width="3" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-404-kerb-north" position="-6.5 15.35 1.04" width="3" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-404-kerb-west" position="-6.5 14.65 1.04" width="0.15" depth="0.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-404-kerb-east" position="-3.65 14.65 1.04" width="0.15" depth="0.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-404-soil" position="-6.35 14.65 1.04" width="2.7" depth="0.7" height="0.001" material="m-soil" collidable="false"/>
+  <foliage id="grass-404" role="courtyard-grass" position="-5 15 1.042" width="2.7" depth="0.7"/>
+  <foliage id="tree-shrub-404-0" src="@standard/trees/painterly/boxwood-mound.tree.json" position="-5.864 15 1.04" rotation="0 0 0" scale="0.68 0.5 0.4"/>
+  <foliage id="tree-shrub-404-1" src="@standard/trees/painterly/boxwood-mound.tree.json" position="-4.136 15 1.04" rotation="0 0 180" scale="0.68 0.5 0.4"/>
+  <box id="brush-406" position="3.5 12.5 0" width="3" depth="1" height="1.1" material="m-white" visible="false"/>
+  <box id="brush-406-body" position="3.5 12.5 0" width="3" depth="1" height="1.04" material="m-white" collidable="false"/>
+  <box id="brush-406-kerb-south" position="3.5 12.5 1.04" width="3" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-406-kerb-north" position="3.5 13.35 1.04" width="3" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-406-kerb-west" position="3.5 12.65 1.04" width="0.15" depth="0.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-406-kerb-east" position="6.35 12.65 1.04" width="0.15" depth="0.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-406-soil" position="3.65 12.65 1.04" width="2.7" depth="0.7" height="0.001" material="m-soil" collidable="false"/>
+  <foliage id="grass-406" role="courtyard-grass" position="5 13 1.042" width="2.7" depth="0.7"/>
+  <foliage id="tree-shrub-406-0" src="@standard/trees/painterly/boxwood-mound.tree.json" position="4.136 13 1.04" rotation="0 0 0" scale="0.68 0.5 0.4"/>
+  <foliage id="tree-shrub-406-1" src="@standard/trees/painterly/boxwood-mound.tree.json" position="5.864 13 1.04" rotation="0 0 180" scale="0.68 0.5 0.4"/>
+  <box id="brush-408" position="-0.6 17.4 0" width="1.2" depth="1.2" height="4.5" material="m-orange"/>
+  <box id="brush-409" position="-9.5 19.3 0" width="19" depth="0.2" height="0.02" material="m-orange" collidable="false"/>
+  <box id="brush-410" position="-9.5 9.6 0" width="19" depth="0.2" height="0.02" material="m-orange" collidable="false"/>
+  <box id="brush-411" position="-9.5 9.8 0" width="0.2" depth="9.5" height="0.02" material="m-orange" collidable="false"/>
+  <box id="brush-412" position="9.3 9.8 0" width="0.2" depth="9.5" height="0.02" material="m-orange" collidable="false"/>
+  <box id="brush-413" position="-27 15 0" width="4" depth="1" height="1.1" material="m-white" visible="false"/>
+  <box id="brush-413-body" position="-27 15 0" width="4" depth="1" height="1.04" material="m-white" collidable="false"/>
+  <box id="brush-413-kerb-south" position="-27 15 1.04" width="4" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-413-kerb-north" position="-27 15.85 1.04" width="4" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-413-kerb-west" position="-27 15.15 1.04" width="0.15" depth="0.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-413-kerb-east" position="-23.15 15.15 1.04" width="0.15" depth="0.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-413-soil" position="-26.85 15.15 1.04" width="3.7" depth="0.7" height="0.001" material="m-soil" collidable="false"/>
+  <foliage id="grass-413" role="courtyard-grass" position="-25 15.5 1.042" width="3.7" depth="0.7"/>
+  <foliage id="tree-shrub-413-0" src="@standard/trees/painterly/boxwood-mound.tree.json" position="-26.184 15.5 1.04" rotation="0 0 0" scale="0.68 0.5 0.4"/>
+  <foliage id="tree-shrub-413-1" src="@standard/trees/painterly/boxwood-mound.tree.json" position="-23.816 15.5 1.04" rotation="0 0 180" scale="0.68 0.5 0.4"/>
+  <box id="brush-415" position="-31 25.5 0" width="12.5" depth="0.5" height="3.2" material="m-orange" visible="false"/>
+  <visual-item id="brush-415-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="-31 25.5 0" rotation="0 0 0" parameters='{"length":12.5,"depth":0.5,"height":3.2,"trimTint":"#b8794c","services":"auto","seed":0}'/>
+  <box id="brush-416" position="-15.5 25.5 0" width="2" depth="0.5" height="3.2" material="m-orange" visible="false"/>
+  <visual-item id="brush-416-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="-15.5 25.5 0" rotation="0 0 0" parameters='{"length":2,"depth":0.5,"height":3.2,"trimTint":"#b8794c","services":"none"}'/>
+  <box id="brush-417" position="-10.5 25.5 0" width="21" depth="0.5" height="3.2" material="m-orange" visible="false"/>
+  <visual-item id="brush-417-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="-10.5 25.5 0" rotation="0 0 0" parameters='{"length":21,"depth":0.5,"height":3.2,"trimTint":"#b8794c","services":"auto","seed":1}'/>
+  <box id="brush-418" position="13.5 25.5 0" width="2" depth="0.5" height="3.2" material="m-orange" visible="false"/>
+  <visual-item id="brush-418-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="13.5 25.5 0" rotation="0 0 0" parameters='{"length":2,"depth":0.5,"height":3.2,"trimTint":"#b8794c","services":"none"}'/>
+  <box id="brush-419" position="18.5 25.5 0" width="12.5" depth="0.5" height="3.2" material="m-orange" visible="false"/>
+  <visual-item id="brush-419-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="18.5 25.5 0" rotation="0 0 0" parameters='{"length":12.5,"depth":0.5,"height":3.2,"trimTint":"#b8794c","services":"auto","seed":5}'/>
+  <box id="brush-420" position="-14.25 26 0" width="0.5" depth="2.5" height="3.2" material="m-white" visible="false"/>
+  <visual-item id="brush-420-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="-14.25 28.5 0" rotation="0 0 270" parameters='{"length":2.5,"depth":0.5,"height":3.2,"trimTint":"#b8794c","services":"none"}'/>
+  <box id="brush-421" position="13.75 26 0" width="0.5" depth="2.5" height="3.2" material="m-white" visible="false"/>
+  <visual-item id="brush-421-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="14.25 26 0" rotation="0 0 90" parameters='{"length":2.5,"depth":0.5,"height":3.2,"trimTint":"#b8794c","services":"none"}'/>
+  <box id="brush-422" position="-0.25 27.2 0" width="0.5" depth="3.8" height="3.2" material="m-white" visible="false"/>
+  <visual-item id="brush-422-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="-0.25 31 0" rotation="0 0 270" parameters='{"length":3.8,"depth":0.5,"height":3.2,"trimTint":"#b8794c","services":"none"}'/>
+  <box id="brush-423" position="-20 26 0" width="0.5" depth="2.5" height="3.2" material="m-white" visible="false"/>
+  <visual-item id="brush-423-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="-20 28.5 0" rotation="0 0 270" parameters='{"length":2.5,"depth":0.5,"height":3.2,"trimTint":"#b8794c","services":"none"}'/>
+  <box id="brush-424" position="-9.5 26 0" width="0.5" depth="2.5" height="3.2" material="m-white" visible="false"/>
+  <visual-item id="brush-424-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="-9.5 28.5 0" rotation="0 0 270" parameters='{"length":2.5,"depth":0.5,"height":3.2,"trimTint":"#b8794c","services":"none"}'/>
+  <box id="brush-425" position="9 26 0" width="0.5" depth="2.5" height="3.2" material="m-white" visible="false"/>
+  <visual-item id="brush-425-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="9.5 26 0" rotation="0 0 90" parameters='{"length":2.5,"depth":0.5,"height":3.2,"trimTint":"#b8794c","services":"none"}'/>
+  <box id="brush-426" position="19.5 26 0" width="0.5" depth="2.5" height="3.2" material="m-white" visible="false"/>
+  <visual-item id="brush-426-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="20 26 0" rotation="0 0 90" parameters='{"length":2.5,"depth":0.5,"height":3.2,"trimTint":"#b8794c","services":"none"}'/>
+  <box id="brush-427" position="-19.5 22.5 0" width="0.5" depth="3" height="3.2" material="m-orange" visible="false"/>
+  <visual-item id="brush-427-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="-19.5 25.5 0" rotation="0 0 270" parameters='{"length":3,"depth":0.5,"height":3.2,"trimTint":"#b8794c","services":"none"}'/>
+  <box id="brush-428" position="19 22.5 0" width="0.5" depth="3" height="3.2" material="m-orange" visible="false"/>
+  <visual-item id="brush-428-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="19.5 22.5 0" rotation="0 0 90" parameters='{"length":3,"depth":0.5,"height":3.2,"trimTint":"#b8794c","services":"none"}'/>
+  <box id="brush-429" position="-10.5 20 0" width="0.5" depth="3.5" height="3.2" material="m-white"/>
+  <box id="brush-430" position="10 22 0" width="0.5" depth="3.5" height="3.2" material="m-white"/>
+  <box id="brush-431" position="-0.5 22.3 0" width="1" depth="1" height="4.2" material="m-orange"/>
+  <box id="brush-432" position="-31 25 0" width="62" depth="0.4" height="0.02" material="m-orange" collidable="false"/>
+  <box id="brush-433" position="-19 14 0" width="3" depth="4" height="0.02" material="m-orange" collidable="false"/>
+  <box id="brush-434" position="16 14 0" width="3" depth="4" height="0.02" material="m-orange" collidable="false"/>
+  <box id="brush-437" position="-1.95 9 0" width="0.45" depth="0.05" height="3.25" material="m-orange" collidable="false"/>
+  <box id="brush-438" position="1.5 9 0" width="0.45" depth="0.05" height="3.25" material="m-orange" collidable="false"/>
+  <box id="brush-439" position="-3 9.7 3.19" width="6" depth="1" height="0.06" material="m-lamp" collidable="false" lighting-fixture="baked"/>
+  <box id="brush-445" position="-0.54 22.26 4.2" width="1.08" depth="1.08" height="0.07" material="m-dark" collidable="false"/>
+  <box id="brush-446" position="-0.64 17.36 4.5" width="1.28" depth="1.28" height="0.07" material="m-dark" collidable="false"/>
+  <box id="brush-447" position="-5.04 10.81 4.5" width="4.08" depth="0.23" height="0.07" material="m-dark" collidable="false"/>
+  <box id="brush-448" position="0.96 10.81 4.5" width="4.08" depth="0.23" height="0.07" material="m-dark" collidable="false"/>
+  <foliage id="tree-449" role="courtyard-young-tree" position="-25 15.5 1.04" rotation="0 0 -34" scale="0.72 0.72 0.72"/>
+  <box id="brush-457" position="-31 -31 -4" width="62" depth="11" height="4" material="m-floor" visible="false"/>
+  <box id="brush-457-support" position="-31 -31 -4" width="62" depth="11" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-458" position="-10 -20 -4" width="20" depth="11" height="4" material="m-floor" visible="false"/>
+  <box id="brush-458-support" position="-10 -20 -4" width="20" depth="11" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-459" position="-31 -20 -4" width="12" depth="7" height="4" material="m-floor" visible="false"/>
+  <box id="brush-459-support" position="-31 -20 -4" width="12" depth="7" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-460" position="-19 -18 -4" width="3" depth="4" height="4" material="m-floor" visible="false"/>
+  <box id="brush-460-support" position="-19 -18 -4" width="3" depth="4" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-461" position="16 -18 -4" width="3" depth="4" height="4" material="m-floor" visible="false"/>
+  <box id="brush-461-support" position="16 -18 -4" width="3" depth="4" height="3.95" material="m-floor" collidable="false"/>
+  <box id="brush-462" position="-31 -9.125 -4" width="12" depth="0.125" height="2.0625" material="m-white" visible="false"/>
+  <box id="brush-463" position="-31 -9.25 -4" width="12" depth="0.125" height="2.125" material="m-white" visible="false"/>
+  <box id="brush-464" position="-31 -9.375 -4" width="12" depth="0.125" height="2.1875" material="m-white" visible="false"/>
+  <box id="brush-465" position="-31 -9.5 -4" width="12" depth="0.125" height="2.25" material="m-white" visible="false"/>
+  <box id="brush-466" position="-31 -9.625 -4" width="12" depth="0.125" height="2.3125" material="m-white" visible="false"/>
+  <box id="brush-467" position="-31 -9.75 -4" width="12" depth="0.125" height="2.375" material="m-white" visible="false"/>
+  <box id="brush-468" position="-31 -9.875 -4" width="12" depth="0.125" height="2.4375" material="m-white" visible="false"/>
+  <box id="brush-469" position="-31 -10 -4" width="12" depth="0.125" height="2.5" material="m-white" visible="false"/>
+  <box id="brush-470" position="-31 -10.125 -4" width="12" depth="0.125" height="2.5625" material="m-white" visible="false"/>
+  <box id="brush-471" position="-31 -10.25 -4" width="12" depth="0.125" height="2.625" material="m-white" visible="false"/>
+  <box id="brush-472" position="-31 -10.375 -4" width="12" depth="0.125" height="2.6875" material="m-white" visible="false"/>
+  <box id="brush-473" position="-31 -10.5 -4" width="12" depth="0.125" height="2.75" material="m-white" visible="false"/>
+  <box id="brush-474" position="-31 -10.625 -4" width="12" depth="0.125" height="2.8125" material="m-white" visible="false"/>
+  <box id="brush-475" position="-31 -10.75 -4" width="12" depth="0.125" height="2.875" material="m-white" visible="false"/>
+  <box id="brush-476" position="-31 -10.875 -4" width="12" depth="0.125" height="2.9375" material="m-white" visible="false"/>
+  <box id="brush-477" position="-31 -11 -4" width="12" depth="0.125" height="3" material="m-white" visible="false"/>
+  <box id="brush-478" position="-31 -11.125 -4" width="12" depth="0.125" height="3.0625" material="m-white" visible="false"/>
+  <box id="brush-479" position="-31 -11.25 -4" width="12" depth="0.125" height="3.125" material="m-white" visible="false"/>
+  <box id="brush-480" position="-31 -11.375 -4" width="12" depth="0.125" height="3.1875" material="m-white" visible="false"/>
+  <box id="brush-481" position="-31 -11.5 -4" width="12" depth="0.125" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-482" position="-31 -11.625 -4" width="12" depth="0.125" height="3.3125" material="m-white" visible="false"/>
+  <box id="brush-483" position="-31 -11.75 -4" width="12" depth="0.125" height="3.375" material="m-white" visible="false"/>
+  <box id="brush-484" position="-31 -11.875 -4" width="12" depth="0.125" height="3.4375" material="m-white" visible="false"/>
+  <box id="brush-485" position="-31 -12 -4" width="12" depth="0.125" height="3.5" material="m-white" visible="false"/>
+  <box id="brush-486" position="-31 -12.125 -4" width="12" depth="0.125" height="3.5625" material="m-white" visible="false"/>
+  <box id="brush-487" position="-31 -12.25 -4" width="12" depth="0.125" height="3.625" material="m-white" visible="false"/>
+  <box id="brush-488" position="-31 -12.375 -4" width="12" depth="0.125" height="3.6875" material="m-white" visible="false"/>
+  <box id="brush-489" position="-31 -12.5 -4" width="12" depth="0.125" height="3.75" material="m-white" visible="false"/>
+  <box id="brush-490" position="-31 -12.625 -4" width="12" depth="0.125" height="3.8125" material="m-white" visible="false"/>
+  <box id="brush-491" position="-31 -12.75 -4" width="12" depth="0.125" height="3.875" material="m-white" visible="false"/>
+  <box id="brush-492" position="-31 -12.875 -4" width="12" depth="0.125" height="3.9375" material="m-white" visible="false"/>
+  <box id="brush-493" position="-31 -13 -4" width="12" depth="0.125" height="4" material="m-white" visible="false"/>
+  <box id="brush-494" position="-31 -9.25 -4" width="12" depth="0.25" height="2.0938" material="m-yellow" collidable="false"/>
+  <box id="brush-495" position="-31 -9.5 -4" width="12" depth="0.25" height="2.2188" material="m-white" collidable="false"/>
+  <box id="brush-496" position="-31 -9.75 -4" width="12" depth="0.25" height="2.3438" material="m-white" collidable="false"/>
+  <box id="brush-497" position="-31 -10 -4" width="12" depth="0.25" height="2.4688" material="m-white" collidable="false"/>
+  <box id="brush-498" position="-31 -10.25 -4" width="12" depth="0.25" height="2.5938" material="m-white" collidable="false"/>
+  <box id="brush-499" position="-31 -10.5 -4" width="12" depth="0.25" height="2.7188" material="m-white" collidable="false"/>
+  <box id="brush-500" position="-31 -10.75 -4" width="12" depth="0.25" height="2.8438" material="m-white" collidable="false"/>
+  <box id="brush-501" position="-31 -11 -4" width="12" depth="0.25" height="2.9688" material="m-white" collidable="false"/>
+  <box id="brush-502" position="-31 -11.25 -4" width="12" depth="0.25" height="3.0938" material="m-white" collidable="false"/>
+  <box id="brush-503" position="-31 -11.5 -4" width="12" depth="0.25" height="3.2188" material="m-white" collidable="false"/>
+  <box id="brush-504" position="-31 -11.75 -4" width="12" depth="0.25" height="3.3438" material="m-white" collidable="false"/>
+  <box id="brush-505" position="-31 -12 -4" width="12" depth="0.25" height="3.4688" material="m-white" collidable="false"/>
+  <box id="brush-506" position="-31 -12.25 -4" width="12" depth="0.25" height="3.5938" material="m-white" collidable="false"/>
+  <box id="brush-507" position="-31 -12.5 -4" width="12" depth="0.25" height="3.7188" material="m-white" collidable="false"/>
+  <box id="brush-508" position="-31 -12.75 -4" width="12" depth="0.25" height="3.8438" material="m-white" collidable="false"/>
+  <box id="brush-509" position="-31 -13 -4" width="12" depth="0.25" height="3.9688" material="m-yellow" collidable="false"/>
+  <box id="brush-510" position="-10 -9 -4" width="3" depth="0.125" height="4.0625" material="m-white" visible="false"/>
+  <box id="brush-511" position="-10 -8.875 -4" width="3" depth="0.125" height="4.125" material="m-white" visible="false"/>
+  <box id="brush-512" position="-10 -8.75 -4" width="3" depth="0.125" height="4.1875" material="m-white" visible="false"/>
+  <box id="brush-513" position="-10 -8.625 -4" width="3" depth="0.125" height="4.25" material="m-white" visible="false"/>
+  <box id="brush-514" position="-10 -8.5 -4" width="3" depth="0.125" height="4.3125" material="m-white" visible="false"/>
+  <box id="brush-515" position="-10 -8.375 -4" width="3" depth="0.125" height="4.375" material="m-white" visible="false"/>
+  <box id="brush-516" position="-10 -8.25 -4" width="3" depth="0.125" height="4.4375" material="m-white" visible="false"/>
+  <box id="brush-517" position="-10 -8.125 -4" width="3" depth="0.125" height="4.5" material="m-white" visible="false"/>
+  <box id="brush-518" position="-10 -8 -4" width="3" depth="0.125" height="4.5625" material="m-white" visible="false"/>
+  <box id="brush-519" position="-10 -7.875 -4" width="3" depth="0.125" height="4.625" material="m-white" visible="false"/>
+  <box id="brush-520" position="-10 -7.75 -4" width="3" depth="0.125" height="4.6875" material="m-white" visible="false"/>
+  <box id="brush-521" position="-10 -7.625 -4" width="3" depth="0.125" height="4.75" material="m-white" visible="false"/>
+  <box id="brush-522" position="-10 -7.5 -4" width="3" depth="0.125" height="4.8125" material="m-white" visible="false"/>
+  <box id="brush-523" position="-10 -7.375 -4" width="3" depth="0.125" height="4.875" material="m-white" visible="false"/>
+  <box id="brush-524" position="-10 -7.25 -4" width="3" depth="0.125" height="4.9375" material="m-white" visible="false"/>
+  <box id="brush-525" position="-10 -7.125 -4" width="3" depth="0.125" height="5" material="m-white" visible="false"/>
+  <box id="brush-526" position="-10 -7 -4" width="3" depth="0.125" height="5.0625" material="m-white" visible="false"/>
+  <box id="brush-527" position="-10 -6.875 -4" width="3" depth="0.125" height="5.125" material="m-white" visible="false"/>
+  <box id="brush-528" position="-10 -6.75 -4" width="3" depth="0.125" height="5.1875" material="m-white" visible="false"/>
+  <box id="brush-529" position="-10 -6.625 -4" width="3" depth="0.125" height="5.25" material="m-white" visible="false"/>
+  <box id="brush-530" position="-10 -6.5 -4" width="3" depth="0.125" height="5.3125" material="m-white" visible="false"/>
+  <box id="brush-531" position="-10 -6.375 -4" width="3" depth="0.125" height="5.375" material="m-white" visible="false"/>
+  <box id="brush-532" position="-10 -6.25 -4" width="3" depth="0.125" height="5.4375" material="m-white" visible="false"/>
+  <box id="brush-533" position="-10 -6.125 -4" width="3" depth="0.125" height="5.5" material="m-white" visible="false"/>
+  <box id="brush-534" position="-10 -6 -4" width="3" depth="0.125" height="5.5625" material="m-white" visible="false"/>
+  <box id="brush-535" position="-10 -5.875 -4" width="3" depth="0.125" height="5.625" material="m-white" visible="false"/>
+  <box id="brush-536" position="-10 -5.75 -4" width="3" depth="0.125" height="5.6875" material="m-white" visible="false"/>
+  <box id="brush-537" position="-10 -5.625 -4" width="3" depth="0.125" height="5.75" material="m-white" visible="false"/>
+  <box id="brush-538" position="-10 -5.5 -4" width="3" depth="0.125" height="5.8125" material="m-white" visible="false"/>
+  <box id="brush-539" position="-10 -5.375 -4" width="3" depth="0.125" height="5.875" material="m-white" visible="false"/>
+  <box id="brush-540" position="-10 -5.25 -4" width="3" depth="0.125" height="5.9375" material="m-white" visible="false"/>
+  <box id="brush-541" position="-10 -5.125 -4" width="3" depth="0.125" height="6" material="m-white" visible="false"/>
+  <box id="brush-542" position="-10 -5 -4" width="3" depth="0.125" height="6.0625" material="m-white" visible="false"/>
+  <box id="brush-543" position="-10 -4.875 -4" width="3" depth="0.125" height="6.125" material="m-white" visible="false"/>
+  <box id="brush-544" position="-10 -4.75 -4" width="3" depth="0.125" height="6.1875" material="m-white" visible="false"/>
+  <box id="brush-545" position="-10 -4.625 -4" width="3" depth="0.125" height="6.25" material="m-white" visible="false"/>
+  <box id="brush-546" position="-10 -4.5 -4" width="3" depth="0.125" height="6.3125" material="m-white" visible="false"/>
+  <box id="brush-547" position="-10 -4.375 -4" width="3" depth="0.125" height="6.375" material="m-white" visible="false"/>
+  <box id="brush-548" position="-10 -4.25 -4" width="3" depth="0.125" height="6.4375" material="m-white" visible="false"/>
+  <box id="brush-549" position="-10 -4.125 -4" width="3" depth="0.125" height="6.5" material="m-white" visible="false"/>
+  <box id="brush-550" position="-10 -4 -4" width="3" depth="0.125" height="6.5625" material="m-white" visible="false"/>
+  <box id="brush-551" position="-10 -3.875 -4" width="3" depth="0.125" height="6.625" material="m-white" visible="false"/>
+  <box id="brush-552" position="-10 -3.75 -4" width="3" depth="0.125" height="6.6875" material="m-white" visible="false"/>
+  <box id="brush-553" position="-10 -3.625 -4" width="3" depth="0.125" height="6.75" material="m-white" visible="false"/>
+  <box id="brush-554" position="-10 -3.5 -4" width="3" depth="0.125" height="6.8125" material="m-white" visible="false"/>
+  <box id="brush-555" position="-10 -3.375 -4" width="3" depth="0.125" height="6.875" material="m-white" visible="false"/>
+  <box id="brush-556" position="-10 -3.25 -4" width="3" depth="0.125" height="6.9375" material="m-white" visible="false"/>
+  <box id="brush-557" position="-10 -3.125 -4" width="3" depth="0.125" height="7" material="m-white" visible="false"/>
+  <box id="brush-558" position="-10 -3 -4" width="3" depth="0.125" height="7.0625" material="m-white" visible="false"/>
+  <box id="brush-559" position="-10 -2.875 -4" width="3" depth="0.125" height="7.125" material="m-white" visible="false"/>
+  <box id="brush-560" position="-10 -2.75 -4" width="3" depth="0.125" height="7.1875" material="m-white" visible="false"/>
+  <box id="brush-561" position="-10 -2.625 -4" width="3" depth="0.125" height="7.25" material="m-white" visible="false"/>
+  <box id="brush-562" position="-10 -2.5 -4" width="3" depth="0.125" height="7.3125" material="m-white" visible="false"/>
+  <box id="brush-563" position="-10 -2.375 -4" width="3" depth="0.125" height="7.375" material="m-white" visible="false"/>
+  <box id="brush-564" position="-10 -2.25 -4" width="3" depth="0.125" height="7.4375" material="m-white" visible="false"/>
+  <box id="brush-565" position="-10 -2.125 -4" width="3" depth="0.125" height="7.5" material="m-white" visible="false"/>
+  <box id="brush-566" position="-10 -9 -4" width="3" depth="0.25" height="4.0938" material="m-blue" collidable="false"/>
+  <box id="brush-567" position="-10 -8.75 -4" width="3" depth="0.25" height="4.2188" material="m-white" collidable="false"/>
+  <box id="brush-568" position="-10 -8.5 -4" width="3" depth="0.25" height="4.3438" material="m-white" collidable="false"/>
+  <box id="brush-569" position="-10 -8.25 -4" width="3" depth="0.25" height="4.4688" material="m-white" collidable="false"/>
+  <box id="brush-570" position="-10 -8 -4" width="3" depth="0.25" height="4.5938" material="m-white" collidable="false"/>
+  <box id="brush-571" position="-10 -7.75 -4" width="3" depth="0.25" height="4.7188" material="m-white" collidable="false"/>
+  <box id="brush-572" position="-10 -7.5 -4" width="3" depth="0.25" height="4.8438" material="m-white" collidable="false"/>
+  <box id="brush-573" position="-10 -7.25 -4" width="3" depth="0.25" height="4.9688" material="m-white" collidable="false"/>
+  <box id="brush-574" position="-10 -7 -4" width="3" depth="0.25" height="5.0938" material="m-white" collidable="false"/>
+  <box id="brush-575" position="-10 -6.75 -4" width="3" depth="0.25" height="5.2188" material="m-white" collidable="false"/>
+  <box id="brush-576" position="-10 -6.5 -4" width="3" depth="0.25" height="5.3438" material="m-white" collidable="false"/>
+  <box id="brush-577" position="-10 -6.25 -4" width="3" depth="0.25" height="5.4688" material="m-white" collidable="false"/>
+  <box id="brush-578" position="-10 -6 -4" width="3" depth="0.25" height="5.5938" material="m-white" collidable="false"/>
+  <box id="brush-579" position="-10 -5.75 -4" width="3" depth="0.25" height="5.7188" material="m-white" collidable="false"/>
+  <box id="brush-580" position="-10 -5.5 -4" width="3" depth="0.25" height="5.8438" material="m-white" collidable="false"/>
+  <box id="brush-581" position="-10 -5.25 -4" width="3" depth="0.25" height="5.9688" material="m-white" collidable="false"/>
+  <box id="brush-582" position="-10 -5 -4" width="3" depth="0.25" height="6.0938" material="m-white" collidable="false"/>
+  <box id="brush-583" position="-10 -4.75 -4" width="3" depth="0.25" height="6.2188" material="m-white" collidable="false"/>
+  <box id="brush-584" position="-10 -4.5 -4" width="3" depth="0.25" height="6.3438" material="m-white" collidable="false"/>
+  <box id="brush-585" position="-10 -4.25 -4" width="3" depth="0.25" height="6.4688" material="m-white" collidable="false"/>
+  <box id="brush-586" position="-10 -4 -4" width="3" depth="0.25" height="6.5938" material="m-white" collidable="false"/>
+  <box id="brush-587" position="-10 -3.75 -4" width="3" depth="0.25" height="6.7188" material="m-white" collidable="false"/>
+  <box id="brush-588" position="-10 -3.5 -4" width="3" depth="0.25" height="6.8438" material="m-white" collidable="false"/>
+  <box id="brush-589" position="-10 -3.25 -4" width="3" depth="0.25" height="6.9688" material="m-white" collidable="false"/>
+  <box id="brush-590" position="-10 -3 -4" width="3" depth="0.25" height="7.0938" material="m-white" collidable="false"/>
+  <box id="brush-591" position="-10 -2.75 -4" width="3" depth="0.25" height="7.2188" material="m-white" collidable="false"/>
+  <box id="brush-592" position="-10 -2.5 -4" width="3" depth="0.25" height="7.3438" material="m-white" collidable="false"/>
+  <box id="brush-593" position="-10 -2.25 -4" width="3" depth="0.25" height="7.4688" material="m-blue" collidable="false"/>
+  <box id="brush-594" position="27 -19 -4" width="4" depth="0.125" height="4.0625" material="m-white" visible="false"/>
+  <box id="brush-595" position="27 -18.875 -4" width="4" depth="0.125" height="4.125" material="m-white" visible="false"/>
+  <box id="brush-596" position="27 -18.75 -4" width="4" depth="0.125" height="4.1875" material="m-white" visible="false"/>
+  <box id="brush-597" position="27 -18.625 -4" width="4" depth="0.125" height="4.25" material="m-white" visible="false"/>
+  <box id="brush-598" position="27 -18.5 -4" width="4" depth="0.125" height="4.3125" material="m-white" visible="false"/>
+  <box id="brush-599" position="27 -18.375 -4" width="4" depth="0.125" height="4.375" material="m-white" visible="false"/>
+  <box id="brush-600" position="27 -18.25 -4" width="4" depth="0.125" height="4.4375" material="m-white" visible="false"/>
+  <box id="brush-601" position="27 -18.125 -4" width="4" depth="0.125" height="4.5" material="m-white" visible="false"/>
+  <box id="brush-602" position="27 -18 -4" width="4" depth="0.125" height="4.5625" material="m-white" visible="false"/>
+  <box id="brush-603" position="27 -17.875 -4" width="4" depth="0.125" height="4.625" material="m-white" visible="false"/>
+  <box id="brush-604" position="27 -17.75 -4" width="4" depth="0.125" height="4.6875" material="m-white" visible="false"/>
+  <box id="brush-605" position="27 -17.625 -4" width="4" depth="0.125" height="4.75" material="m-white" visible="false"/>
+  <box id="brush-606" position="27 -17.5 -4" width="4" depth="0.125" height="4.8125" material="m-white" visible="false"/>
+  <box id="brush-607" position="27 -17.375 -4" width="4" depth="0.125" height="4.875" material="m-white" visible="false"/>
+  <box id="brush-608" position="27 -17.25 -4" width="4" depth="0.125" height="4.9375" material="m-white" visible="false"/>
+  <box id="brush-609" position="27 -17.125 -4" width="4" depth="0.125" height="5" material="m-white" visible="false"/>
+  <box id="brush-610" position="27 -17 -4" width="4" depth="0.125" height="5.0625" material="m-white" visible="false"/>
+  <box id="brush-611" position="27 -16.875 -4" width="4" depth="0.125" height="5.125" material="m-white" visible="false"/>
+  <box id="brush-612" position="27 -16.75 -4" width="4" depth="0.125" height="5.1875" material="m-white" visible="false"/>
+  <box id="brush-613" position="27 -16.625 -4" width="4" depth="0.125" height="5.25" material="m-white" visible="false"/>
+  <box id="brush-614" position="27 -16.5 -4" width="4" depth="0.125" height="5.3125" material="m-white" visible="false"/>
+  <box id="brush-615" position="27 -16.375 -4" width="4" depth="0.125" height="5.375" material="m-white" visible="false"/>
+  <box id="brush-616" position="27 -16.25 -4" width="4" depth="0.125" height="5.4375" material="m-white" visible="false"/>
+  <box id="brush-617" position="27 -16.125 -4" width="4" depth="0.125" height="5.5" material="m-white" visible="false"/>
+  <box id="brush-618" position="27 -16 -4" width="4" depth="0.125" height="5.5625" material="m-white" visible="false"/>
+  <box id="brush-619" position="27 -15.875 -4" width="4" depth="0.125" height="5.625" material="m-white" visible="false"/>
+  <box id="brush-620" position="27 -15.75 -4" width="4" depth="0.125" height="5.6875" material="m-white" visible="false"/>
+  <box id="brush-621" position="27 -15.625 -4" width="4" depth="0.125" height="5.75" material="m-white" visible="false"/>
+  <box id="brush-622" position="27 -15.5 -4" width="4" depth="0.125" height="5.8125" material="m-white" visible="false"/>
+  <box id="brush-623" position="27 -15.375 -4" width="4" depth="0.125" height="5.875" material="m-white" visible="false"/>
+  <box id="brush-624" position="27 -15.25 -4" width="4" depth="0.125" height="5.9375" material="m-white" visible="false"/>
+  <box id="brush-625" position="27 -15.125 -4" width="4" depth="0.125" height="6" material="m-white" visible="false"/>
+  <box id="brush-626" position="27 -15 -4" width="4" depth="0.125" height="6.0625" material="m-white" visible="false"/>
+  <box id="brush-627" position="27 -14.875 -4" width="4" depth="0.125" height="6.125" material="m-white" visible="false"/>
+  <box id="brush-628" position="27 -14.75 -4" width="4" depth="0.125" height="6.1875" material="m-white" visible="false"/>
+  <box id="brush-629" position="27 -14.625 -4" width="4" depth="0.125" height="6.25" material="m-white" visible="false"/>
+  <box id="brush-630" position="27 -14.5 -4" width="4" depth="0.125" height="6.3125" material="m-white" visible="false"/>
+  <box id="brush-631" position="27 -14.375 -4" width="4" depth="0.125" height="6.375" material="m-white" visible="false"/>
+  <box id="brush-632" position="27 -14.25 -4" width="4" depth="0.125" height="6.4375" material="m-white" visible="false"/>
+  <box id="brush-633" position="27 -14.125 -4" width="4" depth="0.125" height="6.5" material="m-white" visible="false"/>
+  <box id="brush-634" position="27 -14 -4" width="4" depth="0.125" height="6.5625" material="m-white" visible="false"/>
+  <box id="brush-635" position="27 -13.875 -4" width="4" depth="0.125" height="6.625" material="m-white" visible="false"/>
+  <box id="brush-636" position="27 -13.75 -4" width="4" depth="0.125" height="6.6875" material="m-white" visible="false"/>
+  <box id="brush-637" position="27 -13.625 -4" width="4" depth="0.125" height="6.75" material="m-white" visible="false"/>
+  <box id="brush-638" position="27 -13.5 -4" width="4" depth="0.125" height="6.8125" material="m-white" visible="false"/>
+  <box id="brush-639" position="27 -13.375 -4" width="4" depth="0.125" height="6.875" material="m-white" visible="false"/>
+  <box id="brush-640" position="27 -13.25 -4" width="4" depth="0.125" height="6.9375" material="m-white" visible="false"/>
+  <box id="brush-641" position="27 -13.125 -4" width="4" depth="0.125" height="7" material="m-white" visible="false"/>
+  <box id="brush-642" position="27 -13 -4" width="4" depth="0.125" height="7.0625" material="m-white" visible="false"/>
+  <box id="brush-643" position="27 -12.875 -4" width="4" depth="0.125" height="7.125" material="m-white" visible="false"/>
+  <box id="brush-644" position="27 -12.75 -4" width="4" depth="0.125" height="7.1875" material="m-white" visible="false"/>
+  <box id="brush-645" position="27 -12.625 -4" width="4" depth="0.125" height="7.25" material="m-white" visible="false"/>
+  <box id="brush-646" position="27 -12.5 -4" width="4" depth="0.125" height="7.3125" material="m-white" visible="false"/>
+  <box id="brush-647" position="27 -12.375 -4" width="4" depth="0.125" height="7.375" material="m-white" visible="false"/>
+  <box id="brush-648" position="27 -12.25 -4" width="4" depth="0.125" height="7.4375" material="m-white" visible="false"/>
+  <box id="brush-649" position="27 -12.125 -4" width="4" depth="0.125" height="7.5" material="m-white" visible="false"/>
+  <box id="brush-650" position="27 -19 -4" width="4" depth="0.25" height="4.0938" material="m-teal" collidable="false"/>
+  <box id="brush-651" position="27 -18.75 -4" width="4" depth="0.25" height="4.2188" material="m-white" collidable="false"/>
+  <box id="brush-652" position="27 -18.5 -4" width="4" depth="0.25" height="4.3438" material="m-white" collidable="false"/>
+  <box id="brush-653" position="27 -18.25 -4" width="4" depth="0.25" height="4.4688" material="m-white" collidable="false"/>
+  <box id="brush-654" position="27 -18 -4" width="4" depth="0.25" height="4.5938" material="m-white" collidable="false"/>
+  <box id="brush-655" position="27 -17.75 -4" width="4" depth="0.25" height="4.7188" material="m-white" collidable="false"/>
+  <box id="brush-656" position="27 -17.5 -4" width="4" depth="0.25" height="4.8438" material="m-white" collidable="false"/>
+  <box id="brush-657" position="27 -17.25 -4" width="4" depth="0.25" height="4.9688" material="m-white" collidable="false"/>
+  <box id="brush-658" position="27 -17 -4" width="4" depth="0.25" height="5.0938" material="m-white" collidable="false"/>
+  <box id="brush-659" position="27 -16.75 -4" width="4" depth="0.25" height="5.2188" material="m-white" collidable="false"/>
+  <box id="brush-660" position="27 -16.5 -4" width="4" depth="0.25" height="5.3438" material="m-white" collidable="false"/>
+  <box id="brush-661" position="27 -16.25 -4" width="4" depth="0.25" height="5.4688" material="m-white" collidable="false"/>
+  <box id="brush-662" position="27 -16 -4" width="4" depth="0.25" height="5.5938" material="m-white" collidable="false"/>
+  <box id="brush-663" position="27 -15.75 -4" width="4" depth="0.25" height="5.7188" material="m-white" collidable="false"/>
+  <box id="brush-664" position="27 -15.5 -4" width="4" depth="0.25" height="5.8438" material="m-white" collidable="false"/>
+  <box id="brush-665" position="27 -15.25 -4" width="4" depth="0.25" height="5.9688" material="m-white" collidable="false"/>
+  <box id="brush-666" position="27 -15 -4" width="4" depth="0.25" height="6.0938" material="m-white" collidable="false"/>
+  <box id="brush-667" position="27 -14.75 -4" width="4" depth="0.25" height="6.2188" material="m-white" collidable="false"/>
+  <box id="brush-668" position="27 -14.5 -4" width="4" depth="0.25" height="6.3438" material="m-white" collidable="false"/>
+  <box id="brush-669" position="27 -14.25 -4" width="4" depth="0.25" height="6.4688" material="m-white" collidable="false"/>
+  <box id="brush-670" position="27 -14 -4" width="4" depth="0.25" height="6.5938" material="m-white" collidable="false"/>
+  <box id="brush-671" position="27 -13.75 -4" width="4" depth="0.25" height="6.7188" material="m-white" collidable="false"/>
+  <box id="brush-672" position="27 -13.5 -4" width="4" depth="0.25" height="6.8438" material="m-white" collidable="false"/>
+  <box id="brush-673" position="27 -13.25 -4" width="4" depth="0.25" height="6.9688" material="m-white" collidable="false"/>
+  <box id="brush-674" position="27 -13 -4" width="4" depth="0.25" height="7.0938" material="m-white" collidable="false"/>
+  <box id="brush-675" position="27 -12.75 -4" width="4" depth="0.25" height="7.2188" material="m-white" collidable="false"/>
+  <box id="brush-676" position="27 -12.5 -4" width="4" depth="0.25" height="7.3438" material="m-white" collidable="false"/>
+  <box id="brush-677" position="27 -12.25 -4" width="4" depth="0.25" height="7.4688" material="m-teal" collidable="false"/>
+  <box id="brush-678" position="26.85 -19 0" width="0.15" depth="1.75" height="1.875" material="m-white"/>
+  <box id="brush-679" position="26.85 -17.25 0" width="0.15" depth="1.75" height="2.75" material="m-white"/>
+  <box id="brush-680" position="26.85 -15.5 0" width="0.15" depth="1.75" height="3.625" material="m-white"/>
+  <box id="brush-681" position="26.85 -13.75 0" width="0.15" depth="1.75" height="4.5" material="m-white"/>
+  <box id="brush-682" position="23 -12 3.5" width="4" depth="0.15" height="1" material="m-white" visible="false"/>
+  <box id="brush-682-finish" position="23.15 -12 3.5" width="3.85" depth="0.15" height="1" material="m-white" collidable="false"/>
+  <box id="brush-683" position="-7 -9 0" width="1" depth="0.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-684" position="-6 -9 0" width="3" depth="0.5" height="1.1" material="m-white" visible="false"/>
+  <box id="brush-685" position="-6 -9 2.3" width="3" depth="0.5" height="0.95" material="m-white" visible="false"/>
+  <box id="brush-686" position="-3 -9 0" width="1.5" depth="0.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-687" position="1.5 -9 0" width="1.5" depth="0.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-688" position="3 -9 0" width="3" depth="0.5" height="1.1" material="m-white" visible="false"/>
+  <box id="brush-689" position="3 -9 2.3" width="3" depth="0.5" height="0.95" material="m-white" visible="false"/>
+  <box id="brush-690" position="6 -9 0" width="1" depth="0.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-691" position="-7 -9 3.5" width="2.5" depth="0.5" height="3.3" material="m-white" visible="false"/>
+  <box id="brush-692" position="-0.75 -9 3.5" width="1.5" depth="0.5" height="3.3" material="m-white" visible="false"/>
+  <box id="brush-693" position="4.5 -9 3.5" width="2.5" depth="0.5" height="3.3" material="m-white" visible="false"/>
+  <box id="brush-694" position="-5 -11 3.25" width="10" depth="2" height="0.25" material="m-white" visible="false"/>
+  <box id="brush-695" position="-5 -11 3.5" width="4" depth="0.15" height="1" material="m-blue"/>
+  <box id="brush-696" position="1 -11 3.5" width="4" depth="0.15" height="1" material="m-blue"/>
+  <box id="brush-697" position="-5 -10.85 3.5" width="0.15" depth="1.85" height="1" material="m-blue"/>
+  <box id="brush-698" position="4.85 -10.85 3.5" width="0.15" depth="1.85" height="1" material="m-blue"/>
+  <box id="brush-700" position="-4.25 -5.25 0" width="0.5" depth="0.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-701" position="3.75 -5.25 0" width="0.5" depth="0.5" height="3.25" material="m-white" visible="false"/>
+  <box id="brush-702" position="-4 -5.6 3.5" width="2.5" depth="0.3" height="1.1" material="m-blue"/>
+  <box id="brush-703" position="-2 -6.2 3.19" width="4" depth="1.2" height="0.06" material="m-lamp" collidable="false" lighting-fixture="baked"/>
+  <box id="brush-704" position="-2 -6.2 6.74" width="4" depth="1.2" height="0.06" material="m-lamp" collidable="false" lighting-fixture="baked"/>
+  <box id="brush-705" position="-6.5 -15.5 0" width="3" depth="1" height="1.1" material="m-white" visible="false"/>
+  <box id="brush-705-body" position="-6.5 -15.5 0" width="3" depth="1" height="1.04" material="m-white" collidable="false"/>
+  <box id="brush-705-kerb-south" position="-6.5 -15.5 1.04" width="3" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-705-kerb-north" position="-6.5 -14.65 1.04" width="3" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-705-kerb-west" position="-6.5 -15.35 1.04" width="0.15" depth="0.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-705-kerb-east" position="-3.65 -15.35 1.04" width="0.15" depth="0.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-705-soil" position="-6.35 -15.35 1.04" width="2.7" depth="0.7" height="0.001" material="m-soil" collidable="false"/>
+  <foliage id="grass-705" role="courtyard-grass" position="-5 -15 1.042" width="2.7" depth="0.7"/>
+  <foliage id="tree-shrub-705-0" src="@standard/trees/painterly/boxwood-mound.tree.json" position="-5.864 -15 1.04" rotation="0 0 0" scale="0.68 0.5 0.4"/>
+  <foliage id="tree-shrub-705-1" src="@standard/trees/painterly/boxwood-mound.tree.json" position="-4.136 -15 1.04" rotation="0 0 180" scale="0.68 0.5 0.4"/>
+  <box id="brush-707" position="3.5 -13.5 0" width="3" depth="1" height="1.1" material="m-white" visible="false"/>
+  <box id="brush-707-body" position="3.5 -13.5 0" width="3" depth="1" height="1.04" material="m-white" collidable="false"/>
+  <box id="brush-707-kerb-south" position="3.5 -13.5 1.04" width="3" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-707-kerb-north" position="3.5 -12.65 1.04" width="3" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-707-kerb-west" position="3.5 -13.35 1.04" width="0.15" depth="0.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-707-kerb-east" position="6.35 -13.35 1.04" width="0.15" depth="0.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-707-soil" position="3.65 -13.35 1.04" width="2.7" depth="0.7" height="0.001" material="m-soil" collidable="false"/>
+  <foliage id="grass-707" role="courtyard-grass" position="5 -13 1.042" width="2.7" depth="0.7"/>
+  <foliage id="tree-shrub-707-0" src="@standard/trees/painterly/boxwood-mound.tree.json" position="4.136 -13 1.04" rotation="0 0 0" scale="0.68 0.5 0.4"/>
+  <foliage id="tree-shrub-707-1" src="@standard/trees/painterly/boxwood-mound.tree.json" position="5.864 -13 1.04" rotation="0 0 180" scale="0.68 0.5 0.4"/>
+  <box id="brush-709" position="-0.6 -18.6 0" width="1.2" depth="1.2" height="4.5" material="m-blue"/>
+  <box id="brush-710" position="-9.5 -19.5 0" width="19" depth="0.2" height="0.02" material="m-blue" collidable="false"/>
+  <box id="brush-711" position="-9.5 -9.8 0" width="19" depth="0.2" height="0.02" material="m-blue" collidable="false"/>
+  <box id="brush-712" position="-9.5 -19.3 0" width="0.2" depth="9.5" height="0.02" material="m-blue" collidable="false"/>
+  <box id="brush-713" position="9.3 -19.3 0" width="0.2" depth="9.5" height="0.02" material="m-blue" collidable="false"/>
+  <box id="brush-714" position="-27 -16 0" width="4" depth="1" height="1.1" material="m-white" visible="false"/>
+  <box id="brush-714-body" position="-27 -16 0" width="4" depth="1" height="1.04" material="m-white" collidable="false"/>
+  <box id="brush-714-kerb-south" position="-27 -16 1.04" width="4" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-714-kerb-north" position="-27 -15.15 1.04" width="4" depth="0.15" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-714-kerb-west" position="-27 -15.85 1.04" width="0.15" depth="0.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-714-kerb-east" position="-23.15 -15.85 1.04" width="0.15" depth="0.7" height="0.06" material="m-white" collidable="false"/>
+  <box id="brush-714-soil" position="-26.85 -15.85 1.04" width="3.7" depth="0.7" height="0.001" material="m-soil" collidable="false"/>
+  <foliage id="grass-714" role="courtyard-grass" position="-25 -15.5 1.042" width="3.7" depth="0.7"/>
+  <foliage id="tree-shrub-714-0" src="@standard/trees/painterly/boxwood-mound.tree.json" position="-26.184 -15.5 1.04" rotation="0 0 0" scale="0.68 0.5 0.4"/>
+  <foliage id="tree-shrub-714-1" src="@standard/trees/painterly/boxwood-mound.tree.json" position="-23.816 -15.5 1.04" rotation="0 0 180" scale="0.68 0.5 0.4"/>
+  <box id="brush-716" position="-31 -26 0" width="12.5" depth="0.5" height="3.2" material="m-blue" visible="false"/>
+  <visual-item id="brush-716-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="-18.5 -25.5 0" rotation="0 0 180" parameters='{"length":12.5,"depth":0.5,"height":3.2,"trimTint":"#4d6680","services":"auto","seed":1}'/>
+  <box id="brush-717" position="-15.5 -26 0" width="2" depth="0.5" height="3.2" material="m-blue" visible="false"/>
+  <visual-item id="brush-717-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="-13.5 -25.5 0" rotation="0 0 180" parameters='{"length":2,"depth":0.5,"height":3.2,"trimTint":"#4d6680","services":"none"}'/>
+  <box id="brush-718" position="-10.5 -26 0" width="21" depth="0.5" height="3.2" material="m-blue" visible="false"/>
+  <visual-item id="brush-718-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="10.5 -25.5 0" rotation="0 0 180" parameters='{"length":21,"depth":0.5,"height":3.2,"trimTint":"#4d6680","services":"auto","seed":4}'/>
+  <box id="brush-719" position="13.5 -26 0" width="2" depth="0.5" height="3.2" material="m-blue" visible="false"/>
+  <visual-item id="brush-719-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="15.5 -25.5 0" rotation="0 0 180" parameters='{"length":2,"depth":0.5,"height":3.2,"trimTint":"#4d6680","services":"none"}'/>
+  <box id="brush-720" position="18.5 -26 0" width="12.5" depth="0.5" height="3.2" material="m-blue" visible="false"/>
+  <visual-item id="brush-720-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="31 -25.5 0" rotation="0 0 180" parameters='{"length":12.5,"depth":0.5,"height":3.2,"trimTint":"#4d6680","services":"auto","seed":2}'/>
+  <box id="brush-721" position="-14.25 -28.5 0" width="0.5" depth="2.5" height="3.2" material="m-white" visible="false"/>
+  <visual-item id="brush-721-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="-14.25 -26 0" rotation="0 0 270" parameters='{"length":2.5,"depth":0.5,"height":3.2,"trimTint":"#4d6680","services":"none"}'/>
+  <box id="brush-722" position="13.75 -28.5 0" width="0.5" depth="2.5" height="3.2" material="m-white" visible="false"/>
+  <visual-item id="brush-722-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="14.25 -28.5 0" rotation="0 0 90" parameters='{"length":2.5,"depth":0.5,"height":3.2,"trimTint":"#4d6680","services":"none"}'/>
+  <box id="brush-723" position="-0.25 -31 0" width="0.5" depth="3.8" height="3.2" material="m-white" visible="false"/>
+  <visual-item id="brush-723-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="-0.25 -27.2 0" rotation="0 0 270" parameters='{"length":3.8,"depth":0.5,"height":3.2,"trimTint":"#4d6680","services":"none"}'/>
+  <box id="brush-724" position="-20 -28.5 0" width="0.5" depth="2.5" height="3.2" material="m-white" visible="false"/>
+  <visual-item id="brush-724-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="-20 -26 0" rotation="0 0 270" parameters='{"length":2.5,"depth":0.5,"height":3.2,"trimTint":"#4d6680","services":"none"}'/>
+  <box id="brush-725" position="-9.5 -28.5 0" width="0.5" depth="2.5" height="3.2" material="m-white" visible="false"/>
+  <visual-item id="brush-725-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="-9.5 -26 0" rotation="0 0 270" parameters='{"length":2.5,"depth":0.5,"height":3.2,"trimTint":"#4d6680","services":"none"}'/>
+  <box id="brush-726" position="9 -28.5 0" width="0.5" depth="2.5" height="3.2" material="m-white" visible="false"/>
+  <visual-item id="brush-726-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="9.5 -28.5 0" rotation="0 0 90" parameters='{"length":2.5,"depth":0.5,"height":3.2,"trimTint":"#4d6680","services":"none"}'/>
+  <box id="brush-727" position="19.5 -28.5 0" width="0.5" depth="2.5" height="3.2" material="m-white" visible="false"/>
+  <visual-item id="brush-727-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="20 -28.5 0" rotation="0 0 90" parameters='{"length":2.5,"depth":0.5,"height":3.2,"trimTint":"#4d6680","services":"none"}'/>
+  <box id="brush-728" position="-19.5 -25.5 0" width="0.5" depth="3" height="3.2" material="m-blue" visible="false"/>
+  <visual-item id="brush-728-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="-19.5 -22.5 0" rotation="0 0 270" parameters='{"length":3,"depth":0.5,"height":3.2,"trimTint":"#4d6680","services":"none"}'/>
+  <box id="brush-729" position="19 -25.5 0" width="0.5" depth="3" height="3.2" material="m-blue" visible="false"/>
+  <visual-item id="brush-729-factory-wall" src="@standard/industrial/factory-wall-run.item.json" position="19.5 -25.5 0" rotation="0 0 90" parameters='{"length":3,"depth":0.5,"height":3.2,"trimTint":"#4d6680","services":"none"}'/>
+  <box id="brush-730" position="-10.5 -23.5 0" width="0.5" depth="3.5" height="3.2" material="m-white"/>
+  <box id="brush-731" position="10 -25.5 0" width="0.5" depth="3.5" height="3.2" material="m-white"/>
+  <box id="brush-732" position="-0.5 -23.3 0" width="1" depth="1" height="4.2" material="m-blue"/>
+  <box id="brush-733" position="-31 -25.4 0" width="62" depth="0.4" height="0.02" material="m-blue" collidable="false"/>
+  <box id="brush-734" position="-19 -18 0" width="3" depth="4" height="0.02" material="m-blue" collidable="false"/>
+  <box id="brush-735" position="16 -18 0" width="3" depth="4" height="0.02" material="m-blue" collidable="false"/>
+  <box id="brush-738" position="-1.95 -9.05 0" width="0.45" depth="0.05" height="3.25" material="m-blue" collidable="false"/>
+  <box id="brush-739" position="1.5 -9.05 0" width="0.45" depth="0.05" height="3.25" material="m-blue" collidable="false"/>
+  <box id="brush-740" position="-3 -10.7 3.19" width="6" depth="1" height="0.06" material="m-lamp" collidable="false" lighting-fixture="baked"/>
+  <box id="brush-746" position="-0.54 -23.34 4.2" width="1.08" depth="1.08" height="0.07" material="m-dark" collidable="false"/>
+  <box id="brush-747" position="-0.64 -18.64 4.5" width="1.28" depth="1.28" height="0.07" material="m-dark" collidable="false"/>
+  <box id="brush-748" position="-5.04 -11.04 4.5" width="4.08" depth="0.23" height="0.07" material="m-dark" collidable="false"/>
+  <box id="brush-749" position="0.96 -11.04 4.5" width="4.08" depth="0.23" height="0.07" material="m-dark" collidable="false"/>
+  <foliage id="tree-750" role="courtyard-young-tree" position="-25 -15.5 1.04" rotation="0 0 -34" scale="0.72 0.72 0.72"/>
+  <box id="brush-758" position="-32 -32 -4" width="1" depth="64" height="11" material="m-white" visible="false"/>
+  <box id="perimeter-west-foundation" position="-32 -32 -4" width="1" depth="64" height="4" material="m-white" collidable="false"/>
+  <box id="perimeter-west-plinth" position="-40.6 -32 -0.3" width="8.6" depth="64" height="0.3" material="m-white" collidable="false"/>
+  <building id="perimeter-west" label="West graphite ribbon office wall" subtheme="office-metal" front-edge="1" floors="2" seed="44" collidable="false" entrance="false"
+            position="-31 -32 0" rotation="0 0 90" width="64" depth="9.6" height="7"/>
+  <box id="brush-759" position="-31 31 -4" width="62" depth="1" height="12" material="m-white" visible="false"/>
+  <box id="brush-759-wall-foundation" position="-31 31 -4" width="62" depth="1" height="4" material="m-white" collidable="false"/>
+  <visual-item id="brush-759-lower-wall" src="@standard/industrial/factory-wall-run.item.json" position="31 32 0" rotation="0 0 180" parameters='{"length":62,"depth":1,"height":3.2,"trimTint":"#b8794c","services":"none"}'/>
+  <visual-item id="brush-759-upper-wall" src="@standard/industrial/factory-wall-run.item.json" position="31 32 3.2" rotation="0 0 180" parameters='{"length":62,"depth":1,"height":4.8,"finish":"charcoal-painterly","services":"none"}'/>
+  <box id="brush-760" position="31 -32 -4" width="1" depth="64" height="9.7" material="m-white" visible="false"/>
+  <box id="perimeter-east-foundation" position="31 -32 -4" width="1" depth="64" height="4" material="m-white" collidable="false"/>
+  <box id="perimeter-east-plinth" position="32 -32 -0.3" width="9.8" depth="64" height="0.3" material="m-white" collidable="false"/>
+  <building id="perimeter-east" label="East glass office wall" subtheme="office-glass" front-edge="0" floors="2" seed="42" collidable="false" entrance="false"
+            position="31 32 0" rotation="0 0 270" width="64" depth="10.8" height="5.7"/>
+  <box id="brush-761" position="-19 18 -4" width="9" depth="2" height="11.5" material="m-white" visible="false"/>
+  <box id="brush-762" position="10 18 -4" width="9" depth="2" height="12.5" material="m-white" visible="false"/>
+  <box id="brush-763" position="-16 2 -4" width="6" depth="16" height="11.5" material="m-white" visible="false"/>
+  <box id="brush-764" position="10 9 -4" width="6" depth="9" height="12.5" material="m-white" visible="false"/>
+  <box id="brush-765" position="-19 2 -4" width="3" depth="12" height="11.5" material="m-white" visible="false"/>
+  <box id="brush-766" position="16 2 -4" width="3" depth="12" height="12.5" material="m-white" visible="false"/>
+  <box id="brush-767" position="11 2 -4" width="5" depth="7" height="12.5" material="m-white" visible="false"/>
+  <box id="brush-768" position="-19 -14 -4" width="9" depth="12" height="12.5" material="m-white" visible="false"/>
+  <box id="brush-769" position="11 -14 -4" width="8" depth="12" height="11.5" material="m-white" visible="false"/>
+  <box id="brush-770" position="10 -20 -4" width="1" depth="11" height="11.5" material="m-white" visible="false"/>
+  <box id="brush-771" position="-16 -20 -4" width="6" depth="6" height="12.5" material="m-white" visible="false"/>
+  <box id="brush-772" position="11 -20 -4" width="5" depth="6" height="11.5" material="m-white" visible="false"/>
+  <box id="brush-773" position="-19 -20 -4" width="3" depth="2" height="12.5" material="m-white" visible="false"/>
+  <box id="brush-774" position="16 -20 -4" width="3" depth="2" height="11.5" material="m-white" visible="false"/>
+  <box id="brush-775" position="-31 -32 -4" width="62" depth="1" height="12" material="m-white" visible="false"/>
+  <box id="brush-775-wall-foundation" position="-31 -32 -4" width="62" depth="1" height="4" material="m-white" collidable="false"/>
+  <visual-item id="brush-775-lower-wall" src="@standard/industrial/factory-wall-run.item.json" position="-31 -32 0" rotation="0 0 0" parameters='{"length":62,"depth":1,"height":3.2,"trimTint":"#4d6680","services":"none"}'/>
+  <visual-item id="brush-775-upper-wall" src="@standard/industrial/factory-wall-run.item.json" position="-31 -32 3.2" rotation="0 0 0" parameters='{"length":62,"depth":1,"height":4.8,"finish":"charcoal-painterly","services":"none"}'/>
+  <box id="brush-794" position="-150 32 -4.3" width="300" depth="118" height="4" material="m-backdrop" collidable="false"/>
+  <box id="brush-795" position="-150 -150 -4.3" width="300" depth="118" height="4" material="m-backdrop" collidable="false"/>
+  <box id="brush-796" position="-150 -32 -4.3" width="118" depth="64" height="4" material="m-backdrop" collidable="false"/>
+  <box id="brush-797" position="32 -32 -4.3" width="118" depth="64" height="4" material="m-backdrop" collidable="false"/>
+  <!-- Plaza finishes above the surveyed foundations. -->
+  <floor id="plaza-west-court" src="@standard/plaza.building.json" collidable="false" thickness="0.05"
+         position="-31 -9 -2" points="0 0; 12 0; 12 18; 0 18"
+         use="plaza" program="garden" density="none" paving="quay-stripe" paving-origin="31 9" paving-angle="0"/>
+  <floor id="plaza-lower-hall-and-passages" src="@standard/plaza.building.json" collidable="false" thickness="0.05"
+         position="-19 -9 0" points="0 7; 12 7; 12 0; 30 0; 30 7; 38 7; 38 11; 30 11; 30 18; 12 18; 12 11; 0 11"
+         use="indoor" material="m-floor"/>
+  <floor id="plaza-east-colonnade" src="@standard/plaza.building.json" collidable="false" thickness="0.05"
+         position="16 -20 0" points="0 2; 3 2; 3 0; 15 0; 15 40; 3 40; 3 38; 0 38; 0 34; 3 34; 3 6; 0 6"
+         use="road" circulation="crossing" path-width="2" density="sparse"
+         sidewalk-left="1.45" sidewalk-right="1.45" curb-height="0"
+         gates="6.75 40; 6.7448 0" keep-clear="0 0; 15 40"
+         centerline="-20.8336 42.1224; -20.6087 41.9758; -20.2826 41.7753; -19.9565 41.5903; -19.6304 41.4243; -19.3043 41.2808; -18.9783 41.1631; -18.6522 41.0748; -18.3261 41.0193; -18 41; -5 41; -4.6667 41.0008; -4.3333 41.003; -4 41.0064; -3.6667 41.0111; -3.3333 41.0168; -3 41.0234; -2.6667 41.0308; -2.3333 41.0389; -2 41.0475; -1.6667 41.0564; -1.3333 41.0656; -1 41.075; -0.6667 41.0844; -0.3333 41.0936; 0 41.1025; 0.3333 41.1111; 0.6667 41.1192; 1 41.1266; 1.3333 41.1332; 1.6667 41.1389; 2 41.1436; 2.3333 41.147; 2.6667 41.1492; 3 41.15; 3.7055 41.1085; 4.243 41.05; 4.7722 40.949; 5.2882 40.7981; 5.7858 40.595; 6.2593 40.3411; 6.7038 40.039; 6.75 40; 7.1142 39.6922; 7.4861 39.3044; 7.8154 38.8798; 8.0986 38.4231; 8.3324 37.9394; 8.5147 37.4338; 8.646 36.9118; 8.7325 36.3788; 8.7857 35.8536; 8.8194 35.3827; 8.8506 34.9108; 8.8867 34.4383; 8.931 33.9655; 8.9838 33.4927; 9.0442 33.0197; 9.112 32.547; 9.1889 32.0753; 9.2785 31.606; 9.3526 31.2719; 9.4372 30.9361; 9.5331 30.5988; 9.64 30.2604; 9.7565 29.9211; 9.8803 29.5815; 10.0088 29.242; 10.14 28.9036; 10.2736 28.5674; 10.3987 28.2644; 10.5268 27.9722; 10.6651 27.6831; 10.8186 27.3966; 10.9925 27.1115; 11.1362 26.901; 11.2887 26.6962; 11.4602 26.4819; 11.6432 26.2637; 11.8271 26.0465; 11.9998 25.8349; 12.1513 25.6335; 12.3048 25.3998; 12.4479 25.1281; 12.5494 24.8618; 12.6105 24.6139; 12.6453 24.2953; 12.6339 23.9473; 12.5773 23.5896; 12.4834 23.2247; 12.363 22.8559; 12.2276 22.4854; 12.0874 22.1145; 11.9517 21.7439; 11.829 21.3746; 11.7258 21.0077; 11.6456 20.6438; 11.5887 20.2828; 11.5511 19.8921; 11.533 19.3762; 11.5403 18.8579; 11.5622 18.3387; 11.5909 17.8194; 11.6225 17.3; 11.6541 16.7806; 11.6826 16.2614; 11.702 15.7427; 11.6985 15.2271; 11.6535 14.7197; 11.595 14.4032; 11.5214 14.128; 11.4218 13.8441; 11.2957 13.5523; 11.1476 13.2556; 10.9865 12.9575; 10.8235 12.6614; 10.6682 12.3706; 10.5264 12.0887; 10.379 11.7714; 10.2301 11.4213; 10.0918 11.067; 9.962 10.7104; 9.8393 10.3527; 9.7234 9.9949; 9.6149 9.6371; 9.5148 9.2796; 9.4237 8.9225; 9.3417 8.5659; 9.268 8.21; 9.1939 7.8096; 9.1167 7.3405; 9.0477 6.8703; 8.9858 6.3998; 8.9316 5.9294; 8.8861 5.4592; 8.8488 4.9894; 8.8157 4.5203; 8.7791 4.0524; 8.7187 3.514; 8.6237 2.9827; 8.4825 2.4636; 8.2897 1.962; 8.0458 1.4832; 7.7531 1.0326; 7.415 0.615; 7.035 0.235; 6.7448 0; 6.6174 -0.1031; 6.1668 -0.3958; 5.688 -0.6398; 5.1863 -0.8324; 4.6673 -0.973; 4.136 -1.0648; 3 -1.15; 2.6667 -1.1492; 2.3333 -1.147; 2 -1.1436; 1.6667 -1.1389; 1.3333 -1.1332; 1 -1.1266; 0.6667 -1.1192; 0.3333 -1.1111; 0 -1.1025; -0.3333 -1.0936; -0.6667 -1.0844; -1 -1.075; -1.3333 -1.0656; -1.6667 -1.0564; -2 -1.0475; -2.3333 -1.0389; -2.6667 -1.0308; -3 -1.0234; -3.3333 -1.0168; -3.6667 -1.0111; -4 -1.0064; -4.3333 -1.003; -4.6667 -1.0008; -5 -1; -18 -1; -18.3261 -1.0193; -18.6522 -1.0748; -18.9783 -1.1631; -19.3043 -1.2808; -19.6304 -1.4243; -19.9565 -1.5903; -20.2826 -1.7753; -20.6087 -1.9758; -20.8336 -2.1224"/>
+  <floor id="plaza-north-freight-yard" src="@standard/plaza.building.json" collidable="false" thickness="0.05"
+         position="-31 20 0" points="0 0; 62 0; 62 11; 0 11"
+         use="road" circulation="crossing" path-width="2" density="sparse"
+         sidewalk-left="1.45" sidewalk-right="1.45" curb-height="0"
+         gates="0 1.25; 53.75 0" keep-clear="0 0; 62 11"
+         centerline="0 1.25; 12 1.25; 12.3333 1.2665; 12.6667 1.3139; 13 1.3896; 13.3333 1.4907; 13.6667 1.6144; 14 1.7578; 14.3333 1.9181; 14.6667 2.0926; 15 2.2783; 15.3333 2.4725; 15.6667 2.6723; 16 2.875; 16.3333 3.0777; 16.6667 3.2775; 17 3.4717; 17.3333 3.6574; 17.6667 3.8319; 18 3.9922; 18.3333 4.1356; 18.6667 4.2593; 19 4.3604; 19.3333 4.4361; 19.6667 4.4835; 20 4.5; 21.5 4.5; 21.8261 4.4807; 22.1522 4.4252; 22.4783 4.3369; 22.8043 4.2192; 23.1304 4.0757; 23.4565 3.9097; 23.7826 3.7247; 24.1087 3.5242; 24.4348 3.3117; 24.7609 3.0904; 25.087 2.8641; 25.413 2.6359; 25.7391 2.4096; 26.0652 2.1883; 26.3913 1.9758; 26.7174 1.7753; 27.0435 1.5903; 27.3696 1.4243; 27.6957 1.2808; 28.0217 1.1631; 28.3478 1.0748; 28.6739 1.0193; 29 1; 42 1; 42.3333 1.0008; 42.6667 1.003; 43 1.0064; 43.3333 1.0111; 43.6667 1.0168; 44 1.0234; 44.3333 1.0308; 44.6667 1.0389; 45 1.0475; 45.3333 1.0564; 45.6667 1.0656; 46 1.075; 46.3333 1.0844; 46.6667 1.0936; 47 1.1025; 47.3333 1.1111; 47.6667 1.1192; 48 1.1266; 48.3333 1.1332; 48.6667 1.1389; 49 1.1436; 49.3333 1.147; 49.6667 1.1492; 50 1.15; 50.7055 1.1085; 51.243 1.05; 51.7722 0.949; 52.2882 0.7981; 52.7858 0.595; 53.2593 0.3411; 53.7038 0.039; 53.75 0; 54.1142 -0.3078; 54.4861 -0.6956; 54.8154 -1.1202; 55.0112 -1.436"/>
+  <floor id="plaza-north-hall-approach" src="@standard/plaza.building.json" collidable="false" thickness="0.05"
+         position="-10 9 0" points="0 0; 20 0; 20 11; 0 11"
+         use="pedestrian" program="garden" density="none" paving="quay-stripe" paving-origin="10 -9" paving-angle="0"/>
+  <floor id="plaza-north-court-landing" src="@standard/plaza.building.json" collidable="false" thickness="0.05"
+         position="-31 13 0" points="0 0; 12 0; 12 1; 15 1; 15 5; 12 5; 12 7; 0 7"
+         use="plaza" program="garden" density="none" paving="quay-stripe" paving-origin="31 -13" paving-angle="0"/>
+  <floor id="plaza-south-freight-yard" src="@standard/plaza.building.json" collidable="false" thickness="0.05"
+         position="-31 -31 0" points="0 0; 62 0; 62 11; 0 11"
+         use="road" circulation="crossing" path-width="2" density="sparse"
+         sidewalk-left="1.45" sidewalk-right="1.45" curb-height="0"
+         gates="53.7448 11; 0 9.75" keep-clear="0 0; 62 11"
+         centerline="54.9988 12.4108; 54.7531 12.0326; 54.415 11.615; 54.035 11.235; 53.7448 11; 53.6174 10.8969; 53.1668 10.6042; 52.688 10.3602; 52.1863 10.1676; 51.6673 10.027; 51.136 9.9352; 50 9.85; 49.6667 9.8508; 49.3333 9.853; 49 9.8564; 48.6667 9.8611; 48.3333 9.8668; 48 9.8734; 47.6667 9.8808; 47.3333 9.8889; 47 9.8975; 46.6667 9.9064; 46.3333 9.9156; 46 9.925; 45.6667 9.9344; 45.3333 9.9436; 45 9.9525; 44.6667 9.9611; 44.3333 9.9692; 44 9.9766; 43.6667 9.9832; 43.3333 9.9889; 43 9.9936; 42.6667 9.997; 42.3333 9.9992; 42 10; 29 10; 28.6739 9.9807; 28.3478 9.9252; 28.0217 9.8369; 27.6957 9.7192; 27.3696 9.5757; 27.0435 9.4097; 26.7174 9.2247; 26.3913 9.0242; 26.0652 8.8117; 25.7391 8.5904; 25.413 8.3641; 25.087 8.1359; 24.7609 7.9096; 24.4348 7.6883; 24.1087 7.4758; 23.7826 7.2753; 23.4565 7.0903; 23.1304 6.9243; 22.8043 6.7808; 22.4783 6.6631; 22.1522 6.5748; 21.8261 6.5193; 21.5 6.5; 20 6.5; 19.6667 6.5165; 19.3333 6.5639; 19 6.6396; 18.6667 6.7407; 18.3333 6.8644; 18 7.0078; 17.6667 7.1681; 17.3333 7.3426; 17 7.5283; 16.6667 7.7225; 16.3333 7.9223; 16 8.125; 15.6667 8.3277; 15.3333 8.5275; 15 8.7217; 14.6667 8.9074; 14.3333 9.0819; 14 9.2422; 13.6667 9.3856; 13.3333 9.5093; 13 9.6104; 12.6667 9.6861; 12.3333 9.7335; 12 9.75; 0 9.75"/>
+  <floor id="plaza-south-hall-approach" src="@standard/plaza.building.json" collidable="false" thickness="0.05"
+         position="-10 -20 0" points="0 0; 20 0; 20 11; 0 11"
+         use="pedestrian" program="garden" density="none" paving="quay-stripe" paving-origin="10 20" paving-angle="0"/>
+  <floor id="plaza-south-court-landing" src="@standard/plaza.building.json" collidable="false" thickness="0.05"
+         position="-31 -20 0" points="0 0; 12 0; 12 2; 15 2; 15 6; 12 6; 12 7; 0 7"
+         use="plaza" program="garden" density="none" paving="quay-stripe" paving-origin="31 20" paving-angle="0"/>
+  <!-- Central factory hall, concrete courtyard and glazed third-storey gallery. -->
+  <material id="hall-gallery-concrete" role="gallery-concrete"/>
+  <material id="hall-gallery-coping" role="gallery-edge-concrete"/>
+  <material id="hall-courtyard-power-concrete" role="power-wall-concrete"/>
+  <material id="hall-graphite-steel" recipe="@standard/metal/brushed.material.ts" recipe-mapping="metric" recipe-parameters='{"tint":[0.022,0.024,0.026],"brushed":false,"roughness":0.64,"metalness":0.66,"edgeWidth":0.0056,"edgeRoughness":0.29,"edgeReflectance":1.35,"glint":1.65,"reflection":0.35}'/>
+  <box id="hall-deck-63" position="-7 -9 3.25" width="14" depth="18" height="0.25" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-deck-65" position="7 -1.5 3.25" width="16" depth="3" height="0.25" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-deck-72" position="-7.3 4 6.8" width="14.6" depth="5.3" height="0.25" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-deck-73" position="-7.3 -9.3 6.8" width="14.6" depth="5.3" height="0.25" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-deck-74" position="-7.3 -4 6.8" width="4.8" depth="8" height="0.25" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-deck-75" position="2.5 -4 6.8" width="4.8" depth="8" height="0.25" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-deck-393" position="-5 9 3.25" width="10" depth="2" height="0.25" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-deck-694" position="-5 -11 3.25" width="10" depth="2" height="0.25" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-wall-683-core" position="-7 -8.969 0" width="1" depth="0.438" height="3.185" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-683-outer" src="@standard/industrial/ribbed-profile.item.json" position="-7 -8.954 0" rotation="0 0 0" parameters='{"width":1,"height":3.185,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-683-inner" src="@standard/industrial/ribbed-profile.item.json" position="-6 -8.546 0" rotation="0 0 180" parameters='{"width":1,"height":3.185,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-683-flashing" position="-7 -9 3.185" width="1" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-684-core" position="-6 -8.969 0" width="3" depth="0.438" height="1.035" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-684-outer" src="@standard/industrial/ribbed-profile.item.json" position="-6 -8.954 0" rotation="0 0 0" parameters='{"width":3,"height":1.035,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-684-inner" src="@standard/industrial/ribbed-profile.item.json" position="-3 -8.546 0" rotation="0 0 180" parameters='{"width":3,"height":1.035,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-684-flashing" position="-6 -9 1.035" width="3" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-685-core" position="-6 -8.969 2.365" width="3" depth="0.438" height="0.885" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-685-outer" src="@standard/industrial/ribbed-profile.item.json" position="-6 -8.954 2.365" rotation="0 0 0" parameters='{"width":3,"height":0.885,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-685-inner" src="@standard/industrial/ribbed-profile.item.json" position="-3 -8.546 2.365" rotation="0 0 180" parameters='{"width":3,"height":0.885,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-685-flashing" position="-6 -9 2.3" width="3" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-686-core" position="-3 -8.962 0" width="1.5" depth="0.28" height="3.25" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-686-bay-0" src="@standard/industrial/factory-wall.item.json" position="-3 -8.714 0" rotation="0 0 0" parameters='{"width":1.5,"height":3.25,"finish":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-686-outer-0" src="@standard/industrial/ribbed-profile.item.json" position="-3 -8.954 0.62" rotation="0 0 0" parameters='{"width":1.5,"height":2.63,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-686-outer-plinth" position="-3 -9 0" width="1.5" depth="0.038" height="0.62" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-wall-687-core" position="1.5 -8.962 0" width="1.5" depth="0.28" height="3.25" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-687-bay-0" src="@standard/industrial/factory-wall.item.json" position="1.5 -8.714 0" rotation="0 0 0" parameters='{"width":1.5,"height":3.25,"finish":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-687-outer-0" src="@standard/industrial/ribbed-profile.item.json" position="1.5 -8.954 0.62" rotation="0 0 0" parameters='{"width":1.5,"height":2.63,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-687-outer-plinth" position="1.5 -9 0" width="1.5" depth="0.038" height="0.62" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-wall-688-core" position="3 -8.969 0" width="3" depth="0.438" height="1.035" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-688-outer" src="@standard/industrial/ribbed-profile.item.json" position="3 -8.954 0" rotation="0 0 0" parameters='{"width":3,"height":1.035,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-688-inner" src="@standard/industrial/ribbed-profile.item.json" position="6 -8.546 0" rotation="0 0 180" parameters='{"width":3,"height":1.035,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-688-flashing" position="3 -9 1.035" width="3" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-689-core" position="3 -8.969 2.365" width="3" depth="0.438" height="0.885" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-689-outer" src="@standard/industrial/ribbed-profile.item.json" position="3 -8.954 2.365" rotation="0 0 0" parameters='{"width":3,"height":0.885,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-689-inner" src="@standard/industrial/ribbed-profile.item.json" position="6 -8.546 2.365" rotation="0 0 180" parameters='{"width":3,"height":0.885,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-689-flashing" position="3 -9 2.3" width="3" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-690-core" position="6 -8.969 0" width="1" depth="0.438" height="3.185" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-690-outer" src="@standard/industrial/ribbed-profile.item.json" position="6 -8.954 0" rotation="0 0 0" parameters='{"width":1,"height":3.185,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-690-inner" src="@standard/industrial/ribbed-profile.item.json" position="7 -8.546 0" rotation="0 0 180" parameters='{"width":1,"height":3.185,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-690-flashing" position="6 -9 3.185" width="1" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-80-core" position="6.962 7 0" rotation="0 0 90" width="1.5" depth="0.28" height="3.25" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-80-bay-0" src="@standard/industrial/factory-wall.item.json" position="6.714 7 0" rotation="0 0 90" parameters='{"width":1.5,"height":3.25,"finish":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-80-outer-0" src="@standard/industrial/ribbed-profile.item.json" position="6.954 7 0.62" rotation="0 0 90" parameters='{"width":1.5,"height":2.63,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-80-outer-plinth" position="7 7 0" rotation="0 0 90" width="1.5" depth="0.038" height="0.62" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-wall-81-core" position="6.969 4 0" rotation="0 0 90" width="3" depth="0.438" height="1.035" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-81-outer" src="@standard/industrial/ribbed-profile.item.json" position="6.954 4 0" rotation="0 0 90" parameters='{"width":3,"height":1.035,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-81-inner" src="@standard/industrial/ribbed-profile.item.json" position="6.546 7 0" rotation="0 0 270" parameters='{"width":3,"height":1.035,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-81-flashing" position="7 4 1.035" rotation="0 0 90" width="3" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-82-core" position="6.969 4 2.365" rotation="0 0 90" width="3" depth="0.438" height="0.885" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-82-outer" src="@standard/industrial/ribbed-profile.item.json" position="6.954 4 2.365" rotation="0 0 90" parameters='{"width":3,"height":0.885,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-82-inner" src="@standard/industrial/ribbed-profile.item.json" position="6.546 7 2.365" rotation="0 0 270" parameters='{"width":3,"height":0.885,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-82-flashing" position="7 4 2.3" rotation="0 0 90" width="3" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-83-core" position="6.962 1.5 0" rotation="0 0 90" width="2.5" depth="0.28" height="3.25" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-83-bay-0" src="@standard/industrial/factory-wall.item.json" position="6.714 1.5 0" rotation="0 0 90" parameters='{"width":2.5,"height":3.25,"finish":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-83-outer-0" src="@standard/industrial/ribbed-profile.item.json" position="6.954 1.5 0.62" rotation="0 0 90" parameters='{"width":2.5,"height":2.63,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-83-outer-plinth" position="7 1.5 0" rotation="0 0 90" width="2.5" depth="0.038" height="0.62" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-wall-84-core" position="6.962 -4 0" rotation="0 0 90" width="2.5" depth="0.28" height="3.25" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-84-bay-0" src="@standard/industrial/factory-wall.item.json" position="6.714 -4 0" rotation="0 0 90" parameters='{"width":2.5,"height":3.25,"finish":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-84-outer-0" src="@standard/industrial/ribbed-profile.item.json" position="6.954 -4 0.62" rotation="0 0 90" parameters='{"width":2.5,"height":2.63,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-84-outer-plinth" position="7 -4 0" rotation="0 0 90" width="2.5" depth="0.038" height="0.62" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-wall-85-core" position="6.969 -7 0" rotation="0 0 90" width="3" depth="0.438" height="1.035" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-85-outer" src="@standard/industrial/ribbed-profile.item.json" position="6.954 -7 0" rotation="0 0 90" parameters='{"width":3,"height":1.035,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-85-inner" src="@standard/industrial/ribbed-profile.item.json" position="6.546 -4 0" rotation="0 0 270" parameters='{"width":3,"height":1.035,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-85-flashing" position="7 -7 1.035" rotation="0 0 90" width="3" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-86-core" position="6.969 -7 2.365" rotation="0 0 90" width="3" depth="0.438" height="0.885" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-86-outer" src="@standard/industrial/ribbed-profile.item.json" position="6.954 -7 2.365" rotation="0 0 90" parameters='{"width":3,"height":0.885,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-86-inner" src="@standard/industrial/ribbed-profile.item.json" position="6.546 -4 2.365" rotation="0 0 270" parameters='{"width":3,"height":0.885,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-86-flashing" position="7 -7 2.3" rotation="0 0 90" width="3" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-87-core" position="6.962 -8.5 0" rotation="0 0 90" width="1.5" depth="0.28" height="3.25" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-87-bay-0" src="@standard/industrial/factory-wall.item.json" position="6.714 -8.5 0" rotation="0 0 90" parameters='{"width":1.5,"height":3.25,"finish":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-87-outer-0" src="@standard/industrial/ribbed-profile.item.json" position="6.954 -8.5 0.62" rotation="0 0 90" parameters='{"width":1.5,"height":2.63,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-87-outer-plinth" position="7 -8.5 0" rotation="0 0 90" width="1.5" depth="0.038" height="0.62" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-wall-382-core" position="-6 8.969 0" rotation="0 0 180" width="1" depth="0.438" height="3.185" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-382-outer" src="@standard/industrial/ribbed-profile.item.json" position="-6 8.954 0" rotation="0 0 180" parameters='{"width":1,"height":3.185,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-382-inner" src="@standard/industrial/ribbed-profile.item.json" position="-7 8.546 0" rotation="0 0 0" parameters='{"width":1,"height":3.185,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-382-flashing" position="-6 9 3.185" rotation="0 0 180" width="1" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-383-core" position="-3 8.969 0" rotation="0 0 180" width="3" depth="0.438" height="1.035" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-383-outer" src="@standard/industrial/ribbed-profile.item.json" position="-3 8.954 0" rotation="0 0 180" parameters='{"width":3,"height":1.035,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-383-inner" src="@standard/industrial/ribbed-profile.item.json" position="-6 8.546 0" rotation="0 0 0" parameters='{"width":3,"height":1.035,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-383-flashing" position="-3 9 1.035" rotation="0 0 180" width="3" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-384-core" position="-3 8.969 2.365" rotation="0 0 180" width="3" depth="0.438" height="0.885" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-384-outer" src="@standard/industrial/ribbed-profile.item.json" position="-3 8.954 2.365" rotation="0 0 180" parameters='{"width":3,"height":0.885,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-384-inner" src="@standard/industrial/ribbed-profile.item.json" position="-6 8.546 2.365" rotation="0 0 0" parameters='{"width":3,"height":0.885,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-384-flashing" position="-3 9 2.3" rotation="0 0 180" width="3" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-385-core" position="-1.5 8.962 0" rotation="0 0 180" width="1.5" depth="0.28" height="3.25" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-385-bay-0" src="@standard/industrial/factory-wall.item.json" position="-1.5 8.714 0" rotation="0 0 180" parameters='{"width":1.5,"height":3.25,"finish":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-385-outer-0" src="@standard/industrial/ribbed-profile.item.json" position="-1.5 8.954 0.62" rotation="0 0 180" parameters='{"width":1.5,"height":2.63,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-385-outer-plinth" position="-1.5 9 0" rotation="0 0 180" width="1.5" depth="0.038" height="0.62" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-wall-386-core" position="3 8.962 0" rotation="0 0 180" width="1.5" depth="0.28" height="3.25" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-386-bay-0" src="@standard/industrial/factory-wall.item.json" position="3 8.714 0" rotation="0 0 180" parameters='{"width":1.5,"height":3.25,"finish":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-386-outer-0" src="@standard/industrial/ribbed-profile.item.json" position="3 8.954 0.62" rotation="0 0 180" parameters='{"width":1.5,"height":2.63,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-386-outer-plinth" position="3 9 0" rotation="0 0 180" width="1.5" depth="0.038" height="0.62" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-wall-387-core" position="6 8.969 0" rotation="0 0 180" width="3" depth="0.438" height="1.035" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-387-outer" src="@standard/industrial/ribbed-profile.item.json" position="6 8.954 0" rotation="0 0 180" parameters='{"width":3,"height":1.035,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-387-inner" src="@standard/industrial/ribbed-profile.item.json" position="3 8.546 0" rotation="0 0 0" parameters='{"width":3,"height":1.035,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-387-flashing" position="6 9 1.035" rotation="0 0 180" width="3" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-388-core" position="6 8.969 2.365" rotation="0 0 180" width="3" depth="0.438" height="0.885" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-388-outer" src="@standard/industrial/ribbed-profile.item.json" position="6 8.954 2.365" rotation="0 0 180" parameters='{"width":3,"height":0.885,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-388-inner" src="@standard/industrial/ribbed-profile.item.json" position="3 8.546 2.365" rotation="0 0 0" parameters='{"width":3,"height":0.885,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-388-flashing" position="6 9 2.3" rotation="0 0 180" width="3" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-389-core" position="7 8.969 0" rotation="0 0 180" width="1" depth="0.438" height="3.185" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-389-outer" src="@standard/industrial/ribbed-profile.item.json" position="7 8.954 0" rotation="0 0 180" parameters='{"width":1,"height":3.185,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-389-inner" src="@standard/industrial/ribbed-profile.item.json" position="6 8.546 0" rotation="0 0 0" parameters='{"width":1,"height":3.185,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-389-flashing" position="7 9 3.185" rotation="0 0 180" width="1" depth="0.5" height="0.065" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-90-core" position="-6.962 8.5 0" rotation="0 0 270" width="7" depth="0.28" height="3.25" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-90-bay-0" src="@standard/industrial/factory-wall.item.json" position="-6.714 8.5 0" rotation="0 0 270" parameters='{"width":3.5,"height":3.25,"finish":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-90-outer-0" src="@standard/industrial/ribbed-profile.item.json" position="-6.954 8.5 0.62" rotation="0 0 270" parameters='{"width":3.5,"height":2.63,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-90-bay-1" src="@standard/industrial/factory-wall.item.json" position="-6.714 5 0" rotation="0 0 270" parameters='{"width":3.5,"height":3.25,"finish":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-90-outer-1" src="@standard/industrial/ribbed-profile.item.json" position="-6.954 5 0.62" rotation="0 0 270" parameters='{"width":3.5,"height":2.63,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-90-outer-plinth" position="-7 8.5 0" rotation="0 0 270" width="7" depth="0.038" height="0.62" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-wall-90-seam-1" position="-6.556 5.027 0" rotation="0 0 270" width="0.054" depth="0.049" height="3.25" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-91-core" position="-6.962 -1.5 0" rotation="0 0 270" width="7" depth="0.28" height="3.25" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-91-bay-0" src="@standard/industrial/factory-wall.item.json" position="-6.714 -1.5 0" rotation="0 0 270" parameters='{"width":3.5,"height":3.25,"finish":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-91-outer-0" src="@standard/industrial/ribbed-profile.item.json" position="-6.954 -1.5 0.62" rotation="0 0 270" parameters='{"width":3.5,"height":2.63,"appearance":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-91-bay-1" src="@standard/industrial/factory-wall.item.json" position="-6.714 -5 0" rotation="0 0 270" parameters='{"width":3.5,"height":3.25,"finish":"warm-white-painterly"}'/>
+  <visual-item id="hall-wall-91-outer-1" src="@standard/industrial/ribbed-profile.item.json" position="-6.954 -5 0.62" rotation="0 0 270" parameters='{"width":3.5,"height":2.63,"appearance":"warm-white-painterly"}'/>
+  <box id="hall-wall-91-outer-plinth" position="-7 -1.5 0" rotation="0 0 270" width="7" depth="0.038" height="0.62" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-wall-91-seam-1" position="-6.556 -4.973 0" rotation="0 0 270" width="0.054" depth="0.049" height="3.25" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-wall-78-core" position="-6.5 -3.662 0" width="6.5" depth="0.08" height="3.25" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-78-bay-0" src="@standard/industrial/factory-wall.item.json" position="-6.5 -3.614 0" rotation="0 0 0" parameters='{"width":3.25,"height":3.25,"finish":"charcoal-painterly"}'/>
+  <visual-item id="hall-wall-78-outer-0" src="@standard/industrial/ribbed-profile.item.json" position="-6.5 -3.654 0.62" rotation="0 0 0" parameters='{"width":3.25,"height":2.63,"appearance":"charcoal-painterly"}'/>
+  <visual-item id="hall-wall-78-bay-1" src="@standard/industrial/factory-wall.item.json" position="-3.25 -3.614 0" rotation="0 0 0" parameters='{"width":3.25,"height":3.25,"finish":"charcoal-painterly"}'/>
+  <visual-item id="hall-wall-78-outer-1" src="@standard/industrial/ribbed-profile.item.json" position="-3.25 -3.654 0.62" rotation="0 0 0" parameters='{"width":3.25,"height":2.63,"appearance":"charcoal-painterly"}'/>
+  <box id="hall-wall-78-outer-plinth" position="-6.5 -3.7 0" width="6.5" depth="0.038" height="0.62" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-wall-78-seam-1" position="-3.277 -3.456 0" width="0.054" depth="0.049" height="3.25" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-divider-78-caution" position="-6.5 -3.706 0.47" width="6.5" depth="0.006" height="0.1" material="m-yellow" collidable="false"/>
+  <box id="hall-wall-79-core" position="6.5 3.662 0" rotation="0 0 180" width="6.5" depth="0.08" height="3.25" material="hall-gallery-concrete" collidable="false"/>
+  <visual-item id="hall-wall-79-bay-0" src="@standard/industrial/factory-wall.item.json" position="6.5 3.614 0" rotation="0 0 180" parameters='{"width":3.25,"height":3.25,"finish":"charcoal-painterly"}'/>
+  <visual-item id="hall-wall-79-outer-0" src="@standard/industrial/ribbed-profile.item.json" position="6.5 3.654 0.62" rotation="0 0 180" parameters='{"width":3.25,"height":2.63,"appearance":"charcoal-painterly"}'/>
+  <visual-item id="hall-wall-79-bay-1" src="@standard/industrial/factory-wall.item.json" position="3.25 3.614 0" rotation="0 0 180" parameters='{"width":3.25,"height":3.25,"finish":"charcoal-painterly"}'/>
+  <visual-item id="hall-wall-79-outer-1" src="@standard/industrial/ribbed-profile.item.json" position="3.25 3.654 0.62" rotation="0 0 180" parameters='{"width":3.25,"height":2.63,"appearance":"charcoal-painterly"}'/>
+  <box id="hall-wall-79-outer-plinth" position="6.5 3.7 0" rotation="0 0 180" width="6.5" depth="0.038" height="0.62" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-wall-79-seam-1" position="3.277 3.456 0" rotation="0 0 180" width="0.054" depth="0.049" height="3.25" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-divider-79-caution" position="6.5 3.706 0.47" rotation="0 0 180" width="6.5" depth="0.006" height="0.1" material="m-yellow" collidable="false"/>
+  <box id="hall-post-399-foot" position="-4.25 4.75 0" width="0.5" depth="0.5" height="0.045" material="hall-graphite-steel" collidable="false"/>
+  <visual-item id="hall-post-399" src="@standard/industrial/steel-member.item.json" position="-4 5 0.045" rotation="0 0 0" parameters='{"length":2.995,"section":[[-0.236,-0.236],[0.236,-0.236],[0.236,-0.188],[0.028,-0.188],[0.028,0.188],[0.236,0.188],[0.236,0.236],[-0.236,0.236],[-0.236,0.188],[-0.028,0.188],[-0.028,-0.188],[-0.236,-0.188]]}'/>
+  <box id="hall-post-399-front-plate" position="-4.25 4.75 0.045" width="0.5" depth="0.014" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-399-rear-plate" position="-4.25 5.236 0.045" width="0.5" depth="0.014" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-399-left-plate" position="-4.25 4.764 0.045" width="0.014" depth="0.472" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-399-right-plate" position="-3.764 4.764 0.045" width="0.014" depth="0.472" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-399-cap" position="-4.25 4.75 3.04" width="0.5" depth="0.5" height="0.21" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-400-foot" position="3.75 4.75 0" width="0.5" depth="0.5" height="0.045" material="hall-graphite-steel" collidable="false"/>
+  <visual-item id="hall-post-400" src="@standard/industrial/steel-member.item.json" position="4 5 0.045" rotation="0 0 0" parameters='{"length":2.995,"section":[[-0.236,-0.236],[0.236,-0.236],[0.236,-0.188],[0.028,-0.188],[0.028,0.188],[0.236,0.188],[0.236,0.236],[-0.236,0.236],[-0.236,0.188],[-0.028,0.188],[-0.028,-0.188],[-0.236,-0.188]]}'/>
+  <box id="hall-post-400-front-plate" position="3.75 4.75 0.045" width="0.5" depth="0.014" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-400-rear-plate" position="3.75 5.236 0.045" width="0.5" depth="0.014" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-400-left-plate" position="3.75 4.764 0.045" width="0.014" depth="0.472" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-400-right-plate" position="4.236 4.764 0.045" width="0.014" depth="0.472" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-400-cap" position="3.75 4.75 3.04" width="0.5" depth="0.5" height="0.21" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-700-foot" position="-4.25 -5.25 0" width="0.5" depth="0.5" height="0.045" material="hall-graphite-steel" collidable="false"/>
+  <visual-item id="hall-post-700" src="@standard/industrial/steel-member.item.json" position="-4 -5 0.045" rotation="0 0 0" parameters='{"length":2.995,"section":[[-0.236,-0.236],[0.236,-0.236],[0.236,-0.188],[0.028,-0.188],[0.028,0.188],[0.236,0.188],[0.236,0.236],[-0.236,0.236],[-0.236,0.188],[-0.028,0.188],[-0.028,-0.188],[-0.236,-0.188]]}'/>
+  <box id="hall-post-700-front-plate" position="-4.25 -5.25 0.045" width="0.5" depth="0.014" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-700-rear-plate" position="-4.25 -4.764 0.045" width="0.5" depth="0.014" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-700-left-plate" position="-4.25 -5.236 0.045" width="0.014" depth="0.472" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-700-right-plate" position="-3.764 -5.236 0.045" width="0.014" depth="0.472" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-700-cap" position="-4.25 -5.25 3.04" width="0.5" depth="0.5" height="0.21" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-701-foot" position="3.75 -5.25 0" width="0.5" depth="0.5" height="0.045" material="hall-graphite-steel" collidable="false"/>
+  <visual-item id="hall-post-701" src="@standard/industrial/steel-member.item.json" position="4 -5 0.045" rotation="0 0 0" parameters='{"length":2.995,"section":[[-0.236,-0.236],[0.236,-0.236],[0.236,-0.188],[0.028,-0.188],[0.028,0.188],[0.236,0.188],[0.236,0.236],[-0.236,0.236],[-0.236,0.188],[-0.028,0.188],[-0.028,-0.188],[-0.236,-0.188]]}'/>
+  <box id="hall-post-701-front-plate" position="3.75 -5.25 0.045" width="0.5" depth="0.014" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-701-rear-plate" position="3.75 -4.764 0.045" width="0.5" depth="0.014" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-701-left-plate" position="3.75 -5.236 0.045" width="0.014" depth="0.472" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-701-right-plate" position="4.236 -5.236 0.045" width="0.014" depth="0.472" height="2.995" material="hall-graphite-steel" collidable="false"/>
+  <box id="hall-post-701-cap" position="3.75 -5.25 3.04" width="0.5" depth="0.5" height="0.21" material="hall-graphite-steel" collidable="false"/>
+  <visual-item id="hall-crossbeam-south" src="@standard/industrial/steel-member.item.json" position="-4.23 -5 3.17" rotation="0 90 0" parameters='{"length":8.46}'/>
+  <visual-item id="hall-crossbeam-north" src="@standard/industrial/steel-member.item.json" position="-4.23 5 3.17" rotation="0 90 0" parameters='{"length":8.46}'/>
+  <box id="hall-pier-67" position="7 1.35 3.5" width="16" depth="0.15" height="1" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-68" position="7 -1.5 3.5" width="16" depth="0.15" height="1" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-92" position="6.5 6.5 3.5" width="0.5" depth="2" height="3.3" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-93" position="6.5 4 3.5" width="0.5" depth="2.5" height="1" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-94" position="6.5 4 5.9" width="0.5" depth="2.5" height="0.9" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-95" position="6.5 1.5 3.5" width="0.5" depth="2.5" height="3.3" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-96" position="6.5 -4 3.5" width="0.5" depth="2.5" height="3.3" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-97" position="6.5 -6.5 3.5" width="0.5" depth="2.5" height="1" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-98" position="6.5 -6.5 5.9" width="0.5" depth="2.5" height="0.9" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-99" position="6.5 -8.5 3.5" width="0.5" depth="2" height="3.3" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-100" position="-7 1.5 3.5" width="0.5" depth="7" height="3.3" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-101" position="-7 -8.5 3.5" width="0.5" depth="7" height="3.3" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-390" position="-7 8.5 3.5" width="2.5" depth="0.5" height="3.3" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-391" position="-0.75 8.5 3.5" width="1.5" depth="0.5" height="3.3" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-392" position="4.5 8.5 3.5" width="2.5" depth="0.5" height="3.3" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-398" position="-7 9 5.9" width="14" depth="0.06" height="0.9" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-691" position="-7 -9 3.5" width="2.5" depth="0.5" height="3.3" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-692" position="-0.75 -9 3.5" width="1.5" depth="0.5" height="3.3" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-693" position="4.5 -9 3.5" width="2.5" depth="0.5" height="3.3" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-pier-699" position="-7 -9.06 5.9" width="14" depth="0.06" height="0.9" material="hall-gallery-concrete" collidable="false"/>
+  <profile id="hall-lightwell-rim-plan" points="-2.7 -4.2; 2.7 -4.2; 2.7 4.2; -2.7 4.2">
+    <hole points="-2.5 -4; -2.5 4; 2.5 4; 2.5 -4"/>
+  </profile>
+  <slab id="hall-lightwell-rim" profile="hall-lightwell-rim-plan" elevation="7.22" thickness="0.17" material="hall-gallery-coping" collidable="false" playable="false"/>
+  <slab id="hall-lightwell-soffit-edge" profile="hall-lightwell-rim-plan" elevation="6.8" thickness="0.025" material="hall-gallery-coping" collidable="false" playable="false"/>
+  <box id="hall-glass-gallery-southwest-pier" position="-6.6 -8.55 7.05" width="0.55" depth="0.55" height="3.09" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-glass-gallery-southeast-pier" position="6.05 -8.55 7.05" width="0.55" depth="0.55" height="3.09" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-glass-gallery-northwest-pier" position="-6.6 8 7.05" width="0.55" depth="0.55" height="3.09" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-glass-gallery-northeast-pier" position="6.05 8 7.05" width="0.55" depth="0.55" height="3.09" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-glass-gallery-south-sill" position="-6.05 -8.55 7.05" width="12.1" depth="0.28" height="0.31" material="hall-gallery-coping" collidable="false"/>
+  <visual-item id="hall-glass-gallery-south-windows-1" src="@standard/window/courtyard-window.item.json" position="-6.05 -8.455 7.36" rotation="0 0 0" parameters='{"width":0.9307692307692308,"height":2.78,"bayCount":6}'/>
+  <visual-item id="hall-glass-gallery-south-windows-2" src="@standard/window/courtyard-window.item.json" position="-0.4654 -8.455 7.36" rotation="0 0 0" parameters='{"width":0.9307692307692308,"height":2.78,"bayCount":7}'/>
+  <box id="hall-glass-gallery-east-sill" position="6.6 -8 7.05" rotation="0 0 90" width="16" depth="0.28" height="0.31" material="hall-gallery-coping" collidable="false"/>
+  <visual-item id="hall-glass-gallery-east-windows-1" src="@standard/window/courtyard-window.item.json" position="6.505 -8 7.36" rotation="0 0 90" parameters='{"width":0.9411764705882353,"height":2.78,"bayCount":8}'/>
+  <visual-item id="hall-glass-gallery-east-windows-2" src="@standard/window/courtyard-window.item.json" position="6.505 -0.4706 7.36" rotation="0 0 90" parameters='{"width":0.9411764705882353,"height":2.78,"bayCount":9}'/>
+  <box id="hall-glass-gallery-north-sill" position="6.05 8.55 7.05" rotation="0 0 180" width="12.1" depth="0.28" height="0.31" material="hall-gallery-coping" collidable="false"/>
+  <visual-item id="hall-glass-gallery-north-windows-1" src="@standard/window/courtyard-window.item.json" position="6.05 8.455 7.36" rotation="0 0 180" parameters='{"width":0.9307692307692308,"height":2.78,"bayCount":6}'/>
+  <visual-item id="hall-glass-gallery-north-windows-2" src="@standard/window/courtyard-window.item.json" position="0.4654 8.455 7.36" rotation="0 0 180" parameters='{"width":0.9307692307692308,"height":2.78,"bayCount":7}'/>
+  <box id="hall-glass-gallery-west-sill" position="-6.6 8 7.05" rotation="0 0 270" width="16" depth="0.28" height="0.31" material="hall-gallery-coping" collidable="false"/>
+  <visual-item id="hall-glass-gallery-west-windows-1" src="@standard/window/courtyard-window.item.json" position="-6.505 8 7.36" rotation="0 0 270" parameters='{"width":0.9411764705882353,"height":2.78,"bayCount":8}'/>
+  <visual-item id="hall-glass-gallery-west-windows-2" src="@standard/window/courtyard-window.item.json" position="-6.505 0.4706 7.36" rotation="0 0 270" parameters='{"width":0.9411764705882353,"height":2.78,"bayCount":9}'/>
+  <box id="hall-lightwell-southwest-return" position="-3.56 -4.86 7.05" width="0.26" depth="0.26" height="3.09" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-lightwell-southeast-return" position="3.3 -4.86 7.05" width="0.26" depth="0.26" height="3.09" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-lightwell-northwest-return" position="-3.56 4.6 7.05" width="0.26" depth="0.26" height="3.09" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-lightwell-northeast-return" position="3.3 4.6 7.05" width="0.26" depth="0.26" height="3.09" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-lightwell-power-wall" position="-1.62 4.6 7.05" width="3.24" depth="0.26" height="3.09" material="hall-courtyard-power-concrete" collidable="false"/>
+  <box id="hall-lightwell-south-run-sill" position="3.3 -4.6 7.05" rotation="0 0 180" width="6.6" depth="0.26" height="0.31" material="hall-gallery-coping" collidable="false"/>
+  <visual-item id="hall-lightwell-south-run-windows-1" src="@standard/window/courtyard-window.item.json" position="3.3 -4.695 7.36" rotation="0 0 180" parameters='{"width":0.9428571428571428,"height":2.6,"bayCount":7}'/>
+  <box id="hall-lightwell-south-run-lintel" position="3.3 -4.6 9.96" rotation="0 0 180" width="6.6" depth="0.26" height="0.18" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-lightwell-east-run-sill" position="3.3 4.6 7.05" rotation="0 0 270" width="9.2" depth="0.26" height="0.31" material="hall-gallery-coping" collidable="false"/>
+  <visual-item id="hall-lightwell-east-run-windows-1" src="@standard/window/courtyard-window.item.json" position="3.395 4.6 7.36" rotation="0 0 270" parameters='{"width":0.9199999999999999,"height":2.6,"bayCount":10}'/>
+  <box id="hall-lightwell-east-run-lintel" position="3.3 4.6 9.96" rotation="0 0 270" width="9.2" depth="0.26" height="0.18" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-lightwell-north-west-sill" position="-3.3 4.6 7.05" width="1.68" depth="0.26" height="0.31" material="hall-gallery-coping" collidable="false"/>
+  <visual-item id="hall-lightwell-north-west-windows-1" src="@standard/window/courtyard-window.item.json" position="-3.3 4.695 7.36" rotation="0 0 0" parameters='{"width":0.8399999999999999,"height":2.6,"bayCount":2}'/>
+  <box id="hall-lightwell-north-west-lintel" position="-3.3 4.6 9.96" width="1.68" depth="0.26" height="0.18" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-lightwell-north-east-sill" position="1.62 4.6 7.05" width="1.68" depth="0.26" height="0.31" material="hall-gallery-coping" collidable="false"/>
+  <visual-item id="hall-lightwell-north-east-windows-1" src="@standard/window/courtyard-window.item.json" position="1.62 4.695 7.36" rotation="0 0 0" parameters='{"width":0.8399999999999999,"height":2.6,"bayCount":2}'/>
+  <box id="hall-lightwell-north-east-lintel" position="1.62 4.6 9.96" width="1.68" depth="0.26" height="0.18" material="hall-gallery-concrete" collidable="false"/>
+  <box id="hall-lightwell-west-run-sill" position="-3.3 -4.6 7.05" rotation="0 0 90" width="9.2" depth="0.26" height="0.31" material="hall-gallery-coping" collidable="false"/>
+  <visual-item id="hall-lightwell-west-run-windows-1" src="@standard/window/courtyard-window.item.json" position="-3.395 -4.6 7.36" rotation="0 0 90" parameters='{"width":0.9199999999999999,"height":2.6,"bayCount":10}'/>
+  <box id="hall-lightwell-west-run-lintel" position="-3.3 -4.6 9.96" rotation="0 0 90" width="9.2" depth="0.26" height="0.18" material="hall-gallery-concrete" collidable="false"/>
+  <profile id="hall-glass-gallery-roof-plan" points="-6.72 -8.67; 6.72 -8.67; 6.72 8.67; -6.72 8.67">
+    <hole points="-3.3 -4.6; -3.3 4.6; 3.3 4.6; 3.3 -4.6"/>
+  </profile>
+  <slab id="hall-glass-gallery-roof" profile="hall-glass-gallery-roof-plan" elevation="10.41" thickness="0.27" material="hall-gallery-concrete" collidable="false" playable="false"/>
+  <visual-item id="hall-glass-gallery-west-plug-arm" src="@standard/industrial/steel-member.item.json" position="-4.02 -2.25 10.08" rotation="0 90 0" parameters='{"length":2.07}'/>
+  <box id="hall-glass-gallery-west-plug-hanger" position="-2.145 -2.325 9.93" width="0.15" depth="0.15" height="0.066" material="hall-graphite-steel" collidable="false"/>
+  <visual-item id="hall-glass-gallery-east-plug-arm" src="@standard/industrial/steel-member.item.json" position="1.95 2.25 10.08" rotation="0 90 0" parameters='{"length":2.07}'/>
+  <box id="hall-glass-gallery-east-plug-hanger" position="1.995 2.175 9.93" width="0.15" depth="0.15" height="0.066" material="hall-graphite-steel" collidable="false"/>
+  <!-- Pedestrian frontages at street level. Leave the stair flights and side recesses clear. -->
+  <path id="northwest-court-walk" points="-8.5 9 0; -8.5 20 0"/>
+  <path id="northeast-court-walk" points="8.5 9 0; 8.5 20 0"/>
+  <path id="southwest-court-walk" points="-8.5 -9 0; -8.5 -20 0"/>
+  <path id="southeast-court-walk" points="8.5 -9 0; 8.5 -20 0"/>
+  <path id="west-cross-walk" points="-7 0 0; -19 0 0"/>
+  <path id="east-cross-walk" points="7 0 0; 19 0 0"/>
+  <!-- Northwest court, cross lane and recessed side passage. -->
+  <box id="brush-763-foundation" position="-16 9 -4" width="6" depth="11" height="4" material="m-white" collidable="false"/>
+  <building id="brush-763-office" label="Northwest court offices" subtheme="office-glass" front-edge="1" floors="2" seed="763" collidable="false" position="-16 9 0" width="6" depth="11" height="7.5"/>
+  <box id="brush-765-foundation" position="-19 2 -4" width="9" depth="7" height="4" material="m-white" collidable="false"/>
+  <building id="brush-765-office" label="Northwest cross lane offices" subtheme="office-glass" front-edge="0" floors="2" seed="765" collidable="false" position="-19 2 0" width="9" depth="7" height="7.5"/>
+  <box id="brush-763-return-inner" position="-19 9 -4" width="3" depth="5" height="11.5" material="m-white" collidable="false"/>
+  <box id="brush-763-return-outer" position="-19 18 -4" width="3" depth="2" height="11.5" material="m-white" collidable="false"/>
+  <!-- Northeast court, cross lane and recessed side passage. -->
+  <box id="brush-764-foundation" position="10 9 -4" width="6" depth="11" height="4" material="m-white" collidable="false"/>
+  <building id="brush-764-office" label="Northeast court offices" subtheme="office-metal" front-edge="3" floors="2" seed="764" collidable="false" position="10 9 0" width="6" depth="11" height="8.5"/>
+  <box id="brush-767-foundation" position="11 2 -4" width="8" depth="7" height="4" material="m-white" collidable="false"/>
+  <building id="brush-767-office" label="Northeast cross lane offices" subtheme="office-glass" front-edge="0" floors="2" seed="767" collidable="false" position="11 2 0" width="8" depth="7" height="8.5"/>
+  <box id="brush-764-return-inner" position="16 9 -4" width="3" depth="5" height="12.5" material="m-white" collidable="false"/>
+  <box id="brush-764-return-outer" position="16 18 -4" width="3" depth="2" height="12.5" material="m-white" collidable="false"/>
+  <!-- Southwest court, cross lane and recessed side passage. -->
+  <box id="brush-768-foundation" position="-16 -20 -4" width="6" depth="11" height="4" material="m-white" collidable="false"/>
+  <building id="brush-768-office" label="Southwest court offices" subtheme="office-ribbon" front-edge="1" floors="2" seed="768" collidable="false" position="-16 -20 0" width="6" depth="11" height="8.5"/>
+  <box id="brush-771-foundation" position="-19 -9 -4" width="9" depth="7" height="4" material="m-white" collidable="false"/>
+  <building id="brush-771-office" label="Southwest cross lane offices" subtheme="office-glass" front-edge="2" floors="2" seed="771" collidable="false" position="-19 -9 0" width="9" depth="7" height="8.5"/>
+  <box id="brush-768-return-inner" position="-19 -14 -4" width="3" depth="5" height="12.5" material="m-white" collidable="false"/>
+  <box id="brush-768-return-outer" position="-19 -20 -4" width="3" depth="2" height="12.5" material="m-white" collidable="false"/>
+  <!-- Southeast court, cross lane and recessed side passage. -->
+  <box id="brush-769-foundation" position="10 -20 -4" width="6" depth="11" height="4" material="m-white" collidable="false"/>
+  <building id="brush-769-office" label="Southeast court offices" subtheme="office-metal" front-edge="3" floors="2" seed="769" collidable="false" position="10 -20 0" width="6" depth="11" height="7.5"/>
+  <box id="brush-772-foundation" position="11 -9 -4" width="8" depth="7" height="4" material="m-white" collidable="false"/>
+  <building id="brush-772-office" label="Southeast cross lane offices" subtheme="office-glass" front-edge="2" floors="2" seed="772" collidable="false" position="11 -9 0" width="8" depth="7" height="7.5"/>
+  <box id="brush-769-return-inner" position="16 -14 -4" width="3" depth="5" height="11.5" material="m-white" collidable="false"/>
+  <box id="brush-769-return-outer" position="16 -20 -4" width="3" depth="2" height="11.5" material="m-white" collidable="false"/>
+  <marker id="attacker-0" kind="attacker_spawn" team="attack" element="brush-156" position="-27 28.5 0"/>
+  <marker id="attacker-1" kind="attacker_spawn" team="attack" element="brush-156" position="-24 29.5 0"/>
+  <marker id="attacker-2" kind="attacker_spawn" team="attack" element="brush-156" position="-21.5 28.5 0"/>
+  <marker id="attacker-3" kind="attacker_spawn" team="attack" element="brush-156" position="-5 29.5 0"/>
+  <marker id="attacker-4" kind="attacker_spawn" team="attack" element="brush-156" position="-3 28 0"/>
+  <marker id="attacker-5" kind="attacker_spawn" team="attack" element="brush-156" position="4 29 0"/>
+  <marker id="attacker-6" kind="attacker_spawn" team="attack" element="brush-156" position="21.5 28.5 0"/>
+  <marker id="attacker-7" kind="attacker_spawn" team="attack" element="brush-156" position="24 29.5 0"/>
+  <marker id="attacker-8" kind="attacker_spawn" team="attack" element="brush-156" position="27 28.5 0"/>
+  <marker id="attacker-9" kind="attacker_spawn" team="attack" element="brush-159" position="-17.5 17 0"/>
+  <marker id="attacker-10" kind="attacker_spawn" team="attack" element="brush-160" position="17.5 17 0"/>
+  <marker id="attacker-11" kind="attacker_spawn" team="attack" element="brush-159" position="-17.5 15 0"/>
+  <marker id="attacker-12" kind="attacker_spawn" team="attack" element="brush-160" position="17.5 15 0"/>
+  <marker id="attacker-13" kind="attacker_spawn" team="attack" element="brush-66" position="28.5 9.5 3.5"/>
+  <marker id="attacker-14" kind="attacker_spawn" team="attack" element="brush-66" position="30 9.5 3.5"/>
+  <marker id="defender-0" kind="defender_spawn" team="defend" element="brush-457" position="-27 -28.5 0"/>
+  <marker id="defender-1" kind="defender_spawn" team="defend" element="brush-457" position="-24 -29.5 0"/>
+  <marker id="defender-2" kind="defender_spawn" team="defend" element="brush-457" position="-21.5 -28.5 0"/>
+  <marker id="defender-3" kind="defender_spawn" team="defend" element="brush-457" position="-5 -29.5 0"/>
+  <marker id="defender-4" kind="defender_spawn" team="defend" element="brush-457" position="-3 -28 0"/>
+  <marker id="defender-5" kind="defender_spawn" team="defend" element="brush-457" position="4 -29 0"/>
+  <marker id="defender-6" kind="defender_spawn" team="defend" element="brush-457" position="21.5 -28.5 0"/>
+  <marker id="defender-7" kind="defender_spawn" team="defend" element="brush-457" position="24 -29.5 0"/>
+  <marker id="defender-8" kind="defender_spawn" team="defend" element="brush-457" position="27 -28.5 0"/>
+  <marker id="defender-9" kind="defender_spawn" team="defend" element="brush-460" position="-17.5 -17 0"/>
+  <marker id="defender-10" kind="defender_spawn" team="defend" element="brush-461" position="17.5 -17 0"/>
+  <marker id="defender-11" kind="defender_spawn" team="defend" element="brush-460" position="-17.5 -15 0"/>
+  <marker id="defender-12" kind="defender_spawn" team="defend" element="brush-461" position="17.5 -15 0"/>
+  <marker id="defender-13" kind="defender_spawn" team="defend" element="brush-66" position="28.5 -9.5 3.5"/>
+  <marker id="defender-14" kind="defender_spawn" team="defend" element="brush-66" position="30 -9.5 3.5"/>
+</architecture>

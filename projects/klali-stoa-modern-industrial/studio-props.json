@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "id": "upper-hall-pendant-south",
+      "entry": "hanging-power-plug.item.json",
+      "parameters": { "drop": 3.15, "lean": 0.06 },
+      "transform": [[1, 0, 0], [0, 1, 0], [0, 0, 1], [-2.07, -2.25, 9.93]]
+    },
+    {
+      "id": "upper-hall-pendant-north",
+      "entry": "hanging-power-plug.item.json",
+      "parameters": { "drop": 2.63, "lean": -0.06 },
+      "transform": [[1, 0, 0], [0, 1, 0], [0, 0, 1], [2.07, 2.25, 9.93]]
+    },
+    {
+      "id": "upper-hall-outlet-orange",
+      "entry": "wall-power-outlet.item.json",
+      "parameters": { "drop": 1.95, "reach": 1.4, "offset": -0.25, "cableTint": [0.8026, 0.1247, 0.0182] },
+      "transform": [[0, -1, 0], [1, 0, 0], [0, 0, 1], [-0.83, 4.599, 9.28]]
+    },
+    {
+      "id": "upper-hall-outlet-blue",
+      "entry": "wall-power-outlet.item.json",
+      "parameters": { "drop": 0.93, "reach": 1.09, "offset": 0.18, "cableTint": [0.0203, 0.2016, 0.4072] },
+      "transform": [[0, -1, 0], [1, 0, 0], [0, 0, 1], [-0.83, 4.599, 8.38]]
+    },
+    {
+      "id": "upper-hall-outlet-red",
+      "entry": "wall-power-outlet.item.json",
+      "parameters": { "drop": 2.06, "reach": 1.4, "offset": 0.25, "cableTint": [0.5873, 0.0431, 0.0549] },
+      "transform": [[0, -1, 0], [1, 0, 0], [0, 0, 1], [0.83, 4.599, 9.28]]
+    },
+    {
+      "id": "upper-hall-outlet-gold",
+      "entry": "wall-power-outlet.item.json",
+      "parameters": { "drop": 1.15, "reach": 1.09, "offset": -0.18, "cableTint": [0.8026, 0.4828, 0.0508] },
+      "transform": [[0, -1, 0], [1, 0, 0], [0, 0, 1], [0.83, 4.599, 8.38]]
+    }
+  ]
+}
