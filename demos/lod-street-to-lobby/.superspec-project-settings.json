@@ -1,0 +1,11 @@
+{
+  "lodPolicy": {"mode":"screen","screenCoverage":[0.22,0.11,0.055,0.028,0.014,0.007,0.0035,0.00175,0]},
+  "views": [
+    {"id":"street","position":[0,-20,1.65],"target":[0,0,1.4],"fov":65},
+    {"id":"street-zoom","position":[0,-20,1.65],"target":[0,0,1.4],"fov":22},
+    {"id":"threshold","position":[0,-2,1.65],"target":[1.05,8,0.75],"fov":65},
+    {"id":"lobby","position":[-0.5,1.1,1.65],"target":[1.65,8,0.55],"fov":65},
+    {"id":"far-end","position":[-0.5,16.2,1.65],"target":[1.65,18.5,0.55],"fov":65},
+    {"id":"return","position":[0,17,1.65],"target":[0,0,1.35],"fov":65}
+  ]
+}

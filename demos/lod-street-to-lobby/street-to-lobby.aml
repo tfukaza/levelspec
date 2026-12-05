@@ -1,0 +1,30 @@
+<architecture version="1" id="street-to-lobby" name="Street to lobby LOD walkthrough" units="meters" validation="premap">
+  <material id="concrete" recipe="@standard/concrete/painterly.material.ts" recipe-mapping="metric" recipe-texel-density="128"/>
+  <material id="enamel" color="#d4d9d7" roughness="0.36"/>
+  <material id="lobby-wall" color="#9aa7ac" roughness="0.62"/>
+  <profile id="floor-outline" points="-3 -22; 3 -22; 3 20; -3 20"/>
+  <slab id="promenade" profile="floor-outline" material="concrete" thickness="0.16" elevation="0"/>
+  <assembly id="entrance">
+    <box id="west-pier" position="-3 0 0" width="1.95" depth="0.24" height="3.25" material="enamel"/>
+    <box id="east-pier" position="1.05 0 0" width="1.95" depth="0.24" height="3.25" material="enamel"/>
+    <box id="door-head" position="-1.05 0 2.5" width="2.1" depth="0.24" height="0.75" material="enamel"/>
+    <visual-item id="west-jamb" src="@standard/tokyo-office/framed-kit/mullion.item.json" position="-1.05 -0.035 0" parameters='{"length":2.5}'/>
+    <visual-item id="east-jamb" src="@standard/tokyo-office/framed-kit/mullion.item.json" position="1.05 -0.035 0" parameters='{"length":2.5}'/>
+    <visual-item id="head-trim" src="@standard/tokyo-office/framed-kit/mullion.item.json" position="-1.0925 -0.035 2.5425" rotation="0 90 0" parameters='{"length":2.185}'/>
+    <visual-item id="far-west-jamb" src="@standard/tokyo-office/framed-kit/mullion.item.json" position="-1.05 -0.035 0" parameters='{"length":2.5,"sectionBevel":0}'/>
+    <visual-item id="far-east-jamb" src="@standard/tokyo-office/framed-kit/mullion.item.json" position="1.05 -0.035 0" parameters='{"length":2.5,"sectionBevel":0}'/>
+    <visual-item id="far-head-trim" src="@standard/tokyo-office/framed-kit/mullion.item.json" position="-1.0925 -0.035 2.5425" rotation="0 90 0" parameters='{"length":2.185,"sectionBevel":0}'/>
+  </assembly>
+  <assembly-lod id="entrance-frame" host="entrance" covers="west-jamb east-jamb head-trim">
+    <lod distance="12" screen-coverage="0.16" parts="far-west-jamb far-east-jamb far-head-trim"/>
+  </assembly-lod>
+  <box id="west-wall" position="-3 0.24 0" width="0.16" depth="19.76" height="3.25" material="lobby-wall"/>
+  <box id="east-wall" position="2.84 0.24 0" width="0.16" depth="19.76" height="3.25" material="lobby-wall"/>
+  <box id="back-wall" position="-2.84 19.84 0" width="5.68" depth="0.16" height="3.25" material="enamel"/>
+  <box id="roof" position="-3 0 3.25" width="6" depth="20" height="0.18" material="enamel"/>
+  <visual-item id="front-chair" src="@standard/tokyo-y2k/furniture/ring-back-visitor-chair.item.json" position="1.65 2.75 0" rotation="0 0 -25"/>
+  <visual-item id="back-chair" src="@standard/tokyo-y2k/furniture/ring-back-visitor-chair.item.json" position="1.65 18.5 0" rotation="0 0 -25"/>
+  <marker id="street" kind="waypoint" position="0 -2 0"/>
+  <marker id="lobby" kind="waypoint" position="0 2 0"/>
+  <route id="walk-through-entrance" from="street" to="lobby" min-routes="1" max-distance="5.5"/>
+</architecture>
