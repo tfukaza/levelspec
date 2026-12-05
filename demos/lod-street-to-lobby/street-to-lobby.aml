@@ -1,4 +1,4 @@
-<architecture version="1" id="street-to-lobby" name="Street to lobby LOD walkthrough" units="meters" validation="premap">
+<architecture version="1" id="street-to-lobby" name="Street to lobby LOD walkthrough" units="meters" validation="premap" lighting-profile="@standard/photographic-day.lighting.ts">
   <material id="concrete" recipe="@standard/concrete/painterly.material.ts" recipe-mapping="metric" recipe-texel-density="128"/>
   <material id="enamel" color="#d4d9d7" roughness="0.36"/>
   <material id="lobby-wall" color="#9aa7ac" roughness="0.62"/>
@@ -22,6 +22,16 @@
   <box id="east-wall" position="2.84 0.24 0" width="0.16" depth="19.76" height="3.25" material="lobby-wall"/>
   <box id="back-wall" position="-2.84 19.84 0" width="5.68" depth="0.16" height="3.25" material="enamel"/>
   <box id="roof" position="-3 0 3.25" width="6" depth="20" height="0.18" material="enamel"/>
+  <material id="opal-diffuser" color="#f0eee7" emissive="#fff6db" emissive-strength="1.4" roughness="0.42"/>
+  <definition id="ceiling-pair">
+    <box id="west-strip" position="-1.85 0 3.19" width="1" depth="0.16" height="0.06" material="opal-diffuser" lighting-fixture="baked" collidable="false"/>
+    <box id="east-strip" position="0.85 0 3.19" width="1" depth="0.16" height="0.06" material="opal-diffuser" lighting-fixture="baked" collidable="false"/>
+  </definition>
+  <instance id="entry-lights" ref="ceiling-pair" position="0 1.85 0"/>
+  <instance id="front-lights" ref="ceiling-pair" position="0 5.85 0"/>
+  <instance id="middle-lights" ref="ceiling-pair" position="0 9.85 0"/>
+  <instance id="rear-lights" ref="ceiling-pair" position="0 13.85 0"/>
+  <instance id="end-lights" ref="ceiling-pair" position="0 17.85 0"/>
   <visual-item id="front-chair" src="@standard/tokyo-y2k/furniture/ring-back-visitor-chair.item.json" position="1.65 2.75 0" rotation="0 0 -25"/>
   <visual-item id="back-chair" src="@standard/tokyo-y2k/furniture/ring-back-visitor-chair.item.json" position="1.65 18.5 0" rotation="0 0 -25"/>
   <marker id="street" kind="waypoint" position="0 -2 0"/>
