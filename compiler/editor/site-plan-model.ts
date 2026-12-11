@@ -19,7 +19,7 @@ export type SiteFeature = {
   request?: PlazaParcelRequest;
 };
 
-const features = new Set("building building-membership industrial-building floor slab roof object instance group assembly box cylinder wall ramp stairs path marker water".split(" "));
+const features = new Set("building building-membership industrial-building floor slab roof object instance group assembly union subtract intersect box cylinder wall ramp stairs path marker water".split(" "));
 
 /** Map each authored site element to its compiled world-space bounds and mesh pick. */
 export function readSite(source: string, objects: readonly (SceneMesh | SceneBatch)[]): SiteFeature[] {

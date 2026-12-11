@@ -23,13 +23,18 @@ try {
     return route.continue();
   });
   await page.goto("http://127.0.0.1:" + server.httpServer.address().port + "/?builder=1");
-  await page.getByLabel("Preview materials").selectOption("draft");
+  assert.equal(await page.getByLabel("Preview materials").inputValue(), "draft");
   const aml = page.locator("#aml");
   const status = page.locator("#status");
   async function ready() {
     await page.waitForFunction(() => ["ready", "error"].includes(document.querySelector("#status").dataset.state), null, {timeout:180000});
     assert.equal(await status.getAttribute("data-state"),"ready",await page.locator("#diagnostics").innerText());
   }
+  await ready();
+  const starterPlan = page.locator(".site-plan");
+  await starterPlan.locator("summary").first().click();
+  await starterPlan.locator('svg g[data-feature="yard"] path').first().waitFor();
+  await starterPlan.locator("summary").first().click();
   const markup = '<architecture version="1" id="street-plan" theme="modern-industrial">\n' +
     '  <floor id="west" src="@standard/plaza.prefab.json" points="0 0; 20 0; 20 18; 0 18" program="industrial" density="sparse"/>\n' +
     '  <floor id="east" src="@standard/plaza.prefab.json" points="0 0; 20 0; 20 18; 0 18" position="20 0 0" program="industrial" density="sparse"/>\n' +
