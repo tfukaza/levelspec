@@ -1,6 +1,6 @@
 # Kowloon building polish
 
-This study exercises the production building generator and shared material library.
+This study records the earlier building dresser and shared material library.
 The default source has no copied material declarations: structural concrete and
 plaster are library references, while hardware/wood/ceramic roles inherit defaults.
 All lighting is real time; exported intrinsic textures contain no scene lighting.
@@ -10,8 +10,8 @@ npm run levelspec -- preview projects/kowloon-building-polish/study.aml
 npm run levelspec -- build projects/kowloon-building-polish/study.aml --out generated/building-polish/current --json
 ```
 
-The former `build.mjs` wrapper used the retired TypeScript compiler and has been
-removed. The pinned native commands above compile the unchanged authored source.
+The former `build.mjs` wrapper used the retired TypeScript compiler. The native
+commands above use the [historical SuperSpec build](../../demos/README.md#historical-building-dresser-studies).
 To try another seed, edit the dressing seed in `study.aml` or an authored variant.
 
 Historical outputs under `generated/building-polish/` contain `building.glb`,

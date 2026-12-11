@@ -2,10 +2,10 @@
 
 An explicit four-story corner shop house composed from LevelSpec's shared procedural architecture, props and PBR materials. The target is the primary building in `reference/target.png`; the complete concept, including its detail insets, is retained unchanged. Metric dimensions and unseen rear/interior conditions are estimates. This is an exterior art study, not a playable apartment building.
 
-`level.aml` places the `reference-corner` model on its host box. The
-[Rust composition](../../../superspec/crates/engine/src/worldspec/themes/kowloon/building/reference_corner.rs)
-also supplies the corner house in the expanded courtyard project. It uses the
-shared wall finish, window, and stocked shop emitters.
+`level.aml` preserves the `reference-corner` scene on its host box. Its commands
+require a [historical SuperSpec build](../../demos/README.md#historical-building-dresser-studies).
+New scenes can place the [ItemSpec reference corner](../../../superspec/docs/AML.md#city-layouts)
+through the city layout.
 
 ## Iterate
 

@@ -1,0 +1,666 @@
+{
+  "version": 1,
+  "exposure": 1.03,
+  "toneMapping": "aces",
+  "sky": {
+    "kind": "gradient",
+    "zenith": [
+      0.94,
+      0.98,
+      1
+    ],
+    "horizon": [
+      0.83,
+      0.9,
+      0.97
+    ],
+    "ground": [
+      0.52,
+      0.55,
+      0.61
+    ],
+    "intensity": 0.56
+  },
+  "environment": {
+    "source": "studio",
+    "intensity": 0.28
+  },
+  "ambient": {
+    "sky": [
+      0.96,
+      0.98,
+      1
+    ],
+    "ground": [
+      0.78,
+      0.81,
+      0.86
+    ],
+    "intensity": 0.48
+  },
+  "bake": {
+    "globalIllumination": "hybrid",
+    "pageSize": 512,
+    "probeSpacing": 0.75,
+    "reflections": "on",
+    "reflectionResolution": 256
+  },
+  "lights": [
+    {
+      "id": "entry-left-downlight",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.18,
+        1.04,
+        3.105
+      ],
+      "aim": [
+        -0.35695595,
+        -0.27350758,
+        -0.8931831
+      ],
+      "color": [
+        1,
+        0.985,
+        0.97
+      ],
+      "intensity": 20,
+      "range": 6,
+      "innerAngle": 0.55,
+      "outerAngle": 1.1
+    },
+    {
+      "id": "entry-right-downlight",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        6.86,
+        1.11,
+        3.105
+      ],
+      "aim": [
+        0.4177788,
+        0.01182393,
+        -0.90847183
+      ],
+      "color": [
+        1,
+        0.985,
+        0.97
+      ],
+      "intensity": 20,
+      "range": 6,
+      "innerAngle": 0.55,
+      "outerAngle": 1.1
+    },
+    {
+      "id": "banquette-downlight",
+      "role": "local",
+      "kind": "area",
+      "position": [
+        1.95,
+        5.63,
+        3.105
+      ],
+      "aim": [
+        -0.44478399,
+        0.03281193,
+        -0.89503664
+      ],
+      "color": [
+        0.97,
+        0.99,
+        1
+      ],
+      "radius": 0.24,
+      "intensity": 290,
+      "range": 4.5
+    },
+    {
+      "id": "media-wall-downlight",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        4.25,
+        5.45,
+        3.105
+      ],
+      "aim": [
+        -0.03986239,
+        0.75738547,
+        -0.65175013
+      ],
+      "color": [
+        1,
+        0.985,
+        0.97
+      ],
+      "intensity": 19.5,
+      "range": 6,
+      "innerAngle": 0.51,
+      "outerAngle": 1.03,
+      "runtime": true,
+      "castsShadow": true
+    },
+    {
+      "id": "display-return-downlight",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        7.16,
+        6.2,
+        3.105
+      ],
+      "aim": [
+        0.03930089,
+        0.53336919,
+        -0.84496908
+      ],
+      "color": [
+        0.94,
+        0.97,
+        1
+      ],
+      "intensity": 15,
+      "range": 6,
+      "innerAngle": 0.55,
+      "outerAngle": 1.1
+    },
+    {
+      "id": "shelf-fascia-downlight",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        6.66,
+        3.5,
+        3.105
+      ],
+      "aim": [
+        0.56604176,
+        0.06243108,
+        -0.82200918
+      ],
+      "color": [
+        0.95,
+        0.975,
+        1
+      ],
+      "intensity": 23,
+      "range": 6,
+      "innerAngle": 0.51,
+      "outerAngle": 1.02,
+      "runtime": true,
+      "castsShadow": true
+    },
+    {
+      "id": "cross-aisle-downlight",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        3.8,
+        2.75,
+        3.105
+      ],
+      "aim": [
+        -0.05764074,
+        0.08966337,
+        -0.99430278
+      ],
+      "color": [
+        1,
+        0.985,
+        0.97
+      ],
+      "intensity": 17.5,
+      "range": 6,
+      "innerAngle": 0.55,
+      "outerAngle": 1.1
+    },
+    {
+      "id": "corner-ceiling-bounce",
+      "role": "local",
+      "kind": "area",
+      "position": [
+        7.68,
+        6.69,
+        2.56
+      ],
+      "aim": [
+        -0.6317978,
+        -0.69330024,
+        0.34665012
+      ],
+      "color": [
+        0.97,
+        0.99,
+        1
+      ],
+      "radius": 0.16,
+      "intensity": 14,
+      "range": 4.5
+    },
+    {
+      "id": "vestibule-downlight",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        5.2,
+        -0.85,
+        2.36
+      ],
+      "aim": [
+        0,
+        -0.45942292,
+        -0.88821764
+      ],
+      "color": [
+        1,
+        0.99,
+        0.98
+      ],
+      "intensity": 4.6,
+      "range": 3.2,
+      "innerAngle": 0.48,
+      "outerAngle": 1.1
+    },
+    {
+      "id": "crt-champagne-graze",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        2.88,
+        6,
+        2.44
+      ],
+      "aim": [
+        0.66247025,
+        0.62540898,
+        -0.41230666
+      ],
+      "color": [
+        1,
+        0.9,
+        0.79
+      ],
+      "intensity": 5,
+      "range": 3.3,
+      "innerAngle": 0.31,
+      "outerAngle": 0.75,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "display-case-indirect-fill",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        7.22,
+        4.87,
+        1.67
+      ],
+      "aim": [
+        0.85186921,
+        0.17132565,
+        -0.49494077
+      ],
+      "color": [
+        1,
+        0.94,
+        0.87
+      ],
+      "intensity": 2.5,
+      "range": 1.65,
+      "innerAngle": 0.42,
+      "outerAngle": 0.73,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "booth-table-indirect-fill",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        2.15,
+        5.04,
+        1.27
+      ],
+      "aim": [
+        -0.48134923,
+        0.44038334,
+        -0.75786901
+      ],
+      "color": [
+        1,
+        0.96,
+        0.87
+      ],
+      "intensity": 1.9,
+      "range": 1.64,
+      "innerAngle": 0.31,
+      "outerAngle": 0.7,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "listening-wall-wash",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        8.354,
+        1.2,
+        1.543
+      ],
+      "aim": [
+        -0.47105683,
+        0.02275637,
+        -0.88180928
+      ],
+      "color": [
+        1,
+        0.97,
+        0.89
+      ],
+      "intensity": 2.4,
+      "range": 1.45,
+      "innerAngle": 0.5,
+      "outerAngle": 0.92,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "klali-k86-spot-1",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        8.013,
+        4.27,
+        1.737
+      ],
+      "aim": [
+        0.14810682338921788,
+        0,
+        -0.9889713690828238
+      ],
+      "color": [
+        0.89,
+        0.952,
+        1
+      ],
+      "intensity": 0.15,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k86-spot-2",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        8.013,
+        3.8,
+        1.737
+      ],
+      "aim": [
+        0.14810682338921788,
+        0,
+        -0.9889713690828238
+      ],
+      "color": [
+        0.89,
+        0.952,
+        1
+      ],
+      "intensity": 0.15,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k86-spot-3",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        8.013,
+        3.32,
+        1.737
+      ],
+      "aim": [
+        0.14810682338921788,
+        0,
+        -0.9889713690828238
+      ],
+      "color": [
+        0.89,
+        0.952,
+        1
+      ],
+      "intensity": 0.15,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k24-spot-1",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        8.013,
+        4.41,
+        1.197
+      ],
+      "aim": [
+        0.14468772830227497,
+        0,
+        -0.989477367744572
+      ],
+      "color": [
+        0.89,
+        0.952,
+        1
+      ],
+      "intensity": 0.15,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k24-spot-2",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        8.013,
+        3.99,
+        1.197
+      ],
+      "aim": [
+        0.14468772830227497,
+        0,
+        -0.989477367744572
+      ],
+      "color": [
+        0.89,
+        0.952,
+        1
+      ],
+      "intensity": 0.15,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k09-spot-1",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        8.013,
+        3.065,
+        1.197
+      ],
+      "aim": [
+        0.14468772830227497,
+        0,
+        -0.989477367744572
+      ],
+      "color": [
+        0.89,
+        0.952,
+        1
+      ],
+      "intensity": 0.105,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k57-spot-1",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        8.013,
+        4.41,
+        0.667
+      ],
+      "aim": [
+        0.14951961725715796,
+        0,
+        -0.9887587592811873
+      ],
+      "color": [
+        0.89,
+        0.952,
+        1
+      ],
+      "intensity": 0.15,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k57-spot-2",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        8.013,
+        4.13,
+        0.667
+      ],
+      "aim": [
+        0.14951961725715796,
+        0,
+        -0.9887587592811873
+      ],
+      "color": [
+        0.89,
+        0.952,
+        1
+      ],
+      "intensity": 0.15,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k03-spot-1",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        8.013,
+        3.17,
+        0.667
+      ],
+      "aim": [
+        0.14810682338921793,
+        0,
+        -0.9889713690828238
+      ],
+      "color": [
+        0.89,
+        0.952,
+        1
+      ],
+      "intensity": 0.105,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    }
+  ],
+  "volumes": [
+    {
+      "id": "display-bays-surface-detail",
+      "kind": "density",
+      "bounds": {
+        "min": [
+          7.87,
+          1.81,
+          -0.009
+        ],
+        "max": [
+          8.395,
+          5.79,
+          2.02
+        ]
+      },
+      "texelsPerMeter": 88
+    },
+    {
+      "id": "banquette-and-table-bounce",
+      "kind": "irradiance",
+      "bounds": {
+        "min": [
+          0.49,
+          4.01,
+          0.08
+        ],
+        "max": [
+          2.98,
+          6.88,
+          1.35
+        ]
+      },
+      "spacing": 0.36,
+      "blend": 0.35,
+      "priority": 5
+    },
+    {
+      "kind": "reflection",
+      "id": "lounge-floor-and-display-reflections",
+      "bounds": {
+        "min": [
+          -0.04,
+          -0.045,
+          -0.52
+        ],
+        "max": [
+          8.44,
+          7.45,
+          3.167
+        ]
+      },
+      "capture": [
+        4.85,
+        3.55,
+        1.55
+      ],
+      "blend": 0.34
+    }
+  ]
+}

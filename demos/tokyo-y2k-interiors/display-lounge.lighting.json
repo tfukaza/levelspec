@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "exposure": 1,
+  "toneMapping": "aces",
+  "sky": {
+    "kind": "gradient",
+    "zenith": [
+      0.92,
+      0.96,
+      1
+    ],
+    "horizon": [
+      0.74,
+      0.8,
+      0.91
+    ],
+    "ground": [
+      0.42,
+      0.46,
+      0.55
+    ],
+    "intensity": 0.24
+  },
+  "environment": {
+    "source": "studio",
+    "intensity": 0.28
+  },
+  "ambient": {
+    "sky": [
+      0.94,
+      0.97,
+      1
+    ],
+    "ground": [
+      0.6,
+      0.65,
+      0.74
+    ],
+    "intensity": 0.42
+  },
+  "bake": {
+    "globalIllumination": "hybrid",
+    "pageSize": 512,
+    "probeSpacing": 0.75,
+    "reflections": "on",
+    "reflectionResolution": 64
+  },
+  "lights": [
+    {
+      "id": "entry-fixture",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        4.7,
+        1.05,
+        2.61
+      ],
+      "aim": [
+        -0.25074078,
+        0.54160008,
+        -0.80237049
+      ],
+      "color": [
+        1,
+        0.98,
+        0.97
+      ],
+      "intensity": 13,
+      "range": 6,
+      "innerAngle": 0.6,
+      "outerAngle": 1.15,
+      "runtime": true,
+      "castsShadow": true
+    },
+    {
+      "id": "seating-fixture",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.25,
+        2.17,
+        2.64
+      ],
+      "aim": [
+        -0.05006513,
+        0.43056009,
+        -0.90117229
+      ],
+      "color": [
+        1,
+        0.99,
+        0.98
+      ],
+      "intensity": 25,
+      "range": 6,
+      "innerAngle": 0.6,
+      "outerAngle": 1.15,
+      "runtime": true,
+      "castsShadow": true
+    },
+    {
+      "id": "right-fill",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        3.65,
+        4.5,
+        2.6
+      ],
+      "aim": [
+        -0.28534845,
+        -0.11776285,
+        -0.95116149
+      ],
+      "color": [
+        0.88,
+        0.93,
+        1
+      ],
+      "intensity": 11,
+      "range": 6,
+      "innerAngle": 0.6,
+      "outerAngle": 1.15,
+      "runtime": true,
+      "castsShadow": true
+    },
+    {
+      "id": "rear-fill",
+      "role": "local",
+      "kind": "area",
+      "position": [
+        5.0,
+        5.76,
+        2.57
+      ],
+      "aim": [
+        0.02001101,
+        0.39021468,
+        -0.92050642
+      ],
+      "radius": 0.43,
+      "color": [
+        0.94,
+        0.96,
+        1
+      ],
+      "intensity": 55,
+      "range": 4.7
+    }
+  ],
+  "volumes": [
+    {
+      "id": "cubby-probes",
+      "kind": "interior",
+      "bounds": {
+        "min": [
+          2.76,
+          5.83,
+          -0.05
+        ],
+        "max": [
+          7.13,
+          6.61,
+          2.2
+        ]
+      },
+      "priority": 10
+    },
+    {
+      "id": "sofa-probes",
+      "kind": "irradiance",
+      "bounds": {
+        "min": [
+          0.02,
+          1.62,
+          0.02
+        ],
+        "max": [
+          1.55,
+          4.86,
+          1.26
+        ]
+      },
+      "spacing": 0.34,
+      "blend": 0.35,
+      "priority": 5
+    },
+    {
+      "id": "loveseat-probes",
+      "kind": "irradiance",
+      "bounds": {
+        "min": [
+          2.01,
+          3.61,
+          0.02
+        ],
+        "max": [
+          3.89,
+          4.94,
+          1.26
+        ]
+      },
+      "spacing": 0.34,
+      "blend": 0.35,
+      "priority": 5
+    }
+  ]
+}

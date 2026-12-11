@@ -1,7 +1,7 @@
 # Sign weathering
 
-Open this folder with SuperSpec's **Open AML folder** control, or run
-`npm run levelspec -- preview demos/sign-weathering/scene.aml` from LevelSpec.
+This is a [historical building-dresser study](../README.md#historical-building-dresser-studies).
+Open the folder with a SuperSpec build from that period to reproduce its view.
 
 The facade studies generated signs, atlas lettering, paint loss and corrosion.
 It retains the original study's geometry, scene IDs and material parameters.

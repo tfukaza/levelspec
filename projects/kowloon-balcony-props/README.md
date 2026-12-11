@@ -1,5 +1,7 @@
 # Kowloon balcony props
 
+This project's AML comparison uses the [historical building dresser](../../demos/README.md#historical-building-dresser-studies).
+
 Six approved Tripo models are integrated into the production balcony, window cage,
 sill, rooftop and clothesline emitters. Plants use three silhouettes with uniform
 size variation and rotation. Washing mixes imported button shirts, trousers and

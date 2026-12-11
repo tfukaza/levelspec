@@ -1,0 +1,145 @@
+<architecture version="1" id="sculpted-white-demo" name="Sculpted White reception" validation="premap" lighting-profile="sculpted-white.lighting.ts">
+  <profile id="ground-plan" points="0 0; 6 0; 6 12; 0 12"/>
+  <slab id="ground" profile="ground-plan" elevation="0" thickness="0.15" visible="false"/>
+  <material id="room-shell" color="#e8e1d2" roughness="0.66" recipe="@standard/tokyo-y2k/sculpted-white/chalk-plaster.material.ts" recipe-mapping="metric"/>
+  <material id="reception-millwork" color="#e2e4da" roughness="0.43" recipe="@standard/tokyo-y2k/furniture/molded-polymer.material.ts" recipe-mapping="metric" recipe-parameters='{"tint":[0.7605,0.7758,0.7011],"roughness":0.43}'/>
+  <material id="perch-upholstery" color="#9eb0aa" roughness="0.70" recipe="@standard/tokyo-y2k/furniture/woven-upholstery.material.ts" recipe-mapping="metric" recipe-parameters='{"tint":[0.3419,0.4342,0.402]}'/>
+  <material id="millwork-toe" color="#777970" roughness="0.63"/>
+  <visual-item id="floor-0-0" src="@standard/tokyo-y2k/sculpted-white/floor.item.json" position="0 0 0" parameters='{"rubberTint":"#a39e94","finish":"Polished resin"}'/>
+  <visual-item id="floor-1-0" src="@standard/tokyo-y2k/sculpted-white/floor.item.json" position="3 0 0" parameters='{"rubberTint":"#a39e94","finish":"Polished resin"}'/>
+  <visual-item id="floor-0-1" src="@standard/tokyo-y2k/sculpted-white/floor.item.json" position="0 3 0" parameters='{"rubberTint":"#a39e94","finish":"Polished resin"}'/>
+  <visual-item id="floor-1-1" src="@standard/tokyo-y2k/sculpted-white/floor.item.json" position="3 3 0" parameters='{"rubberTint":"#a39e94","finish":"Polished resin"}'/>
+  <visual-item id="floor-0-2" src="@standard/tokyo-y2k/sculpted-white/floor.item.json" position="0 6 0" parameters='{"rubberTint":"#a39e94","finish":"Polished resin"}'/>
+  <visual-item id="floor-1-2" src="@standard/tokyo-y2k/sculpted-white/floor.item.json" position="3 6 0" parameters='{"rubberTint":"#a39e94","finish":"Polished resin"}'/>
+  <visual-item id="floor-0-3" src="@standard/tokyo-y2k/sculpted-white/floor.item.json" position="0 9 0" parameters='{"rubberTint":"#a39e94","finish":"Polished resin"}'/>
+  <visual-item id="floor-1-3" src="@standard/tokyo-y2k/sculpted-white/floor.item.json" position="3 9 0" parameters='{"rubberTint":"#a39e94","finish":"Polished resin"}'/>
+  <!-- The plaster fields meet in backed control joints at the entry and corridor. -->
+  <visual-item id="ceiling-0-0" src="@standard/tokyo-y2k/sculpted-white/ceiling.item.json" position="0 0 3.12" parameters='{"pendants":0,"backReveal":0.003}'/>
+  <visual-item id="ceiling-1-0" src="@standard/tokyo-y2k/sculpted-white/ceiling.item.json" position="3 0 3.12" parameters='{"pendants":0,"backReveal":0.003}'/>
+  <visual-item id="ceiling-0-1" src="@standard/tokyo-y2k/sculpted-white/ceiling.item.json" position="0 3 3.12" parameters='{"pendants":0,"frontReveal":0.003,"rightReveal":0.003}'/>
+  <visual-item id="ceiling-1-1" src="@standard/tokyo-y2k/sculpted-white/ceiling.item.json" position="3 3 3.12" parameters='{"pendants":3,"pendantLine":0.41333,"pendantCenter":0.62667,"pendantSpan":0.72,"segments":40,"drop":0.42,"frontReveal":0.003,"leftReveal":0.003,"backReveal":0.003,"surfaceFeed":true}'/>
+  <visual-item id="ceiling-0-2" src="@standard/tokyo-y2k/sculpted-white/ceiling.item.json" position="0 6 3.12" parameters='{"pendants":0}'/>
+  <visual-item id="ceiling-1-2" src="@standard/tokyo-y2k/sculpted-white/ceiling.item.json" position="3 6 3.12" parameters='{"pendants":0,"frontReveal":0.003}'/>
+  <visual-item id="ceiling-0-3" src="@standard/tokyo-y2k/sculpted-white/ceiling.item.json" position="0 9 3.12" parameters='{"pendants":0}'/>
+  <visual-item id="ceiling-1-3" src="@standard/tokyo-y2k/sculpted-white/ceiling.item.json" position="3 9 3.12" parameters='{"pendants":0}'/>
+  <visual-item id="waiting-air-supply" src="@standard/tokyo-y2k/architecture/ceiling-air-grille.item.json" position="2.20 4.78 3.12" rotation="0 0 90" parameters='{"width":0.60,"depth":0.26,"trimTint":"#d7d2c6","airTint":"#616867"}'/>
+  <visual-item id="corridor-air-return" src="@standard/tokyo-y2k/architecture/ceiling-air-grille.item.json" position="4.56 6.48 3.12" parameters='{"width":0.58,"depth":0.30,"trimTint":"#d7d2c6","airTint":"#616867"}'/>
+  <visual-item id="corridor-service-hatch" src="@standard/tokyo-y2k/architecture/ceiling-access-hatch.item.json" position="5.29 6.48 3.12" parameters='{"width":0.46,"depth":0.46,"trimTint":"#dfd9cd","panelTint":"#e8e1d2"}'/>
+  <path id="left-light-host-path" points="0.15 0.2 0; 0.15 3.7 0"/>
+  <wall id="left-light-host" path="left-light-host-path" alignment="left" height="3.12" thickness="0.18" visible="true" material="room-shell"/>
+  <opening id="left-light-host-opening" host="left-light-host" shape="rectangle" center="1.585 1.31" width="2.99" height="2.46"/>
+  <visual-item id="street-glazing" src="@standard/tokyo-y2k/sculpted-white/window.item.json" position="0.15 0.29 0.08" rotation="0 0 90" parameters='{"width":2.99,"height":2.46,"privacy":"Satin"}'/>
+  <box id="street-glass-collision" position="0.04 0.29 0.08" width="0.04" depth="2.99" height="2.46" visible="false" material="room-shell"/>
+  <visual-item id="street-window-seating-cheek" src="@standard/tokyo-y2k/sculpted-white/wall.item.json" position="0.835 3.7 0" rotation="0 0 180" parameters='{"width":0.685,"height":3.12,"depth":0.30,"lightBox":false}'/>
+  <box id="street-window-seating-cheek-collision" position="0.15 3.42 0" width="0.685" depth="0.28" height="3.12" visible="false"/>
+  <!-- The shallow window seat fits into the same cheek as the curved banquette. -->
+  <path id="window-perch-outline" points="0.155 2.12 0">
+    <line to="0.55 2.12 0"/>
+    <quadratic controls="0.77 2.12 0" to="0.77 2.34 0"/>
+    <line to="0.77 3.40 0"/>
+    <line to="0.155 3.40 0"/>
+    <line to="0.155 2.12 0"/>
+  </path>
+  <profile id="window-perch-plan" paths="window-perch-outline"/>
+  <path id="window-perch-pad-outline" points="0.185 2.151 0">
+    <line to="0.55 2.151 0"/>
+    <quadratic controls="0.738 2.151 0" to="0.738 2.346 0"/>
+    <line to="0.738 3.381 0"/>
+    <line to="0.185 3.381 0"/>
+    <line to="0.185 2.151 0"/>
+  </path>
+  <profile id="window-perch-pad-plan" paths="window-perch-pad-outline"/>
+  <path id="window-perch-kick-outline" points="0.165 2.177 0">
+    <line to="0.53 2.177 0"/>
+    <quadratic controls="0.724 2.177 0" to="0.724 2.36 0"/>
+    <line to="0.724 3.395 0"/>
+    <line to="0.165 3.395 0"/>
+    <line to="0.165 2.177 0"/>
+  </path>
+  <profile id="window-perch-kick-plan" paths="window-perch-kick-outline"/>
+  <slab id="window-perch-recessed-toe" profile="window-perch-kick-plan" elevation="0.076" thickness="0.076" material="millwork-toe" playable="false" collidable="false"/>
+  <slab id="window-perch-shell" profile="window-perch-plan" elevation="0.373" thickness="0.297" material="reception-millwork" playable="false"/>
+  <slab id="window-perch-pad" profile="window-perch-pad-plan" elevation="0.43" thickness="0.057" material="perch-upholstery" playable="false"/>
+  <visual-item id="rounded-reception-wall" src="@standard/tokyo-y2k/sculpted-white/curved-wall.item.json" position="0.15 3.7 0" rotation="0 0 90" parameters='{"radius":2.3,"height":3.12}'/>
+  <visual-item id="curved-reception-cove" src="@standard/tokyo-y2k/sculpted-white/curved-cove.item.json" position="0.15 3.7 0" rotation="0 0 90" parameters='{"radius":2.3,"height":3.12,"illumination":0.48}'/>
+  <box id="window-cheek-reveal-fascia" position="0.15 3.28 2.92" width="0.24" depth="0.42" height="0.125" material="room-shell"/>
+  <box id="return-cove-fascia" position="2.45 5.77 2.92" width="0.71" depth="0.23" height="0.125" material="room-shell"/>
+  <visual-item id="fitted-reception-banquette" src="@standard/tokyo-y2k/furniture/curved-banquette.item.json" position="0.15 3.701 0" rotation="0 0 90" parameters='{"radius":2.3,"upholsteryTint":"#9eb0aa","seamTint":"#758c86","toeGlow":true,"toeOutput":0.38}'/>
+  <visual-item id="built-in-banquette-end-shelf" src="@standard/tokyo-y2k/sculpted-white/banquette-end-shelf.item.json" position="2.449 5.355 0" parameters='{"width":0.71,"depth":0.665}'/>
+  <box id="built-in-banquette-end-shelf-collision" position="2.449 5.355 0" width="0.71" depth="0.645" height="0.81" visible="false"/>
+  <path id="reception-arc-wall-collision-path" points="0.15 3.7 0; 0.15492 3.85043 0; 0.16968 4.00021 0; 0.19419 4.14871 0; 0.22837 4.29528 0; 0.27206 4.43931 0; 0.32508 4.58017 0; 0.38719 4.71726 0; 0.45814 4.85 0; 0.53762 4.97781 0; 0.62529 5.10015 0; 0.72077 5.2165 0; 0.82365 5.32635 0; 0.9335 5.42923 0; 1.04985 5.52471 0; 1.17219 5.61238 0; 1.3 5.69186 0; 1.43274 5.76281 0; 1.56983 5.82492 0; 1.71069 5.87794 0; 1.85472 5.92163 0; 2.00129 5.95581 0; 2.14979 5.98032 0; 2.29957 5.99508 0; 2.45 6 0"/>
+  <wall id="reception-arc-wall-collision" path="reception-arc-wall-collision-path" alignment="left" height="3.12" thickness="0.18" visible="false"/>
+  <path id="reception-arc-seat-collision-path" points="0.76 3.7 0; 0.76362 3.81053 0; 0.77446 3.92059 0; 0.79247 4.0297 0; 0.81759 4.1374 0; 0.84969 4.24323 0; 0.88864 4.34674 0; 0.93429 4.44747 0; 0.98642 4.545 0; 1.04482 4.63891 0; 1.10923 4.72881 0; 1.17939 4.81429 0; 1.25499 4.89501 0; 1.33571 4.97061 0; 1.42119 5.04077 0; 1.51109 5.10518 0; 1.605 5.16358 0; 1.70253 5.21571 0; 1.80326 5.26136 0; 1.90677 5.30031 0; 2.0126 5.33241 0; 2.1203 5.35753 0; 2.22941 5.37554 0; 2.33947 5.38638 0; 2.45 5.39 0"/>
+  <wall id="reception-arc-seat-collision" path="reception-arc-seat-collision-path" alignment="left" height="0.45" thickness="0.55" visible="false"/>
+  <profile id="reception-counter-footprint" points="3.768 4.126; 3.942 3.999; 4.132 3.898; 4.335 3.825; 4.545 3.780; 4.760 3.765; 4.975 3.780; 5.185 3.825; 5.388 3.898; 5.578 3.999; 5.752 4.126; 5.312 4.651; 5.215 4.580; 5.109 4.524; 4.997 4.483; 4.879 4.458; 4.760 4.450; 4.641 4.458; 4.523 4.483; 4.411 4.524; 4.305 4.580; 4.208 4.651"/>
+  <extrusion id="reception-counter-collision" profile="reception-counter-footprint" distance="1.07" visible="false" material="room-shell"/>
+  <visual-item id="reception-curve-end-return" src="@standard/tokyo-y2k/sculpted-white/wall.item.json" position="2.449 6 0" parameters='{"width":0.71,"height":3.12,"depth":0.30,"roundedEnd":true,"lightBox":false}'/>
+  <box id="curve-end-return-collision" position="2.45 6 0" width="0.67" depth="0.24" height="3.12" visible="false"/>
+  <box id="aisle-return-to-rear-wall" position="2.88 6.22 0" width="0.18" depth="2.58" height="3.12" material="room-shell"/>
+  <visual-item id="right-vestibule-return" src="@standard/tokyo-y2k/sculpted-white/wall.item.json" position="6 7.1 0" rotation="0 0 -90" parameters='{"width":2.15,"height":3.12,"roundedEnd":true,"lightBox":false}'/>
+  <visual-item id="right-front-wall" src="@standard/tokyo-y2k/sculpted-white/wall.item.json" position="6 4.95 0" rotation="0 0 -90" parameters='{"width":4.95,"height":3.12,"lightBox":true}'/>
+  <box id="right-wall-collision" position="6 0 0" width="0.18" depth="7.1" height="3.12" visible="false" material="room-shell"/>
+  <box id="corridor-left-return" position="0 6.18 0" width="0.21" depth="5.82" height="3.12" visible="true" material="room-shell"/>
+  <box id="corridor-right-return" position="6 7.1 0" width="0.18" depth="4.9" height="3.12" visible="true" material="room-shell"/>
+  <visual-item id="recessed-inner-backing" src="@standard/tokyo-y2k/sculpted-white/wall.item.json" position="3 11.99 0" parameters='{"height":3.12,"lightBox":false}'/>
+  <path id="recessed-corridor-door-path" points="0 8.8 0; 6 8.8 0"/>
+  <wall id="recessed-corridor-door" path="recessed-corridor-door-path" alignment="left" height="3.12" thickness="0.18" visible="true" material="room-shell"/>
+  <opening id="recessed-corridor-door-opening" host="recessed-corridor-door" shape="rectangle" center="4.35 1.1" width="1.1" height="2.2"/>
+  <visual-item id="small-opal-recess" src="@standard/tokyo-y2k/sculpted-white/recessed-opal-light.item.json" position="0.41603 4.69203 1.83" rotation="0 0 64" parameters='{"width":0.5,"height":0.25}'/>
+  <visual-item id="long-opal-recess" src="@standard/tokyo-y2k/sculpted-white/recessed-opal-light.item.json" position="1.60788 5.78431 1.6" rotation="0 0 22" parameters='{"width":0.84,"height":0.42}'/>
+  <box id="rear-enclosure-west" position="0 11.99 0" width="3" depth="0.18" height="3.12" material="room-shell"/>
+  <path id="front-entry-path" points="6 0 0; 0 0 0"/>
+  <wall id="front-entry" path="front-entry-path" alignment="left" height="3.12" thickness="0.18" material="room-shell"/>
+  <opening id="front-entry-opening" host="front-entry" shape="rectangle" center="2.35 1.13" width="1.46" height="2.26"/>
+  <box id="front-left-window-return" position="0 0 0" width="0.15" depth="0.2" height="3.12" material="room-shell"/>
+  <!-- The counter's angled end caps into a scribed wall return and a lower staff worktop. -->
+  <profile id="desk-service-scribe-plan" points="5.748 4.128; 6 4.128; 6 4.335; 5.577 4.335"/>
+  <slab id="desk-service-scribe-fascia" profile="desk-service-scribe-plan" elevation="1.031" thickness="0.279" material="reception-millwork" playable="false"/>
+  <slab id="desk-service-public-ledge" profile="desk-service-scribe-plan" elevation="1.07" thickness="0.039" material="reception-millwork" playable="false" collidable="false"/>
+  <path id="desk-service-top-outline" points="5.664 4.228 0">
+    <line to="6 4.228 0"/>
+    <line to="6 5.62 0"/>
+    <line to="5.655 5.62 0"/>
+    <quadratic controls="5.53 5.62 0" to="5.53 5.495 0"/>
+    <line to="5.53 4.410 0"/>
+    <line to="5.664 4.228 0"/>
+  </path>
+  <profile id="desk-service-top-plan" paths="desk-service-top-outline"/>
+  <profile id="desk-service-carcass-plan" points="5.711 4.155; 6 4.155; 6 5.573; 5.569 5.573; 5.569 4.429"/>
+  <box id="desk-service-recessed-toe" position="5.62 4.167 0" width="0.38" depth="1.37" height="0.073" material="millwork-toe"/>
+  <slab id="desk-service-carcass" profile="desk-service-carcass-plan" elevation="0.714" thickness="0.641" material="reception-millwork" playable="false"/>
+  <slab id="desk-service-worktop" profile="desk-service-top-plan" elevation="0.752" thickness="0.038" material="reception-millwork" playable="false" collidable="false"/>
+  <visual-item id="desk-service-operator-drawers" src="@standard/tokyo-y2k/furniture/recessed-media-cabinet-door.item.json" position="5.542 5.548 0.137" rotation="0 0 -90" parameters='{"layout":"Drawers","width":0.524,"height":0.548,"doorTint":"#daddd3","pullTint":"#a29b88"}'/>
+  <visual-item id="desk-service-operator-door" src="@standard/tokyo-y2k/furniture/recessed-media-cabinet-door.item.json" position="5.542 5.007 0.137" rotation="0 0 -90" parameters='{"layout":"Door","width":0.524,"height":0.548,"doorTint":"#daddd3","pullTint":"#a29b88"}'/>
+  <visual-item id="reception-counter" src="@standard/tokyo-y2k/furniture/reception-desk.item.json" position="4.76 4.24 0" parameters='{"width":1.98,"detail":3,"beadedLedge":true,"ledgeTint":"#e2e4da"}'/>
+  <visual-item id="reception-operator-chair" src="@standard/tokyo-y2k/furniture/opal-swivel-chair.item.json" position="4.76 5.25 0" parameters='{"linerTint":"#849891","shellTint":"#e2ddd0"}'/>
+  <box id="reception-operator-chair-collision" position="4.76 5.25 0" anchor="bottom-center" width="0.60" depth="0.60" height="0.86" visible="false"/>
+  <visual-item id="furnished-door" src="@standard/tokyo-y2k/furniture/ice-glass-entry.item.json" position="3.8 8.8 0" parameters='{"openAngle":84,"depth":0.18,"glassTint":"#c7c5b3"}'/>
+  <visual-item id="counter-reception-legend" src="@standard/tokyo-y2k/sculpted-white/reception-desk-sign.item.json" position="5.05 3.98 1.07" rotation="0 0 8"/>
+  <visual-item id="end-shelf-ceramic" src="@standard/tokyo-y2k/sculpted-white/reception-ceramic.item.json" position="2.9 5.66 0.81"/>
+  <visual-item id="end-shelf-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="2.62 5.61 0.81" baked-lighting="probes" parameters='{"palette":"gold"}'/>
+  <visual-item id="end-shelf-recess-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="2.804 5.505 0.221" baked-lighting="probes" parameters='{"palette":"fuchsia"}'/>
+  <!-- The shared table and one visitor chair form a single conversation pocket. -->
+  <visual-item id="waiting-arc-table" src="@standard/tokyo-y2k/furniture/retro-squircle-table.item.json" position="2.01 4.07 0" rotation="0 0 28" parameters='{"layout":"Reception","height":0.36,"topTint":"#c2cec6","frameTint":"#d6d0c6"}'/>
+  <box id="waiting-arc-table-collision" position="2.01 4.07 0" rotation="0 0 28" anchor="bottom-center" width="1.12" depth="0.64" height="0.36" visible="false"/>
+  <visual-item id="waiting-chair-aisle" src="@standard/tokyo-y2k/furniture/ring-back-visitor-chair.item.json" position="1.88 3.17 0" rotation="0 0 172" parameters='{"shellTint":"#e0e3d9","upholsteryTint":"#aebbb0"}'/>
+  <box id="waiting-chair-aisle-collision" position="1.88 3.17 0" rotation="0 0 172" anchor="bottom-center" width="0.5" depth="0.51" height="0.84" visible="false"/>
+  <visual-item id="waiting-table-publications" src="@standard/tokyo-y2k/sculpted-white/reception-publications.item.json" position="1.99 4.07 0.36" rotation="0 0 26"/>
+  <marker id="reception-entry-waypoint" position="3.55 0.62 0" kind="waypoint"/>
+  <marker id="waiting-furniture-approach" position="2.96 3.27 0" kind="waypoint"/>
+  <route id="entry-to-waiting-furniture" from="reception-entry-waypoint" to="waiting-furniture-approach" min-routes="1" max-distance="4.6"/>
+  <marker id="window-perch-approach" position="1.22 2.66 0" kind="waypoint"/>
+  <route id="entry-to-window-perch" from="reception-entry-waypoint" to="window-perch-approach" min-routes="1" max-distance="4.7"/>
+  <marker id="counter-public-face" position="4.7 3.22 0" kind="waypoint"/>
+  <route id="entry-to-counter" from="reception-entry-waypoint" to="counter-public-face" min-routes="1" max-distance="4.2"/>
+  <marker id="counter-staff-side" position="4.20 5.70 0" kind="waypoint"/>
+  <route id="corridor-to-staff-side" from="waiting-to-corridor-to" to="counter-staff-side" min-routes="1" max-distance="3.4"/>
+
+  <player radius="0.35" height="1.80" step="0.23" slope="42"/>
+  <marker id="waiting-to-corridor-from" position="3.43 2.62 0" kind="waypoint"/>
+  <marker id="waiting-to-corridor-to" position="3.43 7.2 0" kind="waypoint"/>
+  <route id="waiting-to-corridor" from="waiting-to-corridor-from" to="waiting-to-corridor-to" min-routes="1" max-distance="7.8"/>
+  <marker id="corridor-to-inner-door-from" position="3.43 7.2 0" kind="waypoint"/>
+  <marker id="corridor-to-inner-door-to" position="4.35 9.5 0" kind="waypoint"/>
+  <route id="corridor-to-inner-door" from="corridor-to-inner-door-from" to="corridor-to-inner-door-to" min-routes="1" max-distance="4.1"/>
+</architecture>

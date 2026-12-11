@@ -1,0 +1,212 @@
+<architecture version="1" id="blue-glass-demo" name="Blue Glass meeting suite" validation="premap" lighting-profile="blue-glass.lighting.ts">
+  <profile id="ground-plan" points="0 0; 9 0; 9 12; 0 12"/>
+  <slab id="ground" profile="ground-plan" elevation="0" thickness="0.15" visible="false"/>
+  <material id="room-shell" color="#e6edf0" roughness="0.66" recipe="@standard/tokyo-y2k/blue-glass/enamel.material.ts" recipe-mapping="metric"/>
+  <visual-item id="floor-0-0" src="@standard/tokyo-y2k/blue-glass/floor.item.json" position="0 0 0"/>
+  <visual-item id="floor-1-0" src="@standard/tokyo-y2k/blue-glass/floor.item.json" position="3 0 0"/>
+  <visual-item id="floor-2-0" src="@standard/tokyo-y2k/blue-glass/floor.item.json" position="6 0 0"/>
+  <visual-item id="floor-0-1" src="@standard/tokyo-y2k/blue-glass/floor.item.json" position="0 3 0"/>
+  <visual-item id="floor-1-1" src="@standard/tokyo-y2k/blue-glass/floor.item.json" position="3 3 0"/>
+  <visual-item id="floor-2-1" src="@standard/tokyo-y2k/blue-glass/floor.item.json" position="6 3 0"/>
+  <visual-item id="floor-0-2" src="@standard/tokyo-y2k/blue-glass/floor.item.json" position="0 6 0"/>
+  <visual-item id="floor-1-2" src="@standard/tokyo-y2k/blue-glass/floor.item.json" position="3 6 0"/>
+  <visual-item id="floor-2-2" src="@standard/tokyo-y2k/blue-glass/floor.item.json" position="6 6 0"/>
+  <visual-item id="floor-0-3" src="@standard/tokyo-y2k/blue-glass/floor.item.json" position="0 9 0"/>
+  <visual-item id="floor-1-3" src="@standard/tokyo-y2k/blue-glass/floor.item.json" position="3 9 0"/>
+  <visual-item id="floor-2-3" src="@standard/tokyo-y2k/blue-glass/floor.item.json" position="6 9 0"/>
+  <material id="ceiling-plaster" color="#e2e9eb" roughness="0.84"/>
+  <material id="ceiling-joint-backing" color="#c6d2d8" roughness="0.87"/>
+  <material id="ceiling-service-metal" color="#afbfc8" roughness="0.47" metalness="0.49"/>
+  <material id="ceiling-concealed-opal" color="#e6eef1" roughness="0.53" emissive="#e6f1fa" emissive-strength="0.86"/>
+  <material id="ceiling-opal-lens" color="#eff4f5" roughness="0.55" emissive="#eef3f8" emissive-strength="0.78"/>
+
+  <!-- The roof encloses the inset. The perimeter soffit meets the partition
+       and curtain-wall heads at their existing 2.70 m datum. -->
+  <profile id="meeting-roof-plan" points="-0.15 -0.12; 9.12 -0.12; 9.12 12.12; -0.15 12.12"/>
+  <slab id="meeting-room-roof" profile="meeting-roof-plan" elevation="3.085" thickness="0.16" playable="false" material="ceiling-plaster"/>
+  <box id="west-ceiling-plenum-closure" position="-0.15 -0.12 2.7" width="0.15" depth="12.24" height="0.225" collidable="false" material="ceiling-plaster"/>
+  <box id="entry-ceiling-plenum-closure" position="0 -0.12 2.7" width="9.12" depth="0.12" height="0.225" collidable="false" material="ceiling-plaster"/>
+
+  <path id="meeting-cove-mouth" points="3.85 0.50 0">
+    <line to="8.00 0.50 0"/>
+    <arc center="8.00 1.12 0" radii="0.62 0.62" start="270" sweep="90"/>
+    <line to="8.62 10.93 0"/>
+    <arc center="8.00 10.93 0" radii="0.62 0.62" start="0" sweep="90"/>
+    <line to="3.85 11.55 0"/>
+    <arc center="3.85 10.93 0" radii="0.62 0.62" start="90" sweep="90"/>
+    <line to="3.23 1.12 0"/>
+    <arc center="3.85 1.12 0" radii="0.62 0.62" start="180" sweep="90"/>
+  </path>
+  <profile id="meeting-perimeter-soffit-plan" points="2.83 0; 9 0; 9 12; 2.83 12">
+    <hole paths="meeting-cove-mouth"/>
+  </profile>
+  <slab id="meeting-perimeter-soffit" profile="meeting-perimeter-soffit-plan" elevation="2.738" thickness="0.038" playable="false" collidable="false" material="ceiling-plaster"/>
+
+  <path id="meeting-cove-emitter-outer" points="3.85 0.441 0">
+    <line to="8.00 0.441 0"/>
+    <arc center="8.00 1.12 0" radii="0.679 0.679" start="270" sweep="90"/>
+    <line to="8.679 10.93 0"/>
+    <arc center="8.00 10.93 0" radii="0.679 0.679" start="0" sweep="90"/>
+    <line to="3.85 11.609 0"/>
+    <arc center="3.85 10.93 0" radii="0.679 0.679" start="90" sweep="90"/>
+    <line to="3.171 1.12 0"/>
+    <arc center="3.85 1.12 0" radii="0.679 0.679" start="180" sweep="90"/>
+  </path>
+  <path id="meeting-cove-emitter-inner" points="3.85 0.472 0">
+    <line to="8.00 0.472 0"/>
+    <arc center="8.00 1.12 0" radii="0.648 0.648" start="270" sweep="90"/>
+    <line to="8.648 10.93 0"/>
+    <arc center="8.00 10.93 0" radii="0.648 0.648" start="0" sweep="90"/>
+    <line to="3.85 11.578 0"/>
+    <arc center="3.85 10.93 0" radii="0.648 0.648" start="90" sweep="90"/>
+    <line to="3.202 1.12 0"/>
+    <arc center="3.85 1.12 0" radii="0.648 0.648" start="180" sweep="90"/>
+  </path>
+  <profile id="meeting-cove-emitter-plan" paths="meeting-cove-emitter-outer">
+    <hole paths="meeting-cove-emitter-inner"/>
+  </profile>
+  <slab id="meeting-concealed-cove-diffuser" profile="meeting-cove-emitter-plan" elevation="2.757" thickness="0.012" playable="false" collidable="false" material="ceiling-joint-backing"/>
+  <face-material id="meeting-cove-upward-emitter" host="meeting-concealed-cove-diffuser" face="top" material="ceiling-concealed-opal"/>
+
+  <!-- Wide plaster boards use staggered cross-joints and backed 8 mm reveals. -->
+  <box id="meeting-plaster-west-front" position="2.83 0 2.883" width="3.166" depth="6.13" height="0.016" collidable="false" material="ceiling-plaster"/>
+  <box id="meeting-plaster-west-rear" position="2.83 6.138 2.883" width="3.166" depth="5.862" height="0.016" collidable="false" material="ceiling-plaster"/>
+  <box id="meeting-plaster-east-front" position="6.004 0 2.883" width="2.996" depth="7.485" height="0.016" collidable="false" material="ceiling-plaster"/>
+  <box id="meeting-plaster-east-rear" position="6.004 7.493 2.883" width="2.996" depth="4.507" height="0.016" collidable="false" material="ceiling-plaster"/>
+  <box id="meeting-long-joint-backing" position="5.996 0 2.889" width="0.008" depth="12" height="0.009" collidable="false" material="ceiling-joint-backing"/>
+  <box id="meeting-west-joint-backing" position="2.83 6.13 2.889" width="3.166" depth="0.008" height="0.009" collidable="false" material="ceiling-joint-backing"/>
+  <box id="meeting-east-joint-backing" position="6.004 7.485 2.889" width="2.996" depth="0.008" height="0.009" collidable="false" material="ceiling-joint-backing"/>
+
+  <profile id="corridor-ceiling-plan" points="0 0; 2.83 0; 2.83 12; 0 12">
+    <hole points="0.266 0.45; 0.32 0.45; 0.32 11.55; 0.266 11.55"/>
+  </profile>
+  <slab id="corridor-plaster-soffit" profile="corridor-ceiling-plan" elevation="2.726" thickness="0.026" playable="false" collidable="false" material="ceiling-plaster"/>
+  <box id="corridor-light-slot-backing" position="0.266 0.45 2.724" width="0.054" depth="11.1" height="0.012" collidable="false" material="ceiling-joint-backing"/>
+  <box id="corridor-recessed-opal" position="0.277 0.51 2.713" width="0.032" depth="10.98" height="0.011" collidable="false" material="ceiling-opal-lens"/>
+
+  <visual-item id="meeting-ceiling-access" src="@standard/tokyo-y2k/architecture/ceiling-access-hatch.item.json" position="7.50 6.67 2.883" parameters='{"width":0.53,"depth":0.44,"trimTint":"#becad0","panelTint":"#dbe2e6"}'/>
+  <visual-item id="meeting-ceiling-supply" src="@standard/tokyo-y2k/architecture/ceiling-air-grille.item.json" position="4.28 4.92 2.883" parameters='{"width":0.56,"depth":0.29,"trimTint":"#c8d1d6","airTint":"#617481"}'/>
+  <visual-item id="meeting-ceiling-return" src="@standard/tokyo-y2k/architecture/ceiling-air-grille.item.json" position="7.57 9.07 2.883" parameters='{"width":0.60,"depth":0.31,"trimTint":"#c8d1d6","airTint":"#617481"}'/>
+  <definition id="meeting-opal-downlight">
+    <cylinder id="formed-satin-ring" position="0 0 0.008" radius="0.082" height="0.018" segments="48" collidable="false" material="ceiling-service-metal"/>
+    <cylinder id="opal-face" position="0 0 0" radius="0.064" height="0.010" segments="48" collidable="false" material="ceiling-opal-lens"/>
+  </definition>
+  <instance id="meeting-downlight-front" ref="meeting-opal-downlight" position="5.88 3.85 2.859"/>
+  <instance id="meeting-downlight-center" ref="meeting-opal-downlight" position="5.88 5.60 2.859"/>
+  <instance id="meeting-downlight-back" ref="meeting-opal-downlight" position="5.88 7.35 2.859"/>
+  <box id="corridor-west" position="-0.15 0 0" width="0.15" depth="12" height="2.7" visible="true" material="room-shell"/>
+  <!-- Exterior glazing occupies one continuous floor-to-soffit opening. The
+       clear lites and the two continuous collision bands share their plane. -->
+  <visual-item id="north-glazing-corridor" src="@standard/tokyo-y2k/blue-glass/curtain-wall-bay.item.json" position="0 12 0" parameters='{"clarity":0.935}'/>
+  <visual-item id="north-glazing-meeting" src="@standard/tokyo-y2k/blue-glass/curtain-wall-bay.item.json" position="3 12 0" parameters='{"clarity":0.935}'/>
+  <visual-item id="north-glazing-workstation" src="@standard/tokyo-y2k/blue-glass/curtain-wall-bay.item.json" position="6 12 0" parameters='{"clarity":0.935}'/>
+  <visual-item id="east-glazing-0" src="@standard/tokyo-y2k/blue-glass/curtain-wall-bay.item.json" position="9 3 0" rotation="0 0 -90" parameters='{"clarity":0.935}'/>
+  <visual-item id="east-glazing-1" src="@standard/tokyo-y2k/blue-glass/curtain-wall-bay.item.json" position="9 6 0" rotation="0 0 -90" parameters='{"clarity":0.935}'/>
+  <visual-item id="east-glazing-2" src="@standard/tokyo-y2k/blue-glass/curtain-wall-bay.item.json" position="9 9 0" rotation="0 0 -90" parameters='{"clarity":0.935}'/>
+  <visual-item id="east-glazing-3" src="@standard/tokyo-y2k/blue-glass/curtain-wall-bay.item.json" position="9 12 0" rotation="0 0 -90" parameters='{"clarity":0.935}'/>
+  <box id="north-vision-collision" position="0 12.047 0" width="9.09" depth="0.046" height="2.7" visible="false" material="room-shell"/>
+  <box id="east-vision-collision" position="9.047 0 0" width="0.046" depth="12.09" height="2.7" visible="false" material="room-shell"/>
+  <material id="facade-closure" color="#82929b" roughness="0.41" metalness="0.55"/>
+  <box id="facade-corner-coupler" position="8.98 11.98 0" width="0.14" depth="0.14" height="2.7" collidable="false" material="facade-closure"/>
+  <box id="facade-north-sill-edge" position="0 12 -0.15" width="9.12" depth="0.12" height="0.15" collidable="false" material="facade-closure"/>
+  <box id="facade-east-sill-edge" position="9 0 -0.15" width="0.12" depth="12" height="0.15" collidable="false" material="facade-closure"/>
+  <box id="facade-north-head-closure" position="0 12 2.7" width="9.12" depth="0.12" height="0.225" collidable="false" material="facade-closure"/>
+  <box id="facade-east-head-closure" position="9 0 2.7" width="0.12" depth="12" height="0.225" collidable="false" material="facade-closure"/>
+  <!-- An upper-floor view across a Tokyo office block. These exterior volumes
+       supply depth and daylight context without extending the playable floor. -->
+  <material id="view-mineral-concrete" color="#c0c4be" roughness="0.83"/>
+  <material id="view-roof-steel" color="#9ba7aa" roughness="0.66"/>
+  <material id="view-ribbon-glass" color="#83939e" roughness="0.47"/>
+  <material id="view-ribbon-shade" color="#728391" roughness="0.51"/>
+  <material id="view-pale-tile" color="#cbd0cc" roughness="0.69"/>
+  <material id="view-distant-concrete" color="#afbcc3" roughness="0.86"/>
+  <material id="view-street" color="#899095" roughness="0.92"/>
+  <profile id="outside-north-city-plan" points="-15 16; 38 16; 38 47; -15 47"/>
+  <profile id="outside-east-city-plan" points="11 -4; 38 -4; 38 16; 11 16"/>
+  <slab id="outside-north-city-grade" profile="outside-north-city-plan" elevation="-13.46" thickness="0.18" collidable="false" playable="false" material="view-street"/>
+  <slab id="outside-east-city-grade" profile="outside-east-city-plan" elevation="-13.46" thickness="0.18" collidable="false" playable="false" material="view-street"/>
+  <definition id="neighbor-ribbon-office">
+    <box id="body" position="0 0 0" width="8.8" depth="6.2" height="14.6" collidable="false" material="view-mineral-concrete"/>
+    <box id="ribbon-1" position="0.37 -0.025 1.58" width="8.06" depth="0.032" height="1.60" collidable="false" material="view-ribbon-glass"/>
+    <box id="ribbon-2" position="0.37 -0.025 4.78" width="8.06" depth="0.032" height="1.60" collidable="false" material="view-ribbon-glass"/>
+    <box id="ribbon-3" position="0.37 -0.025 7.98" width="8.06" depth="0.032" height="1.60" collidable="false" material="view-ribbon-shade"/>
+    <box id="ribbon-4" position="0.37 -0.025 11.18" width="8.06" depth="0.032" height="1.60" collidable="false" material="view-ribbon-glass"/>
+    <box id="shade-3" position="0.37 -0.16 9.55" width="8.06" depth="0.18" height="0.12" collidable="false" material="view-roof-steel"/>
+    <box id="shade-4" position="0.37 -0.16 12.75" width="8.06" depth="0.18" height="0.12" collidable="false" material="view-roof-steel"/>
+    <box id="rib-1" position="1.69 -0.063 1.30" width="0.067" depth="0.069" height="11.52" collidable="false" material="view-roof-steel"/>
+    <box id="rib-2" position="3.01 -0.063 1.30" width="0.067" depth="0.069" height="11.52" collidable="false" material="view-roof-steel"/>
+    <box id="rib-3" position="4.36 -0.063 1.30" width="0.067" depth="0.069" height="11.52" collidable="false" material="view-roof-steel"/>
+    <box id="rib-4" position="5.72 -0.063 1.30" width="0.067" depth="0.069" height="11.52" collidable="false" material="view-roof-steel"/>
+    <box id="rib-5" position="7.04 -0.063 1.30" width="0.067" depth="0.069" height="11.52" collidable="false" material="view-roof-steel"/>
+    <box id="parapet-cap" position="-0.07 -0.07 14.48" width="8.94" depth="6.34" height="0.13" collidable="false" material="view-roof-steel"/>
+    <box id="lift-bulkhead" position="4.78 3.25 14.60" width="3.24" depth="2.62" height="1.72" collidable="false" material="view-mineral-concrete"/>
+    <box id="plant-enclosure" position="1.08 3.50 14.60" width="2.02" depth="1.40" height="0.72" collidable="false" material="view-roof-steel"/>
+  </definition>
+  <definition id="neighbor-pier-office">
+    <box id="body" position="0 0 0" width="6.7" depth="7.9" height="15.4" collidable="false" material="view-pale-tile"/>
+    <box id="window-field" position="0.35 -0.021 1.6" width="6.0" depth="0.03" height="12.4" collidable="false" material="view-ribbon-shade"/>
+    <box id="pier-1" position="1.55 -0.12 1.20" width="0.21" depth="0.135" height="13.32" collidable="false" material="view-pale-tile"/>
+    <box id="pier-2" position="2.73 -0.12 1.20" width="0.21" depth="0.135" height="13.32" collidable="false" material="view-pale-tile"/>
+    <box id="pier-3" position="3.91 -0.12 1.20" width="0.21" depth="0.135" height="13.32" collidable="false" material="view-pale-tile"/>
+    <box id="pier-4" position="5.09 -0.12 1.20" width="0.21" depth="0.135" height="13.32" collidable="false" material="view-pale-tile"/>
+    <box id="spandrel-1" position="0.34 -0.073 3.56" width="6.02" depth="0.09" height="0.57" collidable="false" material="view-roof-steel"/>
+    <box id="spandrel-2" position="0.34 -0.073 6.53" width="6.02" depth="0.09" height="0.57" collidable="false" material="view-roof-steel"/>
+    <box id="spandrel-3" position="0.34 -0.073 9.50" width="6.02" depth="0.09" height="0.57" collidable="false" material="view-roof-steel"/>
+    <box id="spandrel-4" position="0.34 -0.073 12.47" width="6.02" depth="0.09" height="0.57" collidable="false" material="view-roof-steel"/>
+    <box id="roof-cap" position="-0.05 -0.05 15.32" width="6.80" depth="8" height="0.12" collidable="false" material="view-roof-steel"/>
+    <box id="lift-bulkhead" position="1.92 4.22 15.42" width="2.7" depth="3.2" height="1.28" collidable="false" material="view-pale-tile"/>
+  </definition>
+  <instance id="north-ribbon-office" ref="neighbor-ribbon-office" position="-6.2 25.5 -13.46" scale="1 1 1.08"/>
+  <instance id="north-pier-office" ref="neighbor-pier-office" position="5.8 30 -13.46" scale="1 1 1.09"/>
+  <instance id="east-ribbon-office" ref="neighbor-ribbon-office" position="24 14.2 -13.46" rotation="0 0 -90"/>
+  <instance id="far-northeast-pier-office" ref="neighbor-pier-office" position="24.6 29.5 -13.46" rotation="0 0 -37" scale="1.16 1.05 1.20"/>
+  <instance id="far-north-ribbon-office" ref="neighbor-ribbon-office" position="0.8 39.6 -13.46" rotation="0 0 7" scale="1.08 1 1.31"/>
+  <box id="distant-west-roof" position="-12.9 36.8 -13.46" width="6.85" depth="6.2" height="18.35" collidable="false" material="view-distant-concrete"/>
+  <box id="distant-west-roof-cap" position="-12.97 36.73 4.81" width="6.99" depth="6.34" height="0.12" collidable="false" material="view-roof-steel"/>
+  <box id="distant-west-elevator-bulkhead" position="-11.70 39.55 4.90" width="2.44" depth="2.9" height="1.13" collidable="false" material="view-distant-concrete"/>
+  <box id="near-low-roof" position="-0.9 17.74 -13.46" width="8.0" depth="4.25" height="9.37" collidable="false" material="view-distant-concrete"/>
+  <box id="near-low-roof-cap" position="-0.97 17.67 -4.21" width="8.14" depth="4.39" height="0.14" collidable="false" material="view-roof-steel"/>
+  <box id="near-low-roof-plant" position="2.3 18.48 -4.08" width="1.43" depth="1.02" height="0.42" collidable="false" material="view-pale-tile"/>
+  <visual-item id="cobalt-partition-0" src="@standard/tokyo-y2k/blue-glass/wall.item.json" position="3 0 0" rotation="0 0 90" parameters='{"width":2.5,"raked":false,"frit":0.34}'/>
+  <box id="cobalt-partition-collision-0" position="2.818 0 0" width="0.044" depth="2.5" height="2.7" visible="false" material="room-shell"/>
+  <visual-item id="cobalt-partition-1" src="@standard/tokyo-y2k/blue-glass/wall.item.json" position="3 3.8 0" rotation="0 0 90" parameters='{"width":2.6,"raked":false,"frit":0.02}'/>
+  <box id="cobalt-partition-collision-1" position="2.818 3.8 0" width="0.044" depth="2.6" height="2.7" visible="false" material="room-shell"/>
+  <visual-item id="cobalt-partition-2" src="@standard/tokyo-y2k/blue-glass/wall.item.json" position="3 6.4 0" rotation="0 0 90" parameters='{"width":2.8,"raked":false,"frit":0.40}'/>
+  <box id="cobalt-partition-collision-2" position="2.818 6.4 0" width="0.044" depth="2.8" height="2.7" visible="false" material="room-shell"/>
+  <visual-item id="cobalt-partition-3" src="@standard/tokyo-y2k/blue-glass/wall.item.json" position="3 9.2 0" rotation="0 0 90" parameters='{"width":2.8,"raked":false,"frit":0}'/>
+  <box id="cobalt-partition-collision-3" position="2.818 9.2 0" width="0.044" depth="2.8" height="2.7" visible="false" material="room-shell"/>
+  <visual-item id="blue-workstation-service-spine" src="@standard/tokyo-y2k/blue-glass/service-spine.item.json" position="6 11.55 0"/>
+  <box id="blue-workstation-plinth-collision" position="6 11.55 0" width="3" depth="0.3" height="0.74" visible="false" material="room-shell"/>
+  <box id="meeting-table-collision" position="5.34 3.725 0" width="1.08" depth="3.65" height="0.74" visible="false" material="room-shell"/>
+  <box id="rear-worktop-collision" position="6.62 10.82 0" width="1.61" depth="0.67" height="0.74" visible="false" material="room-shell"/>
+  <box id="meeting-seat-collision-4.91-4.34" position="4.640000000000001 4.09 0" width="0.54" depth="0.5" height="0.87" visible="false" material="room-shell"/>
+  <box id="meeting-seat-collision-6.85-4.34" position="6.58 4.09 0" width="0.54" depth="0.5" height="0.87" visible="false" material="room-shell"/>
+  <box id="meeting-seat-collision-4.91-5.55" position="4.640000000000001 5.3 0" width="0.54" depth="0.5" height="0.87" visible="false" material="room-shell"/>
+  <box id="meeting-seat-collision-6.85-5.55" position="6.58 5.3 0" width="0.54" depth="0.5" height="0.87" visible="false" material="room-shell"/>
+  <box id="meeting-seat-collision-4.91-6.76" position="4.640000000000001 6.51 0" width="0.54" depth="0.5" height="0.87" visible="false" material="room-shell"/>
+  <box id="meeting-seat-collision-6.85-6.76" position="6.58 6.51 0" width="0.54" depth="0.5" height="0.87" visible="false" material="room-shell"/>
+  <material id="cheek-steel" color="#8798a4" roughness="0.31" metalness="0.63"/>
+  <box id="left-door-cheek-return" position="2.81 2.479 0" width="0.055" depth="0.021" height="2.7" visible="true" material="cheek-steel"/>
+  <box id="right-door-cheek-return" position="2.81 3.8 0" width="0.055" depth="0.021" height="2.7" visible="true" material="cheek-steel"/>
+  <visual-item id="glass-door-toplight" src="@standard/tokyo-y2k/blue-glass/window.item.json" position="3 2.5 2.2" rotation="0 0 90" parameters='{"width":1.3,"height":0.5,"panes":1,"glazing":"Polished"}'/>
+  <visual-item id="continuous-meeting-table" src="@standard/tokyo-y2k/furniture/conference-table.item.json" position="5.88 5.55 0" rotation="0 0 90" parameters='{"surfaceTint":"#b7d2dd","inlayTint":"#536f87"}'/>
+  <visual-item id="meeting-chair-west-1" src="@standard/tokyo-y2k/furniture/opal-swivel-chair.item.json" position="4.91 4.34 0" rotation="0 0 90" parameters='{"shellTint":"#718493","linerTint":"#293d54","armrests":true}'/>
+  <visual-item id="meeting-chair-east-1" src="@standard/tokyo-y2k/furniture/opal-swivel-chair.item.json" position="6.85 4.34 0" rotation="0 0 -90" parameters='{"shellTint":"#718493","linerTint":"#293d54","armrests":true}'/>
+  <visual-item id="meeting-chair-west-2" src="@standard/tokyo-y2k/furniture/opal-swivel-chair.item.json" position="4.91 5.55 0" rotation="0 0 90" parameters='{"shellTint":"#718493","linerTint":"#293d54","armrests":true}'/>
+  <visual-item id="meeting-chair-east-2" src="@standard/tokyo-y2k/furniture/opal-swivel-chair.item.json" position="6.85 5.55 0" rotation="0 0 -90" parameters='{"shellTint":"#718493","linerTint":"#293d54","armrests":true}'/>
+  <visual-item id="meeting-chair-west-3" src="@standard/tokyo-y2k/furniture/opal-swivel-chair.item.json" position="4.91 6.76 0" rotation="0 0 90" parameters='{"shellTint":"#718493","linerTint":"#293d54","armrests":true}'/>
+  <visual-item id="meeting-chair-east-3" src="@standard/tokyo-y2k/furniture/opal-swivel-chair.item.json" position="6.85 6.76 0" rotation="0 0 -90" parameters='{"shellTint":"#718493","linerTint":"#293d54","armrests":true}'/>
+  <visual-item id="furnished-door" src="@standard/tokyo-y2k/blue-glass/door.item.json" position="3 2.5 0" rotation="0 0 90" parameters='{"width":1.3,"openAngle":87}'/>
+  <coordinate-frame id="meeting-open-leaf-frame" position="2.9225 2.555 0.008" rotation="0 0 3"/>
+  <box id="meeting-open-leaf-collision" frame="meeting-open-leaf-frame" position="0 -0.011 0" width="1.208" depth="0.022" height="2.142" visible="false"/>
+  <visual-item id="fitted-workstation-desk" src="@standard/tokyo-y2k/furniture/arc-desk.item.json" position="7.425 11.17 0" parameters='{"inlayTint":"#728b9e","surfaceTint":"#d7e4e6"}'/>
+  <visual-item id="fitted-workstation-chair" src="@standard/tokyo-y2k/furniture/opal-swivel-chair.item.json" position="7.42 10.32 0" rotation="0 0 180" parameters='{"shellTint":"#718493","linerTint":"#293d54"}'/>
+  <player radius="0.35" height="1.8" step="0.23" slope="42"/>
+  <marker id="corridor-door-approach" position="1.55 2.97 0" kind="waypoint"/>
+  <marker id="west-meeting-aisle" position="3.96 5.55 0" kind="waypoint"/>
+  <marker id="workstation-approach" position="6.86 9.42 0" kind="waypoint"/>
+  <marker id="east-vision-approach" position="8.42 7.9 0" kind="waypoint"/>
+  <route id="corridor-to-meeting-aisle" from="corridor-door-approach" to="west-meeting-aisle" min-routes="1" max-distance="6.2"/>
+  <route id="meeting-aisle-to-workstation" from="west-meeting-aisle" to="workstation-approach" min-routes="1" max-distance="7.5"/>
+  <route id="workstation-to-east-vision" from="workstation-approach" to="east-vision-approach" min-routes="1" max-distance="3.3"/>
+</architecture>

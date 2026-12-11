@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "exposure": 0.95,
+  "toneMapping": "aces",
+  "sky": {
+    "kind": "gradient",
+    "zenith": [
+      0.75,
+      0.92,
+      1
+    ],
+    "horizon": [
+      0.64,
+      0.79,
+      1
+    ],
+    "ground": [
+      0.55,
+      0.57,
+      0.6
+    ],
+    "intensity": 2.45
+  },
+  "environment": {
+    "source": "studio",
+    "intensity": 0.45
+  },
+  "ambient": {
+    "sky": [
+      0.93,
+      0.96,
+      1
+    ],
+    "ground": [
+      0.55,
+      0.57,
+      0.6
+    ],
+    "intensity": 0.82
+  },
+  "bake": {
+    "globalIllumination": "hybrid",
+    "pageSize": 512,
+    "probeSpacing": 0.9,
+    "reflections": "on",
+    "reflectionResolution": 64
+  },
+  "volumes": [
+    {
+      "id": "meeting-room-reflection",
+      "kind": "reflection",
+      "bounds": {"min": [2.85, 0.03, 0.02], "max": [9.03, 12.03, 2.90]},
+      "capture": [6.15, 6.45, 1.40],
+      "resolution": 128,
+      "blend": 0.22
+    },
+    {
+      "id": "corridor-reflection",
+      "kind": "reflection",
+      "bounds": {"min": [0.015, 0.03, 0.02], "max": [2.85, 12.03, 2.70]},
+      "capture": [1.38, 6.0, 1.40],
+      "resolution": 64,
+      "blend": 0.18
+    },
+    {
+      "id": "north-context-density",
+      "kind": "density",
+      "bounds": {"min": [-16, 15.9, -14.5], "max": [39, 48, 8.5]},
+      "texelsPerMeter": 2
+    },
+    {
+      "id": "east-context-density",
+      "kind": "density",
+      "bounds": {"min": [10.9, -5, -14.5], "max": [39, 16, 8.5]},
+      "texelsPerMeter": 2
+    }
+  ],
+  "lights": [
+    {
+      "id": "city-daylight",
+      "role": "sun",
+      "kind": "directional",
+      "direction": [0.568, -0.386, 0.726],
+      "color": [0.94, 0.97, 1],
+      "intensity": 0.72,
+      "castsShadow": true
+    },
+    {
+      "id": "meeting-front-soft-fill",
+      "role": "local",
+      "kind": "area",
+      "position": [5.88, 3.85, 2.825],
+      "aim": [0, 0, -1],
+      "color": [0.98, 0.99, 1],
+      "radius": 0.36,
+      "intensity": 36,
+      "range": 5.7
+    },
+    {
+      "id": "meeting-center-soft-fill",
+      "role": "local",
+      "kind": "area",
+      "position": [5.88, 5.6, 2.825],
+      "aim": [0, 0, -1],
+      "color": [0.98, 0.99, 1],
+      "radius": 0.41,
+      "intensity": 38,
+      "range": 5.7
+    },
+    {
+      "id": "meeting-back-soft-fill",
+      "role": "local",
+      "kind": "area",
+      "position": [5.88, 7.35, 2.825],
+      "aim": [0, 0, -1],
+      "color": [0.98, 0.99, 1],
+      "radius": 0.36,
+      "intensity": 36,
+      "range": 5.7
+    },
+    {
+      "id": "workstation-sill-fill",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        7.425,
+        11.52,
+        0.685
+      ],
+      "aim": [
+        0,
+        -0.9578262852211513,
+        -0.2873478855663454
+      ],
+      "color": [
+        0.6,
+        0.79,
+        1
+      ],
+      "intensity": 3.96,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": false
+    }
+  ]
+}

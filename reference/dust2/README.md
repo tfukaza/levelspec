@@ -1,7 +1,7 @@
 # Dust II / CS2 spatial contract
 
 This is an approximate playable CS2 blockout. The reference radar establishes XY
-registration and broad connectivity; it is not surveyed geometry. The maintained native source is `demos/dust2/scene.aml`, using editable footprints,
+registration and broad connectivity; it is not surveyed geometry. The [archived native source](../../demos/archive/dust2/scene.aml) uses editable footprints,
 curves, and elevation datums. The original generator is retained in Git history; its SVGX input remains
 in `tests/fixtures/migration/` as explicit migration evidence. The image is not thresholded or traced
 to produce the maintained map.
@@ -116,9 +116,9 @@ detour from masking a broken landing. All sixteen required routes pass.
 ## Reproduce and inspect
 
 ```sh
-npm run --silent levelspec -- validate demos/dust2/scene.aml --json
-npm run --silent levelspec -- build demos/dust2/scene.aml --out generated/dust2-native --json
-npm run --silent levelspec -- preview demos/dust2/scene.aml
+npm run --silent levelspec -- validate demos/archive/dust2/scene.aml --json
+npm run --silent levelspec -- build demos/archive/dust2/scene.aml --out generated/dust2-native --json
+npm run --silent levelspec -- preview demos/archive/dust2/scene.aml
 node --test tests/aml-dust2.test.ts tests/aml-map-walk.test.ts
 ```
 

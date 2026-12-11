@@ -13,7 +13,8 @@ Select **Open AML folder** in the Kowloon Archive editor to open the archived
 [Kowloon Courtyard](../../demos/archive/kowloon-courtyard/scene.aml).
 See [procedural dressing](../../docs/DRESSING.md) for supported AML, builds and
 limitations. This project retains its authored variants, shared artwork and review
-evidence; the former preset buttons are no longer part of the editor.
+evidence. The local `level.aml` and `storefronts.aml` variants use the
+[historical building dresser](../../demos/README.md#historical-building-dresser-studies).
 
 The former `tools/profile-dressing.ts` helper belonged to the retired TypeScript
 backend. Current review uses the native scene build and shared editor to inspect

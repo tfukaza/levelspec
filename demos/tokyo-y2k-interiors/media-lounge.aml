@@ -1,0 +1,71 @@
+<architecture version="1" id="media-lounge-demo" name="Media Lounge screening room" validation="premap" lighting-profile="media-lounge.lighting.ts" lighting-fixtures="light-0 light-1 light-2">
+  <profile id="ground-plan" points="0 0; 9 0; 9 9; 0 9"/>
+  <slab id="ground" profile="ground-plan" elevation="0" thickness="0.15" visible="false"/>
+  <material id="room-shell" color="#242337" roughness="0.66"/>
+  <visual-item id="floor-0-0" src="@standard/tokyo-y2k/media-lounge/floor.item.json" position="0 0 0" parameters='{"guideLight":false}'/>
+  <visual-item id="floor-1-0" src="@standard/tokyo-y2k/media-lounge/floor.item.json" position="3 0 0" parameters='{"guideLight":false}'/>
+  <visual-item id="floor-2-0" src="@standard/tokyo-y2k/media-lounge/floor.item.json" position="6 0 0" parameters='{"guideLight":false}'/>
+  <visual-item id="floor-0-1" src="@standard/tokyo-y2k/media-lounge/floor.item.json" position="0 3 0" parameters='{"guideLight":false}'/>
+  <visual-item id="floor-1-1" src="@standard/tokyo-y2k/media-lounge/floor.item.json" position="3 3 0" parameters='{"guideLight":false}'/>
+  <visual-item id="floor-2-1" src="@standard/tokyo-y2k/media-lounge/floor.item.json" position="6 3 0" parameters='{"guideLight":false}'/>
+  <visual-item id="floor-0-2" src="@standard/tokyo-y2k/media-lounge/floor.item.json" position="0 6 0" parameters='{"guideLight":false}'/>
+  <visual-item id="floor-1-2" src="@standard/tokyo-y2k/media-lounge/floor.item.json" position="3 6 0.18" parameters='{"guideLight":false}'/>
+  <visual-item id="floor-2-2" src="@standard/tokyo-y2k/media-lounge/floor.item.json" position="6 6 0.18" parameters='{"guideLight":false}'/>
+  <visual-item id="ceiling-0-0" src="@standard/tokyo-y2k/media-lounge/ceiling.item.json" position="0 0 2.7"/>
+  <visual-item id="ceiling-1-0" src="@standard/tokyo-y2k/media-lounge/ceiling.item.json" position="3 0 2.7"/>
+  <visual-item id="ceiling-2-0" src="@standard/tokyo-y2k/media-lounge/ceiling.item.json" position="6 0 2.7"/>
+  <visual-item id="ceiling-0-1" src="@standard/tokyo-y2k/media-lounge/ceiling.item.json" position="0 3 2.7"/>
+  <visual-item id="ceiling-1-1" src="@standard/tokyo-y2k/media-lounge/ceiling.item.json" position="3 3 2.7"/>
+  <visual-item id="ceiling-2-1" src="@standard/tokyo-y2k/media-lounge/ceiling.item.json" position="6 3 2.7"/>
+  <visual-item id="ceiling-0-2" src="@standard/tokyo-y2k/media-lounge/ceiling.item.json" position="0 6 2.7"/>
+  <visual-item id="ceiling-1-2" src="@standard/tokyo-y2k/media-lounge/ceiling.item.json" position="3 6 2.7"/>
+  <visual-item id="ceiling-2-2" src="@standard/tokyo-y2k/media-lounge/ceiling.item.json" position="6 6 2.7"/>
+  <visual-item id="media-left-entry" src="@standard/tokyo-y2k/media-lounge/wall.item.json" position="0.15 0 0" rotation="0 0 90" parameters='{"treatment":"media","width":3.3}'/>
+  <box id="left-entry-wall-collision" position="0 0 0" width="0.15" depth="3.3" height="2.7" visible="false" material="room-shell"/>
+  <visual-item id="rounded-acoustic-booth" src="@standard/tokyo-y2k/media-lounge/curved-booth-wall.item.json" position="0.15 3.3 0" rotation="0 0 90" parameters='{"radius":2.3}'/>
+  <visual-item id="built-in-lounge-banquette" src="@standard/tokyo-y2k/furniture/curved-banquette.item.json" position="0.15 3.3 0" rotation="0 0 90" parameters='{"radius":2.3,"shellTint":"#292735","upholsteryTint":"#353858","seamTint":"#242539","toeGlow":true,"toeTint":"#766caa","toeOutput":0.17}'/>
+  <path id="lounge-arc-wall-collision-path" points="0.15 3.3 0; 0.15492 3.45043 0; 0.16968 3.60021 0; 0.19419 3.74871 0; 0.22837 3.89528 0; 0.27206 4.03931 0; 0.32508 4.18017 0; 0.38719 4.31726 0; 0.45814 4.45 0; 0.53762 4.57781 0; 0.62529 4.70015 0; 0.72077 4.8165 0; 0.82365 4.92635 0; 0.9335 5.02923 0; 1.04985 5.12471 0; 1.17219 5.21238 0; 1.3 5.29186 0; 1.43274 5.36281 0; 1.56983 5.42492 0; 1.71069 5.47794 0; 1.85472 5.52163 0; 2.00129 5.55581 0; 2.14979 5.58032 0; 2.29957 5.59508 0; 2.45 5.6 0"/>
+  <wall id="lounge-arc-wall-collision" path="lounge-arc-wall-collision-path" alignment="left" height="2.7" thickness="0.15" visible="false"/>
+  <path id="lounge-arc-seat-collision-path" points="0.77 3.3 0; 0.7736 3.40988 0; 0.78437 3.51928 0; 0.80228 3.62775 0; 0.82724 3.73482 0; 0.85916 3.84002 0; 0.89788 3.94291 0; 0.94325 4.04304 0; 0.99508 4.14 0; 1.05313 4.23336 0; 1.11717 4.32272 0; 1.18691 4.4077 0; 1.26206 4.48794 0; 1.3423 4.56309 0; 1.42728 4.63283 0; 1.51664 4.69687 0; 1.61 4.75492 0; 1.70696 4.80675 0; 1.80709 4.85212 0; 1.90998 4.89084 0; 2.01518 4.92276 0; 2.12225 4.94772 0; 2.23072 4.96563 0; 2.34012 4.9764 0; 2.45 4.98 0"/>
+  <wall id="lounge-arc-seat-collision" path="lounge-arc-seat-collision-path" alignment="left" height="0.45" thickness="0.55" visible="false"/>
+  <box id="curved-booth-table-collision" position="1.55 3.64 0" width="0.66" depth="0.66" height="0.51" visible="false" material="room-shell"/>
+  <box id="stage-wall-loveseat-collision" position="7.85 6.46 0.18" width="0.91" depth="1.88" height="0.8" visible="false" material="room-shell"/>
+  <box id="stage-table-collision" position="6.87 7.06 0.18" width="0.64" depth="0.64" height="0.51" visible="false" material="room-shell"/>
+  <box id="screen-wall-media-console-collision" position="3.6 8.575 0.18" width="1.8" depth="0.4" height="1.17" visible="false" material="room-shell"/>
+  <box id="lounge-booth-right-return" position="2.45 5.6 0" width="0.35" depth="0.15" height="2.7" visible="true" material="room-shell"/>
+  <visual-item id="acoustic-right-0" src="@standard/tokyo-y2k/media-lounge/wall.item.json" position="9 3 0" rotation="0 0 -90"/>
+  <box id="right-wall-collision-0" position="9 0 0" width="0.28" depth="3" height="2.7" visible="false" material="room-shell"/>
+  <visual-item id="acoustic-right-3" src="@standard/tokyo-y2k/media-lounge/wall.item.json" position="9 6 0" rotation="0 0 -90"/>
+  <box id="right-wall-collision-3" position="9 3 0" width="0.28" depth="3" height="2.7" visible="false" material="room-shell"/>
+  <visual-item id="acoustic-right-6" src="@standard/tokyo-y2k/media-lounge/wall.item.json" position="9 9 0" rotation="0 0 -90"/>
+  <box id="right-wall-collision-6" position="9 6 0" width="0.28" depth="3" height="2.7" visible="false" material="room-shell"/>
+  <visual-item id="acoustic-rear-bay" src="@standard/tokyo-y2k/media-lounge/wall.item.json" position="0 9 0"/>
+  <visual-item id="screening-rear-bay" src="@standard/tokyo-y2k/media-lounge/wall.item.json" position="3 9 0.18" parameters='{"treatment":"media"}'/>
+  <box id="rear-wall-collision" position="0 9 0" width="6" depth="0.15" height="2.7" visible="false" material="room-shell"/>
+  <profile id="stage-plan" points="3 6; 9 6; 9 9; 3 9"/>
+  <slab id="stage-collision" profile="stage-plan" elevation="0.18" thickness="0.18" visible="false"/>
+  <path id="stage-step-line" points="6 5.66 0; 6 6 0.18"/>
+  <stairs id="stage-step-collision" path="stage-step-line" width="6" count="1" visible="false"/>
+  <visual-item id="lit-stage-step-5" src="@standard/tokyo-y2k/media-lounge/stair.item.json" position="5 5.66 0" rotation="0 0 90" parameters='{"rise":0.18,"run":0.34,"width":2,"steps":1}'/>
+  <visual-item id="lit-stage-step-7" src="@standard/tokyo-y2k/media-lounge/stair.item.json" position="7 5.66 0" rotation="0 0 90" parameters='{"rise":0.18,"run":0.34,"width":2,"steps":1}'/>
+  <visual-item id="lit-stage-step-9" src="@standard/tokyo-y2k/media-lounge/stair.item.json" position="9 5.66 0" rotation="0 0 90" parameters='{"rise":0.18,"run":0.34,"width":2,"steps":1}'/>
+  <path id="lounge-door-host-path" points="6 9 0.18; 9 9 0.18"/>
+  <wall id="lounge-door-host" path="lounge-door-host-path" alignment="left" height="2.52" thickness="0.15" visible="true" material="room-shell"/>
+  <opening id="lounge-door-host-opening" host="lounge-door-host" shape="rectangle" center="1.5 1.1" width="1.1" height="2.2"/>
+  <visual-item id="lounge-door" src="@standard/tokyo-y2k/media-lounge/door.item.json" position="6.95 9 0.18"/>
+  <box id="lounge-door-collision" position="6.95 9.04 0.18" width="1.1" depth="0.08" height="2.2" visible="false" material="room-shell"/>
+  <coordinate-frame id="light-0" position="1.55 4.25 2.59"/>
+  <coordinate-frame id="light-1" position="4.45 5.9 2.59"/>
+  <coordinate-frame id="light-2" position="6.55 7.3 2.59"/>
+  <visual-item id="curved-booth-table" src="@standard/tokyo-y2k/furniture/lounge-pedestal-table.item.json" position="1.88 3.97 0" parameters='{"width":0.75,"depth":0.75,"height":0.51,"surfaceTint":"#8e869f","baseTint":"#343349"}'/>
+  <visual-item id="stage-wall-loveseat" src="@standard/tokyo-y2k/furniture/crescent-loveseat.item.json" position="8.31 7.4 0.18" rotation="0 0 -90" parameters='{"shellTint":"#38334a","upholsteryTint":"#444360","baseTint":"#292837"}'/>
+  <visual-item id="stage-booth-table" src="@standard/tokyo-y2k/furniture/lounge-pedestal-table.item.json" position="7.19 7.38 0.18" parameters='{"width":0.7,"depth":0.7,"height":0.51,"surfaceTint":"#8e869f","baseTint":"#343349"}'/>
+  <visual-item id="screen-wall-media-console" src="@standard/tokyo-y2k/furniture/media-rack.item.json" position="4.5 8.775 0.18" parameters='{"width":1.8,"height":1.17,"depth":0.4,"rows":3,"shellTint":"#433e54","doorTint":"#45405d"}'/>
+  <visual-item id="screen-console-bay-1-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="4.5 8.73 0.273" baked-lighting="probes" parameters='{"palette":"magenta"}'/>
+  <visual-item id="screen-console-bay-2-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="5.083667 8.73 0.273" baked-lighting="probes" parameters='{"palette":"fuchsia"}'/>
+  <visual-item id="screen-console-bay-0-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="3.916333 8.73 0.628" baked-lighting="probes" parameters='{"palette":"teal"}'/>
+  <visual-item id="screen-console-bay-1-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="4.5 8.73 0.628" baked-lighting="probes" parameters='{"palette":"indigo"}'/>
+  <visual-item id="screen-console-bay-0-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="3.916333 8.73 0.983" baked-lighting="probes" parameters='{"palette":"jade"}'/>
+  <visual-item id="screen-console-bay-1-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="4.5 8.73 0.983" baked-lighting="probes" parameters='{"palette":"peach"}'/>
+  <visual-item id="screen-console-bay-2-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="5.083667 8.73 0.983" baked-lighting="probes" parameters='{"palette":"cyan"}'/>
+</architecture>

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-const surveySource = new URL("../klali-stoa/layout.json", import.meta.url);
+const surveySource = new URL("./layout.json", import.meta.url);
 
 // The original brush indices are also the stable AML element IDs. These describe
 // intended circulation surfaces: a box with a horizontal top could also be a roof.

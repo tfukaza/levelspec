@@ -37,7 +37,7 @@ sh projects/dragon-ford/finalize.sh r02                              # build, wa
 
 ## Kowloon street kit build
 
-`kowloon/level.aml` is a presentation build of the same layout through the procedural `kowloon-street@1` dressing kit (see `docs/DRESSING.md`). It is generated, not reviewed, and the blockout `level.aml` stays the accepted source.
+`kowloon/level.aml` is a historical presentation build of the same layout through the former `kowloon-street@1` building dresser. The blockout `level.aml` stays the accepted source. Run the presentation commands with the [historical SuperSpec compiler](../../demos/README.md#historical-building-dresser-studies).
 
 ```sh
 uv run --with shapely python projects/dragon-ford/author.py --theme   # layout → kowloon/level.aml

@@ -1,0 +1,55 @@
+<architecture version="1" id="level-builder-yard" name="Workshop Loop" validation="premap">
+  <material id="concrete" color="#899d96"/>
+  <material id="builder-steel" color="#68727a"/>
+  <material id="gallery-concrete" color="#bbbdbf" roughness="0.81" recipe="@standard/concrete/painterly.material.ts" recipe-mapping="metric" recipe-parameters="{&quot;tint&quot;:[0.45,0.426,0.38],&quot;baseContrastReduction&quot;:0.34,&quot;detailSize&quot;:0.6}" recipe-preview-resolution="1024"/>
+  <material id="graphite" color="#36404a"/>
+  <profile id="parcel-1-outline" points="-10 -8; 21 -8; 21 18; -10 18"/>
+  <slab id="parcel-1" profile="parcel-1-outline" elevation="0" thickness="0.25" material="concrete"/>
+  <profile id="parcel-2-outline" points="1 0; 5 0; 5 4; 1 4"/>
+  <slab id="parcel-2" profile="parcel-2-outline" elevation="3" thickness="0.25" material="concrete"/>
+  <profile id="parcel-3-outline" points="12 0; 17 0; 17 5; 12 5"/>
+  <slab id="parcel-3" profile="parcel-3-outline" elevation="3" thickness="0.25" material="concrete"/>
+  <profile id="parcel-4-outline" points="-9 -4.5; -5.2 -4.5; -5.2 4; -9 4"/>
+  <roof id="parcel-4" profile="parcel-4-outline" elevation="3.2" thickness="0.2" material="graphite"/>
+  <floor id="parcel-5" src="@standard/plaza.building.json" points="0 5.5; 12.2 5.5; 12.2 17.2; 0 17.2" elevation="0.05" program="industrial" density="dense" use="plaza" thickness="0.05"/>
+  <marker id="marker-1" kind="spawn" position="8 2 0"/>
+  <marker id="marker-2" kind="objective" position="4 2 3"/>
+  <marker id="marker-3" kind="objective" position="14 2 3"/>
+  <marker id="marker-4" kind="objective" position="15 6 2.8"/>
+  <marker id="marker-5" kind="objective" position="18 15.7 0"/>
+  <marker id="marker-6" kind="objective" position="3 -2 0"/>
+  <marker id="marker-7" kind="objective" position="14 2 0"/>
+  <visual-item id="prop-1" src="@standard/industrial/workstation.item.json" position="-8.5 2.28 0" rotation="0 0 0" scale="1 1 1" parameters="{&quot;stations&quot;:1}"/>
+  <route id="route-1" from="marker-1" to="marker-7" min-routes="1"/>
+  <route id="route-2" from="marker-6" to="marker-2" min-routes="1"/>
+  <route id="route-3" from="marker-2" to="marker-3" min-routes="1"/>
+  <route id="route-4" from="marker-3" to="marker-4" min-routes="1"/>
+  <route id="route-5" from="marker-4" to="marker-5" min-routes="1"/>
+  <route id="route-6" from="marker-5" to="marker-1" min-routes="1"/>
+  <path id="run-1-axis" elevation="0 1.5"><arc center="0 0 0" radii="3 3" start="0" sweep="180"/></path>
+  <stairs id="run-1" path="run-1-axis" material="concrete" width="2" thickness="0.25" underside="sloped"/>
+  <path id="run-2-axis" elevation="1.5 3"><arc center="0 0 0" radii="3 3" start="180" sweep="180"/></path>
+  <stairs id="run-2" path="run-2-axis" material="concrete" width="2" thickness="0.25" underside="sloped"/>
+  <path id="run-3-axis" points="5 2 3; 12 2 3"/>
+  <ramp id="run-3" path="run-3-axis" material="builder-steel" width="2.5" thickness="0.25"/>
+  <profile id="run-3-rail" points="-0.035 -0.035; 0.035 -0.035; 0.035 0.035; -0.035 0.035"/>
+  <enclosure id="run-3-left" host="run-3" side="left" construction="railing" height="1.1" material="builder-steel"><rail profile="run-3-rail"/><posts profile="run-3-rail" maximum-spacing="1.2"/></enclosure>
+  <enclosure id="run-3-right" host="run-3" side="right" construction="railing" height="1.1" material="builder-steel"><rail profile="run-3-rail"/><posts profile="run-3-rail" maximum-spacing="1.2"/></enclosure>
+  <path id="run-4-axis" points="15 5 3">
+    <line to="15 6.65 2.67"/>
+    <quadratic controls="15 8 2.4" to="15.749 9.123 2.063"/>
+    <line to="16.1 9.65 1.905"/>
+    <quadratic controls="17 11 1.5" to="17.394 12.574 0.91"/>
+    <line to="18 15 0"/>
+  </path>
+  <ramp id="run-4" path="run-4-axis" material="concrete" width="2.5" thickness="0.25"/>
+  <path id="run-5-axis" points="-9 -4.375 0; -5.2 -4.375 0"/>
+  <wall id="run-5" path="run-5-axis" material="gallery-concrete" thickness="0.25" height="3"/>
+  <opening id="run-5-doorway" host="run-5" shape="rectangle" center="1.9 1.15" width="1.6" height="2.3"/>
+  <path id="run-6-axis" points="-9 3.875 0; -5.2 3.875 0"/>
+  <wall id="run-6" path="run-6-axis" material="gallery-concrete" thickness="0.25" height="3"/>
+  <path id="run-7-axis" points="-8.875 -4.25 0; -8.875 3.75 0"/>
+  <wall id="run-7" path="run-7-axis" material="gallery-concrete" thickness="0.25" height="3"/>
+  <path id="run-8-axis" points="-5.325 -4.25 0; -5.325 3.75 0"/>
+  <wall id="run-8" path="run-8-axis" material="gallery-concrete" thickness="0.25" height="3"/>
+</architecture>

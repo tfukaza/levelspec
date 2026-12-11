@@ -1,0 +1,2239 @@
+{
+  "version": 1,
+  "exposure": 1.03,
+  "toneMapping": "aces",
+  "sky": {
+    "kind": "gradient",
+    "zenith": [
+      0.79,
+      0.88,
+      1
+    ],
+    "horizon": [
+      0.78,
+      0.87,
+      1
+    ],
+    "ground": [
+      0.55,
+      0.57,
+      0.6
+    ],
+    "intensity": 1.52
+  },
+  "environment": {
+    "source": "studio",
+    "intensity": 0.42
+  },
+  "ambient": {
+    "sky": [
+      0.95,
+      0.97,
+      1
+    ],
+    "ground": [
+      0.72,
+      0.72,
+      0.71
+    ],
+    "intensity": 0.66
+  },
+  "bake": {
+    "globalIllumination": "hybrid",
+    "pageSize": 512,
+    "probeSpacing": 0.9,
+    "reflections": "on",
+    "reflectionResolution": 256
+  },
+  "lights": [
+    {
+      "id": "office-window-wash-near",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        8.59,
+        2.26,
+        2.48
+      ],
+      "aim": [
+        -0.838261159,
+        0.157048928,
+        -0.522162679
+      ],
+      "color": [
+        1,
+        0.973,
+        0.934
+      ],
+      "intensity": 25,
+      "range": 7.8,
+      "innerAngle": 0.57,
+      "outerAngle": 1.17,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "office-window-wash-rear",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        8.59,
+        5.23,
+        2.48
+      ],
+      "aim": [
+        -0.845097917,
+        0.195791007,
+        -0.497468987
+      ],
+      "color": [
+        1,
+        0.978,
+        0.951
+      ],
+      "intensity": 22,
+      "range": 7.6,
+      "innerAngle": 0.57,
+      "outerAngle": 1.17,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "cubby-bounce-front",
+      "role": "local",
+      "kind": "area",
+      "position": [
+        2.36,
+        1.82,
+        1.2
+      ],
+      "aim": [
+        -1,
+        0,
+        0
+      ],
+      "color": [
+        1,
+        0.994,
+        0.981
+      ],
+      "radius": 0.95,
+      "intensity": 2.2,
+      "range": 4
+    },
+    {
+      "id": "cubby-bounce-rear",
+      "role": "local",
+      "kind": "area",
+      "position": [
+        2.32,
+        4.72,
+        1.2
+      ],
+      "aim": [
+        -1,
+        0,
+        0
+      ],
+      "color": [
+        1,
+        0.994,
+        0.981
+      ],
+      "radius": 1.02,
+      "intensity": 2.2,
+      "range": 4
+    },
+    {
+      "id": "cubby-return-bounce",
+      "role": "local",
+      "kind": "area",
+      "position": [
+        1.36,
+        4.6,
+        1.15
+      ],
+      "aim": [
+        0,
+        1,
+        0
+      ],
+      "color": [
+        1,
+        0.994,
+        0.981
+      ],
+      "radius": 0.9,
+      "intensity": 2.2,
+      "range": 3.55
+    },
+    {
+      "id": "stair-landing-fill",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.17,
+        7.45,
+        5.12
+      ],
+      "aim": [
+        0.080043035,
+        0.370199035,
+        -0.925497589
+      ],
+      "color": [
+        0.96,
+        0.98,
+        1
+      ],
+      "intensity": 6.6,
+      "range": 3.3,
+      "innerAngle": 0.46,
+      "outerAngle": 1.1,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "tray-conversation-bounce",
+      "role": "local",
+      "kind": "area",
+      "position": [
+        3.05,
+        2.82,
+        2.806
+      ],
+      "aim": [
+        0,
+        0,
+        -1
+      ],
+      "color": [
+        0.987,
+        0.992,
+        1
+      ],
+      "radius": 0.76,
+      "intensity": 17,
+      "range": 4.7
+    },
+    {
+      "id": "tray-worktable-bounce",
+      "role": "local",
+      "kind": "area",
+      "position": [
+        3.45,
+        5.26,
+        2.806
+      ],
+      "aim": [
+        0,
+        0,
+        -1
+      ],
+      "color": [
+        0.987,
+        0.992,
+        1
+      ],
+      "radius": 0.68,
+      "intensity": 21,
+      "range": 4.7
+    },
+    {
+      "id": "workplace-near-task",
+      "role": "local",
+      "kind": "area",
+      "position": [
+        7.47,
+        2.64,
+        2.676
+      ],
+      "aim": [
+        0,
+        0,
+        -1
+      ],
+      "color": [
+        0.987,
+        0.992,
+        1
+      ],
+      "radius": 0.064,
+      "intensity": 170,
+      "range": 3.9
+    },
+    {
+      "id": "workplace-desk-task",
+      "role": "local",
+      "kind": "area",
+      "position": [
+        8.17,
+        5.51,
+        2.676
+      ],
+      "aim": [
+        0,
+        0,
+        -1
+      ],
+      "color": [
+        0.987,
+        0.992,
+        1
+      ],
+      "radius": 0.064,
+      "intensity": 220,
+      "range": 3.9
+    },
+    {
+      "id": "cubby-main-1-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        0.608875,
+        0.518
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-1-2",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        0.608875,
+        0.977
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-1-3",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        0.608875,
+        1.436
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-1-4",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        0.608875,
+        1.895
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-1-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        0.608875,
+        2.354
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-2-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        1.127625,
+        0.518
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-2-2",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.366,
+        1.127625,
+        0.977
+      ],
+      "aim": [
+        -0.085,
+        0,
+        -0.9963809512430474
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.15,
+      "range": 0.61,
+      "innerAngle": 0.14,
+      "outerAngle": 0.32,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-2-3",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        1.127625,
+        1.436
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-2-4",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        1.127625,
+        1.895
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-2-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        1.127625,
+        2.354
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-3-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        1.646375,
+        0.518
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-3-2",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        1.646375,
+        0.977
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-3-3",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        1.646375,
+        1.436
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-3-4",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        1.646375,
+        1.895
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-3-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        1.646375,
+        2.354
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-4-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        2.165125,
+        0.518
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-4-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        2.165125,
+        2.354
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-5-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        2.683875,
+        0.518
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-5-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        2.683875,
+        2.354
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-6-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        3.202625,
+        0.518
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-6-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        3.202625,
+        2.354
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-7-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        3.721375,
+        0.518
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-7-2",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        3.721375,
+        0.977
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-7-3",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        3.721375,
+        1.436
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-7-4",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        3.721375,
+        1.895
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-7-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        3.721375,
+        2.354
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-8-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        4.240125,
+        0.518
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-8-2",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.366,
+        4.240125,
+        0.977
+      ],
+      "aim": [
+        -0.085,
+        0,
+        -0.9963809512430474
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.15,
+      "range": 0.61,
+      "innerAngle": 0.14,
+      "outerAngle": 0.32,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-8-3",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        4.240125,
+        1.436
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-8-4",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        4.240125,
+        1.895
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-8-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        4.240125,
+        2.354
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-9-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        4.758875,
+        0.518
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-9-2",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        4.758875,
+        0.977
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-9-3",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        4.758875,
+        1.436
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-9-4",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        4.758875,
+        1.895
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-9-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        4.758875,
+        2.354
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-10-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        5.277625,
+        0.518
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-10-2",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        5.277625,
+        0.977
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-10-3",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        5.277625,
+        1.436
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-10-4",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.366,
+        5.277625,
+        1.895
+      ],
+      "aim": [
+        -0.085,
+        0,
+        -0.9963809512430474
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.15,
+      "range": 0.61,
+      "innerAngle": 0.14,
+      "outerAngle": 0.32,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-10-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        5.277625,
+        2.354
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-11-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        5.796375,
+        0.518
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-11-2",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        5.796375,
+        0.977
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-11-3",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        5.796375,
+        1.436
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-11-4",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        5.796375,
+        1.895
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-11-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        5.796375,
+        2.354
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-12-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        6.315125,
+        0.518
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-12-2",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        6.315125,
+        0.977
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-12-3",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        6.315125,
+        1.436
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-12-4",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        6.315125,
+        1.895
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-main-12-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.277,
+        6.315125,
+        2.354
+      ],
+      "aim": [
+        -0.54,
+        0,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-return-1-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.674667,
+        6.571,
+        0.518
+      ],
+      "aim": [
+        0,
+        0.085,
+        -0.9963809512430474
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.15,
+      "range": 0.61,
+      "innerAngle": 0.14,
+      "outerAngle": 0.32,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-return-1-2",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.674667,
+        6.66,
+        0.977
+      ],
+      "aim": [
+        0,
+        0.54,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-return-1-3",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.674667,
+        6.66,
+        1.436
+      ],
+      "aim": [
+        0,
+        0.54,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-return-1-4",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.674667,
+        6.66,
+        1.895
+      ],
+      "aim": [
+        0,
+        0.54,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-return-1-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.674667,
+        6.66,
+        2.354
+      ],
+      "aim": [
+        0,
+        0.54,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-return-2-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.117,
+        6.66,
+        0.518
+      ],
+      "aim": [
+        0,
+        0.54,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-return-2-2",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.117,
+        6.66,
+        0.977
+      ],
+      "aim": [
+        0,
+        0.54,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-return-2-3",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.117,
+        6.66,
+        1.436
+      ],
+      "aim": [
+        0,
+        0.54,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-return-2-4",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.117,
+        6.66,
+        1.895
+      ],
+      "aim": [
+        0,
+        0.54,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-return-2-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.117,
+        6.66,
+        2.354
+      ],
+      "aim": [
+        0,
+        0.54,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-return-3-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.559333,
+        6.66,
+        0.518
+      ],
+      "aim": [
+        0,
+        0.54,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-return-3-2",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.559333,
+        6.66,
+        0.977
+      ],
+      "aim": [
+        0,
+        0.54,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-return-3-3",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.559333,
+        6.571,
+        1.436
+      ],
+      "aim": [
+        0,
+        0.085,
+        -0.9963809512430474
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.15,
+      "range": 0.61,
+      "innerAngle": 0.14,
+      "outerAngle": 0.32,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-return-3-4",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.559333,
+        6.66,
+        1.895
+      ],
+      "aim": [
+        0,
+        0.54,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "cubby-return-3-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.559333,
+        6.66,
+        2.354
+      ],
+      "aim": [
+        0,
+        0.54,
+        -0.8416650165000324
+      ],
+      "color": [
+        1,
+        0.975,
+        0.94
+      ],
+      "intensity": 0.68,
+      "range": 0.61,
+      "innerAngle": 0.27,
+      "outerAngle": 0.57,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "klali-k86-spot-1",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        0.326,
+        2.25,
+        1.896
+      ],
+      "aim": [
+        -0.32507976851104803,
+        0,
+        -0.9456865993048666
+      ],
+      "color": [
+        1,
+        0.935,
+        0.85
+      ],
+      "intensity": 0.15,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k86-spot-2",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        0.326,
+        2.68,
+        1.896
+      ],
+      "aim": [
+        -0.32507976851104803,
+        0,
+        -0.9456865993048666
+      ],
+      "color": [
+        1,
+        0.935,
+        0.85
+      ],
+      "intensity": 0.15,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k86-spot-3",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        0.326,
+        3.1,
+        1.896
+      ],
+      "aim": [
+        -0.32507976851104803,
+        0,
+        -0.9456865993048666
+      ],
+      "color": [
+        1,
+        0.935,
+        0.85
+      ],
+      "intensity": 0.15,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k24-spot-1",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        0.326,
+        2.22,
+        1.437
+      ],
+      "aim": [
+        -0.30511118691763434,
+        0,
+        -0.9523167349247373
+      ],
+      "color": [
+        1,
+        0.935,
+        0.85
+      ],
+      "intensity": 0.15,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k24-spot-2",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        0.326,
+        2.61,
+        1.437
+      ],
+      "aim": [
+        -0.30511118691763434,
+        0,
+        -0.9523167349247373
+      ],
+      "color": [
+        1,
+        0.935,
+        0.85
+      ],
+      "intensity": 0.15,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k09-spot-1",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        0.326,
+        3.16,
+        1.437
+      ],
+      "aim": [
+        -0.30511118691763434,
+        0,
+        -0.9523167349247373
+      ],
+      "color": [
+        1,
+        0.935,
+        0.85
+      ],
+      "intensity": 0.105,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k57-spot-1",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        0.326,
+        2.31,
+        0.978
+      ],
+      "aim": [
+        -0.3024469714124936,
+        0,
+        -0.9531662129363432
+      ],
+      "color": [
+        1,
+        0.935,
+        0.85
+      ],
+      "intensity": 0.15,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k57-spot-2",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        0.326,
+        2.56,
+        0.978
+      ],
+      "aim": [
+        -0.3024469714124936,
+        0,
+        -0.9531662129363432
+      ],
+      "color": [
+        1,
+        0.935,
+        0.85
+      ],
+      "intensity": 0.15,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    },
+    {
+      "id": "klali-k03-spot-1",
+      "kind": "spot",
+      "role": "local",
+      "position": [
+        0.326,
+        3.05,
+        0.978
+      ],
+      "aim": [
+        -0.3024469714124936,
+        0,
+        -0.9531662129363432
+      ],
+      "color": [
+        1,
+        0.935,
+        0.85
+      ],
+      "intensity": 0.105,
+      "range": 0.53,
+      "innerAngle": 0.39,
+      "outerAngle": 0.81,
+      "runtime": true,
+      "castsShadow": false
+    }
+  ]
+}

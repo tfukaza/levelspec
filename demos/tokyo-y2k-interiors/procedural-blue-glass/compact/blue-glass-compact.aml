@@ -1,0 +1,27 @@
+<architecture version="1" id="blue-glass-compact" label="Tokyo Blue Glass compact meeting room"
+              validation="premap" lighting-profile="./blue-glass.lighting.ts">
+  <material id="street-stone" color="#b7b5b0" roughness="0.76"/>
+  <profile id="street-court" points="-13 -13;15 -13;15 -5.73;-13 -5.73"/>
+  <slab id="street" profile="street-court" material="street-stone" thickness="0.24"/>
+
+  <building id="framed-office" src="@standard/framed-window-office.building.json"
+            shell="ground-access" width="14.40" depth="10.40" floors="3" seed="1">
+    <interior storey="ground" theme="blue-glass">
+      <room id="lobby" role="lobby" ceiling-height="2.74" footprint="-6.74 -4.16;3.52 -4.16;3.52 -0.35;-6.74 -0.35"/>
+      <room id="meeting" role="commons" ceiling-height="2.74" footprint="-4.10 -0.35;3.52 -0.35;3.52 4.83;-4.10 4.83"/>
+      <door id="entry" from="exterior" to="lobby" slot="storefront-entry" open="true"/>
+      <window id="west-sidelight" from="lobby" to="exterior" slot="storefront-west-sidelight"/>
+      <window id="east-sidelight" from="lobby" to="exterior" slot="storefront-east-sidelight"/>
+      <door id="meeting-entry" from="lobby" to="meeting" at="-2.85 -0.35"
+            width="1.35" height="2.20" open="true"/>
+      <window id="meeting-light" from="lobby" to="meeting" at="1.45 -0.35"
+              width="2.65" height="2.48" sill="0.08"/>
+    </interior>
+  </building>
+
+  <marker id="street-arrival" kind="waypoint" position="-1.25 -7.20 0"/>
+  <marker id="lobby-arrival" kind="waypoint" position="-1.25 -2.30 0.371"/>
+  <marker id="meeting-landing" kind="waypoint" position="-2.85 0.43 0.371"/>
+  <route id="street-to-lobby" from="street-arrival" to="lobby-arrival" min-routes="1"/>
+  <route id="lobby-to-meeting" from="lobby-arrival" to="meeting-landing" min-routes="1"/>
+</architecture>

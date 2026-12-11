@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<architecture version="1" id="garage-diagram" name="Garage · Centered parking"
+              units="meters" validation="premap" theme="standard"
+              lighting-profile="garage.lighting.ts">
+  <material id="concrete" color="#bcb8ad" roughness="0.86"/>
+  <material id="apron" color="#a4a7a3" roughness="0.95"/>
+  <material id="floor-joint" color="#a39f94" roughness="0.95"/>
+  <material id="wall-paint" color="#f2f0e8" roughness="0.79"/>
+  <material id="cut-edge" color="#ceccc3" roughness="0.75"/>
+  <material id="door-paint" color="#dedacf" roughness="0.54"/>
+  <material id="door-panel" color="#e8e8e2" roughness="0.58" opacity="0.14"/>
+  <material id="galvanized" color="#8f989d" roughness="0.55" metalness="0.52"/>
+  <material id="rack-steel" color="#444a50" roughness="0.66" metalness="0.27"/>
+  <material id="neoprene" color="#33373c" roughness="0.90"/>
+  <material id="lens" color="#fff7ed" roughness="0.45" emissive="#fff5e7" emissive-strength="0.8"/>
+  <material id="lane-tint" color="#a5b9a7" roughness="0.84"/>
+  <material id="lane-edge" color="#829b85" roughness="0.85"/>
+  <material id="door-sweep-tint" color="#e8ad57" roughness="0.76" opacity="0.74"/>
+  <material id="tote-blue" color="#486778" roughness="0.72"/>
+  <material id="tote-khaki" color="#a5966c" roughness="0.72"/>
+  <material id="tote-gray" color="#777975" roughness="0.72"/>
+
+  <!-- Front-left inside corner is the origin. The car noses toward the back wall (+Y). -->
+  <profile id="garage-floor-plan" points="0 0; 5.2705 0; 5.2705 5.8166; 0 5.8166"/>
+  <profile id="apron-plan" points="-0.14 -0.89; 5.4105 -0.89; 5.4105 0; -0.14 0"/>
+  <slab id="garage-floor" profile="garage-floor-plan" thickness="0.18" material="concrete"/>
+  <slab id="driveway-apron" profile="apron-plan" thickness="0.15" elevation="-0.008" material="apron"/>
+  <box id="cutaway-ceiling" position="0 0 2.75" width="5.2705" depth="5.8166" height="0.14"
+       material="wall-paint" visible="false"/>
+  <box id="left-wall" position="-0.14 0 0" width="0.14" depth="5.8166" height="2.75" material="wall-paint"/>
+  <box id="rear-wall" position="-0.14 5.8166 0" width="5.5505" depth="0.14" height="2.75" material="wall-paint"/>
+
+  <!-- The right wall is cut away for diagram visibility. Its collision keeps the original bounds. -->
+  <box id="right-wall-entry" position="5.2705 0 0" width="0.14" depth="2.5908" height="2.75"
+       material="wall-paint" visible="false"/>
+  <box id="right-wall-rear" position="5.2705 3.4036 0" width="0.14" depth="2.413" height="2.75"
+       material="wall-paint" visible="false"/>
+  <box id="right-cut-front" position="5.2705 0 0" width="0.14" depth="2.5908" height="0.12"
+       material="cut-edge" collidable="false"/>
+  <box id="right-cut-rear" position="5.2705 3.4036 0" width="0.14" depth="2.413" height="0.12"
+       material="cut-edge" collidable="false"/>
+  <box id="house-door" position="5.300 2.615 0.024" width="0.055" depth="0.765" height="2.02" material="door-paint"/>
+  <box id="house-door-front-jamb" position="5.244 2.558 0" width="0.13" depth="0.052" height="2.085" material="wall-paint"/>
+  <box id="house-door-back-jamb" position="5.244 3.375 0" width="0.13" depth="0.0286" height="2.085" material="wall-paint"/>
+  <box id="house-door-head" position="5.244 2.558 2.085" width="0.13" depth="0.8456" height="0.055" material="wall-paint"/>
+  <box id="house-door-lever" position="5.26 2.676 0.99" width="0.045" depth="0.10" height="0.024"
+       material="rack-steel" collidable="false"/>
+
+  <definition id="cross-joint">
+    <box id="joint" width="5.2705" depth="0.007" height="0.003" material="floor-joint" collidable="false"/>
+  </definition>
+  <instance id="cross-1" ref="cross-joint" position="0 0.61 0"/>
+  <instance id="cross-2" ref="cross-joint" position="0 1.22 0"/>
+  <instance id="cross-3" ref="cross-joint" position="0 1.83 0"/>
+  <instance id="cross-4" ref="cross-joint" position="0 2.44 0"/>
+  <instance id="cross-5" ref="cross-joint" position="0 3.05 0"/>
+  <instance id="cross-6" ref="cross-joint" position="0 3.66 0"/>
+  <instance id="cross-7" ref="cross-joint" position="0 4.27 0"/>
+  <instance id="cross-8" ref="cross-joint" position="0 4.88 0"/>
+  <instance id="cross-9" ref="cross-joint" position="0 5.49 0"/>
+  <definition id="longitudinal-joint">
+    <box id="joint" width="0.007" depth="5.8166" height="0.002" material="floor-joint" collidable="false"/>
+  </definition>
+  <instance id="long-1" ref="longitudinal-joint" position="0.61 0 0"/>
+  <instance id="long-2" ref="longitudinal-joint" position="1.22 0 0"/>
+  <instance id="long-3" ref="longitudinal-joint" position="1.83 0 0"/>
+  <instance id="long-4" ref="longitudinal-joint" position="2.44 0 0"/>
+  <instance id="long-5" ref="longitudinal-joint" position="3.05 0 0"/>
+  <instance id="long-6" ref="longitudinal-joint" position="3.66 0 0"/>
+  <instance id="long-7" ref="longitudinal-joint" position="4.27 0 0"/>
+  <instance id="long-8" ref="longitudinal-joint" position="4.88 0 0"/>
+
+  <!-- 67.35 in per wall-to-body lane. The left cabinets use 18 in; the bench uses 20 in. -->
+  <profile id="left-lane-plan" points="0.4572 0.38; 1.71069 0.38; 1.71069 5.29; 0.4572 5.29"/>
+  <profile id="right-lane-plan" points="3.55981 0.38; 4.7625 0.38; 4.7625 4.78; 3.55981 4.78"/>
+  <profile id="door-swing-plan" points="1.726 3.89; 1.726 2.56; 1.495 2.58; 1.271 2.64; 1.061 2.738; 0.871 2.871; 0.707 3.035; 0.574 3.225; 0.476 3.435; 0.416 3.659; 0.396 3.89"/>
+  <slab id="left-floor-lane" profile="left-lane-plan" elevation="0.006" thickness="0.001"
+        material="lane-tint" playable="false" collidable="false"/>
+  <slab id="right-floor-lane" profile="right-lane-plan" elevation="0.006" thickness="0.001"
+        material="lane-tint" playable="false" collidable="false"/>
+  <box id="left-lane-car-edge" position="1.692 0.38 0.006" width="0.019" depth="4.91" height="0.002"
+       material="lane-edge" collidable="false"/>
+  <box id="right-lane-car-edge" position="3.56 0.38 0.006" width="0.019" depth="4.4" height="0.002"
+       material="lane-edge" collidable="false"/>
+  <slab id="driver-door-swing" profile="door-swing-plan" elevation="0.012" thickness="0.001"
+        material="door-sweep-tint" playable="false" collidable="false"/>
+
+  <!-- The garage opening is shown with its sectional door stowed on the overhead tracks. -->
+  <definition id="track">
+    <box id="vertical" width="0.04" depth="0.045" height="2.45" material="galvanized" collidable="false"/>
+    <box id="horizontal" position="0 0 2.46" width="0.04" depth="2.46" height="0.045"
+         material="galvanized" collidable="false"/>
+  </definition>
+  <instance id="left-door-track" ref="track" position="0.023 0.019 0"/>
+  <instance id="right-door-track" ref="track" position="5.21 0.019 0"/>
+  <definition id="raised-door-section">
+    <box id="panel" width="5.15" depth="0.474" height="0.032" material="door-panel" collidable="false"/>
+    <box id="seam" position="0 0.474 0" width="5.15" depth="0.008" height="0.039"
+         material="cut-edge" collidable="false"/>
+  </definition>
+  <instance id="raised-door-1" ref="raised-door-section" position="0.061 0.21 2.503"/>
+  <instance id="raised-door-2" ref="raised-door-section" position="0.061 0.696 2.503"/>
+  <instance id="raised-door-3" ref="raised-door-section" position="0.061 1.182 2.503"/>
+  <instance id="raised-door-4" ref="raised-door-section" position="0.061 1.668 2.503"/>
+  <box id="door-opener-track" position="2.614 0.13 2.59" width="0.043" depth="3.01" height="0.045"
+       material="galvanized" collidable="false"/>
+  <box id="door-opener" position="2.502 2.955 2.545" width="0.266" depth="0.32" height="0.13"
+       material="rack-steel" collidable="false"/>
+  <box id="entry-motion-sensor" position="4.979 0.024 2.404" width="0.12" depth="0.07" height="0.083"
+       material="door-paint" collidable="false"/>
+
+  <definition id="shop-bar">
+    <box id="body" width="0.067" depth="1.2192" height="0.044" material="galvanized" collidable="false"/>
+    <box id="diffuser" position="0.006 0.027 -0.014" width="0.055" depth="1.165" height="0.015"
+         material="lens" collidable="false"/>
+  </definition>
+  <instance id="car-led-front" ref="shop-bar" position="2.602 0.68 2.425"/>
+  <instance id="car-led-rear" ref="shop-bar" position="2.602 2.78 2.54"/>
+  <instance id="bench-led-front" ref="shop-bar" position="4.67 0.20 2.425"/>
+  <instance id="bench-led-rear" ref="shop-bar" position="4.67 1.69 2.49"/>
+  <box id="cabinet-toe-led" position="0.411 0.06 0.05" width="0.016" depth="5.64" height="0.012"
+       material="lens" collidable="false"/>
+
+  <!-- Rack plan is 8 ft along X by 4 ft along Y. Heights await the lowest-beam measurement. -->
+  <box id="front-rack-ceiling-tie" position="0 4.300 2.707" width="5.2705" depth="0.065" height="0.043"
+       material="cut-edge" collidable="false"/>
+  <box id="back-rack-ceiling-tie" position="0 5.473 2.707" width="5.2705" depth="0.065" height="0.043"
+       material="cut-edge" collidable="false"/>
+  <definition id="rack-hanger">
+    <box id="post" width="0.028" depth="0.028" height="0.48" material="rack-steel" collidable="false"/>
+  </definition>
+  <instance id="rack-hanger-front-left" ref="rack-hanger" position="1.425 4.316 2.23"/>
+  <instance id="rack-hanger-front-right" ref="rack-hanger" position="3.817 4.316 2.23"/>
+  <instance id="rack-hanger-back-left" ref="rack-hanger" position="1.425 5.489 2.23"/>
+  <instance id="rack-hanger-back-right" ref="rack-hanger" position="3.817 5.489 2.23"/>
+  <definition id="rack-beam">
+    <box id="rail" width="2.4384" depth="0.037" height="0.055" material="rack-steel" collidable="false"/>
+  </definition>
+  <instance id="rack-front-beam" ref="rack-beam" position="1.416 4.307 2.225"/>
+  <instance id="rack-back-beam" ref="rack-beam" position="1.416 5.489 2.225"/>
+  <definition id="rack-crossmember">
+    <box id="rail" width="0.031" depth="1.145" height="0.032" material="galvanized" collidable="false"/>
+  </definition>
+  <instance id="rack-slat-1" ref="rack-crossmember" position="1.416 4.344 2.239"/>
+  <instance id="rack-slat-2" ref="rack-crossmember" position="1.718 4.344 2.239"/>
+  <instance id="rack-slat-3" ref="rack-crossmember" position="2.019 4.344 2.239"/>
+  <instance id="rack-slat-4" ref="rack-crossmember" position="2.320 4.344 2.239"/>
+  <instance id="rack-slat-5" ref="rack-crossmember" position="2.620 4.344 2.239"/>
+  <instance id="rack-slat-6" ref="rack-crossmember" position="2.921 4.344 2.239"/>
+  <instance id="rack-slat-7" ref="rack-crossmember" position="3.222 4.344 2.239"/>
+  <instance id="rack-slat-8" ref="rack-crossmember" position="3.522 4.344 2.239"/>
+  <instance id="rack-slat-9" ref="rack-crossmember" position="3.823 4.344 2.239"/>
+  <box id="rack-blue-bin" position="1.63 4.61 2.272" width="0.52" depth="0.64" height="0.31" material="tote-blue" collidable="false"/>
+  <box id="rack-blue-lid" position="1.613 4.593 2.582" width="0.554" depth="0.674" height="0.036" material="tote-blue" collidable="false"/>
+  <box id="rack-sand-bin" position="2.26 4.57 2.272" width="0.62" depth="0.66" height="0.31" material="tote-khaki" collidable="false"/>
+  <box id="rack-sand-lid" position="2.245 4.555 2.582" width="0.65" depth="0.69" height="0.036" material="tote-khaki" collidable="false"/>
+  <box id="rack-gray-bin" position="3.03 4.68 2.272" width="0.56" depth="0.57" height="0.255" material="tote-gray" collidable="false"/>
+  <box id="rack-gray-lid" position="3.015 4.665 2.527" width="0.59" depth="0.60" height="0.036" material="tote-gray" collidable="false"/>
+
+  <definition id="tire-stop">
+    <box id="rubber" width="0.35" depth="0.108" height="0.047" material="neoprene"/>
+    <box id="reflector" position="0.062 0.038 0.046" width="0.225" depth="0.04" height="0.003"
+         material="tote-khaki" collidable="false"/>
+  </definition>
+  <instance id="left-front-tire-stop" ref="tire-stop" position="1.67 4.70 0"/>
+  <instance id="right-front-tire-stop" ref="tire-stop" position="3.25 4.70 0"/>
+
+  <!-- Imported ItemSpecs share their GLB finishes. StudioSpec composes the furnished zones. -->
+  <visual-item id="centered-model-3" src="model-3.item.json" baked-lighting="probes" position="2.63525 2.863 0"/>
+  <visual-item id="greenmade-tote-left-bottom" src="greenmade-tote.item.json" baked-lighting="probes"
+               position="0.470 5.29336 0"/>
+  <visual-item id="greenmade-tote-right-bottom" src="greenmade-tote.item.json" baked-lighting="probes"
+               position="1.24416 5.29336 0"/>
+  <visual-item id="greenmade-tote-left-top" src="greenmade-tote.item.json" baked-lighting="probes"
+               position="0.470 5.29336 0.36138"/>
+  <visual-item id="greenmade-tote-right-top" src="greenmade-tote.item.json" baked-lighting="probes"
+               position="1.24416 5.29336 0.36138"/>
+  <visual-item id="front-load-washer" src="front-load-washer.item.json" position="4.588 3.7505 0"
+               rotation="0 0 -90"/>
+
+  <!-- Coarse physical stand-ins for room review and optional Walk mode. -->
+  <box id="parked-car-envelope" position="1.71069 0.51604 0" width="1.84912" depth="4.69392"
+       height="1.44272" visible="false"/>
+  <box id="left-cabinet-envelope" position="0 0 0" width="0.4572" depth="5.8166"
+       height="0.5334" visible="false"/>
+  <box id="bench-envelope" position="4.7625 0 0" width="0.508" depth="1.3208"
+       height="0.94234" visible="false"/>
+  <box id="tote-stack-envelope" position="0.470 5.29336 0" width="1.54432" depth="0.52324"
+       height="0.74676" visible="false"/>
+  <box id="laundry-machines-envelope" position="4.588 3.4076 0" width="0.675" depth="1.3776"
+       height="0.966" visible="false"/>
+</architecture>
+

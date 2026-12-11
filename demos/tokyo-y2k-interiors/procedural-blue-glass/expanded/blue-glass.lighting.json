@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "exposure": 1.08,
+  "toneMapping": "aces",
+  "sky": {
+    "kind": "gradient",
+    "zenith": [
+      0.75,
+      0.91,
+      1
+    ],
+    "horizon": [
+      0.74,
+      0.86,
+      1
+    ],
+    "ground": [
+      0.55,
+      0.57,
+      0.61
+    ],
+    "intensity": 1.65
+  },
+  "environment": {
+    "source": "studio",
+    "intensity": 0.43
+  },
+  "ambient": {
+    "sky": [
+      0.93,
+      0.97,
+      1
+    ],
+    "ground": [
+      0.7,
+      0.74,
+      0.8
+    ],
+    "intensity": 0.66
+  },
+  "bake": {
+    "globalIllumination": "hybrid",
+    "pageSize": 512,
+    "probeSpacing": 1.16,
+    "reflections": "auto",
+    "reflectionResolution": 256
+  },
+  "lights": [
+    {
+      "id": "sun",
+      "role": "sun",
+      "kind": "directional",
+      "direction": [
+        0.374,
+        -0.62,
+        0.69
+      ],
+      "color": [
+        0.98,
+        0.99,
+        1
+      ],
+      "intensity": 2.12,
+      "castsShadow": true
+    }
+  ],
+  "volumes": [
+    {
+      "id": "lobby-probes",
+      "kind": "interior",
+      "bounds": {
+        "min": [
+          -6.73,
+          -4.09,
+          0.374
+        ],
+        "max": [
+          3.5,
+          -0.298,
+          3.491
+        ]
+      },
+      "priority": 2
+    },
+    {
+      "id": "meeting-probes",
+      "kind": "interior",
+      "bounds": {
+        "min": [
+          -6.73,
+          -0.15,
+          0.374
+        ],
+        "max": [
+          3.5,
+          6.052,
+          3.491
+        ]
+      },
+      "priority": 2
+    }
+  ]
+}

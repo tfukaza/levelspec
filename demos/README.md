@@ -6,17 +6,21 @@ entry file's directory, so copying the entire folder preserves its assets.
 
 | Demo | Purpose | Companions |
 | --- | --- | --- |
-| [Industrial Courtyard](industrial-courtyard/README.md) | Stoa lightwell and central garden with photographic and painterly day and night variants | SuperSpec Standard and Industrial libraries |
-| [Sign weathering](sign-weathering/README.md) | Close facade study of lettering, paint and corrosion | Three local images; six registered catalog images |
-| [Dust II](dust2/README.md) | Complete approximate playable map with elevation, collision and route contracts | None |
+| [Industrial Courtyard](../../superspec/demos/industrial-courtyard/README.md) | SuperSpec Standard demo with photographic and painterly day and night variants | SuperSpec Standard and Industrial libraries |
 
 Common catalog images resolve through SuperSpec's `superspec-material:` namespace.
-Each scene has one canonical authored source here; project review evidence stays
+Each LevelSpec scene has one canonical authored source here; project review evidence stays
 with its original study. [Migration provenance](../docs/reviews/superspec-demo-migration.md)
 records the source moves and verification.
 
-Daiban remains a maintained bounded reference study under `examples/`. Focused
+The [demo archive](archive/README.md) holds Daiban, Dust II, the Kowloon
+Courtyard, the earlier bench studies, and their reproduction commands. Focused
 implementation fixtures are owned by SuperSpec.
 
-The [demo archive](archive/README.md) holds the Kowloon Courtyard, the earlier
-bench studies, and their reproduction commands.
+## Historical building-dresser studies
+
+The [sign-weathering study](sign-weathering/README.md) preserves the old host
+building generator's lettering, paint and corrosion controls. These AML sources
+and [related project studies](../projects/README.md#historical-kowloon-building-studies)
+require a compiler from before the building dresser was removed, such as
+SuperSpec revision `5082f29245fb3eeaeaf2460cde9265a2aaa5c568`.

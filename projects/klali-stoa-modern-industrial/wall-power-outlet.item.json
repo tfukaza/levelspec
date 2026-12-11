@@ -1,0 +1,133 @@
+{
+  "format": "itemspec",
+  "version": 1,
+  "id": "stoa-wall-power-outlet",
+  "bakedLighting": "surface",
+  "transform": [[0.68, 0, 0], [0, 0.68, 0], [0, 0, 0.68], [0, 0, 0]],
+  "parameters": {
+    "drop": {"type": "number", "default": 1.25, "min": 0.85, "max": 2.6, "unit": "m"},
+    "reach": {"type": "number", "default": 1.18, "min": 1.04, "max": 1.65, "unit": "m"},
+    "offset": {"type": "number", "default": 0, "min": -0.28, "max": 0.28, "unit": "m"},
+    "cableTint": {"type": "color", "role": "finish", "default": [0.8026, 0.1247, 0.0182]},
+    "finish": {"type": "choice", "role": "finish", "default": "Painterly", "choices": ["Photographic", "Painterly"]},
+    "detail": {"type": "integer", "default": 2, "min": 0, "max": 2}
+  },
+  "derived": {
+    "stockScale": "0.68",
+    "glandX": "1.164",
+    "reachX": "reach / stockScale",
+    "offsetY": "offset / stockScale",
+    "tipZ": "-drop / stockScale"
+  },
+  "parts": [
+    {
+      "id": "socket",
+      "when": "detail == 2",
+      "generator": {"kind": "item", "entry": "@standard/power/courtyard-socket.item.json", "parameters": {
+        "finish": {"parameter": "finish"}
+      }},
+      "slots": {
+        "material/0": "socket/0", "material/1": "socket/1", "material/2": "socket/2",
+        "material/3": "socket/3", "material/4": "socket/4", "material/5": "socket/5",
+        "material/6": "socket/6", "material/7": "socket/7", "material/8": "socket/8", "material/9": "socket/9"
+      }
+    },
+    {
+      "id": "plug",
+      "when": "detail == 2",
+      "generator": {"kind": "item", "entry": "@standard/power/courtyard-plug-body.item.json", "parameters": {
+        "finish": {"parameter": "finish"}
+      }},
+      "slots": {
+        "material/0": "plug/0", "material/1": "plug/1", "material/2": "plug/2",
+        "material/3": "plug/3", "material/4": "plug/4", "material/5": "plug/5",
+        "material/6": "plug/6", "material/7": "plug/7", "material/8": "plug/8",
+        "material/9": "plug/9", "material/10": "plug/10", "material/11": "plug/11"
+      }
+    },
+    {
+      "id": "socket-street",
+      "when": "detail == 1",
+      "generator": {"kind": "item", "entry": "@standard/power/courtyard-socket.item.json", "parameters": {
+        "modelScene": 1, "finish": {"parameter": "finish"}
+      }},
+      "slots": {
+        "material/0": "socket/0", "material/1": "socket/1", "material/3": "socket/3",
+        "material/4": "socket/4", "material/7": "socket/7", "material/8": "socket/8", "material/9": "socket/9"
+      }
+    },
+    {
+      "id": "plug-street",
+      "when": "detail == 1",
+      "generator": {"kind": "item", "entry": "@standard/power/courtyard-plug-body.item.json", "parameters": {
+        "modelScene": 1, "finish": {"parameter": "finish"}
+      }},
+      "slots": {
+        "material/1": "plug/1", "material/2": "plug/2", "material/3": "plug/3",
+        "material/4": "plug/4", "material/5": "plug/5", "material/6": "plug/6",
+        "material/8": "plug/8", "material/9": "plug/9", "material/10": "plug/10", "material/11": "plug/11"
+      }
+    },
+    {
+      "id": "socket-distant",
+      "when": "detail == 0",
+      "generator": {"kind": "item", "entry": "@standard/power/courtyard-socket.item.json", "parameters": {
+        "modelScene": 2, "finish": {"parameter": "finish"}
+      }},
+      "slots": {"material/4": "socket/4", "material/7": "socket/7", "material/8": "socket/8", "material/9": "socket/9"}
+    },
+    {
+      "id": "plug-distant",
+      "when": "detail == 0",
+      "generator": {"kind": "item", "entry": "@standard/power/courtyard-plug-body.item.json", "parameters": {
+        "modelScene": 2, "finish": {"parameter": "finish"}
+      }},
+      "slots": {
+        "material/1": "plug/1", "material/3": "plug/3", "material/5": "plug/5",
+        "material/9": "plug/9", "material/10": "plug/10", "material/11": "plug/11"
+      }
+    },
+    {
+      "id": "lead",
+      "generator": {
+        "kind": "route",
+        "section": {"kind": "round", "radius": 0.083},
+        "points": [
+          ["glandX", 0, 0],
+          ["glandX + 0.2", 0, 0],
+          ["glandX + 0.72 * (reachX - glandX)", "0.64 * offsetY", "0.21 * tipZ"],
+          ["reachX", "offsetY", "0.57 * tipZ"],
+          ["reachX", "offsetY", "tipZ"]
+        ],
+        "bendRadius": "0.20 + 0.13 * (reach - 1.04)",
+        "bendSegments": "4 + 4 * detail",
+        "segments": "8 + 8 * detail",
+        "up": [0, 1, 0],
+        "uvMapping": "pattern",
+        "capped": true
+      },
+      "slots": {"body": "jacket", "end": "jacket"}
+    }
+  ],
+  "slots": {
+    "jacket": {
+      "entry": "@standard/power/molded-rubber.material.ts",
+      "parameters": {"tint": {"parameter": "cableTint"}, "roughness": 0.64}
+    }
+  },
+  "attachments": [
+    {"name": "wall-mount", "position": [0, 0, 0], "direction": [-1, 0, 0]},
+    {"name": "gland", "position": ["glandX", 0, 0], "direction": [1, 0, 0]},
+    {"name": "drop-tip", "position": ["reachX", "offsetY", "tipZ"], "direction": [0, 0, -1]}
+  ],
+  "handles": [
+    {"id": "drop", "parameter": "drop", "at": ["reachX", "offsetY", "tipZ"], "axis": [0, 0, -1]},
+    {"id": "reach", "parameter": "reach", "at": ["reachX", "offsetY", "tipZ"], "axis": [1, 0, 0]},
+    {"id": "offset", "parameter": "offset", "at": ["reachX", "offsetY", "tipZ"], "axis": [0, 1, 0]}
+  ],
+  "lods": [
+    {"distance": 8, "parameters": {"detail": 1}},
+    {"distance": 22, "parameters": {"detail": 0}}
+  ],
+  "collision": "none"
+}

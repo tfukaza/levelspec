@@ -1,0 +1,518 @@
+{
+  "version": 1,
+  "exposure": 1.03,
+  "toneMapping": "aces",
+  "sky": {
+    "kind": "gradient",
+    "zenith": [
+      0.065,
+      0.095,
+      0.17
+    ],
+    "horizon": [
+      0.15,
+      0.2,
+      0.3
+    ],
+    "ground": [
+      0.035,
+      0.039,
+      0.048
+    ],
+    "intensity": 0.72
+  },
+  "environment": {
+    "source": "studio",
+    "intensity": 0.42
+  },
+  "ambient": {
+    "sky": [
+      0.23,
+      0.31,
+      0.49
+    ],
+    "ground": [
+      0.14,
+      0.12,
+      0.11
+    ],
+    "intensity": 0.86
+  },
+  "bake": {
+    "globalIllumination": "hybrid",
+    "pageSize": 512,
+    "probeSpacing": 0.9,
+    "reflections": "on",
+    "reflectionResolution": 64
+  },
+  "lights": [
+    {
+      "id": "wash-0",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.85,
+        3.25,
+        2.37
+      ],
+      "aim": [
+        -0.9427252475063008,
+        0.22625405940151216,
+        -0.24510856435163822
+      ],
+      "color": [
+        0.65,
+        0.54,
+        0.88
+      ],
+      "intensity": 45.36,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-1",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.9,
+        6.4,
+        2.41
+      ],
+      "aim": [
+        -0.6967491066268415,
+        0.6660101754521279,
+        -0.26640407018085116
+      ],
+      "color": [
+        0.56,
+        0.44,
+        0.93
+      ],
+      "intensity": 51.84,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-2",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        4,
+        6.9,
+        0.55
+      ],
+      "aim": [
+        0,
+        0.7808688094430303,
+        0.6246950475544243
+      ],
+      "color": [
+        0.47,
+        0.34,
+        1
+      ],
+      "intensity": 46.980000000000004,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-3",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        7.5,
+        5.9,
+        1.45
+      ],
+      "aim": [
+        0.8336084733631764,
+        0.2841847068283556,
+        0.47364117804725936
+      ],
+      "color": [
+        0.45,
+        0.39,
+        0.84
+      ],
+      "intensity": 37.260000000000005,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-4",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        4,
+        3.4,
+        1.2
+      ],
+      "aim": [
+        0.0744921581576929,
+        0.744921581576929,
+        0.6629802076034668
+      ],
+      "color": [
+        0.53,
+        0.57,
+        0.85
+      ],
+      "intensity": 25.92,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-5",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.06,
+        2.87,
+        1.68
+      ],
+      "aim": [
+        -0.34303204822861405,
+        0.7622934405080312,
+        -0.5488512771657824
+      ],
+      "color": [
+        0.62,
+        0.6,
+        0.88
+      ],
+      "intensity": 5.67,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-6",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.3451398539517707,
+        3.447186159600104,
+        2.43
+      ],
+      "aim": [
+        -0.5287078892229858,
+        0.03697085714274607,
+        0.847998304005088
+      ],
+      "color": [
+        0.53,
+        0.39,
+        0.93
+      ],
+      "intensity": 1.2960000000000003,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-7",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.3819925599602949,
+        3.718861824400871,
+        2.43
+      ],
+      "aim": [
+        -0.519451066890869,
+        0.10521152745983879,
+        0.847998304005088
+      ],
+      "color": [
+        0.53,
+        0.39,
+        0.93
+      ],
+      "intensity": 1.2960000000000003,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-8",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.4537598928738793,
+        3.9834657523980948,
+        2.43
+      ],
+      "aim": [
+        -0.5014242373311272,
+        0.17167588829358593,
+        0.847998304005088
+      ],
+      "color": [
+        0.53,
+        0.39,
+        0.93
+      ],
+      "intensity": 1.2960000000000003,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-9",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.5592301889411586,
+        4.236530576963995,
+        2.43
+      ],
+      "aim": [
+        -0.4749317514934591,
+        0.23524180714288348,
+        0.847998304005088
+      ],
+      "color": [
+        0.53,
+        0.39,
+        0.93
+      ],
+      "intensity": 1.2960000000000003,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-10",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.6966227698311671,
+        4.473783748705642,
+        2.43
+      ],
+      "aim": [
+        -0.4404208878744991,
+        0.29483608654357807,
+        0.847998304005088
+      ],
+      "color": [
+        0.53,
+        0.39,
+        0.93
+      ],
+      "intensity": 1.2960000000000003,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-11",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.8636180062193575,
+        4.691219669861145,
+        2.43
+      ],
+      "aim": [
+        -0.3984743010160529,
+        0.3494525830985692,
+        0.847998304005088
+      ],
+      "color": [
+        0.53,
+        0.39,
+        0.93
+      ],
+      "intensity": 1.2960000000000003,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-12",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.057396480602423,
+        4.885167321692408,
+        2.43
+      ],
+      "aim": [
+        -0.3498001844196273,
+        0.39816919441926835,
+        0.847998304005088
+      ],
+      "color": [
+        0.53,
+        0.39,
+        0.93
+      ],
+      "intensity": 1.2960000000000003,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-13",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.2746865881474596,
+        5.0523522431062595,
+        2.43
+      ],
+      "aim": [
+        -0.2952203139589418,
+        0.4401634271841292,
+        0.847998304005088
+      ],
+      "color": [
+        0.53,
+        0.39,
+        0.93
+      ],
+      "intensity": 1.2960000000000003,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-14",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.5118197719198028,
+        5.189951814105161,
+        2.43
+      ],
+      "aim": [
+        -0.2356561736561356,
+        0.47472628347527135,
+        0.847998304005088
+      ],
+      "color": [
+        0.53,
+        0.39,
+        0.93
+      ],
+      "intensity": 1.2960000000000003,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-15",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.7647924599409772,
+        5.2956429107047835,
+        2.43
+      ],
+      "aim": [
+        -0.17211339806325524,
+        0.5012742309471073,
+        0.847998304005088
+      ],
+      "color": [
+        0.53,
+        0.39,
+        0.93
+      ],
+      "intensity": 1.2960000000000003,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-16",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        2.0293336583797132,
+        5.36764112674995,
+        2.43
+      ],
+      "aim": [
+        -0.10566479391173814,
+        0.519359054731969,
+        0.847998304005088
+      ],
+      "color": [
+        0.53,
+        0.39,
+        0.93
+      ],
+      "intensity": 1.2960000000000003,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "wash-17",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        2.3009770596852377,
+        5.404730900438329,
+        2.43
+      ],
+      "aim": [
+        -0.037432227679137904,
+        0.528675424750831,
+        0.847998304005088
+      ],
+      "color": [
+        0.53,
+        0.39,
+        0.93
+      ],
+      "intensity": 1.2960000000000003,
+      "range": 8,
+      "innerAngle": 0.55,
+      "outerAngle": 1.08,
+      "castsShadow": false,
+      "runtime": true
+    }
+  ]
+}

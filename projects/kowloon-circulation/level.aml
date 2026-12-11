@@ -292,7 +292,7 @@
   <box id="south-block" position="-17.5 -12.3 0.18" width="19.5" depth="5.7" height="12.1" material="facade-dark"/>
   <box id="south-east-block" position="3 -12.3 0.18" width="16.7" depth="5.7" height="15" material="facade-dark"/>
   <box id="west-block" position="-23 3.1 1.8" width="5" depth="8.9" height="12.1" material="facade-dark"/>
-  <box id="alley-block" position="-15.8 6.02 0.18" width="4.68" depth="3.28" height="9.3" material="builtin:concrete" collidable="false"/>
+  <box id="alley-block-plinth" position="-15.8 6.02 0.18" width="4.68" depth="3.28" height="3.82" material="facade-dark" collidable="false"/>
   <box id="east-block" position="10.7 6 0.18" width="6.3" depth="6" height="12.1" material="facade-dark"/>
   <box id="far-block" position="-14 20 0.18" width="30.9" depth="5" height="15" material="facade-dark"/>
 
@@ -911,8 +911,10 @@
   <route id="plaza-to-far-bank" from="plaza-start" to="far-bank-arrival" min-routes="1" max-distance="40"/>
   <route id="road-under-bridge" from="road-west" to="road-east" min-routes="1" max-distance="16"/>
 
+  <city>
+    <building id="alley-block" position="-15.8 6.02 4" footprint="0 0; 4.68 0; 4.68 3.28; 0 3.28" floors="2" seed="5" ground-shops="false" pavement="false"/>
+  </city>
   <dressing theme="kowloon-street@1" seed="rain-cut" time-of-day="night" grime="0.85" wear="0.56" detail="medium">
-    <building host="alley-block" stories="3" texture-density="64" shops="0" grime="0.92" wear="0.63"/>
     <wall host="alley-sidewall" face="side" windows="false" material="builtin:concrete" tile-share="0.73" tile-size="0.17" tile-wear="0.61" tile-color="#789d8b" grime="0.97" wear="0.67" texture-density="128"/>
     <wall host="alley-west-wall" face="side" windows="false" material="builtin:concrete" tile-share="0.64" tile-size="0.16" tile-wear="0.65" tile-color="#819587" grime="0.96" wear="0.7" texture-density="128"/>
     <floor host="tile-plaza" material="builtin:concrete" ground="patched" patch-size="1.9" relief="0.005" wetness="0.65" repairs="0.72" tile-share="0.76" tile-size="0.31" tile-wear="0.73" tile-color="#909f8b" asphalt="0" timber-share="0" litter="0.27" texture-density="72"/>

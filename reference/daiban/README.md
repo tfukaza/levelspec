@@ -1,5 +1,7 @@
 # Daiban native courtyard capability study
 
+The [Daiban AML source](../../demos/archive/daiban/scene.aml) is in the demo archive.
+
 This is a new bounded, source-led AML example, not an R19 reconstruction revision.
 Historical project sources, snapshots, acceptance holds and CURRENT pointers are
 unchanged. The three user-supplied original images are copied byte-for-byte here

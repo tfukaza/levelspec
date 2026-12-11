@@ -1,0 +1,89 @@
+{
+  "format": "itemspec",
+  "version": 1,
+  "id": "stoa-hanging-power-plug",
+  "bakedLighting": "surface",
+  "transform": [[0.68, 0, 0], [0, 0.68, 0], [0, 0, 0.68], [0, 0, 0]],
+  "parameters": {
+    "drop": {"type": "number", "default": 3.15, "min": 1.6, "max": 6, "unit": "m"},
+    "lean": {"type": "number", "default": 0, "min": -0.15, "max": 0.15, "unit": "m"},
+    "cableTint": {"type": "color", "role": "finish", "default": [0.8026, 0.1247, 0.0182]},
+    "finish": {"type": "choice", "role": "finish", "default": "Painterly", "choices": ["Photographic", "Painterly"]},
+    "detail": {"type": "integer", "default": 2, "min": 0, "max": 2}
+  },
+  "derived": {
+    "stockScale": "0.68",
+    "plugTip": "-drop / stockScale",
+    "plugCenter": "plugTip + 0.16",
+    "glandZ": "plugCenter + 1.164",
+    "glandX": "lean / stockScale"
+  },
+  "parts": [
+    {
+      "id": "ceiling-plate",
+      "generator": {"kind": "box", "size": [0.43, 0.38, 0.05], "bevel": 0.012, "bevelAxis": "z"},
+      "placement": {"position": [-0.215, -0.19, -0.05]},
+      "slots": {"side": "mount", "top": "mount", "bottom": "mount"}
+    },
+    {
+      "id": "lead",
+      "generator": {
+        "kind": "route",
+        "section": {"kind": "round", "radius": 0.083},
+        "points": [
+          [0, 0, 0],
+          [0, 0, "0.18 * glandZ"],
+          ["0.30 * glandX", 0, "0.43 * glandZ"],
+          ["glandX", 0, "0.77 * glandZ"],
+          ["glandX", 0, "glandZ"]
+        ],
+        "bendRadius": 0.24,
+        "bendSegments": "4 + 4 * detail",
+        "segments": "8 + 8 * detail",
+        "up": [0, 1, 0],
+        "capped": true,
+        "fittings": [
+          {"kind": "flange", "id": "strain-relief", "at": {"from": "start", "offset": 0.078},
+           "radius": 0.142, "thickness": 0.075, "bolts": 4}
+        ]
+      },
+      "slots": {"body": "jacket", "end": "jacket", "fitting": "mount", "bolt": "bolt"}
+    },
+    {
+      "id": "plug-body",
+      "generator": {"kind": "item", "entry": "@standard/power/courtyard-plug-body.item.json", "parameters": {
+        "modelScene": {"expr": "detail < 2"},
+        "finish": {"parameter": "finish"}
+      }},
+      "placement": {"position": ["glandX", 0, "plugCenter"], "rotation": [0, -90, 0]}
+    }
+  ],
+  "slots": {
+    "jacket": {
+      "entry": "@standard/power/molded-rubber.material.ts",
+      "parameters": {"tint": {"parameter": "cableTint"}, "roughness": 0.64}
+    },
+    "mount": {
+      "entry": "@standard/metal/brushed.material.ts",
+      "parameters": {"tint": [0.037, 0.039, 0.042], "brushed": false, "roughness": 0.58, "metalness": 0.57, "glint": 1.15}
+    },
+    "bolt": {
+      "entry": "@standard/metal/painterly.material.ts",
+      "parameters": {"tint": [0.29, 0.27, 0.25], "roughness": 0.46}
+    }
+  },
+  "attachments": [
+    {"name": "mount", "position": [0, 0, 0], "direction": [0, 0, 1]},
+    {"name": "gland", "position": ["glandX", 0, "glandZ"], "direction": [0, 0, 1]},
+    {"name": "plug-tip", "position": ["glandX", 0, "plugTip"], "direction": [0, 0, -1]}
+  ],
+  "handles": [
+    {"id": "drop", "parameter": "drop", "at": ["glandX", 0, "plugTip"], "axis": [0, 0, -1]},
+    {"id": "lean", "parameter": "lean", "at": ["glandX", 0, "plugCenter"], "axis": [1, 0, 0]}
+  ],
+  "lods": [
+    {"distance": 10, "parameters": {"detail": 1}},
+    {"distance": 26, "parameters": {"detail": 0}}
+  ],
+  "collision": "none"
+}

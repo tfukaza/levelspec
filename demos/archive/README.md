@@ -2,14 +2,25 @@
 
 The Level editor opens the [Industrial Courtyard](../industrial-courtyard/README.md),
 which incorporates the industrial connectors, concrete and glazing from the
-earlier work. This archive preserves the former Kowloon showcase and the
-earlier material and lighting studies.
+earlier work. This archive preserves the former showcases, material and lighting
+studies, and reference maps.
 
 | Scene | Study |
 | --- | --- |
 | [Kowloon Courtyard](kowloon-courtyard/scene.aml) | Playable courtyard with a ramp, stairs, a bridge, and Kowloon ItemSpec façades |
 | [Kowloon Bench](kowloon-bench/scene.aml) | Open casements, tiled wall, timber seat and service fixtures |
 | [Modern Industrial Bench](modern-industrial-bench/scene.aml) | Stock Industrial connectors in an observation room with fitted glazing and finishes |
+| [Daiban](daiban/scene.aml) | Bounded courtyard study with multilevel circulation. See the [reference packet](../../reference/daiban/README.md). |
+| [Dust II](dust2/README.md) | Approximate complete map with recorded elevation, collision and route checks. |
+
+Daiban and Dust II are self-contained AML files. From the LevelSpec checkout,
+run `npm run levelspec -- preview demos/archive/daiban/scene.aml` or
+`npm run levelspec -- preview demos/archive/dust2/scene.aml`. The maps remain
+fixtures for LevelSpec's engine acceptance tests.
+
+At archival, native validation passed four sampled routes in Daiban and sixteen
+in Dust II. Visual compilation reported `AML_UV` for `middle-west-floor` in
+Daiban and `e174` in Dust II. The archived AML files preserve the original bytes.
 
 ## Kowloon Courtyard
 

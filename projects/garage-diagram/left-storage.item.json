@@ -1,0 +1,13 @@
+{
+  "format": "itemspec",
+  "version": 1,
+  "id": "left-storage",
+  "collision": "none",
+  "parts": [
+    {"id": "left-cabinets", "generator": {"kind": "item", "entry": "./left-cabinets.item.json"}, "placement": {"position": [0, 0, 0]}},
+    {"id": "left-shelf-gear", "generator": {"kind": "item", "entry": "./left-shelf-gear.item.json"}, "placement": {"position": [0, 0, 0]}},
+    {"id": "left-sports-gear", "generator": {"kind": "item", "entry": "./left-sports-gear.item.json"}, "placement": {"position": [0, 0, 0]}}
+  ],
+  "slots": {
+  }
+}

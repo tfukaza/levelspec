@@ -1,0 +1,72 @@
+<architecture version="1" id="tokyo-pocket-park" name="Tokyo office pocket park" units="meters"
+  theme="standard-painterly" validation="premap" lighting-profile="./pocket-park.lighting.ts">
+  <material id="park-paving" recipe="@standard/tile/honed-stone-pavers.material.ts" recipe-mapping="metric"
+    recipe-texel-density="112" recipe-parameters='{"tint":[0.41,0.39,0.36]}'/>
+  <material id="granite-edging" color="#a8a69c" roughness="0.82"/>
+  <material id="garden-wall" recipe="@standard/concrete/painterly.material.ts" recipe-mapping="metric"
+    recipe-texel-density="80" recipe-parameters='{"tint":[0.34,0.36,0.33],"edgeWidth":0.009}'/>
+  <material id="bed-soil" color="#524738" roughness="0.96"/>
+
+  <box id="park-street" position="-14 -7 -0.25" width="38" depth="7" height="0.13" material="builtin:asphalt"/>
+  <box id="street-curb" position="-14 -0.22 -0.12" width="38" depth="0.22" height="0.12" material="granite-edging"/>
+
+  <profile id="park-path-plan" points="-14 0; 24 0; 24 17; -14 17">
+    <hole points="-8.2 4.9; -8.2 8.55; -7.5 9.25; -3.1 9.25; -2.4 8.55; -2.4 4.9; -3.1 4.2; -7.5 4.2"/>
+    <hole points="2.1 5.5; 2.1 8.5; 2.6 9; 6.25 9; 6.75 8.5; 6.75 5.5; 6.25 5; 2.6 5"/>
+    <hole points="-7.9 13.05; -7.9 15.55; 6.2 15.55; 6.2 13.05; 5.6 12.45; -7.3 12.45"/>
+  </profile>
+  <slab id="park-path" profile="park-path-plan" elevation="0" thickness="0.22" material="park-paving"/>
+
+  <profile id="maple-bed-rim-plan" points="-8.2 4.9; -7.5 4.2; -3.1 4.2; -2.4 4.9; -2.4 8.55; -3.1 9.25; -7.5 9.25; -8.2 8.55">
+    <hole points="-8.06 4.958; -8.06 8.492; -7.442 9.11; -3.158 9.11; -2.54 8.492; -2.54 4.958; -3.158 4.34; -7.442 4.34"/>
+  </profile>
+  <profile id="maple-bed-soil-plan" points="-8.06 4.958; -7.442 4.34; -3.158 4.34; -2.54 4.958; -2.54 8.492; -3.158 9.11; -7.442 9.11; -8.06 8.492"/>
+  <slab id="maple-bed-rim" profile="maple-bed-rim-plan" elevation="0.08" thickness="0.24" material="granite-edging"/>
+  <slab id="maple-bed-soil" profile="maple-bed-soil-plan" elevation="-0.04" thickness="0.18" material="bed-soil"/>
+
+  <profile id="azalea-bed-rim-plan" points="2.1 5.5; 2.6 5; 6.25 5; 6.75 5.5; 6.75 8.5; 6.25 9; 2.6 9; 2.1 8.5">
+    <hole points="2.24 5.558; 2.24 8.442; 2.658 8.86; 6.192 8.86; 6.61 8.442; 6.61 5.558; 6.192 5.14; 2.658 5.14"/>
+  </profile>
+  <profile id="azalea-bed-soil-plan" points="2.24 5.558; 2.658 5.14; 6.192 5.14; 6.61 5.558; 6.61 8.442; 6.192 8.86; 2.658 8.86; 2.24 8.442"/>
+  <slab id="azalea-bed-rim" profile="azalea-bed-rim-plan" elevation="0.08" thickness="0.24" material="granite-edging"/>
+  <slab id="azalea-bed-soil" profile="azalea-bed-soil-plan" elevation="-0.04" thickness="0.18" material="bed-soil"/>
+
+  <profile id="rear-bed-rim-plan" points="-7.9 13.05; -7.3 12.45; 5.6 12.45; 6.2 13.05; 6.2 15.55; -7.9 15.55">
+    <hole points="-7.76 13.108; -7.76 15.41; 6.06 15.41; 6.06 13.108; 5.542 12.59; -7.242 12.59"/>
+  </profile>
+  <profile id="rear-bed-soil-plan" points="-7.76 13.108; -7.242 12.59; 5.542 12.59; 6.06 13.108; 6.06 15.41; -7.76 15.41"/>
+  <slab id="rear-bed-rim" profile="rear-bed-rim-plan" elevation="0.08" thickness="0.24" material="granite-edging"/>
+  <slab id="rear-bed-soil" profile="rear-bed-soil-plan" elevation="-0.04" thickness="0.18" material="bed-soil"/>
+  <box id="rear-garden-wall" position="-13 15.85 0" width="20.15" depth="0.24" height="1.92" material="garden-wall"/>
+  <box id="garden-wall-coping" position="-13.02 15.827 1.92" width="20.19" depth="0.286" height="0.085" material="granite-edging"/>
+
+  <foliage id="shade-maple" src="@standard/trees/painterly/umbrella-maple.tree.json" position="-5.62 7.05 -0.04" rotation="0 0 37"/>
+  <foliage id="rear-pine" src="@standard/trees/painterly/terrace-pine.tree.json" position="3.74 14.06 -0.04" rotation="0 0 112" scale="0.92 0.92 0.92"/>
+  <foliage id="rear-maple" src="@standard/trees/painterly/umbrella-maple.tree.json" position="-4.32 14.15 -0.04" rotation="0 0 163" scale="0.79 0.79 0.79"/>
+
+  <foliage id="maple-bed-azalea-1" src="plants/kurume-azalea.tree.json" position="-3.4 5.07 -0.04" rotation="0 0 62" scale="0.89 0.89 0.89"/>
+  <foliage id="maple-bed-azalea-2" src="plants/kurume-azalea.tree.json" position="-4.55 4.93 -0.04" rotation="0 0 131" scale="0.95 0.95 0.95"/>
+  <foliage id="maple-bed-azalea-3" src="plants/kurume-azalea.tree.json" position="-5.62 5.06 -0.04" rotation="0 0 54" scale="1.03 1.03 1.03"/>
+  <foliage id="maple-bed-azalea-4" src="plants/kurume-azalea.tree.json" position="-3.24 7.94 -0.04" rotation="0 0 207"/>
+  <foliage id="maple-understory-1" src="@standard/trees/painterly/woodland-rosette.tree.json" position="-6.54 6.28 -0.04" scale="0.72 0.72 0.72"/>
+  <foliage id="maple-understory-2" src="@standard/trees/painterly/woodland-rosette.tree.json" position="-6.6 7.83 -0.04" rotation="0 0 65" scale="0.77 0.77 0.77"/>
+
+  <foliage id="court-azalea-1" src="plants/kurume-azalea.tree.json" position="3.16 6.2 -0.04" rotation="0 0 122"/>
+  <foliage id="court-azalea-2" src="plants/kurume-azalea.tree.json" position="4.25 5.91 -0.04" rotation="0 0 200" scale="1.05 1.05 1.05"/>
+  <foliage id="court-azalea-3" src="plants/kurume-azalea.tree.json" position="5.37 6.36 -0.04" rotation="0 0 90" scale="0.94 0.94 0.94"/>
+  <foliage id="court-azalea-4" src="plants/kurume-azalea.tree.json" position="4.12 7.48 -0.04" rotation="0 0 12" scale="1.14 1.14 1.14"/>
+  <foliage id="court-evergreen-1" src="@standard/trees/painterly/boxwood-mound.tree.json" position="5.67 7.91 -0.04" scale="0.78 0.78 0.78"/>
+  <foliage id="court-tussock" src="@standard/trees/painterly/fescue-tussock.tree.json" position="2.92 7.76 -0.04" scale="0.85 0.85 0.85"/>
+  <foliage id="rear-azalea-1" src="plants/kurume-azalea.tree.json" position="-2.55 13.35 -0.04" rotation="0 0 74" scale="0.94 0.94 0.94"/>
+  <foliage id="rear-azalea-2" src="plants/kurume-azalea.tree.json" position="-1.43 13.6 -0.04" rotation="0 0 183" scale="1.06 1.06 1.06"/>
+  <foliage id="rear-evergreen-1" src="@standard/trees/painterly/boxwood-mound.tree.json" position="0.35 14.15 -0.04" scale="0.9 0.9 0.9"/>
+  <foliage id="rear-evergreen-2" src="@standard/trees/painterly/boxwood-mound.tree.json" position="1.6 14.62 -0.04" rotation="0 0 124" scale="0.74 0.74 0.74"/>
+
+  <foliage id="entry-planter-azalea" src="plants/kurume-azalea.tree.json" position="-2.55 3.12 0.43" rotation="0 0 42" scale="0.56 0.56 0.56"/>
+  <foliage id="entry-planter-tussock-1" src="@standard/trees/painterly/fescue-tussock.tree.json" position="2.27 3.12 0.43" scale="0.71 0.71 0.71"/>
+  <foliage id="entry-planter-tussock-2" src="@standard/trees/painterly/fescue-tussock.tree.json" position="2.74 3.12 0.43" rotation="0 0 95" scale="0.65 0.65 0.65"/>
+
+  <marker id="approach" kind="waypoint" element="park-path" position="0 1.65 0"/>
+  <marker id="seat-court" kind="waypoint" element="park-path" position="0 10.65 0"/>
+  <route id="main-garden-walk" from="approach" to="seat-court" min-routes="1" max-distance="13"/>
+</architecture>

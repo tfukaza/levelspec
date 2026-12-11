@@ -4,6 +4,9 @@ A review level for the `kowloon-street@1` kit's generated signs: two tenement
 rows across a 9 m street and a taller row behind a 2 m side alley. It has no
 gameplay, spawns or routes and validates as `premap`.
 
+The source and commands in this study use the
+[historical building dresser](../../demos/README.md#historical-building-dresser-studies).
+
 ```sh
 npm run --silent levelspec -- preview projects/kowloon-signs/level.aml
 node projects/dragon-ford/capture.mjs projects/kowloon-signs/level.aml generated/kowloon-signs/<new-run> projects/kowloon-signs/views.json

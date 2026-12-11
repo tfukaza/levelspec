@@ -1,0 +1,36 @@
+<architecture version="1" id="procedural-sculpted-white" label="Tokyo Sculpted White reception"
+              validation="premap" lighting-profile="./procedural-sculpted-white.lighting.ts">
+  <material id="street-stone" color="#b7b5b0" roughness="0.76"/>
+  <profile id="street-court" points="-13 -13;15 -13;15 -5.73;-13 -5.73"/>
+  <slab id="street" profile="street-court" material="street-stone" thickness="0.24"/>
+
+  <building id="framed-office" src="@standard/framed-window-office.building.json"
+            shell="ground-access" width="15.79" depth="11.70" floors="3" seed="1">
+    <interior storey="ground" theme="sculpted-white">
+      <room id="lobby" role="lobby" ceiling-height="2.86" footprint="-6.74 -4.16;3.52 -4.16;3.52 -0.22;-6.74 -0.22"/>
+      <room id="commons" role="commons" ceiling-height="3.12" footprint="-6.74 -0.22;3.52 -0.22;3.52 3.34;-6.74 3.34"/>
+      <room id="display" role="commons" ceiling-height="3.12" footprint="-6.74 3.34;3.52 3.34;3.52 6.13;-6.74 6.13"/>
+      <join id="open-display" from="commons" to="display"/>
+      <door id="entry" from="exterior" to="lobby" slot="storefront-entry" open="true"/>
+      <window id="left-light" from="lobby" to="exterior" slot="storefront-west-sidelight"/>
+      <window id="right-light" from="lobby" to="exterior" slot="storefront-east-sidelight"/>
+      <door id="commons-entry" from="lobby" to="commons" at="-1.25 -0.22"
+            width="1.35" height="2.20" open="true"/>
+      <window id="commons-light" from="lobby" to="commons" at="1.3 -0.22"
+              width="1.30" height="1.10" sill="1.0"/>
+    </interior>
+  </building>
+
+  <marker id="street-arrival" kind="waypoint" position="-1.25 -7.2 0"/>
+  <marker id="lobby-arrival" kind="waypoint" position="-1.25 -2.30 0.371"/>
+  <marker id="commons-arrival" kind="waypoint" position="-1.25 1.20 0.371"/>
+  <marker id="waiting-approach" kind="waypoint" position="-4.15 2.85 0.371"/>
+  <route id="street-to-lobby" from="street-arrival" to="lobby-arrival" min-routes="1"/>
+  <route id="lobby-to-commons" from="lobby-arrival" to="commons-arrival" min-routes="1"/>
+  <route id="reception-to-waiting" from="commons-arrival" to="waiting-approach" min-routes="1"/>
+  <marker id="counter-west-approach" kind="waypoint" position="-1.06 3.602 0.371"/>
+  <marker id="counter-staff-aisle" kind="waypoint" position="0.94 3.602 0.371"/>
+  <marker id="counter-east-approach" kind="waypoint" position="2.94 3.602 0.371"/>
+  <route id="enter-staff-aisle" from="counter-west-approach" to="counter-staff-aisle" min-routes="1" max-distance="2.70"/>
+  <route id="cross-staff-aisle" from="counter-west-approach" to="counter-east-approach" min-routes="1" max-distance="4.45"/>
+</architecture>

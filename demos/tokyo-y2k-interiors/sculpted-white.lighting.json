@@ -1,0 +1,612 @@
+{
+  "version": 1,
+  "exposure": 1.02,
+  "toneMapping": "aces",
+  "sky": {
+    "kind": "gradient",
+    "zenith": [
+      0.75,
+      0.92,
+      1
+    ],
+    "horizon": [
+      0.64,
+      0.79,
+      1
+    ],
+    "ground": [
+      0.55,
+      0.57,
+      0.6
+    ],
+    "intensity": 2.45
+  },
+  "environment": {
+    "source": "studio",
+    "intensity": 0.57
+  },
+  "ambient": {
+    "sky": [
+      0.93,
+      0.96,
+      1
+    ],
+    "ground": [
+      0.72,
+      0.73,
+      0.74
+    ],
+    "intensity": 0.91
+  },
+  "bake": {
+    "globalIllumination": "hybrid",
+    "pageSize": 512,
+    "probeSpacing": 0.8,
+    "reflections": "on",
+    "reflectionResolution": 256
+  },
+  "lights": [
+    {
+      "id": "window-wash-front",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.39,
+        1.34,
+        1.96
+      ],
+      "aim": [
+        0.95113,
+        0.213,
+        -0.22355
+      ],
+      "color": [
+        0.86,
+        0.92,
+        1
+      ],
+      "intensity": 17,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "window-wash-seat",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        0.43,
+        2.76,
+        1.94
+      ],
+      "aim": [
+        0.76538,
+        0.57332,
+        -0.29239
+      ],
+      "color": [
+        0.86,
+        0.92,
+        1
+      ],
+      "intensity": 10,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "left-entry-downlight",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.25,
+        1.3,
+        3.07
+      ],
+      "aim": [
+        -0.17076352,
+        -0.32219531,
+        -0.93114446
+      ],
+      "color": [
+        1,
+        0.96,
+        0.9
+      ],
+      "intensity": 8.63,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": true,
+      "runtime": false
+    },
+    {
+      "id": "right-entry-downlight",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        4.72,
+        1.58,
+        3.07
+      ],
+      "aim": [
+        0.29078765,
+        -0.28323473,
+        -0.91390406
+      ],
+      "color": [
+        1,
+        0.96,
+        0.9
+      ],
+      "intensity": 12.65,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": true,
+      "runtime": false
+    },
+    {
+      "id": "waiting-wall-graze",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        2.05,
+        3.45,
+        3.05
+      ],
+      "aim": [
+        -0.36170862,
+        0.63203823,
+        -0.68534265
+      ],
+      "color": [
+        1,
+        0.96,
+        0.9
+      ],
+      "intensity": 9.2,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": true,
+      "runtime": false
+    },
+    {
+      "id": "built-in-shelf-wash",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        2.68,
+        4.79,
+        3.03
+      ],
+      "aim": [
+        0.01320856,
+        0.36983956,
+        -0.92900174
+      ],
+      "color": [
+        1,
+        0.96,
+        0.9
+      ],
+      "intensity": 7.13,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "counter-pendant-west",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        4.16,
+        4.24,
+        2.685
+      ],
+      "aim": [
+        0,
+        0,
+        -1
+      ],
+      "color": [
+        1,
+        0.93,
+        0.83
+      ],
+      "intensity": 6.95,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": true,
+      "runtime": false
+    },
+    {
+      "id": "counter-pendant-center",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        4.88,
+        4.24,
+        2.685
+      ],
+      "aim": [
+        0,
+        0,
+        -1
+      ],
+      "color": [
+        1,
+        0.93,
+        0.83
+      ],
+      "intensity": 7.56,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": true,
+      "runtime": true
+    },
+    {
+      "id": "counter-pendant-east",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        5.6,
+        4.24,
+        2.685
+      ],
+      "aim": [
+        0,
+        0,
+        -1
+      ],
+      "color": [
+        1,
+        0.93,
+        0.83
+      ],
+      "intensity": 6.59,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": true,
+      "runtime": false
+    },
+    {
+      "id": "right-wall-wash",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        4.65,
+        2.43,
+        3
+      ],
+      "aim": [
+        0.57125548,
+        0.35984597,
+        -0.73768425
+      ],
+      "color": [
+        1,
+        0.93,
+        0.83
+      ],
+      "intensity": 12.65,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "aisle-return-wash",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        4.48,
+        6.86,
+        3.03
+      ],
+      "aim": [
+        -0.61426555,
+        -0.33345844,
+        -0.71518061
+      ],
+      "color": [
+        1,
+        0.93,
+        0.83
+      ],
+      "intensity": 11.5,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "corridor-door-wash",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        4.41,
+        7.45,
+        3.03
+      ],
+      "aim": [
+        0.15932094,
+        0.61385422,
+        -0.77317516
+      ],
+      "color": [
+        1,
+        0.96,
+        0.9
+      ],
+      "intensity": 14.95,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": true,
+      "runtime": true
+    },
+    {
+      "id": "corridor-right-fill",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        4.42,
+        7.75,
+        2.96
+      ],
+      "aim": [
+        0.54328793,
+        0.2301428,
+        -0.80738623
+      ],
+      "color": [
+        1,
+        0.96,
+        0.9
+      ],
+      "intensity": 9.2,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "suite-vestibule-fill",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        4,
+        9.55,
+        3.05
+      ],
+      "aim": [
+        0.39727465,
+        0.59787869,
+        -0.696214
+      ],
+      "color": [
+        1,
+        0.96,
+        0.9
+      ],
+      "intensity": 13.23,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": true,
+      "runtime": false
+    },
+    {
+      "id": "suite-vestibule-wall",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        5.31,
+        10.63,
+        2.99
+      ],
+      "aim": [
+        -0.34447463,
+        -0.56024445,
+        -0.75330166
+      ],
+      "color": [
+        1,
+        0.96,
+        0.9
+      ],
+      "intensity": 8.63,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "back-west-fill",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.4,
+        10.15,
+        3.07
+      ],
+      "aim": [
+        -0.3861163,
+        0.52089274,
+        -0.76130477
+      ],
+      "color": [
+        1,
+        0.96,
+        0.9
+      ],
+      "intensity": 8.05,
+      "range": 7,
+      "innerAngle": 0.5355,
+      "outerAngle": 1.19,
+      "castsShadow": false,
+      "runtime": false
+    },
+    {
+      "id": "publications-window-fill",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        1.17,
+        3.34,
+        1.46
+      ],
+      "aim": [
+        0.53124532,
+        0.47293791,
+        -0.70292826
+      ],
+      "color": [
+        0.9,
+        0.95,
+        1
+      ],
+      "intensity": 2.7,
+      "range": 2.1,
+      "innerAngle": 0.32,
+      "outerAngle": 0.74,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "reception-sign-pendant-fill",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        4.52,
+        3.91,
+        2
+      ],
+      "aim": [
+        0.51473295,
+        0.0679836,
+        -0.85465094
+      ],
+      "color": [
+        1,
+        0.96,
+        0.9
+      ],
+      "intensity": 2.2,
+      "range": 1.85,
+      "innerAngle": 0.29,
+      "outerAngle": 0.65,
+      "castsShadow": false,
+      "runtime": true
+    },
+    {
+      "id": "end-shelf-ceramic-fill",
+      "role": "local",
+      "kind": "spot",
+      "position": [
+        2.77,
+        5,
+        1.49
+      ],
+      "aim": [
+        0.14422205,
+        0.73220426,
+        -0.66564024
+      ],
+      "color": [
+        1,
+        0.95,
+        0.87
+      ],
+      "intensity": 1.2,
+      "range": 1.48,
+      "innerAngle": 0.3,
+      "outerAngle": 0.69,
+      "castsShadow": false,
+      "runtime": true
+    }
+  ],
+  "volumes": [
+    {
+      "kind": "reflection",
+      "id": "reception-floor-and-counter",
+      "bounds": {
+        "min": [
+          -0.04,
+          -0.045,
+          -0.52
+        ],
+        "max": [
+          6.045,
+          6.67,
+          3.12
+        ]
+      },
+      "capture": [
+        3.28,
+        2.53,
+        1.48
+      ],
+      "blend": 0.34
+    },
+    {
+      "kind": "reflection",
+      "id": "reception-corridor-floor",
+      "bounds": {
+        "min": [
+          3,
+          6.12,
+          -0.52
+        ],
+        "max": [
+          6.04,
+          8.99,
+          3.12
+        ]
+      },
+      "capture": [
+        4.53,
+        7.39,
+        1.51
+      ],
+      "blend": 0.34
+    },
+    {
+      "kind": "reflection",
+      "id": "reception-rear-floor",
+      "bounds": {
+        "min": [
+          0.2,
+          8.54,
+          -0.52
+        ],
+        "max": [
+          6.04,
+          11.98,
+          3.12
+        ]
+      },
+      "capture": [
+        4.46,
+        10.18,
+        1.48
+      ],
+      "blend": 0.34
+    }
+  ]
+}

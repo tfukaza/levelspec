@@ -1,0 +1,16 @@
+{
+  "format": "itemspec",
+  "version": 1,
+  "id": "model-3",
+  "parts": [
+    {
+      "id": "sedan",
+      "generator": { "kind": "glb", "asset": "model-3-detailed.glb" }
+    }
+  ],
+  "attachments": [
+    { "name": "front-axle", "position": [0, 1.50876, 0.334], "direction": [0, 1, 0] },
+    { "name": "rear-axle", "position": [0, -1.36652, 0.334], "direction": [0, -1, 0] }
+  ],
+  "collision": { "kind": "box", "center": [0, 0, 0.72], "size": [1.84912, 4.69392, 1.44] }
+}

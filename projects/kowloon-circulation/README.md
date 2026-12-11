@@ -4,6 +4,8 @@ A compact Kowloon-inspired circulation demo built as editable LevelSpec AML. Fro
 
 The artwork uses Sheung Wan proportions, Rokutenzaka's impressed grip rings, Kwun Tong footbridge structure, and a Tokyo canal crossing. The scene brings those references together in an invented block. The compact context facades and abrupt street ends are study boundaries.
 
+The scenic alley tenement uses two Kowloon ItemSpec storeys above a plain concrete plinth on its original 4.68 × 3.28 m lot. This puts window guards and services above the ramp and stair. The alley wall and surrounding native geometry define circulation and collision.
+
 ## Open and build
 
 ```sh
