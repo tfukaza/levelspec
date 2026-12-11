@@ -1,0 +1,10 @@
+<architecture version="1" id="open-park" name="Open Park" units="meters" validation="premap" theme="modern-industrial">
+  <material id="park-ground" role="wall-concrete" color="#8e939a" roughness="0.82"/>
+  <profile id="ground-outline" points="-4 -4; 208 -4; 208 140; -4 140"/>
+  <slab id="ground" profile="ground-outline" elevation="0" thickness="0.25" material="park-ground"/>
+  <floor id="lawn-0" src="park.prefab.json" points="0 0; 30 0; 30 30; 0 30" elevation="0.05" program="garden" density="sparse" seed="0" use="plaza" thickness="0.05"/>
+  <floor id="lawn-1" src="park.prefab.json" points="34 0; 64 0; 64 30; 34 30" elevation="0.05" program="garden" density="standard" seed="1" use="plaza" thickness="0.05"/>
+  <floor id="lawn-2" src="park.prefab.json" points="0 34; 30 34; 30 64; 0 64" elevation="0.05" program="garden" density="dense" seed="2" use="plaza" thickness="0.05"/>
+  <floor id="lawn-3" src="park.prefab.json" points="34 34; 64 34; 64 64; 34 64" elevation="0.05" program="garden" density="sparse" seed="3" use="plaza" thickness="0.05"/>
+  <marker id="spawn" kind="spawn" position="-2 -2 0"/>
+</architecture>

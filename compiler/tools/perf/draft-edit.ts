@@ -5,6 +5,8 @@
  *   ./tools/rust.ps1 wasm
  *   node --experimental-strip-types tools/perf/draft-edit.ts <scene.aml> [rounds]
  *
+ * DRAFT_EDIT_SCENARIOS names a JSON file of setup edits and named edits, each built and restored.
+ *
  * Each request clears and remounts its assets as the worker does. Shipped companions are read
  * from the engine's library roots; the files of the scene's folder are supplied with each request.
  */
@@ -42,6 +44,7 @@ initSync({ module: readFileSync(resolve(compilerRoot, "generated/wasm/superspec_
 const compiler = new Compiler();
 const mounted = new Map<string, Uint8Array>();
 let texturesReady = false;
+let discovered: string | undefined;
 
 async function mount(name: string): Promise<boolean> {
   if (mounted.has(name)) return false;
@@ -58,15 +61,19 @@ async function mount(name: string): Promise<boolean> {
 /** One worker request: a fresh asset snapshot, dependency discovery, then the packet. */
 async function edit(label: string, source: string, revision: number, base?: number): Promise<number> {
   const start = performance.now();
+  // The worker replays completed discovery for a source with the same library inputs.
+  const replay = discovered !== undefined && compiler.same_library_inputs(discovered, source);
   for (;;) {
     compiler.clear_assets();
     for (const [name, bytes] of mounted) compiler.set_asset(name, bytes);
+    if (replay) break;
     const found = JSON.parse(compiler.draft_library_assets(source)) as string[] | { required: string[] };
     const required = Array.isArray(found) ? found : found.required;
     let added = false;
     for (const name of required) added = await mount(name) || added;
     if (!added) break;
   }
+  discovered = source;
   const mountedAt = performance.now();
   let bytes: Uint8Array;
   for (;;) {
@@ -98,7 +105,15 @@ function replaced(source: string, from: string, to: string): string {
 for (const entry of readdirSync(project, { withFileTypes: true })) {
   if (entry.isFile()) mounted.set(entry.name, readFileSync(resolve(project, entry.name)));
 }
-const source = readFileSync(scenePath, "utf8").replace(/\r\n?/g, "\n");
+/** Named edits, such as `projects/open-park/draft-edits.json`: setup applies before the open. */
+type Edit = { label?: string; from: string; to: string };
+const scenarios = process.env.DRAFT_EDIT_SCENARIOS
+  ? JSON.parse(readFileSync(resolve(process.env.DRAFT_EDIT_SCENARIOS), "utf8")) as { setup?: Edit[]; edits: Edit[] }
+  : undefined;
+const source = (scenarios?.setup ?? []).reduce(
+  (text, step) => replaced(text, step.from, step.to),
+  readFileSync(scenePath, "utf8").replace(/\r\n?/g, "\n"),
+);
 const moved = process.env.DRAFT_EDIT_MOVE?.split("=>") ?? [];
 let revision = await edit("open", source, 1);
 for (let round = 0; round < rounds && moved.length === 2; round++) {
@@ -110,5 +125,9 @@ const resized = process.env.DRAFT_EDIT_RESIZE?.split("=>") ?? [];
 if (resized.length === 2) {
   revision = await edit("resize", replaced(source, resized[0], resized[1]), revision + 1, revision);
   revision = await edit("restore", source, revision + 1, revision);
+}
+for (const step of scenarios?.edits ?? []) {
+  revision = await edit(step.label ?? step.from, replaced(source, step.from, step.to), revision + 1, revision);
+  revision = await edit(`restore after ${step.label ?? step.from}`, source, revision + 1, revision);
 }
 console.log(`caches: ${compiler.cache_stats()}`);

@@ -1,0 +1,50 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "park",
+    "components": [
+      {
+        "type": "construction.generate",
+        "id": "construction",
+        "config": {
+          "settings": {
+            "input": "floor",
+            "generator": "plaza",
+            "finishes": {
+              "plaza-yard-concrete": "builtin:concrete",
+              "plaza-transfer-slab": "builtin:tile-bed",
+              "plaza-traffic-asphalt": "builtin:asphalt",
+              "plaza-pedestrian-oxide": "#975547",
+              "plaza-expansion-joint": "#8d8982",
+              "plaza-traffic-white": "#ece8d9",
+              "industrial-service-concrete": "builtin:quay-loading-concrete",
+              "plaza-tire-wear": "builtin:quay-tire-wear",
+              "paving-tile": "builtin:tile-bed",
+              "quay-stripe": "builtin:quay-stripe",
+              "plaza-stripe-stone": "#8f928b",
+              "garden-kerb-concrete": "#b1b5aa",
+              "garden-soil": "#57783f",
+              "service-metal": "#444f50",
+              "plaza-safety-paint": "#ce9025"
+            },
+            "placements": {
+              "forklift": "@standard/plaza/forklift.geometry.json",
+              "freight-container": "@standard/plaza/freight-container.geometry.json",
+              "pallets": "@standard/plaza/pallets.geometry.json",
+              "bollard": "@standard/plaza/bollard.geometry.json",
+              "cafe-table": "@standard/plaza/cafe-table.geometry.json",
+              "bench": "@standard/wood/bench.geometry.json",
+              "street-tree": "@standard/trees/painterly/columnar-aspen.tree.json",
+              "shade-tree": "@standard/trees/painterly/umbrella-maple.tree.json",
+              "pine-tree": "@standard/trees/painterly/terrace-pine.tree.json",
+              "tall-shrub": "@standard/trees/painterly/dogwood-thicket.tree.json",
+              "verge-grass": "@standard/trees/painterly/fescue-tussock.tree.json",
+              "shrub": "@standard/trees/painterly/boxwood-mound.tree.json"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

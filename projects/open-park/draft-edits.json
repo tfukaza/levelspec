@@ -1,0 +1,36 @@
+{
+  "$comment": "Plaza and planting edits for tools/perf/draft-edit.ts and the draft_edit_bench example. Setup adds one authored tree and one lawn patch on the open ground; each edit is built and then restored.",
+  "setup": [
+    {
+      "from": "  <marker id=\"spawn\"",
+      "to": "  <foliage id=\"bench-tree\" src=\"@standard/trees/industrial-courtyard/painterly-young.tree.json\" position=\"100 20 0\"/>\n  <foliage id=\"bench-lawn\" src=\"@standard/grass/painted.grass.json\" position=\"100 40 0.01\" width=\"8\" depth=\"6\"/>\n  <marker id=\"spawn\""
+    }
+  ],
+  "edits": [
+    {
+      "label": "move one tree",
+      "from": "id=\"bench-tree\" src=\"@standard/trees/industrial-courtyard/painterly-young.tree.json\" position=\"100 20 0\"",
+      "to": "id=\"bench-tree\" src=\"@standard/trees/industrial-courtyard/painterly-young.tree.json\" position=\"101 20 0\""
+    },
+    {
+      "label": "add 10 trees",
+      "from": "  <marker id=\"spawn\"",
+      "to": "  <foliage id=\"bench-tree-0\" src=\"@standard/trees/industrial-courtyard/painterly-young.tree.json\" position=\"110 20 0\" rotation=\"0 0 0\"/>\n  <foliage id=\"bench-tree-1\" src=\"@standard/trees/industrial-courtyard/painterly-young.tree.json\" position=\"116 20 0\" rotation=\"0 0 37\"/>\n  <foliage id=\"bench-tree-2\" src=\"@standard/trees/industrial-courtyard/painterly-young.tree.json\" position=\"122 20 0\" rotation=\"0 0 74\"/>\n  <foliage id=\"bench-tree-3\" src=\"@standard/trees/industrial-courtyard/painterly-young.tree.json\" position=\"128 20 0\" rotation=\"0 0 111\"/>\n  <foliage id=\"bench-tree-4\" src=\"@standard/trees/industrial-courtyard/painterly-young.tree.json\" position=\"134 20 0\" rotation=\"0 0 148\"/>\n  <foliage id=\"bench-tree-5\" src=\"@standard/trees/industrial-courtyard/painterly-young.tree.json\" position=\"110 26 0\" rotation=\"0 0 185\"/>\n  <foliage id=\"bench-tree-6\" src=\"@standard/trees/industrial-courtyard/painterly-young.tree.json\" position=\"116 26 0\" rotation=\"0 0 222\"/>\n  <foliage id=\"bench-tree-7\" src=\"@standard/trees/industrial-courtyard/painterly-young.tree.json\" position=\"122 26 0\" rotation=\"0 0 259\"/>\n  <foliage id=\"bench-tree-8\" src=\"@standard/trees/industrial-courtyard/painterly-young.tree.json\" position=\"128 26 0\" rotation=\"0 0 296\"/>\n  <foliage id=\"bench-tree-9\" src=\"@standard/trees/industrial-courtyard/painterly-young.tree.json\" position=\"134 26 0\" rotation=\"0 0 333\"/>\n  <marker id=\"spawn\""
+    },
+    {
+      "label": "resize a lawn",
+      "from": "width=\"8\" depth=\"6\"",
+      "to": "width=\"9\" depth=\"6\""
+    },
+    {
+      "label": "change a plaza parameter",
+      "from": "density=\"standard\" seed=\"1\"",
+      "to": "density=\"dense\" seed=\"1\""
+    },
+    {
+      "label": "refit a plaza",
+      "from": "points=\"0 0; 30 0; 30 30; 0 30\"",
+      "to": "points=\"0 0; 31 0; 31 30; 0 30\""
+    }
+  ]
+}

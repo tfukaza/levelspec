@@ -29,7 +29,37 @@ fn main() {
     let scene = PathBuf::from(arguments.next().expect("scene.aml path"));
     let rounds: usize = arguments.next().map_or(2, |n| n.parse().expect("rounds"));
     let project = scene.parent().expect("project directory").to_owned();
-    let source = std::fs::read_to_string(&scene).expect("AML source");
+    let mut source = std::fs::read_to_string(&scene)
+        .expect("AML source")
+        .replace("\r\n", "\n");
+    // Named edits, such as `projects/open-park/draft-edits.json`, replace the Stoa sequence.
+    let scenarios: Option<serde_json::Value> =
+        std::env::var("DRAFT_EDIT_SCENARIOS").ok().map(|path| {
+            serde_json::from_str(&std::fs::read_to_string(path).expect("scenario file"))
+                .expect("scenario JSON")
+        });
+    let replaced = |source: &str, step: &serde_json::Value| {
+        let field = |name: &str| {
+            step[name]
+                .as_str()
+                .expect("scenario edits have from and to")
+        };
+        assert!(
+            source.contains(field("from")),
+            "The scene has no {}.",
+            field("from")
+        );
+        source.replacen(field("from"), field("to"), 1)
+    };
+    let steps = |name: &str| {
+        scenarios
+            .as_ref()
+            .and_then(|file| file[name].as_array().cloned())
+            .unwrap_or_default()
+    };
+    for step in steps("setup") {
+        source = replaced(&source, &step);
+    }
     let phases = Arc::new(Mutex::new(Vec::<(String, Instant)>::new()));
     let recorded = phases.clone();
     let session = Session::default();
@@ -78,21 +108,41 @@ fn main() {
             }
         }
     };
-    let moved = source.replacen(
+    if scenarios.is_some() {
+        build("open", &source);
+        for step in steps("edits") {
+            let label = step["label"].as_str().unwrap_or("edit").to_owned();
+            build(&label, &replaced(&source, &step));
+            build(&format!("restore after {label}"), &source);
+        }
+        return;
+    }
+    // The edits default to the Stoa survey's; another scene names its own as `from=>to`.
+    let edit = |variable: &str, from: &str, to: &str| {
+        let stated = std::env::var(variable).ok();
+        let (from, to) = stated
+            .as_deref()
+            .map_or((from, to), |edit| edit.split_once("=>").expect("from=>to"));
+        let edited = source.replacen(from, to, 1);
+        assert_ne!(edited, source, "{variable} must change the source");
+        edited
+    };
+    let moved = edit(
+        "DRAFT_EDIT_MOVE",
         r#"id="brush-0-support" position="-7 -9 -4""#,
         r#"id="brush-0-support" position="-6.9 -9 -4""#,
-        1,
     );
-    assert_ne!(moved, source, "the support move must change the source");
-    let resized = source.replacen(r#""length":2.4"#, r#""length":2.0"#, 1);
-    assert_ne!(resized, source, "the bench edit must change the source");
+    let resized = edit("DRAFT_EDIT_RESIZE", r#""length":2.4"#, r#""length":2.0"#);
     build("open", &source);
     for _ in 0..rounds {
         build("move support", &moved);
         build("move back", &source);
     }
     build("identical", &source);
-    build("title", &source.replacen("Stoa · Modern Industrial", "Stoa", 1));
+    build(
+        "title",
+        &source.replacen("Stoa · Modern Industrial", "Stoa", 1),
+    );
     build("resize bench", &resized);
     build("restore bench", &source);
 }
