@@ -1,0 +1,61 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-recessed-opal-light",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 0.86, "min": 0.38, "max": 1.6, "unit": "m"},
+    "height": {"type": "number", "default": 0.38, "min": 0.21, "max": 0.57, "unit": "m"},
+    "plasterTint": {"type": "color", "role": "finish", "default": "#e8e1d2"},
+    "output": {"type": "number", "role": "finish", "default": 0.76, "min": 0, "max": 1},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "plaster-rebate",
+      "when": "renderDetail",
+      "generator": {
+        "kind": "panel", "width": "width", "height": "height", "thickness": 0.1,
+        "bevel": "0.011 * renderDetail", "bevelSegments": 2,
+        "openings": [{
+          "id": "opal-pocket",
+          "mode": "recess", "depth": 0.032,
+          "width": "width - 0.089", "height": "height - 0.089",
+          "u": {"from": "center", "offset": 0}, "v": {"from": "start", "offset": 0.0445}
+        }]
+      },
+      "placement": {"position": ["-width / 2", 0, "-height / 2"]},
+      "slots": {"front": "plaster", "back": "plaster", "edge": "plaster", "reveal": "plaster"}
+    },
+    {
+      "id": "seated-opal-lens",
+      "when": "renderDetail",
+      "generator": {"kind": "panel", "width": "width - 0.112", "height": "height - 0.112", "thickness": 0.016, "bevel": "0.007 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["-(width - 0.112) / 2", 0.019, "-(height - 0.112) / 2"]},
+      "slots": {"front": "opal", "back": "opal", "edge": "opal"}
+    },
+    {
+      "id": "terminal-plaster-frame",
+      "when": "1 - renderDetail",
+      "generator": {"kind": "box", "size": ["width", 0.1, "height"]},
+      "placement": {"position": ["-width / 2", 0, "-height / 2"]},
+      "slots": {"side": "plaster", "top": "plaster", "bottom": "plaster"}
+    },
+    {
+      "id": "terminal-opal-face",
+      "when": "1 - renderDetail",
+      "generator": {"kind": "box", "size": ["width - 0.112", 0.002, "height - 0.112"]},
+      "placement": {"position": ["-(width - 0.112) / 2", -0.0006, "-(height - 0.112) / 2"]},
+      "slots": {"side": "opal", "top": "opal", "bottom": "opal"}
+    }
+  ],
+  "slots": {
+    "plaster": {"entry": "@standard/tokyo-y2k/sculpted-white/chalk-plaster.material.ts", "parameters": {"tint": {"parameter": "plasterTint"}}},
+    "opal": {"entry": "@standard/tokyo-y2k/sculpted-white/opal-diffuser.material.ts", "parameters": {"tint": [1, 0.88, 0.7], "output": {"parameter": "output"}}}
+  },
+  "attachments": [{"name": "install-plane", "position": [0, 0.075, 0], "direction": [0, 1, 0]}],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

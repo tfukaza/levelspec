@@ -1,0 +1,177 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-narrow-ground-approach",
+  "bakedLighting": "surface",
+  "parameters": {
+    "entryStairBearingSection": {"type": "points", "default": [[0, 0], [0.412, 0], [0.426, 0.005], [0.461, 0.04], [0.74, 0.04], [0.74, 0.235], [0.26, 0.235], [0.26, 0.086], [0, 0.086]]},
+    "recessedDrainChannelSection": {"type": "points", "default": [[0.002, 0], [0.113, 0], [0.113, 0.081], [0.101, 0.081], [0.101, 0.012], [0.014, 0.012], [0.014, 0.081], [0.002, 0.081]]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "foundation_front": "-5.43",
+    "entry_apron_front": "-6.076",
+    "entry_apron_top": "0.19",
+    "entry_rail_seat_depth": "0.016",
+    "entry_rail_seat_width": "0.08",
+    "entry_rail_seat_length": "0.09",
+    "entry_rail_x": "4.25",
+    "entry_rail_apron_y": "-5.968",
+    "entry_stair_width": "3.73",
+    "entry_bearing_end_inset": "0.006",
+    "entry_stair_left": "0.781",
+    "entry_middle_nose": "-5.86",
+    "entry_bearing_nose_inset": "0.004",
+    "entry_upper_nose": "-5.60",
+    "entry_lobby_front": "-5.116",
+    "entry_tread_bed": "0.025",
+    "entry_middle_tread": "0.341",
+    "entry_upper_tread": "entry_lobby_floor_top",
+    "entry_lobby_floor_top": "0.49",
+    "entry_tread_thickness": "0.04",
+    "entry_tread_units": "6",
+    "entry_tread_unit_width": "(entry_stair_width - (entry_tread_units - 1) * entry_tread_joint) / entry_tread_units",
+    "entry_tread_joint": "0.006",
+    "entry_rail_landing_y": "-5.326",
+    "entry_rail_seat_joint": "0.0015",
+    "entry_rail_plate_setback": "0.003",
+    "entry_rail_anchor_depth": "0.12"
+  },
+  "attachments": [
+    {"name": "street-approach", "position": [2.59, -6.076, 0], "direction": [0, -1, 0]},
+    {"name": "cross-drain-seat", "position": [0.297, -6.037, 0.19], "direction": [0, 0, 1]},
+    {"name": "lobby-threshold", "position": [2.59, -5.116, 0.49], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "entry-stone-apron",
+      "generator": {"kind": "panel", "width": 4.82, "height": "foundation_front - entry_apron_front", "thickness": "entry_apron_top", "bevel": "0.009 * renderDetail", "bevelSegments": 2, "openings": [{"id": "entry-cross-drain", "mode": "recess", "depth": 0.086, "width": 3.819, "height": 0.115, "u": {"from": "start", "offset": 0.137}, "v": {"from": "start", "offset": 0.039}, "seat": true}, {"id": "handrail-base", "mode": "recess", "depth": "entry_rail_seat_depth", "width": "entry_rail_seat_width", "height": "entry_rail_seat_length", "u": {"from": "start", "offset": "entry_rail_x - 0.16 - entry_rail_seat_width / 2"}, "v": {"from": "start", "offset": "entry_rail_apron_y - entry_apron_front - entry_rail_seat_length / 2"}, "seat": true}]},
+      "placement": {"position": [0.16, "entry_apron_front", "entry_apron_top"], "rotation": [-90, 0, 0]},
+      "slots": {"front": "threshold-stone", "edge": "threshold-stone", "reveal": "threshold-stone", "back": "threshold-stone"}
+    },
+    {
+      "id": "entry-stair-cast-bearing",
+      "generator": {"kind": "prism", "footprint": {"points": "entryStairBearingSection"}, "height": "entry_stair_width - 2 * entry_bearing_end_inset"},
+      "placement": {"position": ["entry_stair_left + entry_bearing_end_inset", "entry_middle_nose + entry_bearing_nose_inset", "entry_apron_top"], "rotation": [90, 0, 90]},
+      "slots": {"side": "entry-cast-bearing", "top": "entry-cast-bearing", "bottom": "entry-cast-bearing"}
+    },
+    {
+      "id": "entry-tread-continuous-setting-beds",
+      "repeat": [{"name": "step", "count": 2}],
+      "generator": {"kind": "box", "size": ["entry_stair_width - 2 * entry_bearing_end_inset", "select(step == 0, entry_upper_nose - entry_middle_nose, entry_lobby_front - entry_upper_nose) - entry_bearing_nose_inset", "entry_tread_bed"]},
+      "placement": {"position": ["entry_stair_left + entry_bearing_end_inset", "select(step == 0, entry_middle_nose, entry_upper_nose) + entry_bearing_nose_inset", "select(step == 0, entry_middle_tread, entry_upper_tread) - entry_tread_thickness - entry_tread_bed"]},
+      "slots": {"side": "entry-setting-bed", "top": "entry-setting-bed"}
+    },
+    {
+      "id": "entry-middle-stone-tread",
+      "repeat": [{"name": "unit", "count": "entry_tread_units"}],
+      "generator": {"kind": "box", "size": ["entry_tread_unit_width", "entry_upper_nose - entry_middle_nose", "entry_tread_thickness"], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": ["entry_stair_left + unit * (entry_tread_unit_width + entry_tread_joint)", "entry_middle_nose", "entry_middle_tread - entry_tread_thickness"]},
+      "slots": {"side": "entry-tread-granite", "top": "entry-tread-granite", "bottom": "entry-tread-granite"}
+    },
+    {
+      "id": "entry-upper-stone-tread",
+      "repeat": [{"name": "unit", "count": "entry_tread_units - 1"}],
+      "generator": {"kind": "box", "size": ["entry_tread_unit_width", "entry_lobby_front - entry_upper_nose", "entry_tread_thickness"], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": ["entry_stair_left + unit * (entry_tread_unit_width + entry_tread_joint)", "entry_upper_nose", "entry_upper_tread - entry_tread_thickness"]},
+      "slots": {"side": "entry-tread-granite", "top": "entry-tread-granite", "bottom": "entry-tread-granite"}
+    },
+    {
+      "id": "entry-upper-stone-tread-at-handrail",
+      "generator": {"kind": "panel", "width": "entry_tread_unit_width", "height": "entry_lobby_front - entry_upper_nose", "thickness": "entry_tread_thickness", "bevel": "0.009 * renderDetail", "openings": [{"id": "handrail-base", "mode": "recess", "depth": "entry_rail_seat_depth", "width": "entry_rail_seat_width", "height": "entry_rail_seat_length", "u": {"from": "end", "offset": "entry_stair_left + entry_stair_width - entry_rail_x - entry_rail_seat_width / 2"}, "v": {"from": "start", "offset": "entry_rail_landing_y - entry_upper_nose - entry_rail_seat_length / 2"}, "seat": true}]},
+      "placement": {"position": ["entry_stair_left + entry_stair_width - entry_tread_unit_width", "entry_upper_nose", "entry_upper_tread"], "rotation": [-90, 0, 0]},
+      "slots": {"front": "entry-tread-granite", "edge": "entry-tread-granite", "reveal": "entry-tread-granite", "back": "entry-tread-granite"}
+    },
+    {
+      "id": "entry-tread-filled-joints",
+      "repeat": [{"name": "step", "count": 2}, {"name": "joint", "count": "entry_tread_units - 1"}],
+      "generator": {"kind": "box", "size": ["entry_tread_joint", "select(step == 0, entry_upper_nose - entry_middle_nose, entry_lobby_front - entry_upper_nose) - 0.018", "entry_tread_thickness - 0.002"]},
+      "placement": {"position": ["entry_stair_left + entry_tread_unit_width + joint * (entry_tread_unit_width + entry_tread_joint)", "select(step == 0, entry_middle_nose, entry_upper_nose) + 0.009", "select(step == 0, entry_middle_tread, entry_upper_tread) - entry_tread_thickness"]},
+      "slots": {"side": "entry-stone-joint", "top": "entry-stone-joint"}
+    },
+    {
+      "id": "entry-handrail-recessed-base-plates",
+      "repeat": [{"name": "post", "count": 2}],
+      "generator": {"kind": "box", "size": ["entry_rail_seat_width - 2 * entry_rail_seat_joint", "entry_rail_seat_length - 2 * entry_rail_seat_joint", "entry_rail_seat_depth - entry_rail_plate_setback"], "bevel": "0.001 * renderDetail"},
+      "placement": {"position": ["entry_rail_x - entry_rail_seat_width / 2 + entry_rail_seat_joint", "select(post == 0, entry_rail_apron_y, entry_rail_landing_y) - entry_rail_seat_length / 2 + entry_rail_seat_joint", "select(post == 0, entry_apron_top, entry_upper_tread) - entry_rail_seat_depth"]},
+      "slots": {"side": "rail-fixing", "top": "rail-fixing", "bottom": "rail-fixing"}
+    },
+    {
+      "id": "entry-handrail-anchoring-studs",
+      "repeat": [{"name": "post", "count": 2}, {"name": "stud", "count": 2}],
+      "generator": {"kind": "pipe", "length": "entry_rail_anchor_depth - entry_rail_plate_setback", "radius": 0.006, "wallThickness": 0, "segments": "select(renderDetail, 12, 8)", "capped": true},
+      "placement": {"position": ["entry_rail_x", "select(post == 0, entry_rail_apron_y, entry_rail_landing_y) + (stud - 0.5) * 0.054", "select(post == 0, entry_apron_top, entry_upper_tread) - entry_rail_anchor_depth"]},
+      "slots": {"surface": "rail-fixing"}
+    },
+    {
+      "id": "entry-handrail-low-profile-anchor-heads",
+      "repeat": [{"name": "post", "count": 2}, {"name": "stud", "count": 2}],
+      "generator": {"kind": "pipe", "length": "entry_rail_plate_setback + 0.001", "radius": 0.009, "wallThickness": 0, "segments": 6, "capped": true},
+      "placement": {"position": ["entry_rail_x", "select(post == 0, entry_rail_apron_y, entry_rail_landing_y) + (stud - 0.5) * 0.054", "select(post == 0, entry_apron_top, entry_upper_tread) - entry_rail_plate_setback - 0.001"]},
+      "slots": {"surface": "rail-fixing"}
+    },
+    {
+      "id": "entry-handrail-base-mounted-stanchions",
+      "repeat": [{"name": "post", "count": 2}],
+      "generator": {"kind": "pipe", "length": "select(post == 0, 1.092 - entry_apron_top, 1.395 - entry_upper_tread) + entry_rail_plate_setback + 0.001", "radius": 0.017, "wallThickness": 0, "segments": "select(renderDetail, 16, 8)", "capped": true},
+      "placement": {"position": ["entry_rail_x", "select(post == 0, entry_rail_apron_y, entry_rail_landing_y)", "select(post == 0, entry_apron_top, entry_upper_tread) - entry_rail_plate_setback - 0.001"]},
+      "slots": {"surface": "rail-fixing"}
+    },
+    {
+      "id": "entry-cross-drain-cast-channel",
+      "generator": {"kind": "prism", "footprint": {"points": "recessedDrainChannelSection"}, "height": 3.813},
+      "placement": {"position": [0.3, -6.037, 0.104], "rotation": [90, 0, 90]},
+      "slots": {"top": "gasket", "side": "gasket", "bottom": "gasket"}
+    },
+    {
+      "id": "entry-cross-drain-metal-end-seats",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": [0.016, 0.099, 0.03], "bevel": "0.004 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["0.301 + end * 3.795", -6.029, 0.159]},
+      "slots": {"side": "drain", "top": "drain", "bottom": "drain"}
+    },
+    {
+      "id": "entry-cross-drain-frame-rim",
+      "repeat": [{"name": "rim", "count": 2}],
+      "generator": {"kind": "box", "size": [3.811, 0.018, 0.022], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [0.301, "-6.034 + rim * 0.091", 0.167]},
+      "slots": {"side": "drain", "top": "drain", "bottom": "drain"}
+    },
+    {
+      "id": "entry-cross-drain-cross-webs",
+      "repeat": [{"name": "web", "count": 7}],
+      "generator": {"kind": "box", "size": [0.024, 0.095, 0.016], "bevel": "0.003 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["0.353 + web * 0.6148", -6.027, 0.161]},
+      "slots": {"side": "drain", "top": "drain", "bottom": "drain"}
+    },
+    {
+      "id": "entry-cross-drain-heel-safe-bars",
+      "repeat": [{"name": "blade", "count": 5}],
+      "generator": {"kind": "box", "size": [3.795, 0.01, 0.015], "bevel": "0.002 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [0.309, "-6.0215 + blade * 0.0185", 0.174]},
+      "slots": {"side": "drain", "top": "drain", "bottom": "drain"}
+    },
+    {
+      "id": "entry-stair-stainless-handrail",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.023}, "points": [[0, 0, 0.997], [0, 0, 1.092], [0, 0.16, 1.092], [0, 0.6, 1.395], [0, 0.93, 1.395], [0, 0.93, 1.303]], "bendRadius": 0.057, "segments": "select(renderDetail, 20, 8)", "bendSegments": "select(renderDetail, 6, 3)", "up": [1, 0, 0], "capped": true},
+      "placement": {"position": [4.25, -6.06, 0]},
+      "slots": {"body": "entry-handrail-stainless", "end": "entry-handrail-stainless"}
+    }
+  ],
+  "slots": {
+    "entry-tread-granite": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.31, 0.335, 0.337], "jointWidth": 0, "roughness": 0.76, "contrast": 0.32, "edgeWidth": 0.024}},
+    "entry-stone-joint": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.237, 0.257, 0.256], "jointWidth": 0, "roughness": 0.9, "contrast": 0.25, "edgeSheen": 0}},
+    "entry-setting-bed": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.282, 0.293, 0.292], "jointWidth": 0, "roughness": 0.85, "contrast": 0.28, "edgeSheen": 0}},
+    "entry-cast-bearing": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.291, 0.309, 0.309], "jointWidth": 0, "roughness": 0.79, "contrast": 0.3}},
+    "rail-fixing": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.6, 0.62, 0.61], "roughness": 0.37, "metalness": 0.73, "brushDepth": 0.000016, "brushFrequency": [44, 44, 8], "probeBrightness": 0.6, "edgeSpecular": 1.48}},
+    "gasket": {"entry": "@standard/window/seal.material.ts", "parameters": {"coarseAtDistance": true}},
+    "threshold-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.31, 0.335, 0.337], "panelWidth": 1.05, "panelHeight": 0.66, "jointWidth": 0.014, "roughness": 0.76, "contrast": 0.32}},
+    "drain": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.14, 0.16, 0.162], "roughness": 0.61, "metalness": 0.52, "brushDepth": 0.000016, "brushFrequency": [44, 44, 8]}},
+    "entry-handrail-stainless": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.6, 0.62, 0.61], "roughness": 0.37, "metalness": 0.73, "brushDepth": 0.000016, "brushFrequency": [44, 44, 8], "probeBrightness": 0.6, "edgeSpecular": 1.48}}
+  },
+  "collision": "none",
+  "densities": {"entry-tread-granite": 144, "entry-stone-joint": 144, "threshold-stone": 76},
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

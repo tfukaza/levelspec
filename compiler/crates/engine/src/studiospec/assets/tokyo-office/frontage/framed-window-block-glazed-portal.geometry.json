@@ -1,0 +1,156 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-window-block-glazed-portal",
+  "parameters": {
+    "sidelightSillExtrusion": {"type": "points", "default": [
+      [0, 0], [0.147, 0], [0.147, 0.09], [0.133, 0.09],
+      [0.133, 0.07], [0.102, 0.07], [0.102, 0.09], [0, 0.09]
+    ]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "deeply-recessed-blackened-bronze-pair",
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/glazed-entry-frame.geometry.json", "parameters": {"width": 2.18, "height": 2.31, "detailed": true}},
+      "placement": {"position": [-2.34, -4.76, 0.386]},
+      "slots": {"frame": "entry-metal", "hardware": "stainless", "seal": "gasket"}
+    },
+    {
+      "id": "fixed-glass-transom",
+      "generator": {"kind": "panel", "width": 9.46, "height": 1.074, "thickness": 0.022},
+      "placement": {"position": [-6.39, -4.701, 2.692]},
+      "slots": {"front": "entry-glass"}
+    },
+    {
+      "id": "west-facade-glazing-low-bronze-kickrail",
+      "generator": {"kind": "prism", "footprint": {"points": "sidelightSillExtrusion"}, "height": 4.077},
+      "placement": {"position": [-6.42, -4.81, 0.417], "rotation": [90, 0, 90]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "east-facade-glazing-low-bronze-kickrail",
+      "generator": {"kind": "prism", "footprint": {"points": "sidelightSillExtrusion"}, "height": 3.26},
+      "placement": {"position": [-0.157, -4.81, 0.417], "rotation": [90, 0, 90]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "west-blackened-bronze-threshold-saddle",
+      "generator": {"kind": "box", "size": [4.092, 0.147, 0.047], "bevel": "0.007 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-6.435, -4.821, 0.374]},
+      "slots": {"side": "threshold-saddle", "top": "threshold-saddle", "bottom": "threshold-saddle"}
+    },
+    {
+      "id": "east-blackened-bronze-threshold-saddle",
+      "generator": {"kind": "box", "size": [3.262, 0.147, 0.047], "bevel": "0.007 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-0.157, -4.821, 0.374]},
+      "slots": {"side": "threshold-saddle", "top": "threshold-saddle", "bottom": "threshold-saddle"}
+    },
+    {
+      "id": "west-sidelight-glazing-setting-blocks",
+      "repeat": [{"name": "block", "count": 3}],
+      "generator": {"kind": "box", "size": [0.085, 0.024, 0.008]},
+      "placement": {"position": ["-5.98 + block * 1.35", -4.701, 0.486]},
+      "slots": {"side": "gasket", "top": "gasket"}
+    },
+    {
+      "id": "east-sidelight-glazing-setting-blocks",
+      "repeat": [{"name": "block", "count": 3}],
+      "generator": {"kind": "box", "size": [0.085, 0.024, 0.008]},
+      "placement": {"position": ["0.12 + block * 1.098", -4.701, 0.486]},
+      "slots": {"side": "gasket", "top": "gasket"}
+    },
+    {
+      "id": "west-sidelight-sill-compression-gaskets",
+      "repeat": [{"name": "leaf", "count": 2}],
+      "generator": {"kind": "box", "size": [4.066, 0.009, 0.014]},
+      "placement": {"position": [-6.407, "-4.711 + leaf * .027", 0.49]},
+      "slots": {"side": "gasket", "top": "gasket"}
+    },
+    {
+      "id": "east-sidelight-sill-compression-gaskets",
+      "repeat": [{"name": "leaf", "count": 2}],
+      "generator": {"kind": "box", "size": [3.252, 0.009, 0.014]},
+      "placement": {"position": [-0.151, "-4.711 + leaf * .027", 0.49]},
+      "slots": {"side": "gasket", "top": "gasket"}
+    },
+    {
+      "id": "door-jamb-receptor-gaskets",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.015, 0.085, 2.208]},
+      "placement": {"position": ["-2.349 + side * 2.183", -4.755, 0.495]},
+      "slots": {"side": "gasket", "top": "gasket", "bottom": "gasket"}
+    },
+    {
+      "id": "swing-door-rebated-head-closure",
+      "generator": {"kind": "box", "size": [2.192, 0.054, 0.034], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.346, -4.761, 2.690]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    }
+  ],
+  "slots": {
+    "entry-glass": {
+      "entry": "@standard/tokyo-office/storefront-glass.material.ts",
+      "mapping": "object",
+      "parameters": {
+        "tint": [
+          0.168,
+          0.199,
+          0.186
+        ],
+        "clarity": 0.75,
+        "residue": 0.018,
+        "waviness": 0,
+        "cleanRoughness": 0.13,
+        "probeBrightness": 0.5
+      }
+    },
+    "entry-metal": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.127,
+          0.142,
+          0.139
+        ],
+        "roughness": 0.48,
+        "metalness": 0.5,
+        "brushDepth": 1.6e-05,
+        "brushFrequency": [
+          44,
+          44,
+          8
+        ]
+      }
+    },
+    "gasket": {
+      "entry": "@standard/window/seal.material.ts", "parameters": {"coarseAtDistance": true}
+    },
+    "threshold-saddle": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.235, 0.224, 0.194], "roughness": 0.52, "metalness": 0.62, "brushDepth": 0, "edgeSpecular": 1.25, "edgeBounce": 0.16, "probeBrightness": 0.57}},
+    "stainless": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.6,
+          0.62,
+          0.61
+        ],
+        "roughness": 0.37,
+        "metalness": 0.73,
+        "brushDepth": 1.6e-05,
+        "brushFrequency": [
+          44,
+          44,
+          8
+        ]
+      }
+    }
+  },
+  "densities": {"threshold-saddle": 384, "entry-glass": 168},
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

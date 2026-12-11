@@ -1,0 +1,135 @@
+{
+  "format": "treespec",
+  "version": 1,
+  "kind": "tree",
+  "id": "painted-woodland-rosette",
+  "meta": {
+    "label": "Painted woodland rosette",
+    "tags": [
+      "painterly",
+      "groundcover",
+      "broadleaf"
+    ],
+    "starter": true
+  },
+  "seed": 109,
+  "wind": {
+    "azimuth": 30,
+    "angle": 12,
+    "scale": 2.3,
+    "speed": 1.1,
+    "flutter": 3.1
+  },
+  "trunk": {
+    "count": 12,
+    "spread": 69,
+    "height": 0.17,
+    "radius": 0.007,
+    "tip": 0.32,
+    "segments": 4,
+    "wobble": 4
+  },
+  "growth": {
+    "rules": {
+      "level-1": {
+        "parent": "trunk",
+        "shape": {
+          "count": 1,
+          "start": 0.82,
+          "end": 0.95,
+          "angle": [
+            24,
+            19
+          ],
+          "length": [
+            0.82,
+            0.7
+          ],
+          "radius": 0.6,
+          "tip": 0.23,
+          "segments": 4,
+          "gravity": 29,
+          "wobble": 5,
+          "jitter": 0.65,
+          "reach": 0.5
+        }
+      }
+    }
+  },
+  "leaves": {
+    "level": 1,
+    "spacing": 0.041,
+    "start": 0.13,
+    "size": [
+      0.072,
+      0.124
+    ],
+    "aspect": 0.69,
+    "cards": 1,
+    "spread": 0,
+    "angle": 23,
+    "lift": 0.22,
+    "shape": "leaf",
+    "thin": 0.1
+  },
+  "lods": [
+    {
+      "radialSegments": 5,
+      "ringStep": 2,
+      "maxLevel": 1,
+      "leafKeep": 1,
+      "leafCards": 1,
+      "distance": 0,
+      "hull": "none"
+    },
+    {
+      "radialSegments": 4,
+      "ringStep": 2,
+      "maxLevel": 1,
+      "leafKeep": 0.83,
+      "leafCards": 1,
+      "distance": 4,
+      "hull": "none"
+    },
+    {
+      "radialSegments": 3,
+      "ringStep": 4,
+      "maxLevel": 0,
+      "leafKeep": 0.65,
+      "leafCards": 1,
+      "distance": 11,
+      "hull": "none"
+    }
+  ],
+  "appearance": {
+    "billboardDistance": 20,
+    "representation": "gaussian",
+    "gaussianLook": {
+      "flatLeaves": true,
+      "densityShade": 0.23,
+      "interiorOpacity": 0.12,
+      "interiorTint": "#718d63"
+    },
+    "bark": {
+      "id": "rosette-stems",
+      "color": "#546748",
+      "roughness": 0.92
+    },
+    "leaves": {
+      "id": "rosette-leaf-strokes",
+      "color": "#cedfc1",
+      "roughness": 0.94,
+      "foliageAngleFade": [
+        78,
+        89
+      ],
+      "castsShadow": true,
+      "foliageLighting": {
+        "shade": "#27463f",
+        "mid": "#64865c",
+        "sun": "#abb674",
+        "strength": 0.86
+      }
+    }
+  }
+}

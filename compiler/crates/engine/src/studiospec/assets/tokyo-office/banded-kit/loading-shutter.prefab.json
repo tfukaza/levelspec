@@ -1,0 +1,16 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "tokyo-banded-loading-shutter",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/tokyo-office/banded-kit/loading-shutter.geometry.json"
+        }
+      }
+    ]
+  }
+}

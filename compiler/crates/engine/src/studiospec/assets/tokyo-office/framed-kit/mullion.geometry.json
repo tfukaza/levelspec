@@ -1,0 +1,31 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-mullion",
+  "bakedLighting": "probes",
+  "parameters": {
+    "length": {"type":"number","default":3.36,"min":1.1,"max":4.8,"unit":"m"},
+    "sectionBevel": {"type":"number","default":0.004,"min":0,"max":0.009,"unit":"m"}
+  },
+  "parts": [
+    {
+      "id": "anodized-extrusion",
+      "generator": {"kind":"box","size":[0.085,0.23,"length"],"bevel":"sectionBevel","bevelAxis":"z","bevelSegments":2},
+      "placement": {"position":[-0.0425,0,0]},
+      "slots": {"side":"frame"}
+    }
+  ],
+  "slots": {
+    "frame": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {"tint":[0.251,0.283,0.288],"roughness":0.48,"metalness":0.5,"brushDepth":0.000023,"brushFrequency":[60,60,8]}
+    }
+  },
+  "attachments": [
+    {"name":"bottom-coupler","position":[0,0.115,0],"direction":[0,0,-1]},
+    {"name":"top-coupler","position":[0,0.115,"length"],"direction":[0,0,1]}
+  ],
+  "lods": [{"distance":35,"parameters":{"sectionBevel":0}}],
+  "collision": "none"
+}

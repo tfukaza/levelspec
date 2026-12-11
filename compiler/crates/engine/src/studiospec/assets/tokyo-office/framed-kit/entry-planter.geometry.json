@@ -1,0 +1,68 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-entry-planter",
+  "bakedLighting": "surface",
+  "parameters": {
+    "leafOutline": {"type":"points","default":[[0,0],[0.057,-0.023],[0.122,-0.018],[0.177,0.004],[0.118,0.031],[0.055,0.027]]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "attachments": [
+    {"name":"paving-bearing","position":[0,0,0],"direction":[0,0,1]}
+  ],
+  "parts": [
+    {
+      "id": "cast-stone-planter-rim-and-walls",
+      "generator": {"kind":"panel","width":1.737,"height":0.437,"thickness":0.414,"openings":[{"id":"rooting-and-drainage-basin","width":1.551,"height":0.268,"u":{"from":"start","offset":0.093},"v":{"from":"start","offset":0.083}}]},
+      "placement": {"position":[0,0,0.414],"rotation":[-90,0,0]},
+      "slots": {"front":"stone","back":"stone","edge":"stone","reveal":"stone"}
+    },
+    {
+      "id": "planter-internal-drypack-floor",
+      "generator": {"kind":"box","size":[1.565,0.284,0.062],"bevel":"0.009 * renderDetail","bevelAxis":"z"},
+      "placement": {"position":[0.087,0.07,0.034]},
+      "slots": {"side":"stone","top":"stone","bottom":"stone"}
+    },
+    {
+      "id": "planter-rooting-soil-bed",
+      "generator": {"kind":"box","size":[1.56,0.272,0.299]},
+      "placement": {"position":[0.088,0.08,0.081]},
+      "slots": {"side":"soil","top":"soil","bottom":"soil"}
+    },
+    {
+      "id": "planter-grounded-sedge-center",
+      "repeat": [{"name":"bunch","count":5}],
+      "generator": {"kind":"route","section":{"kind":"round","radius":0.011},"points":[["0.202 + bunch * .29",0.214,0.355],["0.242 + bunch * .29",0.166,0.487],["0.262 + bunch * .29",0.123,0.575]],"bendRadius":0.05,"segments":"select(renderDetail, 14, 8)","bendSegments":"select(renderDetail, 6, 3)","capped":true},
+      "slots": {"body":"reed","end":"reed"}
+    },
+    {
+      "id": "planter-grounded-sedge-left",
+      "repeat": [{"name":"bunch","count":5}],
+      "generator": {"kind":"route","section":{"kind":"round","radius":0.009},"points":[["0.231 + bunch * .29",0.235,0.357],["0.182 + bunch * .29",0.27,0.48],["0.132 + bunch * .29",0.292,0.542]],"bendRadius":0.05,"segments":"select(renderDetail, 14, 8)","bendSegments":"select(renderDetail, 6, 3)","capped":true},
+      "slots": {"body":"reed-shadow","end":"reed-shadow"}
+    },
+    {
+      "id": "planter-grounded-sedge-right",
+      "repeat": [{"name":"bunch","count":5}],
+      "generator": {"kind":"route","section":{"kind":"round","radius":0.01},"points":[["0.26 + bunch * .29",0.215,0.359],["0.326 + bunch * .29",0.272,0.468],["0.364 + bunch * .29",0.294,0.497]],"bendRadius":0.05,"segments":"select(renderDetail, 14, 8)","bendSegments":"select(renderDetail, 6, 3)","capped":true},
+      "slots": {"body":"reed","end":"reed"}
+    },
+    {
+      "id": "planter-ovate-leaves",
+      "repeat": [{"name":"bunch","count":5},{"name":"row","count":3}],
+      "generator": {"kind":"prism","height":0.008,"footprint":{"points":"leafOutline"},"bevel":"0.002 * renderDetail"},
+      "placement": {"position":["0.222 + bunch * .29 + row * .011","0.19 - row * .0125","0.421 + row * .035"],"rotation":["-24 + row * 18","-22 - 13 * row","-86 + row * 104"]},
+      "slots": {"side":"reed-shadow","top":"reed-shadow","bottom":"reed-shadow"}
+    }
+  ],
+  "slots": {
+    "stone": {"entry":"@standard/tokyo-office/facade-panels.material.ts","mapping":"metric","parameters":{"tint":[0.37,0.39,0.37],"panelWidth":0.55,"panelHeight":0.59,"jointWidth":0.013,"roughness":0.63,"contrast":0.33}},
+    "soil": {"entry":"@standard/tokyo-office/facade-panels.material.ts","mapping":"metric","parameters":{"tint":[0.1,0.079,0.057],"panelWidth":0.65,"panelHeight":0.65,"jointWidth":0,"roughness":0.9,"contrast":0.33}},
+    "reed": {"entry":"@standard/tokyo-office/facade-panels.material.ts","mapping":"metric","parameters":{"tint":[0.169,0.23,0.09],"panelWidth":1,"panelHeight":1,"jointWidth":0,"roughness":0.55,"contrast":0.33}},
+    "reed-shadow": {"entry":"@standard/tokyo-office/facade-panels.material.ts","mapping":"metric","parameters":{"tint":[0.09,0.15,0.065],"panelWidth":1,"panelHeight":1,"jointWidth":0,"roughness":0.67,"contrast":0.33}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

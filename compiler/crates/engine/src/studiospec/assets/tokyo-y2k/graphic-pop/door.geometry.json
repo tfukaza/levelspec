@@ -1,0 +1,225 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-graphic-pop-door",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": { "type": "number", "default": 1.1, "min": 0.76, "max": 2.25, "unit": "m" },
+    "height": { "type": "number", "default": 2.2, "min": 1.95, "max": 2.9, "unit": "m" },
+    "depth": { "type": "number", "default": 0.105, "min": 0.075, "max": 0.19, "unit": "m" },
+    "open": { "type": "boolean", "default": false },
+    "frameOnly": { "type": "boolean", "default": false },
+    "visionLight": { "type": "boolean", "default": true },
+    "accentTint": { "type": "color", "role": "finish", "default": "#9e2335" },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": { "stile": "0.039", "faceDepth": "0.042", "clearance": "0.006", "leafDepth": "0.043", "leafWidth": "width - 2 * (stile + clearance)", "leafHeight": "height - stile - 0.025", "pivotX": "stile + clearance", "pivotY": "(depth - leafDepth) / 2", "pullX": "leafWidth - 0.07" },
+  "parts": [
+    {
+      "id": "formed-steel-surround",
+      "generator": {
+        "kind":"route","section":{"kind":"rect","width":"stile","height":"faceDepth"},"up":[0,1,0],
+        "points":[["stile / 2","faceDepth / 2",0],["stile / 2","faceDepth / 2","height - stile / 2"],
+          ["width - stile / 2","faceDepth / 2","height - stile / 2"],["width - stile / 2","faceDepth / 2",0]],
+        "bendRadius":0.025,"bendSegments":"select(renderDetail, 6, 3)","capped":false
+      },
+      "slots": {"body":"steel"}
+    },
+    {
+      "id":"interior-jamb-liners",
+      "repeat":[{"name":"side","count":2}],
+      "generator":{"kind":"box","size":["stile - 0.001","depth - faceDepth","height - stile"],"bevel":"0.0011 * renderDetail","bevelAxis":"z"},
+      "placement":{"position":["0.0005 + side * (width - stile)","faceDepth",0]},
+      "slots":{"side":"steel","top":"steel","bottom":"steel"}
+    },
+    {
+      "id":"interior-head-liner",
+      "generator":{"kind":"box","size":["width - 0.001","depth - faceDepth","stile - 0.001"],"bevel":"0.0011 * renderDetail","bevelAxis":"x"},
+      "placement":{"position":[0.0005,"faceDepth","height - stile"]},
+      "slots":{"side":"steel","top":"steel","bottom":"steel"}
+    },
+    {
+      "id": "lacquer-leaf",
+      "when": "(1 - frameOnly) * visionLight",
+      "generator": {
+        "kind": "panel",
+        "width": "leafWidth",
+        "height": "leafHeight",
+        "thickness": "leafDepth",
+        "bevel": "0.0025 * renderDetail",
+        "openings": [
+          {
+            "id": "vision-light",
+            "mode": "through",
+            "width": 0.26,
+            "height": "leafHeight - 1.03",
+            "u": { "from": "end", "offset": 0.2 },
+            "v": { "from": "start", "offset": 0.82 },
+            "glazing": { "thickness": 0.009 },
+            "frame": { "border": 0.013, "depth": 0.035 }
+          }
+        ]
+      },
+      "placement": {
+        "position": ["pivotX", "pivotY", 0.011],
+        "rotation": [0, 0, "-90 * open"]
+      },
+      "slots": { "front": "ruby", "back": "ruby", "edge": "ruby", "reveal": "ruby", "frame": "steel", "glazing": "glass" }
+    },
+    {
+      "id": "solid-lacquer-leaf",
+      "when": "(1 - frameOnly) * (1 - visionLight)",
+      "generator": { "kind": "panel", "width": "leafWidth", "height": "leafHeight", "thickness": "leafDepth", "bevel": "0.0025 * renderDetail" },
+      "placement": {
+        "position": ["pivotX", "pivotY", 0.011],
+        "rotation": [0, 0, "-90 * open"]
+      },
+      "slots": { "front": "ruby", "back": "ruby", "edge": "ruby", "reveal": "ruby" }
+    },
+    {
+      "id": "pull",
+      "when": "1 - frameOnly",
+      "generator": {
+        "kind": "route",
+        "section": { "kind": "round", "radius": 0.011 },
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -0.049,
+            0
+          ],
+          [
+            0,
+            -0.049,
+            0.263
+          ],
+          [
+            0,
+            0,
+            0.263
+          ]
+        ],
+        "capped": true,
+        "segments": 10,
+        "bendRadius": 0.022,
+        "bendSegments": 3,
+        "up": [1, 0, 0]
+      },
+      "placement": {
+        "position": ["pivotX + (1 - open) * pullX", "pivotY - open * pullX", 0.925],
+        "rotation": [0, 0, "-90 * open"]
+      },
+      "slots": { "body": "steel", "end": "steel" }
+    },
+    {
+      "id":"turned-pull-collars",
+      "when":"1 - frameOnly",
+      "repeat":[{"name":"end","count":2}],
+      "generator":{"kind":"route","section":{"kind":"round","radius":0.0155},"segments":"select(renderDetail, 12, 8)",
+        "points":[[0,-0.005,0],[0,0.004,0]],"up":[1,0,0],"capped":true},
+      "placement":{"position":["pivotX + (1 - open) * pullX","pivotY - open * pullX","0.925 + end * 0.263"],
+        "rotation":[0,0,"-90 * open"]},
+      "slots":{"body":"steel","end":"steel"}
+    },
+    {
+      "id":"opposite-satin-push-plate",
+      "when":"1 - frameOnly",
+      "generator":{"kind":"panel","width":0.074,"height":0.255,"thickness":0.0035,"bevel":"0.00065 * renderDetail","bevelSegments":2},
+      "placement":{"position":["pivotX + (1 - open) * (pullX - 0.037) + open * leafDepth",
+        "pivotY + (1 - open) * leafDepth - open * (pullX - 0.037)",0.927],"rotation":[0,0,"-90 * open"]},
+      "slots":{"front":"steel","edge":"steel","back":"steel","reveal":"steel"}
+    },
+    {
+      "id": "hinge-barrel",
+      "when": "1 - frameOnly",
+      "repeat": [
+        {
+          "name": "hinge",
+          "count": 3
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": [0.016, 0.018, 0.066],
+        "bevel": "0.003 * renderDetail",
+        "bevelAxis": "z"
+      },
+      "placement": {
+        "position": ["pivotX - 0.01", "pivotY - 0.009", "(hinge + 1) * leafHeight / 4"]
+      },
+      "slots": { "side": "steel", "top": "steel", "bottom": "steel" }
+    }
+  ],
+  "slots": {
+    "ruby": {
+      "entry": "@standard/tokyo-y2k/graphic-pop/lacquer.material.ts",
+      "parameters": {
+        "tint": { "parameter": "accentTint" },
+        "roughness": 0.29
+      }
+    },
+    "steel": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.39, 0.42, 0.46],
+        "roughness": 0.36,
+        "metalness": 0.66
+      }
+    },
+    "glass": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.37, 0.46, 0.52],
+        "roughness": 0.235,
+        "metalness": 0.24,
+        "brushDepth": 0,
+        "probeBrightness": 0.91
+      }
+    }
+  },
+  "attachments": [
+    {
+      "name": "opening-bottom-left",
+      "position": [0, 0, 0],
+      "direction": [0, -1, 0]
+    },
+    {
+      "name": "opening-top-right",
+      "position": ["width", 0, "height"],
+      "direction": [0, -1, 0]
+    },
+    {
+      "name": "hinge",
+      "position": ["pivotX", "pivotY", 0.011],
+      "direction": [0, 0, 1]
+    },
+    {
+      "name": "threshold",
+      "position": ["width / 2", "depth / 2", 0],
+      "direction": [0, -1, 0]
+    }
+  ],
+  "handles": [
+    {
+      "id": "width",
+      "parameter": "width",
+      "at": ["width", 0, "height / 2"],
+      "axis": [1, 0, 0]
+    },
+    {
+      "id": "height",
+      "parameter": "height",
+      "at": ["width / 2", 0, "height"],
+      "axis": [0, 0, 1]
+    }
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

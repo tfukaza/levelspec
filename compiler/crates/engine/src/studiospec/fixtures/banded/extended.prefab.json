@@ -1,0 +1,5675 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "banded-corner",
+    "children": [
+      {
+        "id": "upper-body",
+        "components": [
+          {
+            "id": "solid",
+            "type": "collision.boxes",
+            "config": {
+              "boxes": [
+                {
+                  "center": [
+                    4.08,
+                    2.04,
+                    26.925
+                  ],
+                  "size": [
+                    39.2,
+                    27.12,
+                    44.55
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-deck-collision",
+        "components": [
+          {
+            "id": "solid",
+            "type": "collision.boxes",
+            "config": {
+              "boxes": [
+                {
+                  "center": [
+                    4.079999999999999,
+                    2.04,
+                    49.325
+                  ],
+                  "size": [
+                    39.64,
+                    27.56,
+                    0.25
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-parapet",
+        "transform": {
+          "position": [
+            0,
+            0,
+            49.45
+          ]
+        },
+        "components": [
+          {
+            "id": "solid",
+            "type": "collision.prism",
+            "config": {
+              "points": [
+                [
+                  -16,
+                  -12
+                ],
+                [
+                  24.16,
+                  -12
+                ],
+                [
+                  24.16,
+                  16.08
+                ],
+                [
+                  -16,
+                  16.08
+                ]
+              ],
+              "depth": 0.53,
+              "holes": [
+                [
+                  [
+                    -15.72,
+                    -11.72
+                  ],
+                  [
+                    23.88,
+                    -11.72
+                  ],
+                  [
+                    23.88,
+                    15.8
+                  ],
+                  [
+                    -15.72,
+                    15.8
+                  ]
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "plinth-collision",
+        "transform": {
+          "position": [
+            0,
+            0,
+            -0.02
+          ]
+        },
+        "components": [
+          {
+            "id": "solid",
+            "type": "collision.prism",
+            "config": {
+              "points": [
+                [
+                  -15.9,
+                  -11.9
+                ],
+                [
+                  19.84,
+                  -11.9
+                ],
+                [
+                  19.84,
+                  -11.13
+                ],
+                [
+                  22.75,
+                  -11.13
+                ],
+                [
+                  22.75,
+                  -11.9
+                ],
+                [
+                  24.06,
+                  -11.9
+                ],
+                [
+                  24.06,
+                  15.98
+                ],
+                [
+                  -15.9,
+                  15.98
+                ]
+              ],
+              "depth": 4.67
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-head",
+        "components": [
+          {
+            "id": "solid",
+            "type": "collision.boxes",
+            "config": {
+              "boxes": [
+                {
+                  "center": [
+                    21.295,
+                    -11.504999999999999,
+                    3.8150000000000004
+                  ],
+                  "size": [
+                    2.95,
+                    0.79,
+                    1.67
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-approach",
+        "components": [
+          {
+            "id": "solid",
+            "type": "collision.boxes",
+            "config": {
+              "boxes": [
+                {
+                  "center": [
+                    21.285,
+                    -11.6145,
+                    0.06199999999999999
+                  ],
+                  "size": [
+                    3.55,
+                    1.119,
+                    0.164
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "street-registers",
+        "transform": {
+          "position": [
+            -15.9,
+            -11.9,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/street-registers.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "street-entry",
+        "transform": {
+          "position": [
+            16.74,
+            -11.9,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/street-entry.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "street-vestibule",
+        "transform": {
+          "position": [
+            19.64,
+            -11.862,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/street-vestibule.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-equipment",
+        "transform": {
+          "position": [
+            24.06,
+            -11.58,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/equipment-plinth.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "rear-loading",
+        "transform": {
+          "position": [
+            24.06,
+            15.98,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/loading-plinth.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-service",
+        "transform": {
+          "position": [
+            -15.9,
+            11.58,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/west-service-plinth.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "street-infill-0",
+        "transform": {
+          "position": [
+            8.58,
+            -11.9,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/plinth-extension.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "jointWidth": 0.022,
+                "contrast": 0.39
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "rear-infill-0",
+        "transform": {
+          "position": [
+            -7.74,
+            15.98,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/plinth-extension.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "street-infill-1",
+        "transform": {
+          "position": [
+            12.66,
+            -11.9,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/plinth-extension.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "jointWidth": 0.022,
+                "contrast": 0.39
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "rear-infill-1",
+        "transform": {
+          "position": [
+            -11.82,
+            15.98,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/plinth-extension.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-infill-0",
+        "transform": {
+          "position": [
+            24.06,
+            11.58,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/plinth-extension.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-infill-0",
+        "transform": {
+          "position": [
+            -15.9,
+            15.66,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/plinth-extension.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-street-corner",
+        "transform": {
+          "position": [
+            -16,
+            -12,
+            4.65
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-street-start",
+        "transform": {
+          "position": [
+            -15.38,
+            -12,
+            4.65
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-street-stock",
+        "transform": {
+          "position": [
+            -14.182,
+            -12,
+            4.65
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition"
+              },
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-street-end",
+        "transform": {
+          "position": [
+            22.538,
+            -12,
+            4.65
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition",
+                "span": 1.002
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-street-corner",
+        "transform": {
+          "position": [
+            -16,
+            -12,
+            5.25
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-street-start",
+        "transform": {
+          "position": [
+            -15.38,
+            -12,
+            5.25
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-street-stock",
+        "transform": {
+          "position": [
+            -14.182,
+            -12,
+            5.25
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-street-end",
+        "transform": {
+          "position": [
+            22.538,
+            -12,
+            5.25
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-street-corner",
+        "transform": {
+          "position": [
+            -16,
+            -12,
+            8.45
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-street-start",
+        "transform": {
+          "position": [
+            -15.38,
+            -12,
+            8.45
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-street-stock",
+        "transform": {
+          "position": [
+            -14.182,
+            -12,
+            8.45
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-street-end",
+        "transform": {
+          "position": [
+            22.538,
+            -12,
+            8.45
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-street-corner",
+        "transform": {
+          "position": [
+            -16,
+            -12,
+            11.65
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-street-start",
+        "transform": {
+          "position": [
+            -15.38,
+            -12,
+            11.65
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-street-stock",
+        "transform": {
+          "position": [
+            -14.182,
+            -12,
+            11.65
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-street-end",
+        "transform": {
+          "position": [
+            22.538,
+            -12,
+            11.65
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-street-corner",
+        "transform": {
+          "position": [
+            -16,
+            -12,
+            14.85
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-street-start",
+        "transform": {
+          "position": [
+            -15.38,
+            -12,
+            14.85
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-street-stock",
+        "transform": {
+          "position": [
+            -14.182,
+            -12,
+            14.85
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-street-end",
+        "transform": {
+          "position": [
+            22.538,
+            -12,
+            14.85
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-street-corner",
+        "transform": {
+          "position": [
+            -16,
+            -12,
+            18.05
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-street-start",
+        "transform": {
+          "position": [
+            -15.38,
+            -12,
+            18.05
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-street-stock",
+        "transform": {
+          "position": [
+            -14.182,
+            -12,
+            18.05
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-street-end",
+        "transform": {
+          "position": [
+            22.538,
+            -12,
+            18.05
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-street-corner",
+        "transform": {
+          "position": [
+            -16,
+            -12,
+            21.25
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-street-start",
+        "transform": {
+          "position": [
+            -15.38,
+            -12,
+            21.25
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-street-stock",
+        "transform": {
+          "position": [
+            -14.182,
+            -12,
+            21.25
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-street-end",
+        "transform": {
+          "position": [
+            22.538,
+            -12,
+            21.25
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-street-corner",
+        "transform": {
+          "position": [
+            -16,
+            -12,
+            24.45
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-street-start",
+        "transform": {
+          "position": [
+            -15.38,
+            -12,
+            24.45
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-street-stock",
+        "transform": {
+          "position": [
+            -14.182,
+            -12,
+            24.45
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-street-end",
+        "transform": {
+          "position": [
+            22.538,
+            -12,
+            24.45
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-street-corner",
+        "transform": {
+          "position": [
+            -16,
+            -12,
+            27.65
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-street-start",
+        "transform": {
+          "position": [
+            -15.38,
+            -12,
+            27.65
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-street-stock",
+        "transform": {
+          "position": [
+            -14.182,
+            -12,
+            27.65
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-street-end",
+        "transform": {
+          "position": [
+            22.538,
+            -12,
+            27.65
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-street-corner",
+        "transform": {
+          "position": [
+            -16,
+            -12,
+            30.85
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-street-start",
+        "transform": {
+          "position": [
+            -15.38,
+            -12,
+            30.85
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-street-stock",
+        "transform": {
+          "position": [
+            -14.182,
+            -12,
+            30.85
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-street-end",
+        "transform": {
+          "position": [
+            22.538,
+            -12,
+            30.85
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-street-corner",
+        "transform": {
+          "position": [
+            -16,
+            -12,
+            34.05
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-street-start",
+        "transform": {
+          "position": [
+            -15.38,
+            -12,
+            34.05
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-street-stock",
+        "transform": {
+          "position": [
+            -14.182,
+            -12,
+            34.05
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown"
+              },
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-street-end",
+        "transform": {
+          "position": [
+            22.538,
+            -12,
+            34.05
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown",
+                "span": 1.002
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-east-corner",
+        "transform": {
+          "position": [
+            24.16,
+            -12,
+            4.65
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-east-start",
+        "transform": {
+          "position": [
+            24.16,
+            -11.38,
+            4.65
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-east-stock",
+        "transform": {
+          "position": [
+            24.16,
+            -10.182,
+            4.65
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition"
+              },
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-east-end",
+        "transform": {
+          "position": [
+            24.16,
+            14.298,
+            4.65
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition",
+                "span": 1.162
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-east-corner",
+        "transform": {
+          "position": [
+            24.16,
+            -12,
+            5.25
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-east-start",
+        "transform": {
+          "position": [
+            24.16,
+            -11.38,
+            5.25
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-east-stock",
+        "transform": {
+          "position": [
+            24.16,
+            -10.182,
+            5.25
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-east-end",
+        "transform": {
+          "position": [
+            24.16,
+            14.298,
+            5.25
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-east-corner",
+        "transform": {
+          "position": [
+            24.16,
+            -12,
+            8.45
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-east-start",
+        "transform": {
+          "position": [
+            24.16,
+            -11.38,
+            8.45
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-east-stock",
+        "transform": {
+          "position": [
+            24.16,
+            -10.182,
+            8.45
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-east-end",
+        "transform": {
+          "position": [
+            24.16,
+            14.298,
+            8.45
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-east-corner",
+        "transform": {
+          "position": [
+            24.16,
+            -12,
+            11.65
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-east-start",
+        "transform": {
+          "position": [
+            24.16,
+            -11.38,
+            11.65
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-east-stock",
+        "transform": {
+          "position": [
+            24.16,
+            -10.182,
+            11.65
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-east-end",
+        "transform": {
+          "position": [
+            24.16,
+            14.298,
+            11.65
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-east-corner",
+        "transform": {
+          "position": [
+            24.16,
+            -12,
+            14.85
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-east-start",
+        "transform": {
+          "position": [
+            24.16,
+            -11.38,
+            14.85
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-east-stock",
+        "transform": {
+          "position": [
+            24.16,
+            -10.182,
+            14.85
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-east-end",
+        "transform": {
+          "position": [
+            24.16,
+            14.298,
+            14.85
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-east-corner",
+        "transform": {
+          "position": [
+            24.16,
+            -12,
+            18.05
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-east-start",
+        "transform": {
+          "position": [
+            24.16,
+            -11.38,
+            18.05
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-east-stock",
+        "transform": {
+          "position": [
+            24.16,
+            -10.182,
+            18.05
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-east-end",
+        "transform": {
+          "position": [
+            24.16,
+            14.298,
+            18.05
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-east-corner",
+        "transform": {
+          "position": [
+            24.16,
+            -12,
+            21.25
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-east-start",
+        "transform": {
+          "position": [
+            24.16,
+            -11.38,
+            21.25
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-east-stock",
+        "transform": {
+          "position": [
+            24.16,
+            -10.182,
+            21.25
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-east-end",
+        "transform": {
+          "position": [
+            24.16,
+            14.298,
+            21.25
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-east-corner",
+        "transform": {
+          "position": [
+            24.16,
+            -12,
+            24.45
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-east-start",
+        "transform": {
+          "position": [
+            24.16,
+            -11.38,
+            24.45
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-east-stock",
+        "transform": {
+          "position": [
+            24.16,
+            -10.182,
+            24.45
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-east-end",
+        "transform": {
+          "position": [
+            24.16,
+            14.298,
+            24.45
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-east-corner",
+        "transform": {
+          "position": [
+            24.16,
+            -12,
+            27.65
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-east-start",
+        "transform": {
+          "position": [
+            24.16,
+            -11.38,
+            27.65
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-east-stock",
+        "transform": {
+          "position": [
+            24.16,
+            -10.182,
+            27.65
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-east-end",
+        "transform": {
+          "position": [
+            24.16,
+            14.298,
+            27.65
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-east-corner",
+        "transform": {
+          "position": [
+            24.16,
+            -12,
+            30.85
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-east-start",
+        "transform": {
+          "position": [
+            24.16,
+            -11.38,
+            30.85
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-east-stock",
+        "transform": {
+          "position": [
+            24.16,
+            -10.182,
+            30.85
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-east-end",
+        "transform": {
+          "position": [
+            24.16,
+            14.298,
+            30.85
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-east-corner",
+        "transform": {
+          "position": [
+            24.16,
+            -12,
+            34.05
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-east-start",
+        "transform": {
+          "position": [
+            24.16,
+            -11.38,
+            34.05
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-east-stock",
+        "transform": {
+          "position": [
+            24.16,
+            -10.182,
+            34.05
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown"
+              },
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-east-end",
+        "transform": {
+          "position": [
+            24.16,
+            14.298,
+            34.05
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown",
+                "span": 1.162
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-rear-corner",
+        "transform": {
+          "position": [
+            24.16,
+            16.08,
+            4.65
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-rear-start",
+        "transform": {
+          "position": [
+            23.54,
+            16.08,
+            4.65
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-rear-stock",
+        "transform": {
+          "position": [
+            22.342,
+            16.08,
+            4.65
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition"
+              },
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-rear-end",
+        "transform": {
+          "position": [
+            -14.378,
+            16.08,
+            4.65
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition",
+                "span": 1.002
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-rear-corner",
+        "transform": {
+          "position": [
+            24.16,
+            16.08,
+            5.25
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-rear-start",
+        "transform": {
+          "position": [
+            23.54,
+            16.08,
+            5.25
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-rear-stock",
+        "transform": {
+          "position": [
+            22.342,
+            16.08,
+            5.25
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-rear-end",
+        "transform": {
+          "position": [
+            -14.378,
+            16.08,
+            5.25
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-rear-corner",
+        "transform": {
+          "position": [
+            24.16,
+            16.08,
+            8.45
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-rear-start",
+        "transform": {
+          "position": [
+            23.54,
+            16.08,
+            8.45
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-rear-stock",
+        "transform": {
+          "position": [
+            22.342,
+            16.08,
+            8.45
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-rear-end",
+        "transform": {
+          "position": [
+            -14.378,
+            16.08,
+            8.45
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-rear-corner",
+        "transform": {
+          "position": [
+            24.16,
+            16.08,
+            11.65
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-rear-start",
+        "transform": {
+          "position": [
+            23.54,
+            16.08,
+            11.65
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-rear-stock",
+        "transform": {
+          "position": [
+            22.342,
+            16.08,
+            11.65
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-rear-end",
+        "transform": {
+          "position": [
+            -14.378,
+            16.08,
+            11.65
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-rear-corner",
+        "transform": {
+          "position": [
+            24.16,
+            16.08,
+            14.85
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-rear-start",
+        "transform": {
+          "position": [
+            23.54,
+            16.08,
+            14.85
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-rear-stock",
+        "transform": {
+          "position": [
+            22.342,
+            16.08,
+            14.85
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-rear-end",
+        "transform": {
+          "position": [
+            -14.378,
+            16.08,
+            14.85
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-rear-corner",
+        "transform": {
+          "position": [
+            24.16,
+            16.08,
+            18.05
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-rear-start",
+        "transform": {
+          "position": [
+            23.54,
+            16.08,
+            18.05
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-rear-stock",
+        "transform": {
+          "position": [
+            22.342,
+            16.08,
+            18.05
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-rear-end",
+        "transform": {
+          "position": [
+            -14.378,
+            16.08,
+            18.05
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-rear-corner",
+        "transform": {
+          "position": [
+            24.16,
+            16.08,
+            21.25
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-rear-start",
+        "transform": {
+          "position": [
+            23.54,
+            16.08,
+            21.25
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-rear-stock",
+        "transform": {
+          "position": [
+            22.342,
+            16.08,
+            21.25
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-rear-end",
+        "transform": {
+          "position": [
+            -14.378,
+            16.08,
+            21.25
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-rear-corner",
+        "transform": {
+          "position": [
+            24.16,
+            16.08,
+            24.45
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-rear-start",
+        "transform": {
+          "position": [
+            23.54,
+            16.08,
+            24.45
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-rear-stock",
+        "transform": {
+          "position": [
+            22.342,
+            16.08,
+            24.45
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-rear-end",
+        "transform": {
+          "position": [
+            -14.378,
+            16.08,
+            24.45
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-rear-corner",
+        "transform": {
+          "position": [
+            24.16,
+            16.08,
+            27.65
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-rear-start",
+        "transform": {
+          "position": [
+            23.54,
+            16.08,
+            27.65
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-rear-stock",
+        "transform": {
+          "position": [
+            22.342,
+            16.08,
+            27.65
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-rear-end",
+        "transform": {
+          "position": [
+            -14.378,
+            16.08,
+            27.65
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-rear-corner",
+        "transform": {
+          "position": [
+            24.16,
+            16.08,
+            30.85
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-rear-start",
+        "transform": {
+          "position": [
+            23.54,
+            16.08,
+            30.85
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-rear-stock",
+        "transform": {
+          "position": [
+            22.342,
+            16.08,
+            30.85
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-rear-end",
+        "transform": {
+          "position": [
+            -14.378,
+            16.08,
+            30.85
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.002,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-rear-corner",
+        "transform": {
+          "position": [
+            24.16,
+            16.08,
+            34.05
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-rear-start",
+        "transform": {
+          "position": [
+            23.54,
+            16.08,
+            34.05
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-rear-stock",
+        "transform": {
+          "position": [
+            22.342,
+            16.08,
+            34.05
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown"
+              },
+              "repeat": {
+                "count": 9,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-rear-end",
+        "transform": {
+          "position": [
+            -14.378,
+            16.08,
+            34.05
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown",
+                "span": 1.002
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-west-corner",
+        "transform": {
+          "position": [
+            -16,
+            16.08,
+            4.65
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-west-start",
+        "transform": {
+          "position": [
+            -16,
+            15.46,
+            4.65
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-west-stock",
+        "transform": {
+          "position": [
+            -16,
+            14.262,
+            4.65
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition"
+              },
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "transition-west-end",
+        "transform": {
+          "position": [
+            -16,
+            -10.218,
+            4.65
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Transition",
+                "span": 1.162
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-west-corner",
+        "transform": {
+          "position": [
+            -16,
+            16.08,
+            5.25
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-west-start",
+        "transform": {
+          "position": [
+            -16,
+            15.46,
+            5.25
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-west-stock",
+        "transform": {
+          "position": [
+            -16,
+            14.262,
+            5.25
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-1-west-end",
+        "transform": {
+          "position": [
+            -16,
+            -10.218,
+            5.25
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-west-corner",
+        "transform": {
+          "position": [
+            -16,
+            16.08,
+            8.45
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-west-start",
+        "transform": {
+          "position": [
+            -16,
+            15.46,
+            8.45
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-west-stock",
+        "transform": {
+          "position": [
+            -16,
+            14.262,
+            8.45
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-2-west-end",
+        "transform": {
+          "position": [
+            -16,
+            -10.218,
+            8.45
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-west-corner",
+        "transform": {
+          "position": [
+            -16,
+            16.08,
+            11.65
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-west-start",
+        "transform": {
+          "position": [
+            -16,
+            15.46,
+            11.65
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-west-stock",
+        "transform": {
+          "position": [
+            -16,
+            14.262,
+            11.65
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-3-west-end",
+        "transform": {
+          "position": [
+            -16,
+            -10.218,
+            11.65
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-west-corner",
+        "transform": {
+          "position": [
+            -16,
+            16.08,
+            14.85
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-west-start",
+        "transform": {
+          "position": [
+            -16,
+            15.46,
+            14.85
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-west-stock",
+        "transform": {
+          "position": [
+            -16,
+            14.262,
+            14.85
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-4-west-end",
+        "transform": {
+          "position": [
+            -16,
+            -10.218,
+            14.85
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-west-corner",
+        "transform": {
+          "position": [
+            -16,
+            16.08,
+            18.05
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-west-start",
+        "transform": {
+          "position": [
+            -16,
+            15.46,
+            18.05
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-west-stock",
+        "transform": {
+          "position": [
+            -16,
+            14.262,
+            18.05
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-5-west-end",
+        "transform": {
+          "position": [
+            -16,
+            -10.218,
+            18.05
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-west-corner",
+        "transform": {
+          "position": [
+            -16,
+            16.08,
+            21.25
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-west-start",
+        "transform": {
+          "position": [
+            -16,
+            15.46,
+            21.25
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-west-stock",
+        "transform": {
+          "position": [
+            -16,
+            14.262,
+            21.25
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-6-west-end",
+        "transform": {
+          "position": [
+            -16,
+            -10.218,
+            21.25
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-west-corner",
+        "transform": {
+          "position": [
+            -16,
+            16.08,
+            24.45
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-west-start",
+        "transform": {
+          "position": [
+            -16,
+            15.46,
+            24.45
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-west-stock",
+        "transform": {
+          "position": [
+            -16,
+            14.262,
+            24.45
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-7-west-end",
+        "transform": {
+          "position": [
+            -16,
+            -10.218,
+            24.45
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-west-corner",
+        "transform": {
+          "position": [
+            -16,
+            16.08,
+            27.65
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-west-start",
+        "transform": {
+          "position": [
+            -16,
+            15.46,
+            27.65
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-west-stock",
+        "transform": {
+          "position": [
+            -16,
+            14.262,
+            27.65
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-8-west-end",
+        "transform": {
+          "position": [
+            -16,
+            -10.218,
+            27.65
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-west-corner",
+        "transform": {
+          "position": [
+            -16,
+            16.08,
+            30.85
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-west-start",
+        "transform": {
+          "position": [
+            -16,
+            15.46,
+            30.85
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Ribbon",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-west-stock",
+        "transform": {
+          "position": [
+            -16,
+            14.262,
+            30.85
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ribbon-9-west-end",
+        "transform": {
+          "position": [
+            -16,
+            -10.218,
+            30.85
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-ribbon.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 1.162,
+                "caps": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-west-corner",
+        "transform": {
+          "position": [
+            -16,
+            16.08,
+            34.05
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-corner.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-west-start",
+        "transform": {
+          "position": [
+            -16,
+            15.46,
+            34.05
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown",
+                "span": 1.198,
+                "caps": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-west-stock",
+        "transform": {
+          "position": [
+            -16,
+            14.262,
+            34.05
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown"
+              },
+              "repeat": {
+                "count": 6,
+                "step": [
+                  4.08,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "crown-west-end",
+        "transform": {
+          "position": [
+            -16,
+            -10.218,
+            34.05
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/upper-run.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "section": "Crown",
+                "span": 1.162
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-membrane",
+        "transform": {
+          "position": [
+            -16,
+            -12,
+            49.45
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/roof-membrane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 40.16,
+                "depth": 28.08
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-access",
+        "transform": {
+          "position": [
+            5,
+            2.8,
+            49.45
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/roof-access.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-main-unit",
+        "transform": {
+          "position": [
+            -7.55,
+            5.2,
+            49.45
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/roof-mechanical-unit.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-secondary-unit",
+        "transform": {
+          "position": [
+            -3.1,
+            5.2,
+            49.45
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/roof-fan.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-utilities",
+        "transform": {
+          "position": [
+            0,
+            0,
+            49.45
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/banded-kit/roof-services.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

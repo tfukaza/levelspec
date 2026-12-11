@@ -1,0 +1,512 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-banded-corner",
+  "bakedLighting": "surface",
+  "parameters": {"facadeTint": {"type": "color", "role": "finish", "default": "#bfc7c9"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}},
+  "derived": {
+    "apron_x": "11.35", "apron_y": "-12.174", "apron_top": "0.144",
+    "tactile_pitch": "0.3", "tactile_count": "8",
+    "tactile_width": "tactile_pitch * tactile_count", "tactile_depth": "0.101",
+    "tactile_x": "13.115 - tactile_width / 2", "tactile_y": "-11.726"
+  },
+  "features": [
+    {"name": "street-reveal-left-seal-dust", "part": "street-entry-precast-surround", "face": "reveal", "points": [[11.75, -11.7, 2.98], [11.76, -11.33, 2.98], [11.79, -11.19, 2.98]], "normal": [0, 0, -1], "width": 0.004},
+    {"name": "street-reveal-right-seal-dust", "part": "street-entry-precast-surround", "face": "reveal", "points": [[14.5, -11.72, 2.98], [14.49, -11.44, 2.98]], "normal": [0, 0, -1], "width": 0.004},
+    {"name": "roof-penthouse-foot-sediment", "part": "roof-surface", "face": "top", "points": [[5.02, 3.28, 39.85], [4.96, 4.12, 39.85], [4.96, 5.05, 39.85]], "normal": [0, 0, 1], "width": 0.004},
+    {"name": "roof-fan-foot-sediment", "part": "roof-surface", "face": "top", "points": [[-7.54, 5.15, 39.85], [-6.67, 5.15, 39.85], [-6.33, 5.06, 39.85]], "normal": [0, 0, 1], "width": 0.004},
+    {"name":"stained-plinth-grade-joint","part":"street-plinth","points":[[14.02,-11.9,0.037],[15.6,-11.9,0.037]],"normal":[0,-1,0],"width":0.006},
+    {"name": "lower-leader-wall-return-runoff", "part": "street-plinth", "face": "front", "points": [[10.64, -11.9, 0.27], [10.88, -11.9, 0.27]], "normal": [0, -1, 0], "zone": {"length": 0.24}}
+  ],
+  "layers": {
+    "entrance-cast-concrete": [
+      {"entry": "@standard/layers/grime/feature.material.ts", "follow": {"follow": ["street-reveal-left-seal-dust", "street-reveal-right-seal-dust"]}, "parameters": {"amount": 0.27, "near": 0.009, "far": 0.12, "color": [0.075, 0.07, 0.057], "roughness": 0.84}}
+    ],
+    "weathered-main-roof-membrane": [
+      {"entry": "@standard/layers/grime/feature.material.ts", "follow": {"follow": ["roof-penthouse-foot-sediment", "roof-fan-foot-sediment"]}, "parameters": {"amount": 0.22, "near": 0.045, "far": 0.57, "color": [0.048, 0.054, 0.049], "roughness": 0.91}}
+    ],
+    "street-plinth": [
+      {
+        "entry": "@standard/layers/grime/feature.material.ts",
+        "follow": {
+          "follow": "stained-plinth-grade-joint"
+        },
+        "parameters": {
+          "amount": 0.19,
+          "near": 0.004,
+          "far": 0.123,
+          "color": [
+            0.16,
+            0.148,
+            0.133
+          ],
+          "roughness": 0.86
+        }
+      },
+      {"entry": "@standard/layers/runoff/dirty-water.material.ts", "follow": {"zone": "lower-leader-wall-return-runoff"}, "parameters": {"amount": 0.57, "color": [0.42, 0.37, 0.3], "colorVariation": 0.42, "reach": 0.24, "sourceWidth": 0.12, "spacing": 0.29, "lipAmount": 0.35}}
+    ]
+  },
+  "parts": [
+    {
+      "id": "street-plinth",
+      "generator": {"kind": "panel", "width": 31.8, "height": 4.65, "thickness": 0.32, "openings": [{"id": "lobby-reveal", "width": 3.25, "height": 3.12, "u": {"from": "start", "offset": 27.4}, "v": {"from": "start", "offset": 0.11}}, {"id": "register", "width": 0.75, "height": 0.65, "u": {"from": "start", "offset": "5.4 + register * 2.55"}, "v": {"from": "start", "offset": 1.45}, "frame": {"border": 0.055, "depth": 0.09}, "glazing": {"thickness": 0.015}, "repeat": {"name": "register", "count": 8}}, {"id": "office-directory-seat", "width": 1.24, "height": 0.7, "u": {"from": "start", "offset": 25.31}, "v": {"from": "start", "offset": 1.16}}]},
+      "placement": {"position": [-15.9, -11.9, 0]},
+      "slots": {"front": "street-plinth", "reveal": "plinth", "frame": "frame", "glazing": "lobby"}
+    },
+    {
+      "id": "east-service-plinth",
+      "generator": {"kind": "panel", "width": 23.8, "height": 4.65, "thickness": 0.32, "openings": [
+        {"id": "equipment-register", "width": 6.4, "height": 1.9, "u": {"from": "start", "offset": 15.55}, "v": {"from": "start", "offset": 0.68}},
+        {"id": "register", "width": 0.72, "height": 0.62, "u": {"from": "start", "offset": "1.55 + register * 1.38"}, "v": {"from": "start", "offset": 1.29}, "frame": {"border": 0.055, "depth": 0.09}, "glazing": {"thickness": 0.015}, "repeat": {"name": "register", "count": 8}}
+      ]},
+      "placement": {"position": [15.9, -11.9, 0], "rotation": [0, 0, 90]},
+      "slots": {"front": "plinth", "reveal": "plinth", "frame": "frame", "glazing": "lobby"}
+    },
+    {
+      "id": "back-loading-plinth",
+      "generator": {"kind": "panel", "width": 31.8, "height": 4.65, "thickness": 0.32, "openings": [
+        {"id": "loading", "width": 5.6, "height": 3.35, "u": {"from": "start", "offset": 3.8}, "v": {"from": "start", "offset": 0.1}},
+        {"id": "register", "width": 0.72, "height": 0.62, "u": {"from": "start", "offset": "13.3 + register * 2.1"}, "v": {"from": "start", "offset": 1.5}, "frame": {"border": 0.055, "depth": 0.09}, "glazing": {"thickness": 0.015}, "repeat": {"name": "register", "count": 7}}
+      ]},
+      "placement": {"position": [15.9, 11.9, 0], "rotation": [0, 0, 180]},
+      "slots": {"front": "plinth", "reveal": "plinth", "frame": "frame", "glazing": "lobby"}
+    },
+    {
+      "id": "west-service-plinth",
+      "generator": {"kind": "panel", "width": 23.8, "height": 4.65, "thickness": 0.32, "openings": [
+        {"id": "service", "width": 2.1, "height": 2.8, "u": {"from": "start", "offset": 20.4}, "v": {"from": "start", "offset": 0.11}},
+        {"id": "register", "width": 0.72, "height": 0.62, "u": {"from": "start", "offset": "4.1 + register * 2.3"}, "v": {"from": "start", "offset": 1.48}, "frame": {"border": 0.055, "depth": 0.09}, "glazing": {"thickness": 0.015}, "repeat": {"name": "register", "count": 5}}
+      ]},
+      "placement": {"position": [-15.9, 11.9, 0], "rotation": [0, 0, 270]},
+      "slots": {"front": "plinth", "reveal": "plinth", "frame": "frame", "glazing": "lobby"}
+    },
+    {
+      "id": "east-grille-back",
+      "generator": {"kind": "box", "size": [0.12, 6.52, 2.02]},
+      "placement": {"position": [15.58, 3.59, 0.62]},
+      "slots": {"side": "roof"}
+    },
+    {
+      "id": "east-grille-blades",
+      "repeat": [{"name": "blade", "count": 14}],
+      "generator": {"kind": "box", "size": [0.17, 6.4, 0.064], "bevelAxis": "y"},
+      "placement": {"position": [15.61, 3.65, ".751 + blade * .126"]},
+      "slots": {"side": "frame", "top": "frame"}
+    },
+    {
+      "id": "loading-shutter-rolled-slats",
+      "repeat": [{"name": "slat", "count": 29}],
+      "generator": {"kind": "box", "size": [5.75, 0.15, 0.118], "bevel": "0.015 * renderDetail", "bevelSegments": 2, "bevelAxis": "x"},
+      "placement": {"position": [6.43, 11.5, "0.05 + slat * 0.119"]},
+      "slots": {"side": "shutter", "top": "shutter", "bottom": "shutter"}
+    },
+    {
+      "id": "loading-apron",
+      "generator": {"kind": "box", "size": [6.1, 0.95, 0.13], "bevel": "0.02 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [6.25, 11.1, 0]},
+      "slots": {"side": "plinth", "top": "plinth"}
+    },
+    {
+      "id": "entry-threshold",
+      "generator": {"kind": "panel", "width": 3.55, "height": 1.119, "thickness": 0.164, "bevel": "0.005 * renderDetail", "openings": [
+        {"id": "storm-drain", "mode": "recess", "seat": true, "depth": 0.096, "width": 3.23, "height": 0.14, "u": {"from": "start", "offset": 0.14}, "v": {"from": "start", "offset": 0.079}},
+        {"id": "tactile-warning-inset", "mode": "recess", "seat": true, "depth": "tactile_depth", "width": "tactile_width", "height": "tactile_pitch", "u": {"from": "start", "offset": "tactile_x - apron_x"}, "v": {"from": "start", "offset": "tactile_y - apron_y"}}
+      ]},
+      "placement": {"position": ["apron_x", "apron_y", "apron_top"], "rotation": [-90, 0, 0]},
+      "slots": {"front": "cast-entry-apron", "back": "cast-entry-apron", "edge": "cast-entry-apron", "reveal": "cast-entry-apron"}
+    },
+    {
+      "id": "street-entry-precast-surround",
+      "generator": {"kind": "panel", "width": 3.29, "height": 3.132, "thickness": 0.722, "bevel": "0.006 * renderDetail", "openings": [
+        {"id": "glazed-portal", "width": 2.91, "height": 2.84, "u": {"from": "start", "offset": 0.20}, "v": {"from": "start", "offset": 0.03}}
+      ]},
+      "placement": {"position": [11.48, -11.862, 0.11]},
+      "slots": {"front": "entrance-cast-concrete", "back": "entrance-cast-concrete", "edge": "entrance-cast-concrete", "reveal": "entrance-cast-concrete"}
+    },
+    {
+      "id": "street-reveal-deep-soffit",
+      "generator": {"kind": "box", "size": [2.93, 3.2, 0.08]},
+      "placement": {"position": [11.66, -11.14, 2.98]},
+      "slots": {"side": "vestibule", "top": "vestibule", "bottom": "vestibule"}
+    },
+    {
+      "id": "inset-bulkhead-diffuser",
+      "generator": {"kind": "box", "size": [0.76, 0.13, 0.036], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [12.7, -11.58, 2.946]},
+      "slots": {"side": "soffit-light", "top": "soffit-light", "bottom": "soffit-light"}
+    },
+    {
+      "id": "beveled-floor-at-meter-line",
+      "generator": {"kind": "box", "size": [3.02, 3.13, 0.11], "bevel": 0.022, "bevelAxis": "x"},
+      "placement": {"position": [11.6, -11.12, 0.042]},
+      "slots": {"side": "threshold-stone", "top": "threshold-stone"}
+    },
+    {
+      "id": "banded-corner-glazed-portal",
+      "generator": {"kind": "geometry", "entry": "@standard/tokyo-office/frontage/banded-corner-glazed-portal.geometry.json", "parameters": {"renderDetail":{"parameter":"renderDetail"}}},
+      "slots": {"entry-glass": "entry-glass", "entry-metal": "entry-metal", "gasket": "gasket", "stainless": "stainless"}
+    },
+    {
+      "id": "transom-and-sidelight-header",
+      "generator": {"kind": "box", "size": [3.06, 0.085, 0.073], "bevel": "0.012 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [11.64, -11.152, 2.37]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "glazing-perimeter-stiles",
+      "repeat": [{"name": "stile", "count": 2}],
+      "generator": {"kind": "box", "size": [0.065, 0.1, 2.78], "bevel": "0.009 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": ["11.64 + stile * 3.03", -11.14, 0.157]},
+      "slots": {"side": "entry-metal", "top": "entry-metal"}
+    },
+    {
+      "id": "deep-lobby-return-walls",
+      "repeat": [{"name": "wall", "count": 2}],
+      "generator": {"kind": "box", "size": [0.19, 3.09, 2.83]},
+      "placement": {"position": ["11.61 + wall * 2.97", -11.116, 0.17]},
+      "slots": {"side": "vestibule", "top": "vestibule"}
+    },
+    {
+      "id": "recessed-lobby-back-wall",
+      "generator": {"kind": "box", "size": [3.32, 0.18, 2.864]},
+      "placement": {"position": [11.48, -8.035, 0.146]},
+      "slots": {"side": "vestibule", "top": "vestibule"}
+    },
+    {
+      "id": "opaque-inner-vestibule-door",
+      "generator": {"kind": "box", "size": [1.23, 0.082, 2.23], "bevel": "0.012 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [12.78, -8.113, 0.151]},
+      "slots": {"side": "utility-door", "top": "utility-door"}
+    },
+    {
+      "id": "vestibule-hatch-mounted-mailbox",
+      "generator": {"kind": "box", "size": [0.57, 0.2, 0.51], "bevel": 0.025, "bevelAxis": "z"},
+      "placement": {"position": [11.99, -8.218, 1.02]},
+      "slots": {"side": "entry-metal", "top": "entry-metal"}
+    },
+    {
+      "id": "lobby-mailbox-brass-slot",
+      "generator": {"kind": "box", "size": [0.35, 0.024, 0.017], "bevel": "0.004 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [12.105, -8.234, 1.374]},
+      "slots": {"side": "stainless", "top": "stainless", "bottom": "stainless"}
+    },
+    {
+      "id": "intercom-plate",
+      "generator": {"kind": "box", "size": [0.118, 0.021, 0.22], "bevel": "0.009 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [11.615, -11.916, 1.34]},
+      "slots": {"side": "stainless", "top": "stainless"}
+    },
+    {
+      "id": "intercom-buttons",
+      "repeat": [{"name": "button", "count": 2}],
+      "generator": {"kind": "box", "size": [0.048, 0.016, 0.031], "bevel": "0.005 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [11.65, -11.925, "1.389 + button * .071"]},
+      "slots": {"side": "entry-metal", "top": "entry-metal"}
+    },
+    {
+      "id": "side-vent-jambs",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.164, 0.12, 1.94], "bevel": "0.012 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [15.748, "3.61 + side * 6.37", 0.66]},
+      "slots": {"side": "entry-metal", "top": "entry-metal"}
+    },
+    {
+      "id": "side-vent-formed-head-and-sill",
+      "repeat": [{"name": "edge", "count": 2}],
+      "generator": {"kind": "box", "size": [0.16, 6.45, 0.087], "bevel": "0.011 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": [15.752, 3.61, ".665 + edge * 1.862"]},
+      "slots": {"side": "entry-metal", "top": "entry-metal"}
+    },
+    {
+      "id": "loading-shutter-guide-rails",
+      "repeat": [{"name": "rail", "count": 2}],
+      "generator": {"kind": "box", "size": [0.136, 0.279, 3.38], "bevel": "0.017 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": ["6.44 + rail * 5.46", 11.61, 0.09]},
+      "slots": {"side": "entry-metal", "top": "entry-metal"}
+    },
+    {
+      "id": "loading-shutter-rolled-head",
+      "generator": {"kind": "box", "size": [5.62, 0.27, 0.31], "bevel": 0.033, "bevelAxis": "x"},
+      "placement": {"position": [6.43, 11.67, 3.29]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "glazing-perimeter-head-closure",
+      "generator": {"kind": "box", "size": [3.095, 0.109, 0.06], "bevel": "0.005 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [11.635, -11.162, 2.929]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "loading-shutter-bottom-seal",
+      "generator": {"kind": "box", "size": [5.4, 0.11, 0.048], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [6.59, 11.61, 0.129]},
+      "slots": {"side": "gasket", "top": "gasket"}
+    },
+    {
+      "id": "loading-bay-guards",
+      "repeat": [{"name": "guard", "count": 2}],
+      "generator": {"kind": "box", "size": [0.176, 0.177, 1.1], "bevel": 0.04},
+      "placement": {"position": ["6.21 + guard * 5.96", 12.08, 0.03]},
+      "slots": {"side": "stainless", "top": "stainless"}
+    },
+    {
+      "id": "west-service-leaf-pressed-steel",
+      "generator": {"kind": "box", "size": [1.36, 0.086, 2.2], "bevel": "0.011 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-15.6, -8.6, 0.145], "rotation": [0, 0, 270]},
+      "slots": {"side": "utility-door", "top": "utility-door"}
+    },
+    {
+      "id": "west-service-leaf-push-plate",
+      "generator": {"kind": "box", "size": [0.09, 0.012, 0.18], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-15.61, -8.72, 1.385], "rotation": [0, 0, 270]},
+      "slots": {"side": "stainless", "top": "stainless"}
+    },
+    {
+      "id": "west-service-leaf-kickplate",
+      "generator": {"kind": "box", "size": [1.25, 0.012, 0.14], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-15.61, -8.655, 0.235], "rotation": [0, 0, 270]},
+      "slots": {"side": "stainless", "top": "stainless"}
+    },
+    {
+      "id": "west-service-leaf-lever",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.011}, "points": [[0, 0, 0], [0, -0.055, 0], [0.13, -0.055, 0]], "bendRadius": 0.021, "segments": 10, "bendSegments": 4, "up": [0, 0, 1], "capped": true},
+      "placement": {"position": [-15.601, -8.759, 1.455], "rotation": [0, 0, 270]},
+      "slots": {"body": "stainless", "end": "stainless"}
+    },
+    {
+      "id": "west-service-hinged-door-transom",
+      "generator": {"kind": "box", "size": [0.13, 1.47, 0.079], "bevel": "0.013 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": [-15.7, -10.01, 2.36]},
+      "slots": {"side": "entry-metal", "top": "entry-metal"}
+    },
+    {
+      "id": "west-service-opaque-sidemargin",
+      "generator": {"kind": "box", "size": [0.14, 2.07, 2.71]},
+      "placement": {"position": [-15.57, -10.56, 0.147]},
+      "slots": {"side": "vestibule", "top": "vestibule"}
+    },
+    {
+      "id": "plinth-transition-cornice",
+      "generator": {"kind": "box", "size": [32, 24, 0.6], "bevel": 0.18, "bevelAxis": "z", "bevelSegments": 2},
+      "placement": {"position": [-16, -12, 4.65]},
+      "slots": {"side": "enamel", "top": "enamel", "bottom": "enamel"}
+    },
+    {
+      "id": "lowest-ribbon-vision-glass",
+      "generator": {"kind": "box", "size": [31.04, 23.04, 1.06]},
+      "placement": {"position": [-15.52, -11.52, 5.25]},
+      "slots": {"side": "ribbon-close"}
+    },
+    {
+      "id": "recessed-ribbon-glazing",
+      "repeat": [{"name": "floor", "count": 5}],
+      "generator": {"kind": "box", "size": [31.04, 23.04, 1.06]},
+      "placement": {"position": [-15.52, -11.52, "8.45 + floor * 3.2"]},
+      "slots": {"side": "ribbon"}
+    },
+    {
+      "id": "wraparound-enamel-spandrel",
+      "repeat": [{"name": "floor", "count": 6}],
+      "generator": {"kind": "box", "size": [31.91, 23.91, 2.14], "bevel": 0.18, "bevelAxis": "z", "bevelSegments": 2},
+      "placement": {"position": [-15.955, -11.955, "6.31 + floor * 3.2"]},
+      "slots": {"side": "enamel", "top": "enamel", "bottom": "enamel"}
+    },
+    {
+      "id": "lowest-ribbon-captured-pressure-caps",
+      "repeat": [{"name": "face", "count": 2}, {"name": "bay", "count": 22}],
+      "generator": {"kind": "box", "size": [0.044, 0.063, 1.141], "bevel": "0.005 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": ["-14.182 + bay * 1.36", "-11.557 + face * 23.051", 5.207]},
+      "slots": {"side": "entry-metal"}
+    },
+    {
+      "id": "lowest-ribbon-return-pressure-caps",
+      "repeat": [{"name": "face", "count": 2}, {"name": "bay", "count": 16}],
+      "generator": {"kind": "box", "size": [0.063, 0.044, 1.141], "bevel": "0.005 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": ["-15.557 + face * 31.051", "-10.182 + bay * 1.36", 5.207]},
+      "slots": {"side": "entry-metal"}
+    },
+    {
+      "id": "upper-register-backing",
+      "generator": {"kind": "box", "size": [31.63, 23.63, 15.12]},
+      "placement": {"position": [-15.815, -11.815, 24.45]},
+      "slots": {"side": "joint"}
+    },
+    {
+      "id": "upper-cladding-fine-courses",
+      "repeat": [{"name": "course", "count": 5}],
+      "generator": {"kind": "box", "size": [32, 24, 1.24], "bevel": 0.18, "bevelAxis": "z", "bevelSegments": 2},
+      "placement": {"position": [-16, -12, "24.45 + course * 1.35"]},
+      "slots": {"side": "enamel", "top": "enamel", "bottom": "enamel"}
+    },
+    {
+      "id": "upper-cladding-middle-course",
+      "generator": {"kind": "box", "size": [32, 24, 2.12], "bevel": 0.18, "bevelAxis": "z", "bevelSegments": 2},
+      "placement": {"position": [-16, -12, 31.2]},
+      "slots": {"side": "enamel", "top": "enamel", "bottom": "enamel"}
+    },
+    {
+      "id": "upper-cladding-high-course",
+      "generator": {"kind": "box", "size": [32, 24, 2.67], "bevel": 0.18, "bevelAxis": "z", "bevelSegments": 2},
+      "placement": {"position": [-16, -12, 33.43]},
+      "slots": {"side": "enamel", "top": "enamel", "bottom": "enamel"}
+    },
+    {
+      "id": "blank-cornice-course",
+      "generator": {"kind": "box", "size": [32, 24, 3.55], "bevel": 0.18, "bevelAxis": "z", "bevelSegments": 2},
+      "placement": {"position": [-16, -12, 36.21]},
+      "slots": {"side": "enamel", "top": "enamel", "bottom": "enamel"}
+    },
+    {
+      "id": "roof-surface",
+      "generator": {"kind": "box", "size": [31.48, 23.48, 0.25]},
+      "placement": {"position": [-15.74, -11.74, 39.6]},
+      "slots": {"side": "roof", "top": "weathered-main-roof-membrane"}
+    },
+    {
+      "id": "roof-penthouse",
+      "generator": {"kind": "box", "size": [8.4, 6.2, 2.75], "bevel": 0.06},
+      "placement": {"position": [5.0, 2.8, 39.85]},
+      "slots": {"side": "equipment", "top": "equipment"}
+    },
+    {
+      "id": "roof-penthouse-cap",
+      "generator": {"kind": "box", "size": [8.61, 6.4, 0.19], "bevel": 0.025},
+      "placement": {"position": [4.9, 2.7, 42.6]},
+      "slots": {"side": "enamel", "top": "enamel", "bottom": "enamel"}
+    },
+    {
+      "id": "fan-enclosure",
+      "repeat": [{"name": "unit", "count": 2}],
+      "generator": {"kind": "box", "size": [3.7, 3.1, 1.85], "bevel": 0.045},
+      "placement": {"position": ["-7.55 + unit * 4.45", 5.2, 39.85]},
+      "slots": {"side": "equipment", "top": "equipment"}
+    },
+    {
+      "id": "fan-vent-face",
+      "repeat": [{"name": "unit", "count": 2}],
+      "generator": {"kind": "box", "size": [3.14, 0.09, 1.14]},
+      "placement": {"position": ["-7.27 + unit * 4.45", 5.13, 40.24]},
+      "slots": {"side": "shutter", "top": "shutter"}
+    },
+    {
+      "id": "lightning-masts",
+      "repeat": [{"name": "mast", "count": 2}],
+      "generator": {"kind": "box", "size": [0.09, 0.09, 4.1], "bevel": "0.012 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": ["-10.25 + mast * 9.2", 6.85, 39.85]},
+      "slots": {"side": "frame", "top": "frame"}
+    },
+    {
+      "id": "mast-bases",
+      "repeat": [{"name": "mast", "count": 2}],
+      "generator": {"kind": "box", "size": [0.48, 0.48, 0.23]},
+      "placement": {"position": ["-10.45 + mast * 9.2", 6.65, 39.85]},
+      "slots": {"side": "plinth", "top": "plinth"}
+    },
+    {
+      "id": "roof-utility-run",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.095}, "points": [[-12, 5.4, 40.05], [-8, 5.4, 40.05], [-8, 1.95, 40.05], [10.9, 1.95, 40.05], [10.9, 2.7, 40.05]], "bendRadius": 0.24, "segments": 8, "bendSegments": 4, "up": [0, 0, 1], "capped": true},
+      "placement": {"position": [0, 0, 0]},
+      "slots": {"body": "frame", "end": "frame"}
+    },
+    {
+      "id": "roof-coping-street-and-back",
+      "repeat": [{"name": "edge", "count": 2}],
+      "generator": {"kind": "box", "size": [32, 0.28, 0.62], "bevel": "0.012 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-16.0, "-12.0 + edge * 23.72", 39.76]},
+      "slots": {"side": "enamel", "top": "enamel"}
+    },
+    {
+      "id": "roof-coping-returns",
+      "repeat": [{"name": "edge", "count": 2}],
+      "generator": {"kind": "box", "size": [0.28, 23.44, 0.62], "bevel": "0.012 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["-16.0 + edge * 31.72", -11.72, 39.76]},
+      "slots": {"side": "enamel", "top": "enamel"}
+    },
+    {
+      "id": "banded-lobby-fittings",
+      "generator": {"kind": "geometry", "entry": "./frontage/banded-corner-lobby-fittings.geometry.json", "parameters": {"renderDetail":{"parameter":"renderDetail"}}}
+    },
+    {
+      "id": "facilities-directory-face",
+      "generator": {"kind": "box", "size": [1.186, 0.069, 0.656], "bevel": "0.005 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [9.437, -11.889, 1.182]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "street-forecourt-details",
+      "generator": {"kind": "geometry", "entry": "./frontage/banded-corner-forecourt.geometry.json", "parameters": {
+        "apronZ": {"derived": "apron_top"}, "tactileX": {"derived": "tactile_x"}, "tactileY": {"derived": "tactile_y"},
+        "tactileCount": {"derived": "tactile_count"}, "tactileDepth": {"derived": "tactile_depth"}, "renderDetail": {"parameter":"renderDetail"}
+      }}
+    },
+    {
+      "id": "west-swing-leaf-glazing",
+      "generator": {"kind": "panel", "width": 0.764, "height": 2.043, "thickness": 0.014},
+      "placement": {"position": [12.204, -11.127, 0.261]},
+      "slots": {"front": "entry-glass"}
+    },
+    {
+      "id": "east-swing-leaf-glazing",
+      "generator": {"kind": "panel", "width": 0.764, "height": 2.043, "thickness": 0.014},
+      "placement": {"position": [13.102, -11.127, 0.261]},
+      "slots": {"front": "entry-glass"}
+    },
+    {
+      "id": "manifested-fixed-vestibule-lites",
+      "generator": {"kind": "panel", "width": ".492 + side * .28", "height": 2.204, "thickness": 0.022},
+      "placement": {"position": ["11.66 + side * 2.258", -11.096, 0.162]},
+      "slots": {"front": "entry-glass"},
+      "repeat": [{"name": "side", "count": 2}]
+    }
+  ],
+  "densities": {"entrance-cast-concrete": 168, "cast-entry-apron": 168, "weathered-main-roof-membrane": 14, "street-plinth": 112, "threshold-stone": 168},
+  "decals": [
+    {"id": "left-portal-splash", "image": "@standard/tokyo-office/splash-residue.png", "size": [1.05, 0.42], "on": {"part": "street-plinth"}, "u": {"from": "start", "offset": 26.17}, "v": {"from": "start", "offset": 0.034}},
+    {"id": "outer-pier-splash", "image": "@standard/tokyo-office/splash-residue.png", "size": [0.64, 0.32], "on": {"part": "street-plinth"}, "u": {"from": "start", "offset": 30.8}, "v": {"from": "start", "offset": 0.028}},
+    {"id": "weathered-register-sill", "image": "@standard/tokyo-office/sill-runoff.png", "size": [0.96, 0.71], "on": {"part": "street-plinth"}, "u": {"from": "start", "offset": 9.95}, "v": {"from": "start", "offset": 0.701}},
+    {"id": "loading-door-skirt-splash", "image": "@standard/tokyo-office/splash-residue.png", "size": [0.87, 0.45], "on": {"part": "back-loading-plinth"}, "u": {"from": "start", "offset": 9.47}, "v": {"from": "start", "offset": 0.033}},
+    {"id": "facilities-directory-lettering", "image": "@standard/tokyo-office/frontage/banded-entry-directory-lettering.png", "size": [1.1, 0.582], "on": {"part": "facilities-directory-face"}, "u": {"from": "start", "offset": 0.042}, "v": {"from": "start", "offset": 0.036}},
+    {"id": "swing-leaf-0-lower", "image": "@standard/tokyo-office/frontage/glass-safety-dots-8.png", "size": [0.64, 0.064], "on": {"part": "west-swing-leaf-glazing"}, "u": {"from": "start", "offset": 0.062}, "v": {"from": "start", "offset": 0.787}},
+    {"id": "swing-leaf-0-upper", "image": "@standard/tokyo-office/frontage/glass-safety-dots-8.png", "size": [0.64, 0.064], "on": {"part": "west-swing-leaf-glazing"}, "u": {"from": "start", "offset": 0.062}, "v": {"from": "start", "offset": 1.347}},
+    {"id": "swing-leaf-1-lower", "image": "@standard/tokyo-office/frontage/glass-safety-dots-8.png", "size": [0.64, 0.064], "on": {"part": "east-swing-leaf-glazing"}, "u": {"from": "start", "offset": 0.062}, "v": {"from": "start", "offset": 0.787}},
+    {"id": "swing-leaf-1-upper", "image": "@standard/tokyo-office/frontage/glass-safety-dots-8.png", "size": [0.64, 0.064], "on": {"part": "east-swing-leaf-glazing"}, "u": {"from": "start", "offset": 0.062}, "v": {"from": "start", "offset": 1.347}},
+    {"id": "west-fixed-lite-lower", "image": "@standard/tokyo-office/frontage/glass-safety-dots-4.png", "size": [0.32, 0.064], "on": {"part": "manifested-fixed-vestibule-lites-0"}, "u": {"from": "start", "offset": 0.086}, "v": {"from": "start", "offset": 0.886}},
+    {"id": "west-fixed-lite-upper", "image": "@standard/tokyo-office/frontage/glass-safety-dots-4.png", "size": [0.32, 0.064], "on": {"part": "manifested-fixed-vestibule-lites-0"}, "u": {"from": "start", "offset": 0.086}, "v": {"from": "start", "offset": 1.446}},
+    {"id": "east-fixed-lite-lower", "image": "@standard/tokyo-office/frontage/glass-safety-dots-8.png", "size": [0.64, 0.064], "on": {"part": "manifested-fixed-vestibule-lites-1"}, "u": {"from": "start", "offset": 0.066}, "v": {"from": "start", "offset": 0.886}},
+    {"id": "east-fixed-lite-upper", "image": "@standard/tokyo-office/frontage/glass-safety-dots-8.png", "size": [0.64, 0.064], "on": {"part": "manifested-fixed-vestibule-lites-1"}, "u": {"from": "start", "offset": 0.066}, "v": {"from": "start", "offset": 1.446}},
+    {"id":"plinth-arris-spall","image":"@standard/tokyo-office/cast-concrete-spall.png","size":[0.17,0.097],"on":{"part":"street-plinth"},"u":{"from":"start","offset":30.94},"v":{"from":"start","offset":0.382}}
+  ],
+  "slots": {
+    "entrance-cast-concrete": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.37, 0.36, 0.32], "roughness": 0.76, "chipCoverage": 0.012, "edgeShine": 0.62, "edgeWidth": 0.024, "edgeWidthVariation": 0, "edgeRoughness": 0.46, "edgeSpecular": 1.05, "edgeDiffuse": 0.065, "edgeBounce": 0.16, "edgeScreenWidth": 1.95, "hueAmount": 0.07, "baseContrastReduction": 0.85}},
+    "weathered-main-roof-membrane": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.12, 0.15, 0.16], "panelWidth": 2.18, "panelHeight": 1.8, "jointWidth": 0.043, "roughness": 0.83, "contrast": 0.23}},
+    "street-plinth": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.46, 0.455, 0.422], "panelWidth": 1.02, "panelHeight": 0.76, "jointWidth": 0.022, "roughness": 0.81, "contrast": 0.39}},
+    "plinth": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.46, 0.455, 0.422], "panelWidth": 1.02, "panelHeight": 0.76, "jointWidth": 0.017, "roughness": 0.81, "contrast": 0.32}},
+    "frame": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.23, 0.27, 0.28], "roughness": 0.5, "metalness": 0.5, "brushDepth": 2.3e-05, "brushFrequency": [60, 60, 8]}},
+    "lobby": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": [0.077, 0.105, 0.114], "bayWidth": 1.1, "floorHeight": 3.0, "mullionWidth": 0.038, "transomWidth": 0, "roughness": 0.37, "contrast": 0.58, "phase": [0.46, 0]}},
+    "enamel": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": {"parameter": "facadeTint"}, "panelWidth": 1.42, "panelHeight": 0.68, "jointWidth": 0.016, "roughness": 0.54, "contrast": 0.22}},
+    "ribbon": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": [0.06, 0.103, 0.13], "bayWidth": 1.36, "floorHeight": 3.2, "mullionWidth": 0.048, "transomWidth": 0, "roughness": 0.42, "contrast": 0.45}},
+    "ribbon-close": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": [0.06, 0.103, 0.13], "bayWidth": 1.36, "floorHeight": 3.2, "mullionWidth": 0, "transomWidth": 0, "roughness": 0.34, "contrast": 0.45}},
+    "joint": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.29, 0.33, 0.34], "panelWidth": 2.3, "panelHeight": 2.9, "jointWidth": 0, "roughness": 0.69, "contrast": 0.15}},
+    "shutter": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.23, 0.26, 0.26], "panelWidth": 8, "panelHeight": 0.15, "jointWidth": 0, "roughness": 0.56, "contrast": 0.22}},
+    "roof": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.12, 0.15, 0.16], "panelWidth": 2.18, "panelHeight": 1.8, "jointWidth": 0.043, "roughness": 0.83, "contrast": 0.23}},
+    "equipment": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.61, 0.61, 0.56], "panelWidth": 1.28, "panelHeight": 2.15, "jointWidth": 0.021, "roughness": 0.6, "contrast": 0.26}},
+    "entry-glass": {"entry": "@standard/tokyo-office/storefront-glass.material.ts", "mapping": "object", "parameters": {"tint": [0.17, 0.21, 0.21], "clarity": 0.75, "residue": 0.018, "waviness": 0, "cleanRoughness": 0.13, "probeBrightness": 0.5}},
+    "entry-metal": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.115, 0.135, 0.132], "roughness": 0.53, "metalness": 0.5, "brushDepth": 0.000016, "brushFrequency": [44, 44, 8], "probeBrightness": 0.57, "edgeSpecular": 1.35, "edgeBounce": 0.20}},
+    "stainless": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.6, 0.62, 0.61], "roughness": 0.37, "metalness": 0.73, "brushDepth": 1.6e-05, "brushFrequency": [44, 44, 8]}},
+    "gasket": {"entry": "@standard/window/seal.material.ts", "parameters": {"coarseAtDistance": true}},
+    "threshold-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.37, 0.36, 0.32], "panelWidth": 1.05, "panelHeight": 0.66, "jointWidth": 0.014, "roughness": 0.76, "contrast": 0.32, "edgeSheen": 0.62, "edgeDirectionality": 0.45, "edgeBounce": 0.2}},
+    "cast-entry-apron": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.37, 0.36, 0.32], "panelWidth": 3.55, "panelHeight": 1.119, "jointWidth": 0, "roughness": 0.76, "contrast": 0.29, "edgeSheen": 0.56, "edgeDirectionality": 0.45, "edgeBounce": 0.2}},
+    "vestibule": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.278, 0.265, 0.236], "panelWidth": 1.46, "panelHeight": 2.7, "jointWidth": 0.012, "roughness": 0.78, "contrast": 0.32}},
+    "utility-door": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.205, 0.21, 0.197], "panelWidth": 2.3, "panelHeight": 3, "jointWidth": 0.0, "roughness": 0.65, "contrast": 0.32}},
+    "soffit-light": {"entry": "builtin:batten-opal-glass"}
+  },
+  "attachments": [
+    {"name": "entry", "position": [13.05, -12.4, 0.15], "direction": [0, -1, 0]},
+    {"name": "roof", "position": [0, -2, 39.85], "direction": [0, 0, 1]}
+  ],
+  "collision": {"kind": "box", "center": [0, 0, 19.8], "size": [31.8, 23.8, 39.6]},
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

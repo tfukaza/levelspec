@@ -1,0 +1,42 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-ribbed-panel",
+  "bakedLighting": "surface",
+  "parameters": {
+    "detail": {"type": "integer", "default": 2, "captureDefault": 3, "min": 0, "max": 3},
+    "width": {"type": "number", "default": 2.4, "min": 0.35, "max": 6, "unit": "m"},
+    "height": {"type": "number", "default": 2.7, "min": 0.35, "max": 6, "unit": "m"},
+    "orientation": {"type": "choice", "default": "vertical", "choices": ["vertical", "horizontal"]},
+    "finish": {"type": "choice", "default": "charcoal", "choices": ["charcoal", "warm-white", "light-gray", "weathered-brown"]},
+    "palette": {"type": "choice", "default": "Painterly", "choices": ["Painterly", "Photographic"]}
+  },
+  "parts": [
+    {
+      "id": "cladding",
+      "generator": {
+        "kind": "geometry",
+        "entry": "@standard/industrial/ribbed-profile.geometry.json",
+        "parameters": {
+          "detail": {"parameter": "detail"},
+          "width": {"parameter": "width"},
+          "height": {"parameter": "height"},
+          "orientation": {"parameter": "orientation"},
+          "appearance": {
+            "choose": [
+              "charcoal-painterly", "charcoal-photographic", "warm-white-painterly", "warm-white-photographic",
+              "light-gray-painterly", "light-gray-photographic", "weathered-brown-painterly", "weathered-brown-photographic"
+            ],
+            "by": "finish * 2 + palette"
+          }
+        }
+      }
+    }
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", 0, "height / 2"], "axis": [1, 0, 0]},
+    {"id": "height", "parameter": "height", "at": ["width / 2", 0, "height"], "axis": [0, 0, 1]}
+  ],
+  "lods": [{"distance": 14, "parameters": {"detail": 1}}, {"distance": 38, "parameters": {"detail": 0}}],
+  "collision": "none"
+}

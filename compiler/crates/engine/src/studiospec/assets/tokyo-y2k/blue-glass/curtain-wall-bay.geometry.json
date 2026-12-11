@@ -1,0 +1,92 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-blue-glass-curtain-wall-bay",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": {"type": "number", "default": 3, "min": 0.9, "max": 6, "unit": "m"},
+    "height": {"type": "number", "default": 2.7, "min": 2.1, "max": 3.8, "unit": "m"},
+    "depth": {"type": "number", "default": 0.12, "min": 0.09, "max": 0.21, "unit": "m"},
+    "panes": {"type": "integer", "default": 2, "min": 1, "max": 4},
+    "tint": {"type": "color", "role": "finish", "default": "#91aebf"},
+    "clarity": {"type": "number", "role": "finish", "default": 0.9, "min": 0.78, "max": 0.96},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "head": "0.053",
+    "sill": "0.067",
+    "sightline": "0.046",
+    "pitch": "width / panes",
+    "openingHeight": "height - sill - head",
+    "glazingY": "depth * 0.58"
+  },
+  "parts": [
+    {
+      "id": "sill-carrier",
+      "generator": {"kind": "box", "size": ["width", "depth", "sill"], "bevelAxis": "x", "bevel": "0.003 * renderDetail", "bevelSegments": 2},
+      "slots": {"side": "rail", "top": "rail", "bottom": "rail"}
+    },
+    {
+      "id": "slab-head-track",
+      "generator": {"kind": "box", "size": ["width", "depth", "head"], "bevelAxis": "x", "bevel": "0.003 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [0, 0, "height - head"]},
+      "slots": {"side": "rail", "top": "rail", "bottom": "rail"}
+    },
+    {
+      "id": "glazing-seat",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": ["width", 0.028, 0.011]},
+      "placement": {"position": [0, "glazingY - 0.013", "sill + end * (openingHeight - 0.011)"]},
+      "slots": {"side": "gasket", "top": "gasket", "bottom": "gasket"}
+    },
+    {
+      "id": "rebated-mullion-carrier",
+      "repeat": [{"name": "joint", "count": "panes + 1"}],
+      "generator": {"kind": "box", "size": ["sightline * select((joint == 0) + (joint == panes), 0.5, 1)", "depth - 0.018", "openingHeight"], "bevelAxis": "z", "bevel": "0.0015 * renderDetail"},
+      "placement": {"position": ["clamp(joint * pitch - sightline / 2, 0, width - sightline / 2)", 0.017, "sill"]},
+      "slots": {"side": "carrier", "top": "carrier", "bottom": "carrier"}
+    },
+    {
+      "id": "snapped-satin-pressure-cap",
+      "repeat": [{"name": "joint", "count": "panes + 1"}],
+      "generator": {"kind": "box", "size": ["sightline * select((joint == 0) + (joint == panes), 0.5, 1) - 0.007", 0.023, "openingHeight"], "bevelAxis": "z", "bevel": "0.0025 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["clamp(joint * pitch - sightline / 2, 0, width - sightline / 2) + 0.0035", 0.002, "sill"]},
+      "slots": {"side": "cap", "top": "cap", "bottom": "cap"}
+    },
+    {
+      "id": "vertical-dry-gaskets",
+      "repeat": [{"name": "pane", "count": "panes"}, {"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.009, 0.019, "openingHeight - 0.020"]},
+      "placement": {"position": ["pane * pitch + sightline / 2 - 0.003 + side * (pitch - sightline - 0.003)", "glazingY - 0.010", "sill + 0.010"]},
+      "slots": {"side": "gasket", "top": "gasket", "bottom": "gasket"}
+    },
+    {
+      "id": "clear-vision-lites",
+      "repeat": [{"name": "pane", "count": "panes"}],
+      "generator": {"kind": "panel", "width": "pitch - sightline + 0.002", "height": "openingHeight - 0.020", "thickness": 0.012},
+      "placement": {"position": ["pane * pitch + (sightline - 0.002) / 2", "glazingY", "sill + 0.010"]},
+      "slots": {"front": "vision"}
+    }
+  ],
+  "slots": {
+    "vision": {"entry": "@standard/tokyo-y2k/blue-glass/vision-glass.material.ts", "parameters": {"tint": {"parameter": "tint"}, "clarity": {"parameter": "clarity"}}},
+    "gasket": {"entry": "@standard/window/seal.material.ts"},
+    "carrier": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"tint": [0.22, 0.27, 0.30]}},
+    "cap": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"tint": [0.35, 0.40, 0.44]}},
+    "rail": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"tint": [0.29, 0.34, 0.38], "grainFrequency": [16, 310, 310]}}
+  },
+  "attachments": [
+    {"name": "left-jamb", "position": [0, "glazingY", "height / 2"], "direction": [-1, 0, 0]},
+    {"name": "right-jamb", "position": ["width", "glazingY", "height / 2"], "direction": [1, 0, 0]},
+    {"name": "sill", "position": ["width / 2", "glazingY", 0], "direction": [0, 0, -1]},
+    {"name": "head", "position": ["width / 2", "glazingY", "height"], "direction": [0, 0, 1]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", "glazingY", "height / 2"], "axis": [1, 0, 0]},
+    {"id": "height", "parameter": "height", "at": ["width / 2", "glazingY", "height"], "axis": [0, 0, 1]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

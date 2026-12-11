@@ -1,0 +1,173 @@
+{
+  "format": "treespec",
+  "version": 1,
+  "kind": "tree",
+  "id": "editable-canopy",
+  "seed": 5,
+  "trunk": {
+    "height": 7.2,
+    "radius": 0.21,
+    "tip": 0.3,
+    "segments": 12,
+    "wobble": 5,
+    "lean": 3
+  },
+  "growth": {
+    "rules": {
+      "limb": {
+        "parent": "trunk",
+        "shape": {
+          "count": 10,
+          "start": 0.48,
+          "end": 0.97,
+          "angle": [
+            52,
+            22
+          ],
+          "length": [
+            0.52,
+            0.36
+          ],
+          "radius": 0.62,
+          "tip": 0.3,
+          "segments": 8,
+          "gravity": -16,
+          "wobble": 7,
+          "jitter": 0.5
+        }
+      },
+      "shoot": {
+        "parent": "limb",
+        "shape": {
+          "count": 7,
+          "start": 0.22,
+          "end": 0.97,
+          "angle": [
+            58,
+            34
+          ],
+          "length": [
+            0.52,
+            0.3
+          ],
+          "radius": 0.5,
+          "tip": 0.4,
+          "segments": 5,
+          "gravity": 12,
+          "wobble": 9,
+          "jitter": 0.7
+        }
+      },
+      "twig": {
+        "parent": "shoot",
+        "shape": {
+          "count": 5,
+          "start": 0.25,
+          "end": 0.95,
+          "angle": [
+            52,
+            35
+          ],
+          "length": [
+            0.6,
+            0.4
+          ],
+          "radius": 0.6,
+          "tip": 0.5,
+          "segments": 3,
+          "gravity": 14,
+          "wobble": 9,
+          "jitter": 0.7
+        }
+      }
+    }
+  },
+  "envelope": {
+    "kind": "ellipsoid",
+    "center": [
+      0,
+      0,
+      6.699999999999999
+    ],
+    "radii": [
+      2.9,
+      2.9,
+      3.4999999999999996
+    ]
+  },
+  "leaves": {
+    "level": 2,
+    "spacing": 0.15,
+    "start": 0.3,
+    "size": [
+      0.24,
+      0.36
+    ],
+    "aspect": 0.55,
+    "cards": 1,
+    "spread": 0,
+    "angle": 55,
+    "lift": 0.2,
+    "shape": "quad"
+  },
+  "lods": [
+    {
+      "radialSegments": 10,
+      "ringStep": 1,
+      "maxLevel": 3,
+      "leafKeep": 1,
+      "leafCards": 1,
+      "distance": 0,
+      "hull": "none"
+    },
+    {
+      "radialSegments": 6,
+      "ringStep": 2,
+      "maxLevel": 2,
+      "leafKeep": 0.45,
+      "leafCards": 1,
+      "distance": 22,
+      "hull": "none"
+    },
+    {
+      "radialSegments": 4,
+      "ringStep": 4,
+      "maxLevel": 1,
+      "leafKeep": 0.15,
+      "leafCards": 1,
+      "distance": 45,
+      "hull": "backing"
+    }
+  ],
+  "editableCanopy": {
+    "far": 60,
+    "wind": {
+      "azimuth": 30,
+      "angle": 2.5,
+      "scale": 6,
+      "speed": 0.8,
+      "bias": 0.7,
+      "flutter": 9
+    },
+    "rejection": {
+      "boundary": 0,
+      "fill": 1,
+      "grazing": 0,
+      "grazingKeep": 0
+    },
+    "mass": {
+      "look": "leaves",
+      "palette": {
+        "hue": -26,
+        "saturation": 0.66,
+        "value": 0.8,
+        "shade": 0.6,
+        "shadeHue": -34,
+        "contrast": 1.2,
+        "depth": 2,
+        "bands": 14,
+        "deep": 0.26
+      }
+    }
+  }
+}

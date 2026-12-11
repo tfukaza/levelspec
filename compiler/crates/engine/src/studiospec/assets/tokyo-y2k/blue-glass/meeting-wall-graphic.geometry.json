@@ -1,0 +1,61 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-blue-glass-meeting-wall-graphic",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": { "type": "number", "unit": "m", "default": 3.6, "min": 1.5, "max": 7 },
+    "roomNumber": { "type": "integer", "default": 5, "min": 1, "max": 9 }
+  },
+  "derived": {
+    "widthStep": "floor(width * 20 + 0.5) - 30",
+    "fittedWidth": "(widthStep + 30) / 20",
+    "widthBand": "floor(widthStep / 28)",
+    "numberedScene": "(widthStep - widthBand * 28) * 9 + roomNumber - 1"
+  },
+  "parts": [
+    {
+      "id": "matte-wall-lettering-small",
+      "when": "widthBand == 0",
+      "generator": {
+        "kind": "glb",
+        "asset": "./meeting-wall-graphic-small.glb",
+        "scene": "numberedScene"
+      }
+    },
+    {
+      "id": "matte-wall-lettering-medium",
+      "when": "widthBand == 1",
+      "generator": {
+        "kind": "glb",
+        "asset": "./meeting-wall-graphic.glb",
+        "scene": "numberedScene"
+      }
+    },
+    {
+      "id": "matte-wall-lettering-large",
+      "when": "widthBand == 2",
+      "generator": {
+        "kind": "glb",
+        "asset": "./meeting-wall-graphic-large.glb",
+        "scene": "numberedScene"
+      }
+    },
+    {
+      "id": "matte-wall-lettering-extra-large",
+      "when": "widthBand == 3",
+      "generator": {
+        "kind": "glb",
+        "asset": "./meeting-wall-graphic-extra-large.glb",
+        "scene": "numberedScene"
+      }
+    }
+  ],
+  "attachments": [
+    { "name": "wall-center", "position": [0, 0, 0], "direction": [0, 1, 0] }
+  ],
+  "handles": [
+    { "id": "width", "parameter": "width", "at": ["fittedWidth / 2", 0, 0], "axis": [1, 0, 0], "scale": 2 }
+  ],
+  "collision": "none"
+}

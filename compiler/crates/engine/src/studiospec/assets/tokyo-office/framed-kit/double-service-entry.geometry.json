@@ -1,0 +1,107 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-double-service-entry",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "parts": [
+    {
+      "id": "rear-double-service-leaf-pressed-steel",
+      "repeat": [{"name":"leaf","count":2}],
+      "generator": {"kind":"box","size":[0.867,0.086,2.235],"bevel":"0.011 * renderDetail","bevelAxis":"z"},
+      "placement": {"position":["(5.056 - leaf * 0.875) - (3.23)",0.039,0.407],"rotation":[0,0,180]},
+      "slots": {"side":"utility-door","top":"utility-door"}
+    },
+    {
+      "id": "rear-double-service-leaf-push-plate",
+      "generator": {"kind":"box","size":[0.09,0.012,0.18],"bevel":"0.003 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[1.089,0.049,1.647],"rotation":[0,0,180]},
+      "slots": {"side":"stainless","top":"stainless"}
+    },
+    {
+      "id": "rear-double-service-leaf-kickplate",
+      "repeat": [{"name":"leaf","count":2}],
+      "generator": {"kind":"box","size":[0.757,0.012,0.14],"bevel":"0.003 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":["(5.001 - leaf * 0.875) - (3.23)",0.049,0.497],"rotation":[0,0,180]},
+      "slots": {"side":"stainless","top":"stainless"}
+    },
+    {
+      "id": "rear-double-service-leaf-lever",
+      "generator": {
+        "kind": "route",
+        "section": {"kind":"round","radius":0.011},
+        "points": [[0,0,0],[0,-0.055,0],[0.13,-0.055,0]],
+        "bendRadius": 0.021,
+        "segments": 10,
+        "bendSegments": 4,
+        "up": [0,0,1],
+        "capped": true
+      },
+      "placement": {"position":[1.046,0.048,1.717],"rotation":[0,0,180]},
+      "slots": {"body":"stainless","end":"stainless"}
+    },
+    {
+      "id": "rear-door-cornice",
+      "generator": {"kind":"box","size":[1.9,0.15,0.146],"bevel":"0.018 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0.03,0.12,2.643]},
+      "slots": {"side":"entry-metal","top":"entry-metal","bottom":"entry-metal"}
+    },
+    {
+      "id": "rear-door-inset-opaque-head",
+      "generator": {"kind":"box","size":[1.8,0.14,0.308],"bevel":"0.015 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0.07,-0.053,2.634]},
+      "slots": {"side":"utility-door","top":"utility-door"}
+    },
+    {
+      "id": "cast-service-stoop",
+      "generator": {"kind": "geometry", "entry": "@standard/tokyo-office/stair.geometry.json", "parameters": {
+        "width": 1.98, "run": 1.11, "rise": 0.407, "steps": 3, "thickness": 0.02,
+        "treadProfile": [[0.28, 0.135, 0], [0.56, 0.271, 0], [1.11, 0.407, 0]]
+      }},
+      "placement": {"position": [0.99, 1.11, 0], "rotation": [0, 0, 180]},
+      "slots": {"body": "threshold-stone", "tread": "threshold-stone"}
+    }
+  ],
+  "slots": {
+    "stainless": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {"tint":[0.6,0.62,0.61],"roughness":0.37,"metalness":0.73,"brushDepth":0.000016,"brushFrequency":[44,44,8]}
+    },
+    "utility-door": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {"tint":[0.234,0.241,0.213],"panelWidth":2.3,"panelHeight":3,"jointWidth":0,"roughness":0.65,"contrast":0.32}
+    },
+    "threshold-stone": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {"tint":[0.425,0.4,0.347],"panelWidth":1.05,"panelHeight":0.66,"jointWidth":0.014,"roughness":0.76,"contrast":0.32}
+    },
+    "entry-metal": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.127,0.142,0.139],
+        "roughness": 0.5,
+        "metalness": 0.5,
+        "brushDepth": 0.000016,
+        "brushFrequency": [44,44,8],
+        "probeBrightness": 0.7,
+        "edgeSpecular": 1.62,
+        "edgeBounce": 0.29
+      }
+    }
+  },
+  "densities": {"threshold-stone":64},
+  "attachments": [
+    {"name":"stoop-bearing","position":[0,0,0],"direction":[0,0,-1]},
+    {"name":"service-opening","position":[0.105,0.234,0.39],"direction":[0,1,0]}
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

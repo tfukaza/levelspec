@@ -1,0 +1,56 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-stainless-bollard",
+  "parameters": {
+    "segmentsPerHalf": {"type": "integer", "default": 16, "captureDefault": 24, "min": 6, "max": 32},
+    "steelTint": {"type": "color", "role": "finish", "default": [0.56, 0.57, 0.56]}
+  },
+  "parts": [
+    {
+      "id": "welded-stainless-post",
+      "repeat": [{"name": "half", "count": 2}],
+      "generator": {
+        "kind": "arc",
+        "radius": 0.03815,
+        "turn": 180,
+        "segments": "segmentsPerHalf",
+        "closed": false,
+        "section": [
+          [0, -0.25], [0, 0.8386], [-0.00715, 0.8428], [-0.01515, 0.8461],
+          [-0.02315, 0.8484], [-0.03115, 0.8496], [-0.03665, 0.85]
+        ],
+        "bevel": 0.0012,
+        "bevelSegments": 2
+      },
+      "placement": {"position": [0, "-0.03815 + half * 0.0763", 0], "rotation": [0, 0, "half * 180"]},
+      "slots": {"side": "steel"}
+    },
+    {
+      "id": "crown-center",
+      "generator": {"kind": "pipe", "length": 0.001, "radius": 0.0015, "segments": "2 * segmentsPerHalf", "capped": true},
+      "placement": {"position": [0, 0, 0.849]},
+      "slots": {"surface": "steel"}
+    }
+  ],
+  "slots": {
+    "steel": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "object",
+      "parameters": {
+        "tint": {"parameter": "steelTint"},
+        "roughness": 0.285,
+        "metalness": 0.86,
+        "brushDepth": 0.000014,
+        "brushFrequency": [110, 110, 11],
+        "edgeSpecular": 1.4,
+        "edgeBounce": 0.28,
+        "probeFilterStrength": 0.94
+      }
+    }
+  },
+  "densities": {"steel": 160},
+  "attachments": [{"name": "grade", "position": [0, 0, 0], "direction": [0, 0, -1]}],
+  "collision": {"kind": "box", "center": [0, 0, 0.425], "size": [0.0763, 0.0763, 0.85]},
+  "lods": [{"distance": 19, "parameters": {"segmentsPerHalf": 6}}]
+}

@@ -1,0 +1,547 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-media-lounge-wall",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": { "type": "number", "default": 3, "min": 1.5, "max": 6, "unit": "m" },
+    "height": { "type": "number", "default": 2.7, "min": 2.1, "max": 4.5, "unit": "m" },
+    "depth": { "type": "number", "default": 0.15, "min": 0.105, "max": 0.32, "unit": "m" },
+    "opening": {
+      "type": "choice",
+      "default": "solid",
+      "choices": ["solid", "door", "window"]
+    },
+    "treatment": {
+      "type": "choice",
+      "default": "acoustic",
+      "choices": ["plain", "acoustic", "media"]
+    },
+    "doorWidth": { "type": "number", "default": 1.1, "min": 0.76, "max": 2.25, "unit": "m" },
+    "doorHeight": { "type": "number", "default": 2.2, "min": 1.95, "max": 2.9, "unit": "m" },
+    "windowWidth": { "type": "number", "default": 1.5, "min": 0.65, "max": 3.6, "unit": "m" },
+    "windowHeight": { "type": "number", "default": 1.2, "min": 0.5, "max": 2.1, "unit": "m" },
+    "windowSill": { "type": "number", "default": 0.95, "min": 0.32, "max": 1.5, "unit": "m" },
+    "cove": { "type": "boolean", "default": true },
+    "threeScreens": { "type": "boolean", "default": false },
+    "shellTint": { "type": "color", "role": "finish", "default": [0.037, 0.046, 0.067] },
+    "screenTint": { "type": "color", "role": "finish", "default": [0.087, 0.095, 0.36] },
+    "bezelRight": {
+      "type": "points",
+      "default": [
+        [0, -0.263],
+        [0.261, -0.263],
+        [0.291232, -0.256986],
+        [0.316861, -0.239861],
+        [0.333986, -0.214232],
+        [0.34, -0.184],
+        [0.34, 0.184],
+        [0.333986, 0.214232],
+        [0.316861, 0.239861],
+        [0.291232, 0.256986],
+        [0.261, 0.263],
+        [0, 0.263],
+        [0, 0.2045],
+        [0.2295, 0.2045],
+        [0.245955, 0.201227],
+        [0.259906, 0.191906],
+        [0.269227, 0.177955],
+        [0.2725, 0.1615],
+        [0.2725, -0.1615],
+        [0.269227, -0.177955],
+        [0.259906, -0.191906],
+        [0.245955, -0.201227],
+        [0.2295, -0.2045],
+        [0, -0.2045]
+      ]
+    },
+    "bezelLeft": {
+      "type": "points",
+      "default": [
+        [0, 0.263],
+        [-0.261, 0.263],
+        [-0.291232, 0.256986],
+        [-0.316861, 0.239861],
+        [-0.333986, 0.214232],
+        [-0.34, 0.184],
+        [-0.34, -0.184],
+        [-0.333986, -0.214232],
+        [-0.316861, -0.239861],
+        [-0.291232, -0.256986],
+        [-0.261, -0.263],
+        [0, -0.263],
+        [0, -0.2045],
+        [-0.2295, -0.2045],
+        [-0.245955, -0.201227],
+        [-0.259906, -0.191906],
+        [-0.269227, -0.177955],
+        [-0.2725, -0.1615],
+        [-0.2725, 0.1615],
+        [-0.269227, 0.177955],
+        [-0.259906, 0.191906],
+        [-0.245955, 0.201227],
+        [-0.2295, 0.2045],
+        [0, 0.2045]
+      ]
+    },
+    "nicheRight": {
+      "type": "points",
+      "default": [
+        [0, -0.2565],
+        [0.1325, -0.2565],
+        [0.168855, -0.249269],
+        [0.199675, -0.228675],
+        [0.220269, -0.197855],
+        [0.2275, -0.1615],
+        [0.2275, 0.1615],
+        [0.220269, 0.197855],
+        [0.199675, 0.228675],
+        [0.168855, 0.249269],
+        [0.1325, 0.2565],
+        [0, 0.2565],
+        [0, 0.237],
+        [0.134, 0.237],
+        [0.162701, 0.231291],
+        [0.187033, 0.215033],
+        [0.203291, 0.190701],
+        [0.209, 0.162],
+        [0.209, -0.162],
+        [0.203291, -0.190701],
+        [0.187033, -0.215033],
+        [0.162701, -0.231291],
+        [0.134, -0.237],
+        [0, -0.237]
+      ]
+    },
+    "nicheLeft": {
+      "type": "points",
+      "default": [
+        [0, 0.2565],
+        [-0.1325, 0.2565],
+        [-0.168855, 0.249269],
+        [-0.199675, 0.228675],
+        [-0.220269, 0.197855],
+        [-0.2275, 0.1615],
+        [-0.2275, -0.1615],
+        [-0.220269, -0.197855],
+        [-0.199675, -0.228675],
+        [-0.168855, -0.249269],
+        [-0.1325, -0.2565],
+        [0, -0.2565],
+        [0, -0.237],
+        [-0.134, -0.237],
+        [-0.162701, -0.231291],
+        [-0.187033, -0.215033],
+        [-0.203291, -0.190701],
+        [-0.209, -0.162],
+        [-0.209, 0.162],
+        [-0.203291, 0.190701],
+        [-0.187033, 0.215033],
+        [-0.162701, 0.231291],
+        [-0.134, 0.237],
+        [0, 0.237]
+      ]
+    },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": { "clearWidth": "min(select(opening == 1, doorWidth, windowWidth), width - 0.30)", "sill": "select(opening == 2, windowSill, 0)", "clearHeight": "min(select(opening == 1, doorHeight, windowHeight), height - sill - 0.075)", "jamb": "(width - clearWidth) / 2", "headTop": "sill + clearHeight", "columns": "ceil(width / 0.315)", "rows": "ceil((height - 0.46) / 0.315)", "cellWidth": "width / columns", "cellHeight": "(height - 0.46) / rows", "pad": "min(cellWidth, cellHeight) * 0.63", "screenCount": "1 + 2 * threeScreens * (width >= 2.8)" },
+  "parts": [
+    {
+      "id": "painted-wall-backing",
+      "when": "opening != 1",
+      "generator": {
+        "kind": "panel",
+        "width": "width",
+        "height": "height",
+        "thickness": "depth",
+        "openings": [
+          {
+            "id": "window-cutout",
+            "mode": "through",
+            "when": "opening == 2",
+            "width": "clearWidth",
+            "height": "clearHeight",
+            "u": { "from": "start", "offset": "jamb" },
+            "v": { "from": "start", "offset": "sill" },
+            "jambs": 0.012
+          }
+        ]
+      },
+      "slots": { "front": "shell", "back": "shell", "edge": "shell", "reveal": "shell" }
+    },
+    {
+      "id": "door-pier",
+      "when": "opening == 1",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": ["jamb", "depth", "clearHeight"]
+      },
+      "placement": {
+        "position": ["side * (width - jamb)", 0, 0]
+      },
+      "slots": { "top": "shell", "side": "shell", "bottom": "shell" }
+    },
+    {
+      "id": "door-head",
+      "when": "opening == 1",
+      "generator": {
+        "kind": "box",
+        "size": ["width", "depth", "height - clearHeight"]
+      },
+      "placement": {
+        "position": [0, 0, "clearHeight"]
+      },
+      "slots": { "top": "shell", "side": "shell", "bottom": "shell" }
+    },
+    {
+      "id": "indigo-absorber",
+      "when": "(opening == 0) * (treatment == 1) * (1 - ((column + row) % 2))",
+      "repeat": [
+        {
+          "name": "column",
+          "count": "columns"
+        },
+        {
+          "name": "row",
+          "count": "rows"
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": ["pad", 0.064, "pad"],
+        "bevel": "0.012 * renderDetail",
+        "bevelSegments": 2,
+        "bevelAxis": "y"
+      },
+      "placement": {
+        "position": ["(column + 0.5) * cellWidth - 0.7071068 * pad", "-0.061 + 0.018 * ((column + row) % 2)", "0.23 + (row + 0.5) * cellHeight"],
+        "rotation": [0, 45, 0]
+      },
+      "slots": { "top": "indigo", "side": "indigo", "bottom": "indigo" }
+    },
+    {
+      "id": "plum-absorber",
+      "when": "(opening == 0) * (treatment == 1) * ((column + row) % 2)",
+      "repeat": [
+        {
+          "name": "column",
+          "count": "columns"
+        },
+        {
+          "name": "row",
+          "count": "rows"
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": ["pad", 0.047, "pad"],
+        "bevel": "0.012 * renderDetail",
+        "bevelSegments": 2,
+        "bevelAxis": "y"
+      },
+      "placement": {
+        "position": ["(column + 0.5) * cellWidth - 0.7071068 * pad", "-0.061 + 0.018 * ((column + row) % 2)", "0.23 + (row + 0.5) * cellHeight"],
+        "rotation": [0, 45, 0]
+      },
+      "slots": { "top": "plum", "side": "plum", "bottom": "plum" }
+    },
+    {
+      "id": "screen-housing",
+      "when": "(opening == 0) * (treatment == 2)",
+      "repeat": [{ "name": "screenIndex", "count": "screenCount" }],
+      "generator": {
+        "kind": "box",
+        "size": [0.68, 0.077, 0.526],
+        "bevel": 0.067,
+        "bevelSegments": 2,
+        "bevelAxis": "y"
+      },
+      "placement": {
+        "position": ["width / 2 - 0.34 + (screenIndex - (screenCount - 1) / 2) * width / 4", -0.067, "height * 0.55 - 0.263"]
+      },
+      "slots": { "top": "shell", "side": "shell", "bottom": "shell" }
+    },
+    {
+      "id": "crt-metal-bezel-right",
+      "when": "(opening == 0) * (treatment == 2)",
+      "repeat": [{ "name": "screenIndex", "count": "screenCount" }],
+      "generator": {
+        "kind": "prism",
+        "footprint": { "points": "bezelRight" },
+        "height": 0.065
+      },
+      "placement": {
+        "position": ["width / 2 + (screenIndex - (screenCount - 1) / 2) * width / 4", -0.019, "height * 0.55"],
+        "rotation": [90, 0, 0]
+      },
+      "slots": { "top": "metal", "side": "metal", "bottom": "metal" }
+    },
+    {
+      "id": "crt-metal-bezel-left",
+      "when": "(opening == 0) * (treatment == 2)",
+      "repeat": [{ "name": "screenIndex", "count": "screenCount" }],
+      "generator": {
+        "kind": "prism",
+        "footprint": { "points": "bezelLeft" },
+        "height": 0.065
+      },
+      "placement": {
+        "position": ["width / 2 + (screenIndex - (screenCount - 1) / 2) * width / 4", -0.019, "height * 0.55"],
+        "rotation": [90, 0, 0]
+      },
+      "slots": { "top": "metal", "side": "metal", "bottom": "metal" }
+    },
+    {
+      "id": "crt-face",
+      "when": "(opening == 0) * (treatment == 2)",
+      "repeat": [{ "name": "screenIndex", "count": "screenCount" }],
+      "generator": {
+        "kind": "box",
+        "size": [0.528, 0.021, 0.396],
+        "bevel": 0.04,
+        "bevelSegments": 2,
+        "bevelAxis": "y"
+      },
+      "placement": {
+        "position": ["width / 2 - 0.264 + (screenIndex - (screenCount - 1) / 2) * width / 4", -0.077, "height * 0.55 - 0.198"]
+      },
+      "slots": { "top": "screen", "side": "screen", "bottom": "screen" }
+    },
+    {
+      "id": "crt-indicator",
+      "when": "(opening == 0) * (treatment == 2)",
+      "repeat": [{ "name": "screenIndex", "count": "screenCount" }],
+      "generator": {
+        "kind": "box",
+        "size": [0.019, 0.008, 0.008]
+      },
+      "placement": {
+        "position": ["width / 2 + 0.14 + (screenIndex - (screenCount - 1) / 2) * width / 4", -0.09, "height * 0.55 - 0.232"]
+      },
+      "slots": { "top": "pilot", "side": "pilot", "bottom": "pilot" }
+    },
+    {
+      "id": "niche-frosted-backing",
+      "when": "(opening == 0) * (treatment == 2) * (width >= 2.4) * (screenCount == 1)",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": [0.442, 0.03, 0.5],
+        "bevel": 0.085,
+        "bevelSegments": 2,
+        "bevelAxis": "y"
+      },
+      "placement": {
+        "position": ["width / 2 - 0.221 + (2 * side - 1) * (width / 4)", -0.03, "height * 0.55 - 0.25"]
+      },
+      "slots": { "top": "niche", "side": "niche", "bottom": "niche" }
+    },
+    {
+      "id": "niche-lip-right",
+      "when": "(opening == 0) * (treatment == 2) * (width >= 2.4) * (screenCount == 1)",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        }
+      ],
+      "generator": {
+        "kind": "prism",
+        "footprint": { "points": "nicheRight" },
+        "height": 0.038
+      },
+      "placement": {
+        "position": ["width / 2 + (2 * side - 1) * (width / 4)", 0.002, "height * 0.55"],
+        "rotation": [90, 0, 0]
+      },
+      "slots": { "top": "shell", "side": "shell", "bottom": "shell" }
+    },
+    {
+      "id": "niche-lip-left",
+      "when": "(opening == 0) * (treatment == 2) * (width >= 2.4) * (screenCount == 1)",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        }
+      ],
+      "generator": {
+        "kind": "prism",
+        "footprint": { "points": "nicheLeft" },
+        "height": 0.038
+      },
+      "placement": {
+        "position": ["width / 2 + (2 * side - 1) * (width / 4)", 0.002, "height * 0.55"],
+        "rotation": [90, 0, 0]
+      },
+      "slots": { "top": "shell", "side": "shell", "bottom": "shell" }
+    },
+    {
+      "id": "wall-cove",
+      "when": "cove * (opening != 1)",
+      "generator": {
+        "kind": "box",
+        "size": ["width", 0.058, 0.11],
+        "bevel": "0.003 * renderDetail",
+        "bevelAxis": "x"
+      },
+      "placement": {
+        "position": [0, -0.058, 0]
+      },
+      "slots": { "top": "metal", "side": "metal", "bottom": "metal" }
+    },
+    {
+      "id": "rail-opal",
+      "when": "cove * (opening != 1)",
+      "generator": {
+        "kind": "box",
+        "size": ["width - 0.045", 0.009, 0.013],
+        "bevel": "0.0017 * renderDetail",
+        "bevelAxis": "x"
+      },
+      "placement": {
+        "position": [0.0225, -0.061, 0.029]
+      },
+      "slots": { "top": "guide", "side": "guide", "bottom": "guide" }
+    },
+    {
+      "id": "pier-base",
+      "when": "opening == 1",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": ["jamb", 0.039, 0.098],
+        "bevel": "0.003 * renderDetail",
+        "bevelAxis": "x"
+      },
+      "placement": {
+        "position": ["side * (width - jamb)", -0.039, 0]
+      },
+      "slots": { "top": "metal", "side": "metal", "bottom": "metal" }
+    }
+  ],
+  "slots": {
+    "shell": {
+      "entry": "@standard/tokyo-y2k/painted-gloss.material.ts",
+      "parameters": {
+        "tint": {"parameter": "shellTint"},
+        "roughness": 0.51,
+        "metalness": 0.13,
+        "glaze": 0.55
+      }
+    },
+    "metal": {
+      "entry": "@standard/tokyo-y2k/painted-gloss.material.ts",
+      "parameters": {
+        "tint": [0.35, 0.38, 0.43],
+        "roughness": 0.37,
+        "metalness": 0.67,
+        "glaze": 0.78
+      }
+    },
+    "indigo": {
+      "entry": "@standard/tokyo-y2k/media-lounge/acoustic-felt.material.ts",
+      "parameters": {
+        "tint": [0.058, 0.061, 0.126]
+      }
+    },
+    "plum": {
+      "entry": "@standard/tokyo-y2k/media-lounge/acoustic-felt.material.ts",
+      "parameters": {
+        "tint": [0.124, 0.092, 0.159]
+      }
+    },
+    "screen": {
+      "entry": "@standard/tokyo-y2k/media-lounge/crt-screen.material.ts",
+      "parameters": {"tint": {"parameter": "screenTint"}}
+    },
+    "pilot": {
+      "entry": "@standard/tokyo-y2k/media-lounge/opal-guide.material.ts",
+      "parameters": {
+        "tint": [0.19, 0.3, 0.62],
+        "output": 0.74
+      }
+    },
+    "niche": {
+      "entry": "@standard/tokyo-y2k/media-lounge/opal-guide.material.ts",
+      "parameters": {
+        "tint": [0.24, 0.16, 0.28],
+        "output": 0.17
+      }
+    },
+    "guide": {
+      "entry": "@standard/tokyo-y2k/media-lounge/opal-guide.material.ts",
+      "parameters": {
+        "tint": [0.28, 0.15, 0.48],
+        "output": 0.47
+      }
+    }
+  },
+  "attachments": [
+    {
+      "name": "left",
+      "position": [0, 0, 0],
+      "direction": [-1, 0, 0]
+    },
+    {
+      "name": "right",
+      "position": ["width", 0, 0],
+      "direction": [1, 0, 0]
+    },
+    {
+      "name": "top",
+      "position": ["width / 2", 0, "height"],
+      "direction": [0, 0, 1]
+    },
+    {
+      "name": "opening-bottom-left",
+      "position": ["jamb", 0, "sill"],
+      "direction": [0, -1, 0]
+    },
+    {
+      "name": "opening-top-right",
+      "position": ["width - jamb", 0, "headTop"],
+      "direction": [0, -1, 0]
+    }
+  ],
+  "handles": [
+    {
+      "id": "width",
+      "parameter": "width",
+      "at": ["width", 0, "height / 2"],
+      "axis": [1, 0, 0]
+    },
+    {
+      "id": "height",
+      "parameter": "height",
+      "at": ["width / 2", 0, "height"],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "depth",
+      "parameter": "depth",
+      "at": ["width / 2", "depth", "height / 2"],
+      "axis": [0, 1, 0]
+    }
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

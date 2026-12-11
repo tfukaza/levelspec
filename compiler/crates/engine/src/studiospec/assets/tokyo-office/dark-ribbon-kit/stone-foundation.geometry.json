@@ -1,0 +1,29 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-dark-ribbon-stone-foundation",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": {"type": "number", "default": 13.82, "min": 13.82, "max": 22.37, "unit": "m"},
+    "depth": {"type": "number", "default": 17, "min": 17, "max": 22.2, "unit": "m"}
+  },
+  "features": [
+    {"name": "damp-stone-skirt-joint", "part": "concrete-plinth", "points": [[10.45, 0, 0.046], [13.34, 0, 0.046]], "normal": [0, -1, 0], "width": 0.006}
+  ],
+  "layers": {
+    "base-stone": [{"entry": "@standard/layers/grime/contact-deposit.material.ts", "follow": {"contact": "damp-stone-skirt-joint"}, "parameters": {"amount": 0.48, "near": 0.008, "far": 0.18, "patchScale": 0.26, "color": [0.115, 0.091, 0.067], "roughness": 0.86}}]
+  },
+  "decals": [
+    {"id": "stone-skirt-spall", "image": "@standard/tokyo-office/cast-concrete-spall.png", "size": [0.22, 0.08], "on": {"part": "concrete-plinth"}, "u": {"from": "start", "offset": 12.58}, "v": {"from": "start", "offset": 0.058}}
+  ],
+  "attachments": [
+    {"name": "bearing", "position": [0, 0, 0], "direction": [0, 0, -1]}
+  ],
+  "parts": [
+    {"id": "concrete-plinth", "generator": {"kind": "box", "size": ["width", "depth", 0.19], "bevel": 0.026}, "placement": {"position": [0, 0, 0]}, "slots": {"side": "base-stone", "top": "base-stone"}}
+  ],
+  "slots": {
+    "base-stone": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.404, 0.386, 0.341], "roughness": 0.76, "chipCoverage": 0.018, "baseContrastReduction": 0.82, "edgeShine": 0.9, "edgeWidth": 0.024, "edgeRoughness": 0.31, "edgeSpecular": 2.6, "edgeDiffuse": 0.18, "edgeBounce": 1.55, "edgeScreenWidth": 1.95, "edgeWidthVariation": 0, "hueAmount": 0.085, "grainPigment": 0.017, "weatherColorVariation": 0.13, "middlePigmentContrast": 0.033, "farPigmentContrast": 0.023, "stainStrength": 0.045}}
+  },
+  "collision": "none"
+}

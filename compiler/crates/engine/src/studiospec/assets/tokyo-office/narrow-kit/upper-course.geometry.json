@@ -1,0 +1,83 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-narrow-upper-course",
+  "bakedLighting": "probes",
+  "parameters": {
+    "facadeTint": {"type": "color", "role": "finish", "default": "#b8c0bf"},
+    "serviceDetail": {"type": "boolean", "role": "geometry", "default": true}
+  },
+  "attachments": [
+    {"name": "lower-course", "position": [-6.7, -5.3, 0], "direction": [0, 0, -1]},
+    {"name": "upper-course", "position": [-6.7, -5.3, 3.2], "direction": [0, 0, 1]},
+    {"name": "street-window", "position": [-3.46, -5.3, 1.58], "direction": [0, -1, 0]},
+    {"name": "east-window", "position": [6.7, -4.86, 1.15], "direction": [1, 0, 0]}
+  ],
+  "lods": [
+    {"distance": 126, "parameters": {"serviceDetail": false}}
+  ],
+  "parts": [
+    {
+      "id": "street-course",
+      "generator": {"kind": "panel", "width": 13.4, "height": 3.2, "thickness": 0.42, "openings": [{"id": "ribbon", "width": 8.75, "height": 1.42, "u": {"from": "start", "offset": 3.24}, "v": {"from": "start", "offset": 0.87}, "frame": {"border": 0.076, "depth": 0.12}, "glazing": {"thickness": 0.03}}, {"id": "spine-window", "width": 0.74, "height": 1.17, "u": {"from": "start", "offset": 1.09}, "v": {"from": "start", "offset": 1.11}, "frame": {"border": 0.05, "depth": 0.1}, "glazing": {"thickness": 0.025}}], "miters": [0.9523809523809524, 0.8333333333333333]},
+      "placement": {"position": [-6.7, -5.3, 0]},
+      "slots": {"front": "stone", "reveal": "stone", "frame": "frame", "glazing": "ribbon"}
+    },
+    {
+      "id": "east-course",
+      "generator": {"kind": "panel", "width": 10.6, "height": 3.2, "thickness": 0.35, "openings": [{"id": "blue-return", "width": 9.69, "height": 1.83, "u": {"from": "start", "offset": 0.44}, "v": {"from": "start", "offset": 0.23}, "frame": {"border": 0.08, "depth": 0.12}, "glazing": {"thickness": 0.03}}], "miters": [1.2, 1.142857142857143]},
+      "placement": {"position": [6.7, -5.3, 0], "rotation": [0, 0, 90]},
+      "slots": {"front": "return-spandrel", "reveal": "return-spandrel", "frame": "aluminum", "glazing": "blue-glass"}
+    },
+    {
+      "id": "back-course",
+      "generator": {"kind": "panel", "width": 13.4, "height": 3.2, "thickness": 0.4, "openings": [{"id": "back-ribbon", "width": 7.34, "height": 1.43, "u": {"from": "start", "offset": 1.2}, "v": {"from": "start", "offset": 1.01}, "frame": {"border": 0.081, "depth": 0.14}, "glazing": {"thickness": 0.03}}, {"id": "back-spine-window", "width": 0.72, "height": 1.17, "u": {"from": "start", "offset": 10.66}, "v": {"from": "start", "offset": 1.21}, "frame": {"border": 0.05, "depth": 0.11}, "glazing": {"thickness": 0.025}}], "miters": [0.8749999999999999, 1]},
+      "placement": {"position": [6.7, 5.3, 0], "rotation": [0, 0, 180]},
+      "slots": {"front": "stone", "reveal": "stone", "frame": "frame", "glazing": "ribbon"}
+    },
+    {
+      "id": "west-course",
+      "generator": {"kind": "panel", "width": 10.6, "height": 3.2, "thickness": 0.4, "openings": [{"id": "west-light", "width": 0.72, "height": 1.13, "u": {"from": "start", "offset": 2.73}, "v": {"from": "start", "offset": 1.15}, "frame": {"border": 0.055, "depth": 0.1}, "glazing": {"thickness": 0.025}}, {"id": "west-light-pair", "width": 0.72, "height": 1.13, "u": {"from": "start", "offset": 6.55}, "v": {"from": "start", "offset": 1.15}, "frame": {"border": 0.055, "depth": 0.1}, "glazing": {"thickness": 0.025}}], "miters": [1, 1.0499999999999998]},
+      "placement": {"position": [-6.7, 5.3, 0], "rotation": [0, 0, 270]},
+      "slots": {"front": "stone", "reveal": "stone", "frame": "frame", "glazing": "ribbon"}
+    },
+    {
+      "id": "street-ribbon-mullions",
+      "repeat": [{"name": "bay", "count": 7}],
+      "generator": {"kind": "box", "size": [0.09, 0.13, 1.38]},
+      "placement": {"position": ["-2.41 + bay * 1.08", -5.185, 0.91]},
+      "slots": {"side": "frame"}
+    },
+    {
+      "id": "back-ribbon-mullions",
+      "repeat": [{"name": "bay", "count": 6}],
+      "generator": {"kind": "box", "size": [0.09, 0.14, 1.4]},
+      "placement": {"position": ["-.82 + bay * 1.07", 5.01, 1.03]},
+      "slots": {"side": "frame"}
+    },
+    {
+      "id": "east-return-mullions",
+      "repeat": [{"name": "bay", "count": 4}],
+      "generator": {"kind": "box", "size": [0.16, 0.09, 1.81]},
+      "placement": {"position": [6.445, "-2.99 + bay * 1.93", 0.25]},
+      "slots": {"side": "aluminum"}
+    },
+    {
+      "id": "glazed-corner-slim-vertical-ribs",
+      "repeat": [{"name": "fin", "count": 4}],
+      "generator": {"kind": "box", "size": [0.058, 0.066, 3.2], "bevel": 0.011, "bevelAxis": "z"},
+      "placement": {"position": [6.62, "-4.35 + fin * .27", 0]},
+      "slots": {"side": "aluminum", "top": "aluminum"},
+      "when": "serviceDetail"
+    }
+  ],
+  "slots": {
+    "stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": {"parameter": "facadeTint"}, "panelWidth": 2.18, "panelHeight": 3.2, "jointWidth": 0.025, "roughness": 0.66, "contrast": 0.23, "phase": [0, 0.18]}},
+    "frame": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.18, 0.206, 0.221], "roughness": 0.5, "metalness": 0.5, "brushDepth": 0.000023, "brushFrequency": [60, 60, 8]}},
+    "ribbon": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": [0.062, 0.098, 0.127], "bayWidth": 1.13, "floorHeight": 3.2, "mullionWidth": 0.049, "transomWidth": 0, "roughness": 0.29, "contrast": 0.5, "reflectionTint": [0.27, 0.43, 0.51], "skyReflection": 0.72}},
+    "return-spandrel": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.235, 0.325, 0.368], "panelWidth": 1.71, "panelHeight": 3.2, "jointWidth": 0.023, "roughness": 0.52, "contrast": 0.29}},
+    "aluminum": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.47, 0.53, 0.56], "roughness": 0.45, "metalness": 0.5, "brushDepth": 0.000023, "brushFrequency": [60, 60, 8]}},
+    "blue-glass": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": [0.142, 0.302, 0.386], "bayWidth": 1.81, "floorHeight": 3.2, "mullionWidth": 0.06, "transomWidth": 0, "roughness": 0.26, "contrast": 0.64, "reflectionTint": [0.39, 0.61, 0.69], "skyReflection": 0.72}}
+  },
+  "collision": "none"
+}

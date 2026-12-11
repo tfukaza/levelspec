@@ -1,0 +1,57 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "scalloped-crown-canopy-rainwater",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "parts": [
+    {
+      "id": "entry-canopy-right-corner-rainwater-pipe",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.045}, "points": [[1.213, -21.24, 4.315], [1.837, -21.24, 4.315], [1.837, -21.24, 0.292]], "bendRadius": 0.126, "segments": "select(renderDetail, 20, 8)", "bendSegments": "select(renderDetail, 8, 4)", "capped": true},
+      "slots": {"body": "entry-metal", "end": "entry-metal"}
+    },
+    {
+      "id": "entry-canopy-rainwater-wall-cleats",
+      "repeat": [{"name": "clip", "count": 2}],
+      "generator": {"kind": "box", "size": [0.122, 0.194, 0.06], "bevel": "0.009 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [1.777, -21.244, "0.69 + clip * 1.75"]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "entry-canopy-rainwater-wrap-collars",
+      "repeat": [{"name": "clip", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.029, "radius": 0.056, "wallThickness": 0.013, "segments": "select(renderDetail, 20, 8)", "capped": true},
+      "placement": {"position": [1.837, -21.24, "0.706 + clip * 1.75"]},
+      "slots": {"surface": "door-hardware"}
+    },
+    {
+      "id": "entry-canopy-rainwater-grade-boot",
+      "generator": {"kind": "pipe", "length": 0.302, "radius": 0.061, "wallThickness": 0, "segments": "select(renderDetail, 20, 8)", "capped": true},
+      "placement": {"position": [1.837, -21.24, 0.044]},
+      "slots": {"surface": "entry-metal"}
+    },
+    {
+      "id": "entry-canopy-rainwater-grade-shoe",
+      "generator": {"kind": "box", "size": [0.252, 0.262, 0.072], "bevel": "0.013 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [1.711, -21.371, 0]},
+      "slots": {"side": "porch-stone", "top": "porch-stone", "bottom": "porch-stone"}
+    },
+    {
+      "id": "entry-canopy-rainwater-cleanout-cover",
+      "generator": {"kind": "box", "size": [0.082, 0.035, 0.111], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [1.796, -21.327, 0.121]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    }
+  ],
+  "slots": {
+    "entry-metal": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.167, 0.152, 0.128], "roughness": 0.39, "metalness": 0.61, "brushDepth": 0.000025, "brushFrequency": [56, 56, 8]}},
+    "door-hardware": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.485, 0.462, 0.41], "roughness": 0.28, "metalness": 0.73, "brushDepth": 0.000025, "brushFrequency": [56, 56, 8]}},
+    "porch-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.337, 0.336, 0.315], "panelWidth": 1.2, "panelHeight": 0.51, "jointWidth": 0.02, "roughness": 0.74, "contrast": 0.26}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

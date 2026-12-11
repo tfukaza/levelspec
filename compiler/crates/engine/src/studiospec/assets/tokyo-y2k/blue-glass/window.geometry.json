@@ -1,0 +1,88 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-blue-glass-window",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 1.5, "min": 0.58, "max": 3.6, "unit": "m"},
+    "height": {"type": "number", "default": 1.2, "min": 0.46, "max": 2.25, "unit": "m"},
+    "depth": {"type": "number", "default": 0.155, "min": 0.11, "max": 0.32, "unit": "m"},
+    "panes": {"type": "integer", "default": 2, "min": 1, "max": 4},
+    "glazing": {"type": "choice", "role": "finish", "default": "Etched", "choices": ["Etched", "Polished"]},
+    "tint": {"type": "color", "role": "finish", "default": "#9cc7df"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "frame": "0.043",
+    "mullion": "0.031",
+    "paneWidth": "(width - frame * 2 - (panes - 1) * mullion) / panes",
+    "paneHeight": "height - 2 * frame",
+    "glassInset": "0.008"
+  },
+  "parts": [
+    {
+      "id": "top-and-bottom-frame",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": ["width", "depth", "frame"], "bevelAxis": "x", "bevel": "0.003 * renderDetail"},
+      "placement": {"position": [0, 0, "end * (height - frame)"]},
+      "slots": {"side": "horizontal-steel", "top": "horizontal-steel", "bottom": "horizontal-steel"}
+    },
+    {
+      "id": "side-frame",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": ["frame", "depth", "paneHeight"], "bevelAxis": "z", "bevel": "0.0025 * renderDetail"},
+      "placement": {"position": ["end * (width - frame)", 0, "frame"]},
+      "slots": {"side": "vertical-steel", "top": "vertical-steel", "bottom": "vertical-steel"}
+    },
+    {
+      "id": "box-mullion",
+      "repeat": [{"name": "i", "count": "panes - 1"}],
+      "generator": {"kind": "box", "size": ["mullion", "depth * 0.59", "paneHeight"], "bevelAxis": "z", "bevel": "0.002 * renderDetail"},
+      "placement": {"position": ["frame + paneWidth + i * (paneWidth + mullion)", "depth * 0.205", "frame"]},
+      "slots": {"side": "vertical-steel", "top": "vertical-steel", "bottom": "vertical-steel"}
+    },
+    {
+      "id": "glass-stop",
+      "repeat": [{"name": "i", "count": "panes"}, {"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": ["paneWidth", 0.035, "glassInset + 0.001"]},
+      "placement": {"position": ["frame + i * (paneWidth + mullion)", "depth / 2 - 0.0175", "frame + end * (paneHeight - glassInset - 0.001)"]},
+      "slots": {"side": "seal", "top": "seal", "bottom": "seal"}
+    },
+    {
+      "id": "inset-glazing",
+      "repeat": [{"name": "i", "count": "panes"}],
+      "generator": {"kind": "box", "size": ["paneWidth", 0.012, "paneHeight - 2 * glassInset"]},
+      "placement": {"position": ["frame + i * (paneWidth + mullion)", "depth / 2 - 0.006", "frame + glassInset"]},
+      "slots": {"side": "laminate", "top": "laminate", "bottom": "laminate"}
+    },
+    {
+      "id": "steel-sill-apron",
+      "generator": {"kind": "box", "size": ["width", 0.023, 0.024], "bevelAxis": "x", "bevel": "0.0035 * renderDetail"},
+      "placement": {"position": [0, -0.019, 0.006]},
+      "slots": {"side": "horizontal-steel", "top": "horizontal-steel", "bottom": "horizontal-steel"}
+    }
+  ],
+  "slots": {
+    "vertical-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts"},
+    "horizontal-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [16, 310, 310]}},
+    "seal": {"entry": "@standard/window/seal.material.ts"},
+    "laminate": {"parameter": "glazing", "cases": {
+      "Etched": {"entry": "@standard/tokyo-y2k/blue-glass/laminated-glass.material.ts", "parameters": {"tint": {"parameter": "tint"}, "etch": 1}},
+      "Polished": {"entry": "@standard/tokyo-y2k/blue-glass/laminated-glass.material.ts", "parameters": {"tint": {"parameter": "tint"}}}
+    }}
+  },
+  "attachments": [
+    {"name": "sill", "position": ["width / 2", 0, 0], "direction": [0, 0, -1]},
+    {"name": "head", "position": ["width / 2", 0, "height"], "direction": [0, 0, 1]},
+    {"name": "left", "position": [0, 0, "height / 2"], "direction": [-1, 0, 0]},
+    {"name": "right", "position": ["width", 0, "height / 2"], "direction": [1, 0, 0]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", 0, "height / 2"], "axis": [1, 0, 0]},
+    {"id": "height", "parameter": "height", "at": ["width / 2", 0, "height"], "axis": [0, 0, 1]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

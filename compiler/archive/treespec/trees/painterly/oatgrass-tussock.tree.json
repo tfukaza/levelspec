@@ -1,0 +1,35 @@
+{
+  "format": "treespec",
+  "version": 1,
+  "kind": "tree",
+  "id": "oatgrass-tussock",
+  "meta": {
+    "label": "Oatgrass tussock",
+    "description": "A tall fountain of olive sprays with sparse straw-colored arcs.",
+    "tags": ["painterly", "grass", "meadow", "tussock"],
+    "starter": true
+  },
+  "seed": 91,
+  "wind": { "azimuth": 30, "angle": 19, "scale": 2.4, "speed": 1.05, "bias": 0.68, "flutter": 3.0 },
+  "trunk": { "height": 0.05, "radius": 0.002, "tip": 0.25, "segments": 1 },
+  "leaves": { "level": 0, "spacing": 0.05, "start": 0.5, "size": [0.01, 0.01], "aspect": 0.5, "cards": 1, "spread": 0, "angle": 45, "shape": "leaf" },
+  "lods": [
+    { "radialSegments": 5, "ringStep": 1, "maxLevel": 0, "leafKeep": 1, "leafCards": 1, "distance": 0, "hull": "none" },
+    { "radialSegments": 4, "ringStep": 2, "maxLevel": 0, "leafKeep": 0.68, "leafCards": 1, "distance": 6, "hull": "none" },
+    { "radialSegments": 3, "ringStep": 4, "maxLevel": 0, "leafKeep": 0.40, "leafCards": 1, "distance": 15, "hull": "none" }
+  ],
+  "appearance": {
+    "representation": "gaussian",
+    "gaussianLook": { "interiorOpacity": 0.64, "interiorTint": "#303927" },
+    "bark": { "id": "oatgrass-stems", "color": "#575b3d", "roughness": 0.98, "outline": false },
+    "leaves": { "id": "oatgrass-cloud", "color": "#303927", "roughness": 0.98 },
+    "tussock": {
+      "height": [0.37, 0.68], "width": [0.0055, 0.01], "reach": [0.19, 0.48],
+      "count": 17, "rootRadius": 0.145, "shade": "#858b51", "tip": "#c8b77d",
+      "fans": {
+        "count": 58, "height": [0.115, 0.46], "reach": [0.20, 0.45], "width": [0.043, 0.094],
+        "opacity": 0.68, "shade": "#475039", "light": "#8a8955"
+      }
+    }
+  }
+}

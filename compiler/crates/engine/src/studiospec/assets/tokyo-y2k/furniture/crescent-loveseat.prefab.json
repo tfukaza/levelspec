@@ -1,0 +1,23 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "tokyo-y2k-crescent-loveseat",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/tokyo-y2k/furniture/crescent-loveseat.geometry.json"
+        }
+      },
+      {
+        "id": "collision",
+        "type": "collision.geometry",
+        "config": {
+          "src": "@standard/tokyo-y2k/furniture/crescent-loveseat.geometry.json"
+        }
+      }
+    ]
+  }
+}

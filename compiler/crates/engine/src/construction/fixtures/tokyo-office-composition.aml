@@ -1,0 +1,80 @@
+<architecture version="1" id="tokyo-office-composition" validation="premap"
+              lighting-profile="@standard/painterly-day.lighting.ts"
+              lighting-fixtures="reception-west-lamp reception-east-lamp hybrid-west-lamp hybrid-east-lamp ribbon-west-lamp ribbon-east-lamp">
+  <building-membership id="framed-lobby-office" members="framed-shell reception storefront-room-face street-screen street-screen-opposite"/>
+  <building-membership id="hybrid-office" members="custom-ground framed-upper"/>
+  <building-membership id="dark-ribbon-office" members="dark-ribbon"/>
+
+  <material id="court-stone" color="#a6a39a" roughness="0.83"/>
+  <material id="facade-stone" color="#b3b2a9" roughness="0.65"/>
+  <material id="charcoal-exterior" color="#656b68" roughness="0.73"/>
+  <material id="bronze-frame" color="#2f3334" roughness="0.39" metalness="0.65"/>
+  <material id="vision-glass" recipe="@standard/tokyo-office/storefront-glass.material.ts" recipe-mapping="metric" color="#a6b3b5" opacity="0.24" roughness="0.18"/>
+  <material id="chalk" recipe="@standard/tokyo-y2k/sculpted-white/chalk-plaster.material.ts" recipe-mapping="metric" color="#e8e1d2"/>
+  <material id="resin" recipe="@standard/tokyo-y2k/polished-resin-floor.material.ts" recipe-mapping="metric" color="#bfc0bc"/>
+
+  <coordinate-frame id="reception-west-lamp" position="-4.035 -2.68 3.22"/>
+  <coordinate-frame id="reception-east-lamp" position="0.315 -2.68 3.22"/>
+  <coordinate-frame id="hybrid-west-lamp" position="19.85 -2.84 3.27"/>
+  <coordinate-frame id="hybrid-east-lamp" position="26.8 -2.84 3.27"/>
+  <coordinate-frame id="ribbon-west-lamp" position="38.57 -6.48 2.91"/>
+  <coordinate-frame id="ribbon-east-lamp" position="45.19 -6.48 2.91"/>
+
+  <profile id="court-plan" points="-15 -22; 61 -22; 61 13; -15 13"/>
+  <slab id="street-court" profile="court-plan" thickness="0.24" material="court-stone"/>
+
+  <profile id="reception-plan" points="-6.382 -4.686; 3.102 -4.686; 3.102 -0.47; -6.382 -0.47"/>
+  <path id="reception-back-axis" points="-6.382 -0.47 0; 3.102 -0.47 0"/>
+  <path id="reception-west-axis" points="-6.382 -4.16 0; -6.382 -0.47 0"/>
+  <path id="reception-east-axis" points="3.102 -0.47 0; 3.102 -4.16 0"/>
+  <object id="framed-shell" src="framed-ground.prefab.json"/>
+  <face-material id="storefront-room-face" host="framed-shell/front-wall" face="back" material="chalk"/>
+  <group id="reception">
+    <slab id="reception-floor" profile="reception-plan" elevation="0.371" thickness="0.16" material="resin"/>
+    <slab id="reception-ceiling" profile="reception-plan" elevation="3.605" thickness="0.14" material="chalk"/>
+    <wall id="reception-back" path="reception-back-axis" position="0 0 0.371" height="3.094" thickness="0.14" alignment="left" material="chalk"/>
+    <wall id="reception-west" path="reception-west-axis" position="0 0 0.371" height="3.094" thickness="0.14" alignment="left" material="chalk"/>
+    <wall id="reception-east" path="reception-east-axis" position="0 0 0.371" height="3.094" thickness="0.14" alignment="left" material="chalk"/>
+    <visual-item id="reception-desk" src="@standard/tokyo-y2k/furniture/reception-desk.geometry.json"
+                 position="-4.45 -1.58 0.371" parameters='{"fasciaFinish":"opal"}'/>
+    <visual-item id="reception-seating" src="@standard/tokyo-y2k/furniture/serpentine-sofa.geometry.json" position="1.75 -1.62 0.371" rotation="0 0 90"/>
+    <visual-item id="reception-lights" src="@standard/tokyo-y2k/sculpted-white/ceiling.geometry.json"
+                 position="-4.76 -3.83 3.465" parameters='{"width":5.8,"depth":2.3,"pendants":4,"drop":0.18}'/>
+  </group>
+  <path id="screen-axis" points="0 0 0; 5.3 0 0"/>
+  <wall id="street-screen" path="screen-axis" position="8.36 -1.7 0" rotation="0 0 90" thickness="0.20" height="1.04" material="facade-stone"/>
+  <face-material id="street-screen-opposite" host="street-screen" face="back" material="charcoal-exterior"/>
+  <marker id="court-approach" kind="spawn" element="street-court" position="-1.25 -7 0"/>
+  <marker id="inside-reception" kind="objective" element="reception-floor" position="-1.25 -2.64 0.371"/>
+  <route id="street-to-reception" from="court-approach" to="inside-reception" min-routes="1"/>
+
+  <profile id="hybrid-ground-plan" points="-7.2 -5.2; 7.2 -5.2; 7.2 5.2; -7.2 5.2"/>
+  <path id="hybrid-front-axis" points="-7.2 -5.2 0; 7.2 -5.2 0"/>
+  <path id="hybrid-east-axis" points="7.2 -4.8 0; 7.2 5.2 0"/>
+  <path id="hybrid-rear-axis" points="6.8 5.2 0; -6.8 5.2 0"/>
+  <path id="hybrid-west-axis" points="-7.2 5.2 0; -7.2 -4.8 0"/>
+  <group id="hybrid-placement" position="23 0 0">
+    <object id="framed-upper" src="framed-upper.prefab.json"/>
+    <group id="custom-ground">
+      <slab id="hybrid-floor" profile="hybrid-ground-plan" elevation="0.06" thickness="0.16" material="resin"/>
+      <slab id="hybrid-ceiling" profile="hybrid-ground-plan" elevation="3.61" thickness="0.24" material="chalk"/>
+      <wall id="hybrid-front" path="hybrid-front-axis" height="4.56" thickness="0.4" alignment="left" material="facade-stone"/>
+      <face-material id="hybrid-front-room-finish" host="hybrid-front" face="back" material="chalk"/>
+      <opening id="hybrid-entry" host="hybrid-front" center="6.05 1.168" width="2.24" height="2.34" mode="notch"/>
+      <opening id="hybrid-left-window" host="hybrid-front" center="2.72 1.62" width="3.65" height="1.89"/>
+      <opening id="hybrid-right-window" host="hybrid-front" center="10.65 1.62" width="5.74" height="1.89"/>
+      <frame id="hybrid-left-frame" opening="hybrid-left-window" depth="0.10" border="0.055" material="bronze-frame"/>
+      <frame id="hybrid-right-frame" opening="hybrid-right-window" depth="0.10" border="0.055" material="bronze-frame"/>
+      <glazing id="hybrid-left-glass" opening="hybrid-left-window" offset="0.035" depth="0.019" material="vision-glass"/>
+      <glazing id="hybrid-right-glass" opening="hybrid-right-window" offset="0.035" depth="0.019" material="vision-glass"/>
+      <wall id="hybrid-east" path="hybrid-east-axis" height="3.61" thickness="0.4" alignment="left" material="facade-stone"/>
+      <wall id="hybrid-rear" path="hybrid-rear-axis" height="3.61" thickness="0.4" alignment="left" material="facade-stone"/>
+      <wall id="hybrid-west" path="hybrid-west-axis" height="3.61" thickness="0.4" alignment="left" material="facade-stone"/>
+      <visual-item id="hybrid-desk" src="@standard/tokyo-y2k/furniture/reception-desk.geometry.json" position="-3.45 -2.6 0.06"/>
+      <visual-item id="hybrid-west-light" src="@standard/tokyo-y2k/sculpted-white/recessed-opal-light.geometry.json" position="-3.15 -2.84 3.37"/>
+      <visual-item id="hybrid-east-light" src="@standard/tokyo-y2k/sculpted-white/recessed-opal-light.geometry.json" position="3.8 -2.84 3.37"/>
+    </group>
+  </group>
+
+  <object id="dark-ribbon" src="tokyo-office-dark-ribbon.prefab.json" position="43 0 0"/>
+</architecture>

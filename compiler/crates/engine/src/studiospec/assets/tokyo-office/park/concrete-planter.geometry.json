@@ -1,0 +1,68 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-park-concrete-planter",
+  "parameters": {
+    "width": {"type": "number", "default": 1.4, "min": 1.0, "max": 2.0, "unit": "m"},
+    "depth": {"type": "number", "default": 0.66, "min": 0.5, "max": 0.9, "unit": "m"},
+    "concreteTint": {"type": "color", "role": "finish", "default": "#aaa79b"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "rimZ": "0.55",
+    "soilZ": "0.43",
+    "floorZ": "0.08",
+    "wall": "0.066",
+    "openingWidth": "width - 2 * wall",
+    "openingDepth": "depth - 2 * wall"
+  },
+  "parts": [
+    {
+      "id": "cast-shell",
+      "generator": {
+        "kind": "panel", "width": "width", "height": "depth", "thickness": "rimZ",
+        "bevel": "0.014 * renderDetail", "bevelSegments": 2,
+        "openings": [{
+          "id": "root-basin", "mode": "recess", "depth": "rimZ - floorZ",
+          "width": "openingWidth", "height": "openingDepth",
+          "u": {"from": "start", "offset": "wall"}, "v": {"from": "start", "offset": "wall"}
+        }]
+      },
+      "placement": {"position": ["-width / 2", "-depth / 2", "rimZ"], "rotation": [-90, 0, 0]},
+      "slots": {"front": "cast-concrete", "back": "cast-concrete", "edge": "cast-concrete", "reveal": "cast-concrete"}
+    },
+    {
+      "id": "rooting-soil",
+      "generator": {"kind": "box", "size": ["openingWidth", "openingDepth", "soilZ - floorZ"]},
+      "placement": {"position": ["-openingWidth / 2", "-openingDepth / 2", "floorZ"]},
+      "slots": {"top": "soil"}
+    }
+  ],
+  "slots": {
+    "cast-concrete": {
+      "entry": "@standard/concrete/painterly.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": {"parameter": "concreteTint"}, "roughness": 0.76,
+        "baseContrastReduction": 0.75, "hueAmount": 0.08, "weathering": 0.035,
+        "edgeShine": 0.24, "stainStrength": 0.085
+      }
+    },
+    "soil": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.073, 0.052, 0.037], "jointWidth": 0, "roughness": 0.94,
+        "contrast": 0.74, "edgeSheen": 0, "edgeBounce": 0, "closeGrain": 0.08
+      }
+    }
+  },
+  "attachments": [
+    {"name": "grade", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "planting", "position": [0, 0, "soilZ"], "direction": [0, 0, 1]}
+  ],
+  "collision": "bounds",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

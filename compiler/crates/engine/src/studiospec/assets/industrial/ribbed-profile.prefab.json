@@ -1,0 +1,16 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "industrial-ribbed-profile",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/industrial/ribbed-profile.geometry.json"
+        }
+      }
+    ]
+  }
+}

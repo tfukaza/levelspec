@@ -1,0 +1,53 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "concrete-curved-wall",
+  "bakedLighting": "surface",
+  "parameters": {
+    "radius": { "type": "number", "role": "geometry", "default": 1.3, "min": 0.35, "max": 12, "unit": "m" },
+    "height": { "type": "number", "role": "geometry", "default": 3.3, "min": 0.6, "max": 8, "unit": "m" },
+    "thickness": { "type": "number", "role": "geometry", "default": 0.2, "min": 0.08, "max": 0.55, "unit": "m" },
+    "sweep": { "type": "number", "role": "geometry", "default": 90, "min": 5, "max": 180, "unit": "deg" },
+    "segments": { "type": "integer", "role": "geometry", "default": 32, "min": 8, "max": 64 },
+    "finish": { "type": "choice", "role": "finish", "default": "Photographic", "choices": ["Photographic", "Painterly"] }
+  },
+  "parts": [
+    {
+      "id": "bend",
+      "generator": {
+        "kind": "arc",
+        "uvMapping": "surface-meters",
+        "radius": { "parameter": "radius" },
+        "turn": { "parameter": "sweep" },
+        "segments": { "parameter": "segments" },
+        "section": [
+          [0, 0],
+          [{ "parameter": "thickness" }, 0],
+          [{ "parameter": "thickness" }, { "parameter": "height" }],
+          [0, { "parameter": "height" }]
+        ]
+      },
+      "slots": { "side": "curved-concrete", "end": "end-concrete" }
+    }
+  ],
+  "slots": {
+    "curved-concrete": {
+      "parameter": "finish",
+      "cases": {
+        "Photographic": { "entry": "@standard/concrete/photographic.material.ts", "mapping": "uv" },
+        "Painterly": { "entry": "@standard/concrete/painterly.material.ts", "mapping": "uv" }
+      }
+    },
+    "end-concrete": {
+      "parameter": "finish",
+      "cases": {
+        "Photographic": { "entry": "@standard/concrete/photographic.material.ts", "mapping": "uv" },
+        "Painterly": { "entry": "@standard/concrete/painterly.material.ts", "mapping": "uv" }
+      }
+    }
+  },
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"segments": 8}}
+  ]
+}

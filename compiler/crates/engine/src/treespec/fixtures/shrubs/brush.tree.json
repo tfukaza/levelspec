@@ -1,0 +1,124 @@
+{
+  "format": "treespec",
+  "version": 1,
+  "kind": "tree",
+  "id": "shrub",
+  "meta": {
+    "label": "Brush"
+  },
+  "seed": 11,
+  "trunk": {
+    "count": 5,
+    "spread": 34,
+    "height": 0.95,
+    "radius": 0.022,
+    "tip": 0.35,
+    "segments": 6,
+    "wobble": 5
+  },
+  "growth": {
+    "rules": {
+      "level-1": {
+        "parent": "trunk",
+        "shape": {
+          "count": 6,
+          "start": 0.25,
+          "end": 0.95,
+          "angle": [
+            55,
+            35
+          ],
+          "length": [
+            0.6,
+            0.35
+          ],
+          "radius": 0.6,
+          "tip": 0.4,
+          "segments": 4,
+          "gravity": -15,
+          "wobble": 7,
+          "jitter": 0.6
+        }
+      },
+      "level-2": {
+        "parent": "level-1",
+        "shape": {
+          "count": 4,
+          "start": 0.3,
+          "end": 0.95,
+          "angle": [
+            50,
+            35
+          ],
+          "length": [
+            0.6,
+            0.4
+          ],
+          "radius": 0.6,
+          "tip": 0.5,
+          "segments": 3,
+          "gravity": 5,
+          "wobble": 8,
+          "jitter": 0.7
+        }
+      }
+    }
+  },
+  "envelope": {
+    "kind": "ellipsoid",
+    "center": [
+      0,
+      0,
+      0.6
+    ],
+    "radii": [
+      0.85,
+      0.85,
+      0.62
+    ]
+  },
+  "leaves": {
+    "level": 1,
+    "spacing": 0.055,
+    "start": 0.25,
+    "size": [
+      0.087,
+      0.137
+    ],
+    "aspect": 0.65,
+    "cards": 5,
+    "spread": 110,
+    "angle": 50,
+    "lift": 0.25,
+    "shape": "leaf"
+  },
+  "lods": [
+    {
+      "radialSegments": 6,
+      "ringStep": 1,
+      "maxLevel": 2,
+      "leafKeep": 1,
+      "leafCards": 5,
+      "distance": 0,
+      "hull": "backing"
+    },
+    {
+      "radialSegments": 4,
+      "ringStep": 2,
+      "maxLevel": 1,
+      "leafKeep": 0.45,
+      "leafCards": 2,
+      "distance": 10,
+      "hull": "backing"
+    },
+    {
+      "radialSegments": 3,
+      "ringStep": 6,
+      "maxLevel": 0,
+      "leafKeep": 0.15,
+      "leafCards": 1,
+      "distance": 30,
+      "hull": "impostor"
+    }
+  ]
+}

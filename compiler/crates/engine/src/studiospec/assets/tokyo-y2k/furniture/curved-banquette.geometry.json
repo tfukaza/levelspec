@@ -1,0 +1,100 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-curved-banquette",
+  "bakedLighting": "surface",
+  "transform": [[1, 0, 0], [0, -1, 0], [0, 0, 1], [0, 0, 0]],
+  "parameters": {
+    "radius": {"type": "number", "default": 2.30, "min": 1.30, "max": 8, "unit": "m"},
+    "turn": {"type": "number", "default": -90, "min": -150, "max": -15, "unit": "deg"},
+    "segments": {"type": "integer", "default": 48, "min": 24, "max": 64},
+    "seatDepth": {"type": "number", "default": 0.65, "min": 0.56, "max": 0.82, "unit": "m"},
+    "seatHeight": {"type": "number", "default": 0.43, "min": 0.39, "max": 0.49, "unit": "m"},
+    "backHeight": {"type": "number", "default": 0.81, "min": 0.70, "max": 0.98, "unit": "m"},
+    "toeGlow": {"type": "boolean", "default": false},
+    "shellTint": {"type": "color", "role": "finish", "default": "#dfd9cb"},
+    "upholsteryTint": {"type": "color", "role": "finish", "default": "#b9afa0"},
+    "seamTint": {"type": "color", "role": "finish", "default": "#9f9482"},
+    "toeTint": {"type": "color", "role": "finish", "default": "#f2dfbd"},
+    "toeOutput": {"type": "number", "role": "finish", "default": 0.22, "min": 0, "max": 1}
+  },
+  "derived": {
+    "deckZ": "seatHeight - 0.087",
+    "bayCount": "max(1, round((radius - 0.14) * (-turn) * 0.01745329252 / 1.14))",
+    "bayPitch": "-turn / bayCount",
+    "bayInset": "min(0.45, 0.0035 / (radius - 0.35) * 57.29577951)",
+    "baySpan": "bayPitch - 2 * bayInset",
+    "baySegments": "max(2, ceil(segments / bayCount))"
+  },
+  "parts": [
+    {
+      "id": "continuous-molded-base-and-back",
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": "-turn", "segments": "segments",
+        "uvMapping": "surface-meters",
+        "section": [
+          ["-seatDepth + 0.090", 0.0], [-0.020, 0.0], [-0.020, 0.112],
+          [0, 0.142], [0, "backHeight - 0.034"], [-0.008, "backHeight - 0.016"],
+          [-0.023, "backHeight - 0.004"], [-0.047, "backHeight"],
+          [-0.079, "backHeight"], [-0.103, "backHeight - 0.010"],
+          [-0.116, "backHeight - 0.030"], [-0.137, "deckZ + 0.036"],
+          [-0.153, "deckZ + 0.009"], [-0.177, "deckZ"],
+          ["-seatDepth + 0.052", "deckZ"], ["-seatDepth + 0.030", "deckZ - 0.006"],
+          ["-seatDepth + 0.016", "deckZ - 0.019"], ["-seatDepth + 0.010", "deckZ - 0.039"],
+          ["-seatDepth + 0.010", 0.118], ["-seatDepth + 0.024", 0.101],
+          ["-seatDepth + 0.047", 0.091], ["-seatDepth + 0.090", 0.089]
+        ],
+        "bevel": 0.003,
+        "rings": [{"name": "rear-fit", "at": [0, "backHeight - 0.034"]}]
+      },
+      "slots": {"side": "shell", "end": "shell"}
+    },
+    {
+      "id": "upholstered-bay",
+      "repeat": [{"name": "bay", "count": "bayCount"}],
+      "placement": {"position": [0, "radius", 0], "rotation": [0, 0, "bay * bayPitch + bayInset"]},
+      "generator": {
+        "kind": "geometry", "entry": "./curved-banquette-pad.geometry.json",
+        "parameters": {
+          "radius": {"parameter": "radius"}, "span": {"derived": "baySpan"}, "segments": {"derived": "baySegments"},
+          "seatDepth": {"parameter": "seatDepth"}, "seatHeight": {"parameter": "seatHeight"}, "backHeight": {"parameter": "backHeight"}
+        }
+      },
+      "slots": {"upholstery": "upholstery", "seam": "seam"}
+    },
+    {
+      "id": "recessed-opal-toe-light",
+      "when": "toeGlow",
+      "placement": {"position": ["radius * 0.01047178412", "radius * 0.00005483064", 0], "rotation": [0, 0, 0.60]},
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": "-turn - 1.20", "segments": "segments",
+        "uvMapping": "surface-meters",
+        "section": [
+          ["-seatDepth + 0.054", 0.085], ["-seatDepth + 0.077", 0.085],
+          ["-seatDepth + 0.077", 0.091], ["-seatDepth + 0.054", 0.091]
+        ],
+        "bevel": 0.001
+      },
+      "slots": {"side": "toeLight", "end": "toeLight"}
+    }
+  ],
+  "slots": {
+    "shell": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "shellTint"}, "roughness": 0.37}},
+    "upholstery": {"entry": "@standard/tokyo-y2k/furniture/woven-upholstery.material.ts", "parameters": {"tint": {"parameter": "upholsteryTint"}}},
+    "seam": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts", "parameters": {"tint": {"parameter": "seamTint"}}},
+    "toeLight": {"entry": "@standard/tokyo-y2k/sculpted-white/opal-diffuser.material.ts", "parameters": {"tint": {"parameter": "toeTint"}, "output": {"parameter": "toeOutput"}}}
+  },
+  "attachments": [
+    {"name": "wall-start", "position": [0, 0, 0], "direction": [-1, 0, 0]},
+    {"name": "center-floor", "position": [0, "radius", 0], "direction": [0, 0, 1]},
+    {"name": "seat-start", "position": [0, "seatDepth / 2", "seatHeight"], "direction": [0, 0, 1]}
+  ],
+  "handles": [
+    {"id": "radius", "parameter": "radius", "at": [0, "radius", "backHeight / 2"], "axis": [0, 1, 0]},
+    {"id": "seat-depth", "parameter": "seatDepth", "at": [0, "seatDepth", "seatHeight"], "axis": [0, 1, 0]},
+    {"id": "seat-height", "parameter": "seatHeight", "at": [0, "seatDepth / 2", "seatHeight"], "axis": [0, 0, 1]},
+    {"id": "back-height", "parameter": "backHeight", "at": [0, 0, "backHeight"], "axis": [0, 0, 1]}
+  ],
+  "lods": [{"distance": 13, "parameters": {"segments": 24}}],
+  "collision": "mesh"
+}

@@ -1,0 +1,4 @@
+<architecture version="1" id="gate-yard" units="meters" validation="premap">
+  <object id="west" src="@standard/gates/garden.prefab.json"/>
+  <object id="east" src="@standard/gates/garden.prefab.json" position="4 1 0" rotation="0 0 90"/>
+</architecture>

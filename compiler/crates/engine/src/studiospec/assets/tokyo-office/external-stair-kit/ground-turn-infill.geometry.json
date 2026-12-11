@@ -1,0 +1,76 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-ground-turn-infill",
+  "bakedLighting": "surface",
+  "parameters": {
+    "serviceDetail": {"type": "boolean", "role": "geometry", "default": true},
+    "serviceWallAtTurn": {"type": "boolean", "role": "geometry", "default": true}
+  },
+  "derived": {
+    "flightStartX": "-6.15",
+    "halfLandingX": "-3.4",
+    "groundRailLandingZ": "3.505",
+    "groundRailMidOffset": ".48",
+    "landingColumnWestX": "-2.51",
+    "landingColumnSouthY": "-8.2",
+    "landingColumnDepth": ".15",
+    "landingColumnNorthY": "landingColumnSouthY + landingColumnDepth",
+    "returnRailSeatX": "landingColumnWestX + .10",
+    "serviceWallWestX": "-2.7",
+    "serviceWallSouthY": "-6.43",
+    "railSegments": "select(serviceDetail, 24, 8)",
+    "railBendSegments": "select(serviceDetail, 12, 4)"
+  },
+  "attachments": [
+    {"name": "column-seat", "position": ["returnRailSeatX", "landingColumnNorthY", "groundRailLandingZ - groundRailMidOffset"], "direction": [0, -1, 0]},
+    {"name": "return-rail-seat", "position": [-6.4, -6.21, "5.63 - groundRailMidOffset"], "direction": [-1, 0, 0]}
+  ],
+  "parts": [
+    {
+      "id": "midlanding-support-columns",
+      "generator": {"kind": "box", "size": [0.14, "landingColumnDepth", 2.773]},
+      "placement": {"position": ["landingColumnWestX", "landingColumnSouthY", 0.247]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "ground-stair-return-infill",
+      "when": "serviceDetail * (1 - serviceWallAtTurn)",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.014}, "points": [["returnRailSeatX", "landingColumnNorthY", "groundRailLandingZ - groundRailMidOffset"], ["returnRailSeatX", -6.21, "groundRailLandingZ - groundRailMidOffset"], ["halfLandingX", -6.21, "groundRailLandingZ - groundRailMidOffset"], ["flightStartX", -6.21, "5.63 - groundRailMidOffset"], [-6.4, -6.21, "5.63 - groundRailMidOffset"]], "bendRadius": 0.035, "segments": "railSegments", "bendSegments": "railBendSegments", "capped": false},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "ground-stair-wall-abutted-landing-infill",
+      "when": "serviceDetail * serviceWallAtTurn",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.014}, "points": [["returnRailSeatX", "landingColumnNorthY", "groundRailLandingZ - groundRailMidOffset"], ["returnRailSeatX", "serviceWallSouthY", "groundRailLandingZ - groundRailMidOffset"]], "segments": "railSegments", "capped": false},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "ground-stair-wall-abutted-return-infill",
+      "when": "serviceDetail * serviceWallAtTurn",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.014}, "points": [["serviceWallWestX", -6.21, "groundRailLandingZ - groundRailMidOffset"], ["halfLandingX", -6.21, "groundRailLandingZ - groundRailMidOffset"], ["flightStartX", -6.21, "5.63 - groundRailMidOffset"], [-6.4, -6.21, "5.63 - groundRailMidOffset"]], "bendRadius": 0.035, "segments": "railSegments", "bendSegments": "railBendSegments", "capped": false},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "ground-stair-side-wall-infill-collar",
+      "when": "serviceDetail * serviceWallAtTurn",
+      "generator": {"kind": "pipe", "length": 0.014, "radius": 0.023, "wallThickness": 0, "segments": 20, "capped": true},
+      "placement": {"position": ["returnRailSeatX", "serviceWallSouthY - .014", "groundRailLandingZ - groundRailMidOffset"], "rotation": [-90, 0, 0]},
+      "slots": {"surface": "rail-steel"}
+    },
+    {
+      "id": "ground-stair-return-wall-infill-collar",
+      "when": "serviceDetail * serviceWallAtTurn",
+      "generator": {"kind": "pipe", "length": 0.014, "radius": 0.023, "wallThickness": 0, "segments": 20, "capped": true},
+      "placement": {"position": ["serviceWallWestX - .014", -6.21, "groundRailLandingZ - groundRailMidOffset"], "rotation": [0, 90, 0]},
+      "slots": {"surface": "rail-steel"}
+    }
+  ],
+  "slots": {
+    "rail-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.354, 0.391, 0.398], "roughness": 0.57, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "collision": "none",
+  "lods": [
+    {"distance": 125, "parameters": {"serviceDetail": false}}
+  ]
+}

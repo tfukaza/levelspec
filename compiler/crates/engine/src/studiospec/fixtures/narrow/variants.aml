@@ -1,0 +1,67 @@
+<architecture version="1" id="narrow-stepped-variants" validation="premap"
+              lighting-profile="@standard/painterly-day.lighting.ts"
+              lighting-fixtures="y2k-light-west-outer y2k-light-west-inner y2k-light-east-inner y2k-light-east-outer">
+  <building-membership id="narrow-y2k" members="y2k-podium y2k-upper"/>
+  <material id="street-pavers" color="#aba8a0" roughness="0.84"
+            recipe="@standard/tile/honed-stone-pavers.material.ts" recipe-mapping="metric"/>
+  <material id="podium-stone" color="#a7aca8" roughness="0.69"/>
+  <material id="podium-frame" color="#373b3c" roughness="0.46" metalness="0.62"/>
+  <material id="podium-glass" recipe="@standard/tokyo-office/storefront-glass.material.ts"
+            recipe-mapping="metric" color="#a6babd" opacity="0.24" roughness="0.18"/>
+  <material id="lobby-plaster" recipe="@standard/tokyo-y2k/sculpted-white/chalk-plaster.material.ts"
+            recipe-mapping="metric" color="#e8e1d2"/>
+  <material id="lobby-floor" recipe="@standard/tokyo-y2k/polished-resin-floor.material.ts"
+            recipe-mapping="metric" color="#bfc0bc"/>
+  <profile id="site" points="-17 -17; 60 -17; 60 13; -17 13"/>
+  <slab id="sidewalk" profile="site" thickness="0.20" material="street-pavers"/>
+  <object id="narrow-stock" src="@standard/tokyo-office/narrow-stepped-midrise.prefab.json"/>
+  <object id="narrow-tall" src="tall.prefab.json" position="20 0 0" rotation="0 0 -10"/>
+
+  <profile id="podium-plan" points="-6.7 -5.3; 6.7 -5.3; 6.7 5.3; -6.7 5.3"/>
+  <path id="podium-street-axis" points="-6.7 -5.3 0; 6.7 -5.3 0"/>
+  <path id="podium-east-axis" points="6.7 -4.96 0; 6.7 4.96 0"/>
+  <path id="podium-rear-axis" points="6.7 5.3 0; -6.7 5.3 0"/>
+  <path id="podium-west-axis" points="-6.7 4.96 0; -6.7 -4.96 0"/>
+  <coordinate-frame id="y2k-light-west-outer" position="36.7 -1.2 3.25"/>
+  <coordinate-frame id="y2k-light-west-inner" position="38.9 -1.2 3.25"/>
+  <coordinate-frame id="y2k-light-east-inner" position="41.1 -1.2 3.25"/>
+  <coordinate-frame id="y2k-light-east-outer" position="43.3 -1.2 3.25"/>
+  <group id="narrow-hybrid-placement" position="40 0 0">
+    <object id="y2k-upper" src="upper.prefab.json"/>
+    <group id="y2k-podium">
+      <slab id="y2k-floor" profile="podium-plan" elevation="0.04" thickness="0.15" material="lobby-floor"/>
+      <slab id="y2k-ceiling" profile="podium-plan" elevation="3.75" thickness="0.18" material="lobby-plaster"/>
+      <wall id="y2k-street" path="podium-street-axis" height="3.57" thickness="0.34"
+            alignment="left" material="podium-stone"/>
+      <opening id="y2k-entry" host="y2k-street" mode="notch" center="9.25 1.38" width="2.18" height="2.76"/>
+      <opening id="y2k-west-light" host="y2k-street" center="5.60 1.65" width="4.6" height="2.55"/>
+      <opening id="y2k-east-light" host="y2k-street" center="11.48 1.65" width="1.90" height="2.55"/>
+      <frame id="y2k-west-frame" opening="y2k-west-light" depth="0.10" border="0.05" material="podium-frame"/>
+      <frame id="y2k-east-frame" opening="y2k-east-light" depth="0.10" border="0.05" material="podium-frame"/>
+      <glazing id="y2k-west-glass" opening="y2k-west-light" offset="0.035" depth="0.019" material="podium-glass" collidable="true"/>
+      <glazing id="y2k-east-glass" opening="y2k-east-light" offset="0.035" depth="0.019" material="podium-glass" collidable="true"/>
+      <face-material id="y2k-street-interior" host="y2k-street" face="back" material="lobby-plaster"/>
+      <wall id="y2k-east" path="podium-east-axis" height="3.57" thickness="0.34"
+            alignment="left" material="podium-stone"/>
+      <wall id="y2k-rear" path="podium-rear-axis" height="3.57" thickness="0.34"
+            alignment="left" material="podium-stone"/>
+      <wall id="y2k-west" path="podium-west-axis" height="3.57" thickness="0.34"
+            alignment="left" material="podium-stone"/>
+      <face-material id="y2k-east-interior" host="y2k-east" face="back" material="lobby-plaster"/>
+      <face-material id="y2k-rear-interior" host="y2k-rear" face="back" material="lobby-plaster"/>
+      <face-material id="y2k-west-interior" host="y2k-west" face="back" material="lobby-plaster"/>
+      <object id="y2k-canopy" src="@standard/tokyo-office/narrow-kit/ground-canopy.prefab.json"/>
+      <visual-item id="y2k-reception" src="@standard/tokyo-y2k/furniture/reception-desk.geometry.json"
+                   position="-1.8 -0.95 0.04" parameters='{"fasciaFinish":"opal"}'/>
+      <visual-item id="y2k-seating" src="@standard/tokyo-y2k/furniture/serpentine-sofa.geometry.json"
+                   position="3.7 -1.15 0.04" rotation="0 0 90"/>
+      <visual-item id="y2k-west-lights" src="@standard/tokyo-y2k/sculpted-white/ceiling.geometry.json"
+                   position="-4.4 -3.6 3.43" parameters='{"width":4.4,"depth":4.8,"leftReveal":0.004,"rightReveal":0.004,"pendants":2,"drop":0.18}'/>
+      <visual-item id="y2k-east-lights" src="@standard/tokyo-y2k/sculpted-white/ceiling.geometry.json"
+                   position="0 -3.6 3.43" parameters='{"width":4.4,"depth":4.8,"leftReveal":0.004,"rightReveal":0.004,"pendants":2,"drop":0.18}'/>
+    </group>
+  </group>
+  <marker id="y2k-sidewalk" kind="spawn" element="sidewalk" position="42.55 -7.2 0"/>
+  <marker id="y2k-reception-entry" kind="objective" element="y2k-floor" position="42.55 -3.8 0.04"/>
+  <route id="sidewalk-to-y2k-reception" from="y2k-sidewalk" to="y2k-reception-entry" min-routes="1"/>
+</architecture>

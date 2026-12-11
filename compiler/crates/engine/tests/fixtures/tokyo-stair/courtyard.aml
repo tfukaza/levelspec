@@ -1,0 +1,56 @@
+<architecture version="1" id="tokyo-stair-courtyard" name="Tokyo stair construction study"
+              validation="premap" lighting-profile="@standard/painterly-day.lighting.ts">
+  <material id="paving" recipe="@standard/tile/honed-stone-pavers.material.ts" color="#a6a098"
+            recipe-mapping="metric" roughness="0.83"/>
+  <material id="plinth" color="#9a9690" roughness="0.84"/>
+  <material id="cheek" color="#666d69" roughness="0.80"/>
+  <material id="landing-rail" color="#7b8183" metalness="0.24" roughness="0.52"/>
+  <profile id="site" points="-5 -5; 18 -5; 18 11; -5 11"/>
+  <profile id="landing-grip-section" points="-0.018 -0.018; 0.018 -0.018; 0.018 0.018; -0.018 0.018"/>
+  <profile id="landing-post-section" points="-0.016 -0.016; 0.016 -0.016; 0.016 0.016; -0.016 0.016"/>
+  <slab id="sidewalk" profile="site" thickness="0.24" material="paving"/>
+
+  <path id="entry-run" points="0 0 0; 0 1.02 0.46"/>
+  <stairs id="tiled-entry" src="@standard/tokyo-office/stair.geometry.json" path="entry-run"
+          width="3.42" count="3" thickness="0.20"
+          tread-profile="0.32 0.154 3.42; 0.64 0.307 3.18; 1.02 0.46 2.94"
+          parameters='{"treadFinish":"tile","nosing":"metal","treadTint":[0.46,0.42,0.36],"jointPitch":0.295}'/>
+  <box id="entry-landing" position="-1.47 1.02 -0.06" width="2.94" depth="1.58" height="0.52" material="plinth"/>
+  <box id="entry-backing" position="-1.47 2.60 -0.06" width="2.94" depth="0.27" height="2.95" material="cheek"/>
+
+  <path id="outbound-run" points="5 0 0; 5 2.69 1.62"/>
+  <path id="return-run" points="6.42 2.69 1.62; 6.42 0 3.24"/>
+  <stairs id="outbound" src="@standard/tokyo-office/stair.geometry.json" path="outbound-run"
+          width="1.24" count="10" underside="sloped" thickness="0.19"
+          parameters='{"treadFinish":"stone","rails":"both","jointPitch":0.41}'/>
+  <stairs id="return" src="@standard/tokyo-office/stair.geometry.json" path="return-run"
+          width="1.24" count="10" underside="sloped" thickness="0.19"
+          parameters='{"treadFinish":"stone","rails":"both","jointPitch":0.41}'/>
+  <profile id="turn-plan" points="4.38 2.69; 7.04 2.69; 7.04 4.01; 4.38 4.01"/>
+  <slab id="turn-landing" profile="turn-plan" elevation="1.62" thickness="0.19" material="plinth"/>
+  <enclosure id="turn-edge" host="turn-landing" loop="0" edge="2" construction="railing"
+             start="0.10" end="2.56" offset="0.07" height="0.99" material="landing-rail">
+    <rail profile="landing-grip-section"/><rail profile="landing-grip-section" top-offset="-0.45"/>
+    <posts profile="landing-post-section" maximum-spacing="0.85"/>
+  </enclosure>
+  <box id="turn-support-west" position="4.45 3.75 0" width="0.22" depth="0.20" height="1.43" material="cheek"/>
+  <box id="turn-support-east" position="6.75 3.75 0" width="0.22" depth="0.20" height="1.43" material="cheek"/>
+  <box id="return-landing" position="5.8 -1.26 3.05" width="1.24" depth="1.26" height="0.19" material="plinth"/>
+  <box id="return-landing-support" position="6.74 -1.21 0" width="0.22" depth="0.22" height="3.05" material="cheek"/>
+
+  <stairs id="spiral" src="@standard/tokyo-office/stair.geometry.json" position="13 3.4 0"
+          layout="spiral" inner-radius="0.56" outer-radius="2.20" sweep-angle="270" rise="2.88"
+          count="18" underside="sloped" thickness="0.19"
+          parameters='{"support":"center-post","rails":"both","bodyFinish":"steel","treadFinish":"steel","treadTint":[0.36,0.37,0.375],"nosing":"metal"}'/>
+  <profile id="spiral-arrival-plan" points="13 1.20; 14.50 1.20; 14.50 2.84; 13 2.84"/>
+  <slab id="spiral-arrival" profile="spiral-arrival-plan" elevation="2.88" thickness="0.19" material="plinth"/>
+  <enclosure id="spiral-arrival-edge" host="spiral-arrival" loop="0" edge="0" construction="railing"
+             start="0.10" end="1.40" offset="0.07" height="0.99" material="landing-rail">
+    <rail profile="landing-grip-section"/><rail profile="landing-grip-section" top-offset="-0.45"/>
+    <posts profile="landing-post-section" maximum-spacing="0.85"/>
+  </enclosure>
+  <box id="spiral-arrival-bearing" position="14.22 1.25 0" width="0.19" depth="0.20" height="2.69" material="cheek"/>
+  <marker id="spiral-start" kind="waypoint" position="14.38 2.65 0"/>
+  <marker id="spiral-end" kind="waypoint" position="13.825 2.02 2.88"/>
+  <route id="spiral-walk" from="spiral-start" to="spiral-end" min-routes="1" max-distance="20"/>
+</architecture>

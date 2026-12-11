@@ -1,0 +1,50 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-screened-ground-approach",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "attachments": [
+    {"name": "catch-drain-seat", "position": [2.662, -5.512, 0.188], "direction": [0, 0, 1]},
+    {"name": "approach", "position": [3.61, -5.76, 0], "direction": [0, -1, 0]}
+  ],
+  "parts": [
+    {
+      "id": "street-stair-landing-pad",
+      "generator": {"kind": "panel", "width": 2.51, "height": 2.92, "thickness": 0.188, "bevel": "0.009 * renderDetail", "bevelSegments": 2, "openings": [{"id": "external-stair-catch-drain", "mode": "recess", "depth": 0.08, "width": 1.863, "height": 0.119, "u": {"from": "start", "offset": 0.302}, "v": {"from": "start", "offset": 0.028}, "seat": true}]},
+      "placement": {"position": [2.36, -5.54, 0.188], "rotation": [-90, 0, 0]},
+      "slots": {"front": "base-stone", "edge": "base-stone", "reveal": "base-stone", "back": "base-stone"}
+    },
+    {
+      "id": "street-stair-tread-nose",
+      "generator": {"kind": "geometry", "entry": "@standard/tokyo-office/stair.geometry.json", "parameters": {
+        "width": 2.28, "run": 0.22, "rise": 0.076, "steps": 1, "thickness": 0.02
+      }},
+      "placement": {"position": [3.61, -5.76, 0]},
+      "slots": {"body": "vestibule-stone", "tread": "vestibule-stone"}
+    },
+    {
+      "id": "street-stair-wall-plinth",
+      "generator": {"kind": "box", "size": [0.11, 1.16, 0.43], "bevel": "0.012 * renderDetail"},
+      "placement": {"position": [2.42, -5.43, 0.162]},
+      "slots": {"side": "rear-cladding", "top": "rear-cladding", "bottom": "rear-cladding"}
+    },
+    {
+      "id": "service-stair-entry-slip-resistant-nosing",
+      "generator": {"kind": "box", "size": [2.17, 0.039, 0.006], "bevel": "0.002 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [2.52, -5.722, 0.074]},
+      "slots": {"side": "rear-cladding", "top": "rear-cladding", "bottom": "rear-cladding"}
+    }
+  ],
+  "slots": {
+    "base-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.205, 0.222, 0.222], "panelWidth": 1.08, "panelHeight": 0.59, "jointWidth": 0.019, "roughness": 0.75, "contrast": 0.37}},
+    "vestibule-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.43, 0.409, 0.373], "panelWidth": 0.61, "panelHeight": 0.41, "jointWidth": 0.014, "roughness": 0.73, "contrast": 0.37}},
+    "rear-cladding": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.48, 0.485, 0.47], "panelWidth": 1.52, "panelHeight": 1.25, "jointWidth": 0.019, "roughness": 0.67, "contrast": 0.37}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

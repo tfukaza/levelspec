@@ -1,0 +1,84 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "plaza-cafe-table-and-stools",
+  "parameters": {
+    "detail": {"type":"integer","default":1,"min":0,"max":1}
+  },
+  "parts": [
+    {
+      "id": "table-base",
+      "generator": {"kind":"pipe","radius":0.25,"length":0.045,"segments":"10 + 10 * detail","capped":true},
+      "placement": {"position":[0,0,0]},
+      "slots": {"surface":"steel"}
+    },
+    {
+      "id": "table-pedestal",
+      "generator": {"kind":"pipe","radius":0.079,"length":0.687,"segments":"8 + 8 * detail","capped":true},
+      "placement": {"position":[0,0,0.044]},
+      "slots": {"surface":"steel"}
+    },
+    {
+      "id": "table-underplate",
+      "when": "detail",
+      "generator": {"kind":"pipe","radius":0.28,"length":0.022,"segments":20,"capped":true},
+      "placement": {"position":[0,0,0.708]},
+      "slots": {"surface":"steel"}
+    },
+    {
+      "id": "tabletop",
+      "generator": {"kind":"pipe","radius":0.48,"length":0.052,"segments":"12 + 20 * detail","capped":true},
+      "placement": {"position":[0,0,0.728]},
+      "slots": {"surface":"top"}
+    },
+    {
+      "id": "seat-foot-x",
+      "repeat": [{"name":"side","count":2}],
+      "generator": {"kind":"pipe","radius":0.145,"length":0.033,"segments":"8 + 4 * detail","capped":true},
+      "placement": {"position":["-0.778 + side * 1.556",0,0]},
+      "slots": {"surface":"steel"}
+    },
+    {
+      "id": "seat-post-x",
+      "repeat": [{"name":"side","count":2}],
+      "generator": {"kind":"pipe","radius":0.053,"length":0.396,"segments":"8 + 4 * detail","capped":true},
+      "placement": {"position":["-0.778 + side * 1.556",0,0.032]},
+      "slots": {"surface":"steel"}
+    },
+    {
+      "id": "stool-x",
+      "repeat": [{"name":"side","count":2}],
+      "generator": {"kind":"pipe","radius":0.197,"length":0.048,"segments":"8 + 12 * detail","capped":true},
+      "placement": {"position":["-0.778 + side * 1.556",0,0.427]},
+      "slots": {"surface":"top"}
+    },
+    {
+      "id": "seat-foot-y",
+      "repeat": [{"name":"side","count":2}],
+      "generator": {"kind":"pipe","radius":0.145,"length":0.033,"segments":"8 + 4 * detail","capped":true},
+      "placement": {"position":[0,"-0.778 + side * 1.556",0]},
+      "slots": {"surface":"steel"}
+    },
+    {
+      "id": "seat-post-y",
+      "repeat": [{"name":"side","count":2}],
+      "generator": {"kind":"pipe","radius":0.053,"length":0.396,"segments":"8 + 4 * detail","capped":true},
+      "placement": {"position":[0,"-0.778 + side * 1.556",0.032]},
+      "slots": {"surface":"steel"}
+    },
+    {
+      "id": "stool-y",
+      "repeat": [{"name":"side","count":2}],
+      "generator": {"kind":"pipe","radius":0.197,"length":0.048,"segments":"8 + 12 * detail","capped":true},
+      "placement": {"position":[0,"-0.778 + side * 1.556",0.427]},
+      "slots": {"surface":"top"}
+    }
+  ],
+  "slots": {
+    "steel": {"entry":"builtin:drain-dark-iron"},
+    "top": {"entry":"builtin:freight-timber"}
+  },
+  "attachments": [{"name":"floor","position":[0,0,0],"direction":[0,0,-1]},{"name":"table-center","position":[0,0,0.78],"direction":[0,0,1]}],
+  "lods": [{"distance":18,"parameters":{"detail":0}}],
+  "collision": "none"
+}

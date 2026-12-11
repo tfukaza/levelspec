@@ -1,0 +1,50 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-window-frame",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": {"type":"number","default":9.66,"min":0.72,"max":18,"unit":"m"},
+    "height": {"type":"number","default":2.63,"min":1,"max":4,"unit":"m"},
+    "depth": {"type":"number","default":0.18,"min":0.11,"max":0.22,"unit":"m"},
+    "border": {"type":"number","default":0.088,"min":0.06,"max":0.12,"unit":"m"},
+    "profileBevel": {"type":"number","default":0.004,"min":0,"max":0.01,"unit":"m"}
+  },
+  "parts": [
+    {
+      "id": "continuous-frame",
+      "generator": {
+        "kind": "panel",
+        "width": "width",
+        "height": "height",
+        "thickness": "depth",
+        "bevel": "profileBevel",
+        "bevelSegments": 2,
+        "openings": [
+          {
+            "id": "glazing-pocket",
+            "width": "width - 2 * border",
+            "height": "height - 2 * border",
+            "u": {"from":"start","offset":"border"},
+            "v": {"from":"start","offset":"border"}
+          }
+        ]
+      },
+      "slots": {"front":"frame","back":"frame","reveal":"frame","edge":"frame"}
+    }
+  ],
+  "slots": {
+    "frame": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {"tint":[0.251,0.283,0.288],"roughness":0.48,"metalness":0.5,"brushDepth":0.000023,"brushFrequency":[60,60,8]}
+    }
+  },
+  "attachments": [
+    {"name":"start","position":[0,0,0],"direction":[-1,0,0]},
+    {"name":"end","position":["width",0,0],"direction":[1,0,0]},
+    {"name":"glazing-seat","position":["border","depth / 2","border"],"direction":[0,-1,0]}
+  ],
+  "lods": [{"distance":45,"parameters":{"profileBevel":0}}],
+  "collision": "none"
+}

@@ -1,0 +1,179 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-banded-roof-access",
+  "bakedLighting": "probes",
+  "parameters": {
+    "facadeTint": {
+      "type": "color",
+      "role": "finish",
+      "default": "#bfc7c9"
+    },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "attachments": [
+    {
+      "name": "curb",
+      "position": [0, 0, 0],
+      "direction": [0, 0, 1]
+    }
+  ],
+  "parts": [
+    {
+      "id": "roof-access-housing",
+      "generator": {
+        "kind": "panel",
+        "width": 8.4,
+        "height": 2.75,
+        "thickness": 6.2,
+        "openings": [
+          {
+            "id": "maintenance-door-recess",
+            "mode": "recess",
+            "depth": 0.18,
+            "width": 1.09,
+            "height": 2.18,
+            "u": {
+              "from": "start",
+              "offset": 5.6
+            },
+            "v": {
+              "from": "start",
+              "offset": 0.08
+            },
+            "seat": true
+          }
+        ]
+      },
+      "slots": {
+        "front": "equipment",
+        "back": "equipment",
+        "edge": "equipment",
+        "reveal": "equipment"
+      }
+    },
+    {
+      "id": "door-leaf",
+      "generator": {
+        "kind": "box",
+        "size": [1.05, 0.064, 2.14]
+      },
+      "placement": {
+        "position": [5.62, 0.116, 0.1]
+      },
+      "slots": {
+        "side": "utility-door",
+        "top": "utility-door"
+      }
+    },
+    {
+      "id": "door-pull",
+      "generator": {
+        "kind": "box",
+        "size": [0.1, 0.052, 0.032],
+        "bevel": "0.005 * renderDetail",
+        "bevelAxis": "x"
+      },
+      "placement": {
+        "position": [6.44, 0.079, 1.12]
+      },
+      "slots": {
+        "side": "entry-metal",
+        "top": "entry-metal"
+      }
+    },
+    {
+      "id": "weather-head",
+      "generator": {
+        "kind": "box",
+        "size": [1.2, 0.1, 0.038],
+        "bevel": "0.007 * renderDetail",
+        "bevelAxis": "x"
+      },
+      "placement": {
+        "position": [5.545, -0.043, 2.278]
+      },
+      "slots": {
+        "side": "entry-metal",
+        "top": "entry-metal"
+      }
+    },
+    {
+      "id": "parapet-cap",
+      "generator": {
+        "kind": "box",
+        "size": [8.61, 6.4, 0.19],
+        "bevel": 0.025
+      },
+      "placement": {
+        "position": [-0.1, -0.1, 2.75]
+      },
+      "slots": {
+        "side": "enamel",
+        "top": "enamel",
+        "bottom": "enamel"
+      }
+    }
+  ],
+  "slots": {
+    "equipment": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.61, 0.61, 0.56],
+        "panelWidth": 1.28,
+        "panelHeight": 2.15,
+        "jointWidth": 0.021,
+        "roughness": 0.6,
+        "contrast": 0.26
+      }
+    },
+    "enamel": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": {
+          "parameter": "facadeTint"
+        },
+        "panelWidth": 1.36,
+        "panelHeight": 0.68,
+        "jointWidth": 0.016,
+        "roughness": 0.54,
+        "contrast": 0.22,
+        "edgeSheen": 0.67,
+        "edgeDirectionality": 0.67,
+        "edgeBounce": 0.35
+      }
+    },
+    "utility-door": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.205, 0.21, 0.197],
+        "panelWidth": 2.3,
+        "panelHeight": 3,
+        "jointWidth": 0.0,
+        "roughness": 0.65,
+        "contrast": 0.32
+      }
+    },
+    "entry-metal": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.115, 0.135, 0.132],
+        "roughness": 0.53,
+        "metalness": 0.5,
+        "brushDepth": 1.6e-05,
+        "brushFrequency": [44, 44, 8],
+        "probeBrightness": 0.57,
+        "edgeSpecular": 1.35,
+        "edgeBounce": 0.2
+      }
+    }
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

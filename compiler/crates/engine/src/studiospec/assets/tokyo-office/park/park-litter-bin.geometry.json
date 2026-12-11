@@ -1,0 +1,95 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-park-litter-bin",
+  "bakedLighting": "surface",
+  "parameters": {
+    "shellTint": {"type": "color", "role": "finish", "default": [0.23, 0.288, 0.26]},
+    "hardwareDetail": {"type": "boolean", "default": true},
+    "bevelFacets": {"type": "integer", "default": 1, "captureDefault": 2, "min": 1, "max": 2},
+    "bodySection": {
+      "type": "points",
+      "default": [[-0.228, -0.21], [-0.213, -0.21], [-0.213, 0.181], [-0.197, 0.196], [0.197, 0.196], [0.213, 0.181], [0.213, -0.21], [0.228, -0.21], [0.228, 0.184], [0.219, 0.203], [0.201, 0.215], [-0.201, 0.215], [-0.219, 0.203], [-0.228, 0.184]]
+    }
+  },
+  "parts": [
+    {
+      "id": "paving-plinth",
+      "generator": {"kind": "box", "size": [0.406, 0.367, 0.087], "bevel": 0.012},
+      "placement": {"position": [-0.203, -0.1835, 0]},
+      "slots": {"side": "base", "top": "base"}
+    },
+    {
+      "id": "folded-sheet-body",
+      "generator": {"kind": "prism", "footprint": {"points": "bodySection"}, "height": 0.736},
+      "placement": {"position": [0, 0, 0.077]},
+      "slots": {"side": "shell", "top": "shell", "bottom": "shell"}
+    },
+    {
+      "id": "sheltered-steel-cap",
+      "generator": {"kind": "box", "size": [0.48, 0.44, 0.049], "bevel": 0.012, "bevelSegments": "bevelFacets"},
+      "placement": {"position": [-0.24, -0.22, 0.801]},
+      "slots": {"side": "shell", "top": "shell", "bottom": "shell"}
+    },
+    {
+      "id": "drop-mouth-surround",
+      "generator": {
+        "kind": "panel", "width": 0.446, "height": 0.196, "thickness": 0.017, "bevel": 0.004, "bevelSegments": "bevelFacets",
+        "openings": [{"id": "drop-mouth", "width": 0.310, "height": 0.091, "u": {"from": "start", "offset": 0.068}, "v": {"from": "start", "offset": 0.054}}]
+      },
+      "placement": {"position": [-0.223, -0.22, 0.608]},
+      "slots": {"front": "shell", "back": "liner", "edge": "shell", "reveal": "hardware"}
+    },
+    {
+      "id": "recessed-chute",
+      "generator": {"kind": "box", "size": [0.33, 0.133, 0.014], "bevelAxis": "x", "bevel": 0.002},
+      "placement": {"position": [-0.165, -0.208, 0.650], "rotation": [-14, 0, 0]},
+      "slots": {"side": "hardware", "top": "hardware"}
+    },
+    {
+      "id": "dark-cavity-lining",
+      "generator": {"kind": "box", "size": [0.35, 0.018, 0.135]},
+      "placement": {"position": [-0.175, -0.079, 0.638]},
+      "slots": {"side": "liner", "top": "liner"}
+    },
+    {
+      "id": "front-service-door-backing",
+      "generator": {"kind": "box", "size": [0.444, 0.018, 0.521]},
+      "placement": {"position": [-0.222, -0.198, 0.087]},
+      "slots": {"side": "liner", "top": "liner"}
+    },
+    {
+      "id": "front-service-door",
+      "generator": {"kind": "box", "size": [0.442, 0.022, 0.51], "bevel": 0.005, "bevelSegments": "bevelFacets"},
+      "placement": {"position": [-0.221, -0.22, 0.093]},
+      "slots": {"side": "shell", "top": "shell", "bottom": "shell"}
+    },
+    {
+      "id": "service-key-cylinder",
+      "when": "hardwareDetail",
+      "generator": {"kind": "pipe", "radius": 0.012, "length": 0.003, "segments": 14, "capped": true},
+      "placement": {"position": [0.178, -0.217, 0.526], "rotation": [90, 0, 0]},
+      "slots": {"surface": "hardware"}
+    },
+    {
+      "id": "service-keyway",
+      "when": "hardwareDetail",
+      "generator": {"kind": "box", "size": [0.0028, 0.001, 0.011]},
+      "placement": {"position": [0.1766, -0.221, 0.5205]},
+      "slots": {"side": "liner", "top": "liner"}
+    }
+  ],
+  "slots": {
+    "shell": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "object", "parameters": {"tint": {"parameter": "shellTint"}, "roughness": 0.43, "metalness": 0.5, "brushDepth": 0.000012, "brushFrequency": [110, 110, 10], "edgeSpecular": 0.76, "probeFilterStrength": 1.45}},
+    "hardware": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "object", "parameters": {"tint": [0.25, 0.268, 0.257], "roughness": 0.48, "metalness": 0.7, "brushDepth": 0.000016, "brushFrequency": [95, 15, 90], "edgeSpecular": 0.75}},
+    "liner": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "object", "parameters": {"tint": [0.024, 0.032, 0.028], "roughness": 0.677, "metalness": 0.22, "brushDepth": 0.000006, "edgeSpecular": 0.38}},
+    "base": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "object", "parameters": {"tint": [0.068, 0.078, 0.069], "roughness": 0.62, "metalness": 0.42, "brushDepth": 0.000008, "edgeSpecular": 0.44}}
+  },
+  "densities": {"shell": 125, "hardware": 112, "liner": 70, "base": 84},
+  "attachments": [
+    {"name": "grade", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "drop-mouth", "position": [0, -0.22, 0.7075], "direction": [0, -1, 0]}
+  ],
+  "collision": {"kind": "box", "center": [0, 0, 0.425], "size": [0.48, 0.44, 0.85]},
+  "lods": [{"distance": 15, "parameters": {"hardwareDetail": false}}]
+}

@@ -1,0 +1,135 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-portable-disc-player",
+  "bakedLighting": "probes",
+  "parameters": {
+    "shellTint": {"type": "color", "role": "finish", "default": "#547b8a"},
+    "lidTint": {"type": "color", "role": "finish", "default": "#b6b8a7"},
+    "accentTint": {"type": "color", "role": "finish", "default": "#aadcce"},
+    "shellOutline": {"type": "points", "default": [[-0.0855, -0.08], [0.0855, -0.08], [0.0855, 0.08], [-0.0855, 0.08]]},
+    "shellCorners": {"type": "flags", "default": [true, true, true, true]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "anti-skid-foot",
+      "repeat": [{"name": "row", "count": 2}, {"name": "column", "count": 2}],
+      "generator": {"kind": "pipe", "radius": 0.008, "length": 0.003, "segments": "select(renderDetail, 24, 8)", "capped": true},
+      "placement": {"position": ["(2 * column - 1) * 0.051", "(2 * row - 1) * 0.041", 0]},
+      "slots": {"surface": "rubber"}
+    },
+    {
+      "id": "rounded-molded-lower-shell",
+      "generator": {"kind": "prism", "footprint": {"points": "shellOutline", "streets": "shellCorners", "cut": 0.049, "round": 12}, "height": 0.020, "bevel": "0.0018 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [0, 0, 0.003]},
+      "slots": {"top": "shell", "side": "shell", "bottom": "shell"}
+    },
+    {
+      "id": "shell-parting-line",
+      "generator": {"kind": "prism", "footprint": {"points": "shellOutline", "streets": "shellCorners", "cut": 0.049, "round": 12}, "inset": 0.001, "height": 0.0018},
+      "placement": {"position": [0, 0, 0.023]},
+      "slots": {"top": "rubber", "side": "rubber", "bottom": "rubber"}
+    },
+    {
+      "id": "formed-top",
+      "generator": {"kind": "prism", "footprint": {"points": "shellOutline", "streets": "shellCorners", "cut": 0.049, "round": 12}, "inset": 0.0005, "height": 0.005, "bevel": "0.001 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [0, 0, 0.0248]},
+      "slots": {"top": "shell", "side": "shell", "bottom": "shell"}
+    },
+    {
+      "id": "disc-lid-parting-ring",
+      "generator": {"kind": "pipe", "radius": 0.063, "length": 0.0018, "segments": "select(renderDetail, 80, 27)", "capped": true},
+      "placement": {"position": [-0.006, 0.011, 0.0298]},
+      "slots": {"surface": "rubber"}
+    },
+    {
+      "id": "spun-metal-lid",
+      "generator": {"kind": "pipe", "radius": 0.0615, "length": 0.0024, "segments": "select(renderDetail, 80, 27)", "capped": true},
+      "placement": {"position": [-0.006, 0.011, 0.0316]},
+      "slots": {"surface": "metal"}
+    },
+    {
+      "id": "brushed-center-medallion",
+      "generator": {"kind": "pipe", "radius": 0.013, "length": 0.0006, "segments": "select(renderDetail, 48, 16)", "capped": true},
+      "placement": {"position": [-0.006, 0.011, 0.034]},
+      "slots": {"surface": "accent"}
+    },
+    {
+      "id": "disc-lid-back-hinge",
+      "generator": {"kind": "box", "size": [0.028, 0.008, 0.004], "bevel": "0.001 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [-0.020, 0.069, 0.0298]},
+      "slots": {"top": "shell", "side": "shell", "bottom": "shell"}
+    },
+    {
+      "id": "lid-release-guide",
+      "generator": {"kind": "box", "size": [0.019, 0.0056, 0.0009], "bevel": "0.0008 * renderDetail", "bevelAxis": "z", "bevelSegments": 2},
+      "placement": {"position": [-0.0155, -0.0567, 0.0298]},
+      "slots": {"top": "rubber", "side": "rubber", "bottom": "rubber"}
+    },
+    {
+      "id": "lid-release-slider",
+      "generator": {"kind": "box", "size": [0.011, 0.0035, 0.0015], "bevel": "0.00045 * renderDetail", "bevelAxis": "z", "bevelSegments": 2},
+      "placement": {"position": [-0.0131, -0.0555, 0.0307]},
+      "slots": {"top": "shell", "side": "shell", "bottom": "shell"}
+    },
+    {
+      "id": "lid-release-grip",
+      "repeat": [{"name": "rib", "count": 3}],
+      "generator": {"kind": "box", "size": [0.0007, 0.0022, 0.0005]},
+      "placement": {"position": ["-0.010 + rib * 0.0017", -0.0548, 0.0321]},
+      "slots": {"top": "shell", "side": "shell", "bottom": "shell"}
+    },
+    {
+      "id": "status-lcd-black-gasket",
+      "generator": {"kind": "box", "size": [0.054, 0.019, 0.0017], "bevel": "0.0023 * renderDetail", "bevelAxis": "z", "bevelSegments": 2},
+      "placement": {"position": [-0.044, -0.076, 0.0298]},
+      "slots": {"top": "rubber", "side": "rubber", "bottom": "rubber"}
+    },
+    {
+      "id": "reflective-lcd",
+      "generator": {"kind": "box", "size": [0.048, 0.014, 0.0009], "bevel": "0.0011 * renderDetail", "bevelAxis": "z", "bevelSegments": 2},
+      "placement": {"position": [-0.041, -0.0735, 0.0315]},
+      "slots": {"top": "accent", "side": "accent", "bottom": "accent"}
+    },
+    {
+      "id": "lcd-track-and-battery-marks",
+      "repeat": [{"name": "mark", "count": 5}],
+      "generator": {"kind": "box", "size": [0.0031, "0.0045 + (mark % 2) * 0.0012", 0.0002]},
+      "placement": {"position": ["-0.035 + mark * 0.0068", -0.0698, 0.0324]},
+      "slots": {"top": "rubber", "side": "rubber", "bottom": "rubber"}
+    },
+    {
+      "id": "rubber-soft-key",
+      "repeat": [{"name": "key", "count": 3}],
+      "generator": {"kind": "pipe", "radius": 0.0042, "length": 0.0024, "segments": "select(renderDetail, 24, 8)", "capped": true},
+      "placement": {"position": ["0.021 + key * 0.012", -0.0595, 0.0298]},
+      "slots": {"surface": "rubber"}
+    },
+    {
+      "id": "headphone-jack-bezel",
+      "generator": {"kind": "pipe", "radius": 0.0049, "wallThickness": 0.0011, "length": 0.0020, "segments": "select(renderDetail, 24, 8)", "capped": true},
+      "placement": {"position": [0.0855, -0.009, 0.014], "rotation": [0, 90, 0]},
+      "slots": {"surface": "metal"}
+    },
+    {
+      "id": "headphone-jack-isolator",
+      "generator": {"kind": "pipe", "radius": 0.0038, "wallThickness": 0.00205, "length": 0.0016, "segments": "select(renderDetail, 20, 8)", "capped": true},
+      "placement": {"position": [0.08545, -0.009, 0.014], "rotation": [0, 90, 0]},
+      "slots": {"surface": "rubber"}
+    }
+  ],
+  "slots": {
+    "shell": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "shellTint"}, "roughness": 0.29}},
+    "metal": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"tint": {"parameter": "lidTint"}, "grainFrequency": [185, 17, 260]}},
+    "accent": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "accentTint"}, "roughness": 0.24}},
+    "rubber": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts"}
+  },
+  "attachments": [
+    {"name": "support", "position": [0, 0, 0], "direction": [0, 0, -1]}
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

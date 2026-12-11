@@ -1,0 +1,100 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-ribbed-profile",
+  "parameters": {
+    "detail": {"type": "integer", "default": 2, "captureDefault": 3, "min": 0, "max": 3},
+    "width": {"type": "number", "default": 2.4, "min": 0.35, "max": 6, "unit": "m"},
+    "height": {"type": "number", "default": 2.7, "min": 0.35, "max": 6, "unit": "m"},
+    "orientation": {"type": "choice", "default": "vertical", "choices": ["vertical", "horizontal"]},
+    "appearance": {
+      "type": "choice",
+      "role": "finish",
+      "default": "charcoal-painterly",
+      "choices": [
+        "charcoal-painterly", "charcoal-photographic", "warm-white-painterly", "warm-white-photographic",
+        "light-gray-painterly", "light-gray-photographic", "weathered-brown-painterly", "weathered-brown-photographic"
+      ]
+    }
+  },
+  "derived": {
+    "rim": "0.032",
+    "pitch": "select(orientation == 0, 0.24, 0.18)",
+    "crossSpan": "select(orientation == 0, width, height) - 2 * rim",
+    "grooveCount": "clamp(round(crossSpan / pitch), 1, 32)",
+    "spacing": "crossSpan / grooveCount",
+    "grooveWidth": "spacing * 0.42"
+  },
+  "parts": [
+    {
+      "id": "sheet",
+      "generator": {
+        "kind": "panel",
+        "width": "width",
+        "height": "height",
+        "thickness": 0.042,
+        "bevel": "0.003 * (detail >= 2)", "bevelSegments": "1 + (detail == 3)",
+        "openings": [
+          {
+            "id": "vertical-groove",
+            "when": "(orientation == 0) * (detail >= 1)",
+            "repeat": {"name": "groove", "count": "grooveCount"},
+            "mode": "recess",
+            "depth": 0.027,
+            "width": "grooveWidth",
+            "height": "height - 2 * rim",
+            "u": {"from": "start", "offset": "rim + (groove + 0.5) * spacing - grooveWidth / 2"},
+            "v": {"from": "start", "offset": "rim"}
+          },
+          {
+            "id": "horizontal-groove",
+            "when": "(orientation == 1) * (detail >= 1)",
+            "repeat": {"name": "groove", "count": "grooveCount"},
+            "mode": "recess",
+            "depth": 0.020,
+            "width": "width - 2 * rim",
+            "height": "grooveWidth",
+            "u": {"from": "start", "offset": "rim"},
+            "v": {"from": "start", "offset": "rim + (groove + 0.5) * spacing - grooveWidth / 2"}
+          }
+        ]
+      },
+      "placement": {"position": [0, -0.046, 0]},
+      "slots": {"front": "sheet", "back": "sheet", "reveal": "sheet", "edge": "sheet"}
+    }
+  ],
+  "slots": {
+    "sheet": {"parameter": "appearance", "cases": {
+      "charcoal-painterly": {"entry": "@standard/metal/painterly.material.ts", "parameters": {
+        "tint": [0.085, 0.090, 0.091], "roughness": 0.61, "width": 0.027, "strength": 0.00011, "polish": 0.24, "glint": 0.68
+      }},
+      "charcoal-photographic": {"entry": "@standard/metal/photographic.material.ts", "parameters": {
+        "tint": [0.081, 0.086, 0.088], "roughness": 0.57
+      }},
+      "warm-white-painterly": {"entry": "@standard/window/frame.material.ts", "parameters": {
+        "tint": [0.81, 0.77, 0.68], "roughness": 0.60, "metalness": 0.09, "brushDepth": 0.000014,
+        "brushFrequency": [41, 41, 5]
+      }},
+      "warm-white-photographic": {"entry": "@standard/metal/brushed.material.ts", "parameters": {
+        "tint": [0.81, 0.77, 0.68], "roughness": 0.58, "metalness": 0.12, "brushed": false, "polish": 0.18, "glint": 0.35
+      }},
+      "light-gray-painterly": {"entry": "@standard/window/frame.material.ts", "parameters": {
+        "tint": [0.49, 0.51, 0.51], "roughness": 0.64, "metalness": 0.12, "brushDepth": 0.000018,
+        "brushFrequency": [41, 41, 5]
+      }},
+      "light-gray-photographic": {"entry": "@standard/metal/brushed.material.ts", "parameters": {
+        "tint": [0.49, 0.51, 0.51], "roughness": 0.62, "metalness": 0.17, "brushed": false, "polish": 0.18, "glint": 0.35
+      }},
+      "weathered-brown-painterly": {"entry": "@standard/metal/rusted-steel.material.ts", "parameters": {
+        "substrate": [0.20, 0.095, 0.052], "metalness": 0.44, "roughness": 0.64, "edgeRust": 0.40,
+        "surfaceRust": 0.34, "rainRust": 0.08, "polishedEdges": 0.19, "chipAmount": 0.1, "paintedValues": 0.23
+      }},
+      "weathered-brown-photographic": {"entry": "@standard/metal/rusted-steel.material.ts", "parameters": {
+        "substrate": [0.20, 0.095, 0.052], "metalness": 0.44, "roughness": 0.64, "edgeRust": 0.40,
+        "surfaceRust": 0.34, "rainRust": 0.08, "polishedEdges": 0.19, "chipAmount": 0.1, "paintedValues": 0
+      }}
+    }}
+  },
+  "lods": [{"distance": 14, "parameters": {"detail": 1}}, {"distance": 38, "parameters": {"detail": 0}}],
+  "collision": "none"
+}

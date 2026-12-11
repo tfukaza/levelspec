@@ -1,0 +1,95 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-full-floor-window-infill",
+  "parameters": {
+    "clearWidth": {"type": "number", "default": 1.165, "min": 0.62, "max": 4.14, "unit": "m"},
+    "clearHeight": {"type": "number", "default": 3.04, "min": 1.98, "max": 4.85, "unit": "m"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "sealSeat": "0.016",
+    "spacerSeat": "0.015",
+    "gasketLip": "0.009",
+    "spacerLip": "0.011",
+    "beadLip": "0.014",
+    "railLip": "0.01465"
+  },
+  "parts": [
+    {
+      "id": "glazing",
+      "generator": {"kind": "panel", "width": "clearWidth - 0.012", "height": "clearHeight - 0.012", "thickness": 0.006},
+      "placement": {"position": [0.006, -0.018, 0.006]},
+      "slots": {"front": "glass"}
+    },
+    {
+      "id": "bead-upright",
+      "when": "renderDetail",
+      "repeat": [{"name": "edge", "count": 2}],
+      "generator": {"kind": "box", "size": [0.014, 0.011, "clearHeight"], "bevel": 0.0016, "bevelSegments": 2, "bevelAxis": "z"},
+      "placement": {"position": ["edge * (clearWidth - 0.014)", 0.023, 0]},
+      "slots": {"side": "frame", "top": "frame", "bottom": "frame"}
+    },
+    {
+      "id": "bead-rail",
+      "when": "renderDetail",
+      "repeat": [{"name": "edge", "count": 2}],
+      "generator": {"kind": "box", "size": [0.014, 0.011, "clearWidth - 0.024"], "bevel": 0.0016, "bevelSegments": 2, "bevelAxis": "z"},
+      "placement": {"position": [0.012, 0.0222, "edge * (clearHeight - 0.014) + 0.014 + (1 - 2 * edge) * 0.00065"], "rotation": [0, 90, 0]},
+      "slots": {"side": "frame", "top": "frame", "bottom": "frame"}
+    },
+    {
+      "id": "exterior-gasket",
+      "when": "renderDetail",
+      "generator": {
+        "kind": "panel", "width": "clearWidth + 2 * sealSeat", "height": "clearHeight + 2 * sealSeat",
+        "thickness": 0.015, "bevel": 0.0012, "bevelSegments": 2,
+        "openings": [{
+          "id": "glass-pocket", "width": "clearWidth - 2 * gasketLip", "height": "clearHeight - 2 * gasketLip",
+          "u": {"from": "start", "offset": "sealSeat + gasketLip"},
+          "v": {"from": "start", "offset": "sealSeat + gasketLip"}
+        }]
+      },
+      "placement": {"position": ["-sealSeat", -0.031, "-sealSeat"]},
+      "slots": {"front": "gasket", "back": "gasket", "edge": "gasket", "reveal": "gasket"}
+    },
+    {
+      "id": "glazing-spacer",
+      "when": "renderDetail",
+      "generator": {
+        "kind": "panel", "width": "clearWidth + 2 * spacerSeat", "height": "clearHeight + 2 * spacerSeat",
+        "thickness": 0.044,
+        "openings": [{
+          "id": "glass-pocket", "width": "clearWidth - 2 * spacerLip", "height": "clearHeight - 2 * spacerLip",
+          "u": {"from": "start", "offset": "spacerSeat + spacerLip"},
+          "v": {"from": "start", "offset": "spacerSeat + spacerLip"}
+        }]
+      },
+      "placement": {"position": ["-spacerSeat", -0.02, "-spacerSeat"]},
+      "slots": {"front": "spacer", "back": "spacer", "edge": "spacer", "reveal": "spacer"}
+    },
+    {
+      "id": "terminal-glazing-seat",
+      "when": "1 - renderDetail",
+      "generator": {
+        "kind": "panel",
+        "width": "clearWidth + 2 * sealSeat",
+        "height": "clearHeight + 2 * sealSeat",
+        "thickness": 0.065,
+        "openings": [{
+          "id": "glass-pocket",
+          "width": "clearWidth - 2 * beadLip",
+          "height": "clearHeight - 2 * railLip",
+          "u": {"from": "start", "offset": "sealSeat + beadLip"},
+          "v": {"from": "start", "offset": "sealSeat + railLip"}
+        }]
+      },
+      "placement": {"position": ["-sealSeat", -0.031, "-sealSeat"]},
+      "slots": {"front": "gasket", "back": "frame", "edge": "gasket", "reveal": "gasket"}
+    }
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

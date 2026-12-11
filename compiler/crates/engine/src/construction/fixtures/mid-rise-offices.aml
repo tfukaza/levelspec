@@ -1,0 +1,7 @@
+<architecture version="1" id="mid-rise-offices" name="Modern Industrial offices"
+              theme="modern-industrial" validation="premap" units="meters">
+  <building id="setback-office" subtheme="office-glass" massing="stepped" width="54" depth="20"
+            height="27.6" floors="7" seed="12"/>
+  <building id="paired-wings" subtheme="office-metal" massing="split" width="62" depth="32"
+            position="92 0 0" height="28.4" floors="7" seed="19"/>
+</architecture>

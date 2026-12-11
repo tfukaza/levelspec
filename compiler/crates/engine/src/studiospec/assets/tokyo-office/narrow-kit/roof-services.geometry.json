@@ -1,0 +1,173 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-narrow-roof-services",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "equipment-entry", "position": [3.57, 0.54, 0.3], "direction": [0, 1, 0]},
+    {"name": "deck-bearing", "position": [0, 0, 0.22], "direction": [0, 0, -1]}
+  ],
+  "parts": [
+    {
+      "id": "roof-conduit",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.055}, "points": [[-5.4, -3.52, 0.3], [-0.55, -3.52, 0.3], [-0.55, -1.5, 0.3], [3.57, -1.5, 0.3], [3.57, 0.54, 0.3]], "bendRadius": 0.2, "segments": "select(renderDetail, 12, 8)", "bendSegments": 4, "up": [0, 0, 1], "capped": true},
+      "placement": {"position": [0, 0, 0]},
+      "slots": {"body": "aluminum", "end": "aluminum"}
+    },
+    {
+      "id": "west-terminal-roof-flashing",
+      "generator": {"kind": "box", "size": [0.366, 0.30, 0.018], "bevel": "0.004 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-5.73, -3.67, 0.22]},
+      "slots": {"side": "aluminum", "top": "aluminum", "bottom": "aluminum"}
+    },
+    {
+      "id": "west-conduit-junction-body",
+      "generator": {"kind": "box", "size": [0.30, 0.236, 0.16], "bevel": "0.009 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-5.69, -3.638, 0.238]},
+      "slots": {"side": "frame", "top": "frame"}
+    },
+    {
+      "id": "west-conduit-junction-cover",
+      "generator": {"kind": "box", "size": [0.312, 0.25, 0.022], "bevel": "0.006 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-5.696, -3.645, 0.398]},
+      "slots": {"side": "aluminum", "top": "aluminum", "bottom": "frame"}
+    },
+    {
+      "id": "west-conduit-junction-gland",
+      "generator": {"kind": "pipe", "length": 0.05, "radius": 0.074, "wallThickness": 0.017, "segments": "select(renderDetail, 12, 8)", "capped": true},
+      "placement": {"position": [-5.415, -3.52, 0.3], "rotation": [0, 90, 0]},
+      "slots": {"surface": "frame"}
+    },
+    {
+      "id": "conduit-saddle-bases-east-west--5.28--3.52",
+      "generator": {"kind": "box", "size": [0.14, 0.16, 0.045]},
+      "placement": {"position": [-5.35, -3.6, 0.22]},
+      "slots": {"side": "aluminum", "top": "aluminum", "bottom": "aluminum"}
+    },
+    {
+      "id": "conduit-saddle-band-east-west--5.28--3.52",
+      "generator": {"kind": "pipe", "length": 0.024, "radius": 0.064, "wallThickness": 0.012, "segments": 10, "capped": true},
+      "placement": {"position": [-5.292, -3.52, 0.3], "rotation": [0, 90, 0]},
+      "slots": {"surface": "frame"}
+    },
+    {
+      "id": "conduit-saddle-bases-east-west--3.97--3.52",
+      "generator": {"kind": "box", "size": [0.14, 0.16, 0.045]},
+      "placement": {"position": [-4.04, -3.6, 0.22]},
+      "slots": {"side": "aluminum", "top": "aluminum", "bottom": "aluminum"}
+    },
+    {
+      "id": "conduit-saddle-band-east-west--3.97--3.52",
+      "generator": {"kind": "pipe", "length": 0.024, "radius": 0.064, "wallThickness": 0.012, "segments": 10, "capped": true},
+      "placement": {"position": [-3.982, -3.52, 0.3], "rotation": [0, 90, 0]},
+      "slots": {"surface": "frame"}
+    },
+    {
+      "id": "conduit-saddle-bases-east-west--2.66--3.52",
+      "generator": {"kind": "box", "size": [0.14, 0.16, 0.045]},
+      "placement": {"position": [-2.73, -3.6, 0.22]},
+      "slots": {"side": "aluminum", "top": "aluminum", "bottom": "aluminum"}
+    },
+    {
+      "id": "conduit-saddle-band-east-west--2.66--3.52",
+      "generator": {"kind": "pipe", "length": 0.024, "radius": 0.064, "wallThickness": 0.012, "segments": 10, "capped": true},
+      "placement": {"position": [-2.672, -3.52, 0.3], "rotation": [0, 90, 0]},
+      "slots": {"surface": "frame"}
+    },
+    {
+      "id": "conduit-saddle-bases-east-west--1.35--3.52",
+      "generator": {"kind": "box", "size": [0.14, 0.16, 0.045]},
+      "placement": {"position": [-1.42, -3.6, 0.22]},
+      "slots": {"side": "aluminum", "top": "aluminum", "bottom": "aluminum"}
+    },
+    {
+      "id": "conduit-saddle-band-east-west--1.35--3.52",
+      "generator": {"kind": "pipe", "length": 0.024, "radius": 0.064, "wallThickness": 0.012, "segments": 10, "capped": true},
+      "placement": {"position": [-1.362, -3.52, 0.3], "rotation": [0, 90, 0]},
+      "slots": {"surface": "frame"}
+    },
+    {
+      "id": "conduit-saddle-bases-east-west-0.17--1.5",
+      "generator": {"kind": "box", "size": [0.14, 0.16, 0.045]},
+      "placement": {"position": [0.1, -1.58, 0.22]},
+      "slots": {"side": "aluminum", "top": "aluminum", "bottom": "aluminum"}
+    },
+    {
+      "id": "conduit-saddle-band-east-west-0.17--1.5",
+      "generator": {"kind": "pipe", "length": 0.024, "radius": 0.064, "wallThickness": 0.012, "segments": 10, "capped": true},
+      "placement": {"position": [0.158, -1.5, 0.3], "rotation": [0, 90, 0]},
+      "slots": {"surface": "frame"}
+    },
+    {
+      "id": "conduit-saddle-bases-east-west-1.57--1.5",
+      "generator": {"kind": "box", "size": [0.14, 0.16, 0.045]},
+      "placement": {"position": [1.5, -1.58, 0.22]},
+      "slots": {"side": "aluminum", "top": "aluminum", "bottom": "aluminum"}
+    },
+    {
+      "id": "conduit-saddle-band-east-west-1.57--1.5",
+      "generator": {"kind": "pipe", "length": 0.024, "radius": 0.064, "wallThickness": 0.012, "segments": 10, "capped": true},
+      "placement": {"position": [1.558, -1.5, 0.3], "rotation": [0, 90, 0]},
+      "slots": {"surface": "frame"}
+    },
+    {
+      "id": "conduit-saddle-bases-east-west-2.98--1.5",
+      "generator": {"kind": "box", "size": [0.14, 0.16, 0.045]},
+      "placement": {"position": [2.91, -1.58, 0.22]},
+      "slots": {"side": "aluminum", "top": "aluminum", "bottom": "aluminum"}
+    },
+    {
+      "id": "conduit-saddle-band-east-west-2.98--1.5",
+      "generator": {"kind": "pipe", "length": 0.024, "radius": 0.064, "wallThickness": 0.012, "segments": 10, "capped": true},
+      "placement": {"position": [2.968, -1.5, 0.3], "rotation": [0, 90, 0]},
+      "slots": {"surface": "frame"}
+    },
+    {
+      "id": "conduit-saddle-bases-north-south--0.55--2.51",
+      "generator": {"kind": "box", "size": [0.14, 0.16, 0.045]},
+      "placement": {"position": [-0.62, -2.59, 0.22]},
+      "slots": {"side": "aluminum", "top": "aluminum", "bottom": "aluminum"}
+    },
+    {
+      "id": "conduit-saddle-band-north-south--0.55--2.51",
+      "generator": {"kind": "pipe", "length": 0.024, "radius": 0.064, "wallThickness": 0.012, "segments": 10, "capped": true},
+      "placement": {"position": [-0.55, -2.498, 0.3], "rotation": [90, 0, 0]},
+      "slots": {"surface": "frame"}
+    },
+    {
+      "id": "conduit-saddle-bases-north-south-3.57--0.68",
+      "generator": {"kind": "box", "size": [0.14, 0.16, 0.045]},
+      "placement": {"position": [3.5, -0.76, 0.22]},
+      "slots": {"side": "aluminum", "top": "aluminum", "bottom": "aluminum"}
+    },
+    {
+      "id": "conduit-saddle-band-north-south-3.57--0.68",
+      "generator": {"kind": "pipe", "length": 0.024, "radius": 0.064, "wallThickness": 0.012, "segments": 10, "capped": true},
+      "placement": {"position": [3.57, -0.668, 0.3], "rotation": [90, 0, 0]},
+      "slots": {"surface": "frame"}
+    },
+    {
+      "id": "conduit-saddle-bases-north-south-3.57-0.22",
+      "generator": {"kind": "box", "size": [0.14, 0.16, 0.045]},
+      "placement": {"position": [3.5, 0.14, 0.22]},
+      "slots": {"side": "aluminum", "top": "aluminum", "bottom": "aluminum"}
+    },
+    {
+      "id": "conduit-saddle-band-north-south-3.57-0.22",
+      "generator": {"kind": "pipe", "length": 0.024, "radius": 0.064, "wallThickness": 0.012, "segments": 10, "capped": true},
+      "placement": {"position": [3.57, 0.232, 0.3], "rotation": [90, 0, 0]},
+      "slots": {"surface": "frame"}
+    }
+  ],
+  "slots": {
+    "aluminum": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.47, 0.53, 0.56], "roughness": 0.45, "metalness": 0.5, "brushDepth": 0.000023, "brushFrequency": [60, 60, 8]}},
+    "frame": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.18, 0.206, 0.221], "roughness": 0.5, "metalness": 0.5, "brushDepth": 0.000023, "brushFrequency": [60, 60, 8]}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

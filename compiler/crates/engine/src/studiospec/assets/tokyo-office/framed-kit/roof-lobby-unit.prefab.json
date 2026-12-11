@@ -1,0 +1,16 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "tokyo-framed-roof-lobby-unit",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/tokyo-office/framed-kit/roof-lobby-unit.geometry.json"
+        }
+      }
+    ]
+  }
+}

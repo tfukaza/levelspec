@@ -1,0 +1,53 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-sculpted-white-curved-wall",
+  "bakedLighting": "surface",
+  "transform": [[1, 0, 0], [0, -1, 0], [0, 0, 1], [0, 0, 0]],
+  "parameters": {
+    "radius": {"type": "number", "default": 2.30, "min": 0.60, "max": 8, "unit": "m"},
+    "turn": {"type": "number", "default": -90, "min": -150, "max": -15, "unit": "deg"},
+    "height": {"type": "number", "default": 2.7, "min": 2.3, "max": 4.0, "unit": "m"},
+    "thickness": {"type": "number", "default": 0.18, "min": 0.12, "max": 0.35, "unit": "m"},
+    "segments": {"type": "integer", "default": 48, "min": 24, "max": 64},
+    "plasterTint": {"type": "color", "role": "finish", "default": "#e8e1d2"}
+  },
+  "parts": [
+    {
+      "id": "formed-shell",
+      "generator": {
+        "kind": "arc",
+        "radius": "radius",
+        "turn": "-turn",
+        "segments": "segments",
+        "uvMapping": "surface-meters",
+        "section": [
+          [0, 0], ["thickness", 0], ["thickness", "height"], [0, "height"],
+          [0, 0.112], [-0.004, 0.095], [-0.012, 0.074], [-0.016, 0.044],
+          [-0.013, 0.018], [-0.006, 0.006]
+        ],
+        "rings": [
+          {"name": "wall-join", "at": [0, "height"]},
+          {"name": "backrest-contact", "at": [0, 0.78]}
+        ]
+      },
+      "slots": {"side": "plaster", "end": "plaster"}
+    }
+  ],
+  "slots": {
+    "plaster": {"entry": "@standard/tokyo-y2k/sculpted-white/chalk-plaster.material.ts", "mapping": "uv", "parameters": {"tint": {"parameter": "plasterTint"}}}
+  },
+  "attachments": [
+    {"name": "start-floor", "position": [0, 0, 0], "direction": [-1, 0, 0]},
+    {"name": "start-ceiling", "position": [0, 0, "height"], "direction": [-1, 0, 0]},
+    {"name": "center-floor", "position": [0, "radius", 0], "direction": [0, 0, 1]}
+  ],
+  "handles": [
+    {"id": "height", "parameter": "height", "at": [0, 0, "height"], "axis": [0, 0, 1]},
+    {"id": "radius", "parameter": "radius", "at": [0, "radius", "height / 2"], "axis": [0, 1, 0]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"segments": 24}}
+  ]
+}

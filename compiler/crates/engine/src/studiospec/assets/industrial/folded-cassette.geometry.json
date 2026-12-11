@@ -1,0 +1,54 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-folded-cassette",
+  "bakedLighting": "surface",
+  "parameters": {
+    "captureDetail": {"type": "boolean", "default": false, "captureDefault": true},
+    "width": {"type": "number", "default": 5.8, "min": 0.05, "unit": "m"},
+    "height": {"type": "number", "default": 3.2, "min": 0.05, "unit": "m"},
+    "depth": {"type": "number", "default": 0.055, "min": 0.045, "unit": "m"},
+    "finish": {"type": "choice", "role": "finish", "default": "silver", "choices": ["silver", "oxide", "graphite"]},
+    "detailed": {"type": "boolean", "default": true}
+  },
+  "derived": {
+    "lipDepth": "min(0.036, depth * 0.7)",
+    "hemInset": "min(0.009, min(width, height) * 0.04)"
+  },
+  "parts": [
+    {
+      "id": "hem",
+      "when": "captureDetail * detailed",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": ["min(0.005, hemInset)",0.007, "height - 2 * hemInset"]},
+      "placement": {"position": ["hemInset / 2 + side * (width - 2 * hemInset)", "depth - 0.007", "hemInset"]},
+      "slots": {"top": "folded-edge", "side": "folded-edge", "bottom": "folded-edge"}
+    },
+    {
+      "id": "folded-face",
+      "generator": {"kind": "panel", "width": "width", "height": "height", "thickness": "depth - detailed * (depth - lipDepth)", "bevel": "detailed * 0.020", "bevelSegments": 2},
+      "slots": {"front": "aluminum", "edge": "folded-edge", "back": "aluminum"}
+    },
+    {
+      "id": "inset-return",
+      "when": "detailed",
+      "placement": {"position": ["hemInset", "lipDepth", "hemInset"]},
+      "generator": {"kind": "panel", "width": "width - 2 * hemInset", "height": "height - 2 * hemInset", "thickness": "depth - lipDepth"},
+      "slots": {"edge": "aluminum", "back": "aluminum"}
+    }
+  ],
+  "lods": [{"distance": 22, "parameters": {"detailed": false}}],
+  "slots": {
+    "aluminum": {"parameter": "finish", "cases": {
+      "silver": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.54, 0.55, 0.55], "roughness": 0.40, "metalness": 0.51, "brushDepth": 0.000022, "brushFrequency": [17, 75, 120]}},
+      "oxide": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.24, 0.097, 0.061], "roughness": 0.59, "metalness": 0.28, "brushDepth": 0.000015, "brushFrequency": [120, 65, 17]}},
+      "graphite": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.052, 0.058, 0.063], "roughness": 0.46, "metalness": 0.53, "brushDepth": 0.000015, "brushFrequency": [120, 65, 17]}}
+    }},
+    "folded-edge": {"parameter": "finish", "cases": {
+      "silver": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.57, 0.58, 0.58], "roughness": 0.29, "metalness": 0.69, "brushDepth": 0.000009}},
+      "oxide": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.28, 0.12, 0.078], "roughness": 0.32, "metalness": 0.61, "brushDepth": 0.000009}},
+      "graphite": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.072, 0.081, 0.085], "roughness": 0.28, "metalness": 0.66, "brushDepth": 0.000009}}
+    }}
+  },
+  "collision": "none"
+}

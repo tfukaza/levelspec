@@ -1,0 +1,41 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-upper-envelope-closure",
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "lower-bearing", "position": [-7.85, 6.4, 0], "direction": [0, 0, -1]},
+    {"name": "roof-seat", "position": [-7.85, 6.4, 1.66], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "stair-block-core",
+      "generator": {"kind": "box", "size": [15.14, 10.99, 1.66], "bevel": 0.042, "bevelAxis": "z"},
+      "placement": {"position": [-7.57, -4.83, 0]},
+      "slots": {"side": "concrete-shell"}
+    },
+    {
+      "id": "side-office-west",
+      "generator": {"kind": "panel", "width": 12.67, "height": 1.88, "thickness": 0.27, "miters": [1, 0]},
+      "placement": {"position": [-7.85, 6.4, 0], "rotation": [0, 0, -90]},
+      "slots": {"front": "fibre-cement", "edge": "fibre-cement"}
+    },
+    {
+      "id": "side-office-east",
+      "generator": {"kind": "panel", "width": 12.67, "height": 1.88, "thickness": 0.27, "miters": [0, 1]},
+      "placement": {"position": [7.85, -6.27, 0], "rotation": [0, 0, 90]},
+      "slots": {"front": "concrete-shell", "edge": "concrete-shell"}
+    },
+    {
+      "id": "rear-office-facade",
+      "generator": {"kind": "panel", "width": 15.7, "height": 1.88, "thickness": 0.27, "miters": [1, 1]},
+      "placement": {"position": [7.85, 6.4, 0], "rotation": [0, 0, 180]},
+      "slots": {"front": "fibre-cement", "edge": "fibre-cement"}
+    }
+  ],
+  "slots": {
+    "concrete-shell": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.5, 0.527, 0.525], "roughness": 0.76, "chipCoverage": 0.018, "baseContrastReduction": 0.82, "edgeShine": 0.9, "edgeWidth": 0.024, "edgeRoughness": 0.31, "edgeSpecular": 2.6, "edgeDiffuse": 0.18, "edgeBounce": 1.55, "edgeScreenWidth": 1.95, "edgeWidthVariation": 0, "hueAmount": 0.085, "grainPigment": 0.017, "weatherColorVariation": 0.13, "middlePigmentContrast": 0.033, "farPigmentContrast": 0.023, "stainStrength": 0.045}},
+    "fibre-cement": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.525, 0.57, 0.574], "panelWidth": 1.53, "panelHeight": 1.31, "jointWidth": 0.021, "roughness": 0.63, "contrast": 0.37}}
+  },
+  "collision": "none"
+}

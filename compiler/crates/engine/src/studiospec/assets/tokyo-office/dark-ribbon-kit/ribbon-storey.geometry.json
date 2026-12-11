@@ -1,0 +1,35 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-dark-ribbon-ribbon-storey",
+  "bakedLighting": "probes",
+  "parameters": {
+    "joinery": {"type": "boolean", "default": true},
+    "side": {"type": "choice", "default": "Street", "choices": ["Street", "Rear"]},
+    "extraBays": {"type": "integer", "default": 0, "min": 0, "max": 5}
+  },
+  "attachments": [
+    {"name": "course-start", "position": [0, 0, 0], "direction": [-1, 0, 0]},
+    {"name": "course-end", "position": ["span", 0, 0], "direction": [1, 0, 0]},
+    {"name": "next-course", "position": [0, 0, 3.25], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {"id": "street-ribbon-wall", "generator": {"kind": "panel", "width": "span", "height": "3.238 + (1 - joinery) * 0.012", "thickness": 0.38, "openings": [{"id": "ribbon", "width": "11.95 + extraBays * 1.71", "height": 1.91, "u": {"from": "start", "offset": 0.85}, "v": {"from": "start", "offset": "0.594 + 0.006 * (1 - joinery)"}, "frame": {"border": 0.088, "depth": 0.16}, "glazing": {"thickness": 0.04}}]}, "placement": {"position": [0, 0, "0.006 * joinery"]}, "slots": {"front": "graphite-panel", "edge": "graphite-panel", "reveal": "graphite-panel", "glazing": "street-ribbon-glass", "frame": "dark-sash"}, "when": "side == 0"},
+    {"id": "street-ribbon-mullions", "repeat": [{"name": "jamb", "count": "6 + extraBays"}], "generator": {"kind": "box", "size": [0.061, 0.065, 1.735]}, "placement": {"position": ["2.55 + jamb * 1.71", 0.13, 0.685]}, "slots": {"side": "dark-sash"}, "when": "(side == 0) * joinery"},
+    {"id": "rear-ribbon-wall", "generator": {"kind": "panel", "width": "span", "height": "3.238 + (1 - joinery) * 0.012", "thickness": 0.38, "openings": [{"id": "ribbon", "width": "10.95 + extraBays * 1.71", "height": 1.79, "u": {"from": "start", "offset": 1.1}, "v": {"from": "start", "offset": "0.714 + 0.006 * (1 - joinery)"}, "frame": {"border": 0.078, "depth": 0.16}, "glazing": {"thickness": 0.04}}]}, "placement": {"position": [0, 0, "0.006 * joinery"]}, "slots": {"front": "rear-cladding", "edge": "rear-cladding", "reveal": "rear-cladding", "glazing": "rear-ribbon-glass", "frame": "dark-sash"}, "when": "side == 1"},
+    {"id": "rear-ribbon-mullions", "repeat": [{"name": "jamb", "count": "5 + extraBays"}], "generator": {"kind": "box", "size": [0.054, 0.065, 1.615]}, "placement": {"position": ["3.306 + jamb * 1.74", 0.135, 0.792]}, "slots": {"side": "dark-sash"}, "when": "(side == 1) * joinery"},
+    {"id": "ribbon-bed-joint", "when": "joinery", "generator": {"kind": "box", "size": ["span", 0.329, 0.014]}, "placement": {"position": [0, 0.026, -0.007]}, "slots": {"side": "dark-sash", "top": "dark-sash", "bottom": "dark-sash"}}
+  ],
+  "slots": {
+    "graphite-panel": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.081, 0.098, 0.109], "panelWidth": 2.17, "panelHeight": 1.08, "jointWidth": 0.017, "roughness": 0.64, "contrast": 0.32}},
+    "street-ribbon-glass": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": [0.09, 0.128, 0.15], "bayWidth": 1.71, "floorHeight": 3.3, "mullionWidth": 0, "transomWidth": 0, "roughness": 0.29, "contrast": 0.65, "reflectionTint": [0.4, 0.5, 0.53]}},
+    "dark-sash": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.157, 0.171, 0.173], "roughness": 0.59, "polish": 0.64, "edgeWidth": 0.008, "glint": 1.56, "edgeScreenWidth": 2, "edgeReflectance": 1, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "rear-cladding": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.131, 0.145, 0.148], "panelWidth": 1.19, "panelHeight": 1.08, "jointWidth": 0.014, "roughness": 0.66, "contrast": 0.29}},
+    "rear-ribbon-glass": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": [0.124, 0.158, 0.167], "bayWidth": 1.74, "floorHeight": 3.3, "mullionWidth": 0, "transomWidth": 0, "roughness": 0.29, "contrast": 0.52}}
+  },
+  "lods": [{"distance": 78, "parameters": {"joinery": false}}],
+  "collision": "none",
+  "derived": {
+    "span": "13.66 + extraBays * 1.71"
+  }
+}

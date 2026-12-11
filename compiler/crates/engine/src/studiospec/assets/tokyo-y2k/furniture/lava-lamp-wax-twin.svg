@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 67 116" width="67mm" height="116mm">
+  <title>Alternating drops wax cycle</title>
+  <desc>Two rounded drops take turns rising on opposite sides of the glass over a 9.6-second loop.</desc>
+  <defs>
+    <linearGradient id="heated-wax" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffdc8e"/>
+      <stop offset="0.16" stop-color="#ffae46"/>
+      <stop offset="0.54" stop-color="#ff621f"/>
+      <stop offset="1" stop-color="#ef3329"/>
+    </linearGradient>
+    <linearGradient id="heater-glow" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffdf98"/>
+      <stop offset="1" stop-color="#ff842e"/>
+    </linearGradient>
+  </defs>
+  <g id="rising-wax">
+    <animateTransform attributeName="transform" type="translate" dur="9.6s" repeatCount="indefinite"
+      values="28 107; 27 86; 27 49; 29 21; 28 22; 25 62; 26 92; 28 107"
+      keyTimes="0; .13; .29; .46; .61; .77; .92; 1" calcMode="spline"
+      keySplines=".333333 0 .666667 1; .26 .26 .75 .75; .333333 0 .666667 1; .333333 0 .666667 1; .26 .26 .75 .75; .26 .26 .75 .75; .333333 0 .666667 1"/>
+    <g>
+      <animateTransform attributeName="transform" type="scale" dur="9.6s" repeatCount="indefinite"
+        values="1.68 .62; 1.51 1.12; 1.43 1.33; 1.51 .90; 1.24 1.10; 1.25 1.38; 1.41 .94; 1.68 .62"
+        keyTimes="0; .13; .29; .46; .61; .77; .92; 1" calcMode="spline"
+        keySplines=".333333 0 .666667 1; .333333 0 .666667 1; .333333 0 .666667 1; .333333 0 .666667 1; .333333 0 .666667 1; .333333 0 .666667 1; .333333 0 .666667 1"/>
+      <path id="rising-drop" fill="url(#heated-wax)" d="M -1 -11 C 3 -11 7 -7 6.2 -3 C 5.5 1.2 8 2.4 8 5.3 C 8 9.7 4 12 0 12 C -4.6 12 -7.5 10 -7.5 6 C -7.5 1.5 -4 -.5 -4 -3.1 C -4 -5.6 -4.8 -7.3 -4.1 -9 C -3.5 -10.4 -2.3 -11 -1 -11 Z"/>
+    </g>
+  </g>
+  <g id="satellite-wax">
+    <animateTransform attributeName="transform" type="translate" dur="9.6s" repeatCount="indefinite"
+      values="40 28; 43 61; 45 90; 44 107; 43 105; 43 66; 39 32; 40 28"
+      keyTimes="0; .16; .30; .44; .58; .74; .92; 1" calcMode="spline"
+      keySplines=".333333 0 .666667 1; .26 .26 .75 .75; .333333 0 .666667 1; .333333 0 .666667 1; .333333 0 .666667 1; .26 .26 .75 .75; .333333 0 .666667 1"/>
+    <g>
+      <animateTransform attributeName="transform" type="scale" dur="9.6s" repeatCount="indefinite"
+        values="1.46 1.20; 1.73 1.35; 1.70 1.20; 1.82 .64; 1.81 .79; 1.69 1.56; 1.58 1.36; 1.46 1.20"
+        keyTimes="0; .16; .30; .44; .58; .74; .92; 1" calcMode="spline"
+        keySplines=".333333 0 .666667 1; .333333 0 .666667 1; .333333 0 .666667 1; .333333 0 .666667 1; .333333 0 .666667 1; .333333 0 .666667 1; .333333 0 .666667 1"/>
+      <path id="satellite-drop" fill="url(#heated-wax)" d="M -.8 -7.8 C 2.1 -7.8 4.4 -5 3.8 -2.2 C 3.3 .1 4.8 1.9 4.8 4 C 4.8 6.7 2.5 8.1 .2 8.1 C -2.7 8.1 -5 6.3 -4.9 3.5 C -4.8 1.5 -3.3 -.9 -3.2 -2.5 C -3.1 -4.5 -3.4 -5.9 -2.6 -6.9 C -2.2 -7.6 -1.7 -7.8 -.8 -7.8 Z"/>
+    </g>
+  </g>
+  <path id="heater-pool" fill="url(#heater-glow)" d="M 30.9 106.4 C 37.1 106.4 41.6 108.1 46.9 109.7 C 51.7 111.2 55.8 112.4 56 115 C 56 115.8 44.4 116 33.5 116 C 22.6 116 11.2 115.9 11 115 C 10.6 113.3 16.9 112.8 23 109.4 C 26.1 107.7 27.8 106.4 30.9 106.4 Z"/>
+</svg>

@@ -1,0 +1,93 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-park-bench",
+  "parameters": {
+    "length": {"type": "number", "default": 1.8, "min": 1.2, "max": 2.2, "unit": "m"},
+    "timberTint": {"type": "color", "role": "finish", "default": [0.39, 0.264, 0.149]},
+    "frameTint": {"type": "color", "role": "finish", "default": [0.083, 0.095, 0.089]},
+    "fasteners": {"type": "boolean", "default": true},
+    "bevelFacets": {"type": "integer", "default": 2, "min": 1, "max": 2},
+    "supportOutline": {
+      "type": "points",
+      "default": [[-0.28, 0.012], [-0.213, 0.012], [-0.178, 0.362], [0.149, 0.362], [0.16, 0.012], [0.231, 0.012], [0.221, 0.384], [0.298, 0.785], [0.246, 0.797], [0.161, 0.414], [-0.253, 0.414], [-0.268, 0.375]]
+    }
+  },
+  "derived": {
+    "supportX": "length / 2 - 0.174",
+    "seatZ": "0.414",
+    "seatY": "-0.287"
+  },
+  "parts": [
+    {
+      "id": "cast-end-support",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "prism", "footprint": {"points": "supportOutline"}, "height": 0.062, "bevel": 0.003, "bevelSegments": "bevelFacets"},
+      "placement": {"position": ["(2 * end - 1) * supportX - 0.031", 0, 0], "rotation": [90, 0, 90]},
+      "slots": {"side": "frame", "top": "frame", "bottom": "frame"}
+    },
+    {
+      "id": "anchored-foot-shoe",
+      "repeat": [{"name": "end", "count": 2}, {"name": "leg", "count": 2}],
+      "generator": {"kind": "box", "size": [0.118, 0.109, 0.013], "bevel": 0.003},
+      "placement": {"position": ["(2 * end - 1) * supportX - 0.059", "-0.296 + leg * 0.437", 0]},
+      "slots": {"side": "frame", "top": "frame"}
+    },
+    {
+      "id": "span-tie",
+      "generator": {"kind": "box", "size": ["2 * supportX - 0.06", 0.042, 0.042], "bevelAxis": "x", "bevel": 0.003},
+      "placement": {"position": ["-supportX + 0.03", 0.108, 0.365]},
+      "slots": {"side": "frame", "top": "frame", "bottom": "frame"}
+    },
+    {
+      "id": "seat-slat",
+      "repeat": [{"name": "slat", "count": 6}],
+      "generator": {"kind": "box", "size": ["length", 0.075, 0.035], "bevel": 0.004, "bevelAxis": "x", "bevelSegments": "bevelFacets"},
+      "placement": {"position": ["-length / 2", "seatY + slat * 0.084", "seatZ"]},
+      "slots": {"side": "timber", "top": "timber", "bottom": "timber"}
+    },
+    {
+      "id": "back-slat",
+      "repeat": [{"name": "slat", "count": 3}],
+      "generator": {"kind": "box", "size": ["length", 0.033, 0.077], "bevel": 0.004, "bevelAxis": "x", "bevelSegments": "bevelFacets"},
+      "placement": {"position": ["-length / 2", "0.163 + slat * 0.022", "0.55 + slat * 0.095"], "rotation": [-13, 0, 0]},
+      "slots": {"side": "timber", "top": "timber", "bottom": "timber"}
+    },
+    {
+      "id": "seat-slat-fixing",
+      "when": "fasteners",
+      "repeat": [{"name": "end", "count": 2}, {"name": "slat", "count": 6}],
+      "generator": {"kind": "pipe", "length": 0.0015, "radius": 0.005, "segments": 12, "capped": true},
+      "placement": {"position": ["(2 * end - 1) * supportX", "seatY + 0.0375 + slat * 0.084", "seatZ + 0.034"]},
+      "slots": {"surface": "hardware"}
+    },
+    {
+      "id": "back-slat-fixing",
+      "when": "fasteners",
+      "repeat": [{"name": "end", "count": 2}, {"name": "slat", "count": 3}],
+      "generator": {"kind": "pipe", "length": 0.0015, "radius": 0.005, "segments": 12, "capped": true},
+      "placement": {"position": ["(2 * end - 1) * supportX", "0.171 + slat * 0.022", "0.587 + slat * 0.095"], "rotation": [77, 0, 0]},
+      "slots": {"surface": "hardware"}
+    },
+    {
+      "id": "paving-anchor-head",
+      "when": "fasteners",
+      "repeat": [{"name": "end", "count": 2}, {"name": "leg", "count": 2}, {"name": "side", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.005, "radius": 0.007, "segments": 6, "capped": true},
+      "placement": {"position": ["(2 * end - 1) * supportX - 0.044 + side * 0.088", "-0.2415 + leg * 0.437", 0.013]},
+      "slots": {"surface": "hardware"}
+    }
+  ],
+  "slots": {
+    "timber": {"entry": "@standard/wood/painterly.material.ts", "mapping": "metric", "parameters": {"tint": {"parameter": "timberTint"}, "width": 0.014, "fiberLength": 0.76, "fiberContrast": 0.25, "finish": 0.57, "edgeRadius": 0.0035, "wearWidth": 0.006, "wearAmount": 0.21, "coarseAtDistance": true}},
+    "frame": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "object", "parameters": {"tint": {"parameter": "frameTint"}, "roughness": 0.52, "metalness": 0.56, "brushDepth": 0.00001, "brushFrequency": [86, 70, 13], "edgeSpecular": 0.78}},
+    "hardware": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "object", "parameters": {"tint": [0.27, 0.285, 0.27], "roughness": 0.44, "metalness": 0.76, "brushDepth": 0.000008, "edgeSpecular": 0.5}}
+  },
+  "densities": {"timber": 126, "frame": 90, "hardware": 84},
+  "attachments": [
+    {"name": "grade", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "seat-center", "position": [0, -0.04, "seatZ + 0.035"], "direction": [0, 0, 1]}
+  ],
+  "collision": "bounds",
+  "lods": [{"distance": 16, "parameters": {"fasteners": false, "bevelFacets": 1}}]
+}

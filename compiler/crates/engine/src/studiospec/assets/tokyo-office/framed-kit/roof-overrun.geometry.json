@@ -1,0 +1,41 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-roof-overrun",
+  "bakedLighting": "surface",
+  "parts": [
+    {
+      "id": "roof-lift-head",
+      "generator": {"kind":"box","size":[3.25,3.1,2.73],"bevel":0.036},
+      "placement": {"position":[0,0,0]},
+      "slots": {"side":"equipment","top":"equipment"}
+    },
+    {
+      "id": "roof-lift-head-cap",
+      "generator": {"kind":"box","size":[3.42,3.27,0.14],"bevel":0.024},
+      "placement": {"position":[-0.085,-0.085,2.73]},
+      "slots": {"side":"anodized","top":"anodized"}
+    }
+  ],
+  "slots": {
+    "equipment": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.518,0.521,0.482],
+        "panelWidth": 1.05,
+        "panelHeight": 1.38,
+        "jointWidth": 0.021,
+        "roughness": 0.63,
+        "contrast": 0.26
+      }
+    },
+    "anodized": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {"tint":[0.251,0.283,0.288],"roughness":0.48,"metalness":0.5,"brushDepth":0.000023,"brushFrequency":[60,60,8]}
+    }
+  },
+  "attachments": [{"name":"deck-bearing","position":[0,0,0],"direction":[0,0,-1]}],
+  "collision": "none"
+}

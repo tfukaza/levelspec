@@ -1,0 +1,3918 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "framed-window",
+    "children": [
+      {
+        "id": "foundation",
+        "transform": {
+          "position": [
+            -7.28,
+            -5.28,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/stone-foundation.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 14.56,
+                "depth": 10.56
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-street-ground",
+        "transform": {
+          "position": [
+            -7.2,
+            -5.2,
+            0.25
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/street-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "ribbonWidth": 9.66,
+                "course": "Ground"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-street-1",
+        "transform": {
+          "position": [
+            -7.2,
+            -5.2,
+            4.56
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/street-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "ribbonWidth": 9.66,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-street-2",
+        "transform": {
+          "position": [
+            -7.2,
+            -5.2,
+            7.92
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/street-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "ribbonWidth": 9.66,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-street-3",
+        "transform": {
+          "position": [
+            -7.2,
+            -5.2,
+            11.28
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/street-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "ribbonWidth": 9.66,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-street-4",
+        "transform": {
+          "position": [
+            -7.2,
+            -5.2,
+            14.64
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/street-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "ribbonWidth": 9.66,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-street-crown",
+        "transform": {
+          "position": [
+            -7.2,
+            -5.2,
+            18
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/street-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "ribbonWidth": 9.66,
+                "course": "Crown"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-east-1",
+        "transform": {
+          "position": [
+            7.2,
+            -5.2,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/east-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "depth": 10.4,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-east-2",
+        "transform": {
+          "position": [
+            7.2,
+            -5.2,
+            3.61
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/east-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "depth": 10.4,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-east-3",
+        "transform": {
+          "position": [
+            7.2,
+            -5.2,
+            6.97
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/east-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "depth": 10.4,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-east-4",
+        "transform": {
+          "position": [
+            7.2,
+            -5.2,
+            10.33
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/east-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "depth": 10.4,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-east-5",
+        "transform": {
+          "position": [
+            7.2,
+            -5.2,
+            13.69
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/east-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "depth": 10.4,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-east-crown",
+        "transform": {
+          "position": [
+            7.2,
+            -5.2,
+            17.05
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/east-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "depth": 10.4,
+                "course": "Crown"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-west-ground",
+        "transform": {
+          "position": [
+            -7.2,
+            5.2,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/west-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "depth": 10.4,
+                "course": "Ground"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-west-1",
+        "transform": {
+          "position": [
+            -7.2,
+            5.2,
+            3.61
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/west-wall-upper.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "depth": 10.4,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-west-2",
+        "transform": {
+          "position": [
+            -7.2,
+            5.2,
+            6.97
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/west-wall-upper.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "depth": 10.4,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-west-3",
+        "transform": {
+          "position": [
+            -7.2,
+            5.2,
+            10.33
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/west-wall-upper.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "depth": 10.4,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-west-4",
+        "transform": {
+          "position": [
+            -7.2,
+            5.2,
+            13.69
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/west-wall-upper.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "depth": 10.4,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-west-crown",
+        "transform": {
+          "position": [
+            -7.2,
+            5.2,
+            17.05
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/west-wall-upper.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "depth": 10.4,
+                "course": "Crown"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-rear-ground",
+        "transform": {
+          "position": [
+            7.2,
+            5.2,
+            0.25
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/rear-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 14.4,
+                "course": "Ground"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-rear-1",
+        "transform": {
+          "position": [
+            7.2,
+            5.2,
+            3.61
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/rear-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 14.4,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-rear-2",
+        "transform": {
+          "position": [
+            7.2,
+            5.2,
+            6.97
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/rear-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 14.4,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-rear-3",
+        "transform": {
+          "position": [
+            7.2,
+            5.2,
+            10.33
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/rear-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 14.4,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-rear-4",
+        "transform": {
+          "position": [
+            7.2,
+            5.2,
+            13.69
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/rear-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 14.4,
+                "course": "Storey"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-rear-crown",
+        "transform": {
+          "position": [
+            7.2,
+            5.2,
+            17.05
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/rear-wall.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 14.4,
+                "course": "Crown"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-1-frame",
+        "transform": {
+          "position": [
+            -6.47,
+            -4.77,
+            4.65
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 9.66
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-1-fascia",
+        "transform": {
+          "position": [
+            -6.48,
+            -5.25,
+            3.8
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/fascia.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 9.69
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-1-pane-1",
+        "transform": {
+          "position": [
+            -6.385,
+            -4.671,
+            4.735
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.295,
+                "finish": "Umber"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-1-mullion-1",
+        "transform": {
+          "position": [
+            -5.0775,
+            -4.84,
+            3.92
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-1-pane-2",
+        "transform": {
+          "position": [
+            -5.065,
+            -4.671,
+            4.735
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Umber"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-1-mullion-2",
+        "transform": {
+          "position": [
+            -3.6875,
+            -4.84,
+            3.92
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-1-pane-3",
+        "transform": {
+          "position": [
+            -3.675,
+            -4.671,
+            4.735
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Umber"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-1-mullion-3",
+        "transform": {
+          "position": [
+            -2.2975,
+            -4.84,
+            3.92
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-1-pane-4",
+        "transform": {
+          "position": [
+            -2.285,
+            -4.671,
+            4.735
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Umber"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-1-mullion-4",
+        "transform": {
+          "position": [
+            -0.9075,
+            -4.84,
+            3.92
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-1-pane-5",
+        "transform": {
+          "position": [
+            -0.895,
+            -4.671,
+            4.735
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Umber"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-1-mullion-5",
+        "transform": {
+          "position": [
+            0.4825,
+            -4.84,
+            3.92
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-1-pane-6",
+        "transform": {
+          "position": [
+            0.495,
+            -4.671,
+            4.735
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Umber"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-1-mullion-6",
+        "transform": {
+          "position": [
+            1.8725,
+            -4.84,
+            3.92
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-1-pane-7",
+        "transform": {
+          "position": [
+            1.885,
+            -4.671,
+            4.735
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.22,
+                "finish": "Umber"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-2-frame",
+        "transform": {
+          "position": [
+            -6.47,
+            -4.77,
+            8.01
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 9.66
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-2-fascia",
+        "transform": {
+          "position": [
+            -6.48,
+            -5.25,
+            7.16
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/fascia.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 9.69
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-2-pane-1",
+        "transform": {
+          "position": [
+            -6.385,
+            -4.7005,
+            8.095
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.295,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-2-mullion-1",
+        "transform": {
+          "position": [
+            -5.0775,
+            -4.84,
+            7.28
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-2-pane-2",
+        "transform": {
+          "position": [
+            -5.065,
+            -4.7005,
+            8.095
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-2-mullion-2",
+        "transform": {
+          "position": [
+            -3.6875,
+            -4.84,
+            7.28
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-2-pane-3",
+        "transform": {
+          "position": [
+            -3.675,
+            -4.7005,
+            8.095
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-2-mullion-3",
+        "transform": {
+          "position": [
+            -2.2975,
+            -4.84,
+            7.28
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-2-pane-4",
+        "transform": {
+          "position": [
+            -2.285,
+            -4.7005,
+            8.095
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-2-mullion-4",
+        "transform": {
+          "position": [
+            -0.9075,
+            -4.84,
+            7.28
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-2-pane-5",
+        "transform": {
+          "position": [
+            -0.895,
+            -4.7005,
+            8.095
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-2-mullion-5",
+        "transform": {
+          "position": [
+            0.4825,
+            -4.84,
+            7.28
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-2-pane-6",
+        "transform": {
+          "position": [
+            0.495,
+            -4.7005,
+            8.095
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-2-mullion-6",
+        "transform": {
+          "position": [
+            1.8725,
+            -4.84,
+            7.28
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-2-pane-7",
+        "transform": {
+          "position": [
+            1.885,
+            -4.7005,
+            8.095
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.22,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-3-frame",
+        "transform": {
+          "position": [
+            -6.47,
+            -4.77,
+            11.37
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 9.66
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-3-fascia",
+        "transform": {
+          "position": [
+            -6.48,
+            -5.25,
+            10.52
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/fascia.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 9.69
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-3-pane-1",
+        "transform": {
+          "position": [
+            -6.385,
+            -4.7005,
+            11.455
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.295,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-3-mullion-1",
+        "transform": {
+          "position": [
+            -5.0775,
+            -4.84,
+            10.64
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-3-pane-2",
+        "transform": {
+          "position": [
+            -5.065,
+            -4.7005,
+            11.455
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-3-mullion-2",
+        "transform": {
+          "position": [
+            -3.6875,
+            -4.84,
+            10.64
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-3-pane-3",
+        "transform": {
+          "position": [
+            -3.675,
+            -4.7005,
+            11.455
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-3-mullion-3",
+        "transform": {
+          "position": [
+            -2.2975,
+            -4.84,
+            10.64
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-3-pane-4",
+        "transform": {
+          "position": [
+            -2.285,
+            -4.7005,
+            11.455
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-3-mullion-4",
+        "transform": {
+          "position": [
+            -0.9075,
+            -4.84,
+            10.64
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-3-pane-5",
+        "transform": {
+          "position": [
+            -0.895,
+            -4.7005,
+            11.455
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-3-mullion-5",
+        "transform": {
+          "position": [
+            0.4825,
+            -4.84,
+            10.64
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-3-pane-6",
+        "transform": {
+          "position": [
+            0.495,
+            -4.7005,
+            11.455
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-3-mullion-6",
+        "transform": {
+          "position": [
+            1.8725,
+            -4.84,
+            10.64
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-3-pane-7",
+        "transform": {
+          "position": [
+            1.885,
+            -4.7005,
+            11.455
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.22,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-4-frame",
+        "transform": {
+          "position": [
+            -6.47,
+            -4.77,
+            14.73
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 9.66
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-4-fascia",
+        "transform": {
+          "position": [
+            -6.48,
+            -5.25,
+            13.88
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/fascia.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 9.69
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-4-pane-1",
+        "transform": {
+          "position": [
+            -6.385,
+            -4.7005,
+            14.815
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.295,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-4-mullion-1",
+        "transform": {
+          "position": [
+            -5.0775,
+            -4.84,
+            14
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-4-pane-2",
+        "transform": {
+          "position": [
+            -5.065,
+            -4.7005,
+            14.815
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-4-mullion-2",
+        "transform": {
+          "position": [
+            -3.6875,
+            -4.84,
+            14
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-4-pane-3",
+        "transform": {
+          "position": [
+            -3.675,
+            -4.7005,
+            14.815
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-4-mullion-3",
+        "transform": {
+          "position": [
+            -2.2975,
+            -4.84,
+            14
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-4-pane-4",
+        "transform": {
+          "position": [
+            -2.285,
+            -4.7005,
+            14.815
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-4-mullion-4",
+        "transform": {
+          "position": [
+            -0.9075,
+            -4.84,
+            14
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-4-pane-5",
+        "transform": {
+          "position": [
+            -0.895,
+            -4.7005,
+            14.815
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-4-mullion-5",
+        "transform": {
+          "position": [
+            0.4825,
+            -4.84,
+            14
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-4-pane-6",
+        "transform": {
+          "position": [
+            0.495,
+            -4.7005,
+            14.815
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.365,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-4-mullion-6",
+        "transform": {
+          "position": [
+            1.8725,
+            -4.84,
+            14
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/mullion.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-4-pane-7",
+        "transform": {
+          "position": [
+            1.885,
+            -4.7005,
+            14.815
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 1.22,
+                "finish": "Blue"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "office-roof-band",
+        "transform": {
+          "position": [
+            -6.48,
+            -5.25,
+            17.36
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/fascia.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 9.69,
+                "depth": 0.24,
+                "height": 0.36,
+                "arris": 0.026
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-1-1-frame",
+        "transform": {
+          "position": [
+            7.04,
+            0.05,
+            1.91
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-1-1-pane",
+        "transform": {
+          "position": [
+            6.9845,
+            0.117,
+            1.977
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-1-2-frame",
+        "transform": {
+          "position": [
+            7.04,
+            2.48,
+            1.91
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-1-2-pane",
+        "transform": {
+          "position": [
+            6.9845,
+            2.547,
+            1.977
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-2-1-frame",
+        "transform": {
+          "position": [
+            7.04,
+            0.05,
+            5.27
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-2-1-pane",
+        "transform": {
+          "position": [
+            6.9845,
+            0.117,
+            5.337
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-2-2-frame",
+        "transform": {
+          "position": [
+            7.04,
+            2.48,
+            5.27
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-2-2-pane",
+        "transform": {
+          "position": [
+            6.9845,
+            2.547,
+            5.337
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-3-1-frame",
+        "transform": {
+          "position": [
+            7.04,
+            0.05,
+            8.63
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-3-1-pane",
+        "transform": {
+          "position": [
+            6.9845,
+            0.117,
+            8.697
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-3-2-frame",
+        "transform": {
+          "position": [
+            7.04,
+            2.48,
+            8.63
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-3-2-pane",
+        "transform": {
+          "position": [
+            6.9845,
+            2.547,
+            8.697
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-4-1-frame",
+        "transform": {
+          "position": [
+            7.04,
+            0.05,
+            11.99
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-4-1-pane",
+        "transform": {
+          "position": [
+            6.9845,
+            0.117,
+            12.057
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-4-2-frame",
+        "transform": {
+          "position": [
+            7.04,
+            2.48,
+            11.99
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-4-2-pane",
+        "transform": {
+          "position": [
+            6.9845,
+            2.547,
+            12.057
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-5-1-frame",
+        "transform": {
+          "position": [
+            7.04,
+            0.05,
+            15.35
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-5-1-pane",
+        "transform": {
+          "position": [
+            6.9845,
+            0.117,
+            15.417
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-5-2-frame",
+        "transform": {
+          "position": [
+            7.04,
+            2.48,
+            15.35
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "east-window-5-2-pane",
+        "transform": {
+          "position": [
+            6.9845,
+            2.547,
+            15.417
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-1-1-frame",
+        "transform": {
+          "position": [
+            -7.04,
+            3.02,
+            5.2
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-1-1-pane",
+        "transform": {
+          "position": [
+            -6.9845,
+            2.953,
+            5.267
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-1-2-frame",
+        "transform": {
+          "position": [
+            -7.04,
+            1,
+            5.2
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-1-2-pane",
+        "transform": {
+          "position": [
+            -6.9845,
+            0.933,
+            5.267
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-2-1-frame",
+        "transform": {
+          "position": [
+            -7.04,
+            3.02,
+            8.56
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-2-1-pane",
+        "transform": {
+          "position": [
+            -6.9845,
+            2.953,
+            8.627
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-2-2-frame",
+        "transform": {
+          "position": [
+            -7.04,
+            1,
+            8.56
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-2-2-pane",
+        "transform": {
+          "position": [
+            -6.9845,
+            0.933,
+            8.627
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-3-1-frame",
+        "transform": {
+          "position": [
+            -7.04,
+            3.02,
+            11.92
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-3-1-pane",
+        "transform": {
+          "position": [
+            -6.9845,
+            2.953,
+            11.987
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-3-2-frame",
+        "transform": {
+          "position": [
+            -7.04,
+            1,
+            11.92
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-3-2-pane",
+        "transform": {
+          "position": [
+            -6.9845,
+            0.933,
+            11.987
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-4-1-frame",
+        "transform": {
+          "position": [
+            -7.04,
+            3.02,
+            15.28
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-4-1-pane",
+        "transform": {
+          "position": [
+            -6.9845,
+            2.953,
+            15.347
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-4-2-frame",
+        "transform": {
+          "position": [
+            -7.04,
+            1,
+            15.28
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/window-frame.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.88,
+                "height": 1.25,
+                "depth": 0.14,
+                "border": 0.07
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-window-4-2-pane",
+        "transform": {
+          "position": [
+            -6.9845,
+            0.933,
+            15.347
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/glazing-pane.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 0.746,
+                "height": 1.116,
+                "thickness": 0.029,
+                "finish": "Service"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "west-service-entry",
+        "transform": {
+          "position": [
+            -6.901,
+            2,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/single-service-entry.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "rear-service-entry",
+        "transform": {
+          "position": [
+            3.23,
+            4.966,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/double-service-entry.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "service-return-grille",
+        "transform": {
+          "position": [
+            2.01,
+            4.96,
+            0.43
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/service-return-grille.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-deck",
+        "transform": {
+          "position": [
+            -7.225,
+            -5.225,
+            20.11
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/roof-deck.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 14.45,
+                "depth": 10.45
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-coping-street",
+        "transform": {
+          "position": [
+            -7.225,
+            -5.225,
+            20.38
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/roof-coping.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "length": 14.45
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-coping-east",
+        "transform": {
+          "position": [
+            7.225,
+            -5.225,
+            20.38
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/roof-coping.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "length": 10.45
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-coping-rear",
+        "transform": {
+          "position": [
+            7.225,
+            5.225,
+            20.38
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/roof-coping.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "length": 14.45
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-coping-west",
+        "transform": {
+          "position": [
+            -7.225,
+            5.225,
+            20.38
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/roof-coping.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "length": 10.45
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-overrun",
+        "transform": {
+          "position": [
+            -5.91,
+            0.87,
+            20.38
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/roof-overrun.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-main-unit",
+        "transform": {
+          "position": [
+            -2.69,
+            1.75,
+            20.38
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/roof-mechanical-unit.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-vestibule-unit",
+        "transform": {
+          "position": [
+            -2.14,
+            -2.75,
+            20.38
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/roof-lobby-unit.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-duct",
+        "transform": {
+          "position": [
+            0.11,
+            -1.29,
+            21.04
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/roof-duct.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-conduit",
+        "transform": {
+          "position": [
+            -5.98,
+            1.65,
+            20.57
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/roof-conduit.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-cast-stair",
+        "transform": {
+          "position": [
+            -6.51,
+            -5.756,
+            -0.02
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/entry-cast-stair.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-wearing-course",
+        "transform": {
+          "position": [
+            -6.51,
+            -5.756,
+            0.132
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/entry-wearing-course.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-threshold",
+        "transform": {
+          "position": [
+            -6.432,
+            -4.821,
+            0.358
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/entry-threshold.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "storefront-fixed-glazing",
+        "transform": {
+          "position": [
+            -6.435,
+            -4.821,
+            0.374
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/storefront-fixed-glazing.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-intercom",
+        "transform": {
+          "position": [
+            3.23,
+            -5.224,
+            1.32
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/entry-intercom.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-directory",
+        "transform": {
+          "position": [
+            4.341,
+            -5.201,
+            1.26
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/entry-directory.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-planter",
+        "transform": {
+          "position": [
+            5.118,
+            -5.659,
+            0.002
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/entry-planter.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-rainwater-return",
+        "transform": {
+          "position": [
+            6.975,
+            -5.082,
+            0.38
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/entry-rainwater-return.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-lobby",
+        "transform": {
+          "position": [
+            -6.37,
+            -4.792,
+            0.371
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/entry-lobby.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-lobby-fittings",
+        "transform": {
+          "position": [
+            -6.37,
+            -4.792,
+            0.371
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/entry-lobby-fittings.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "storefront-pivot-leaves",
+        "transform": {
+          "position": [
+            -2.34,
+            -4.76,
+            0.386
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/storefront-pivot-leaves.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-slot-drain",
+        "transform": {
+          "position": [
+            -6.432,
+            -5.432,
+            0.331
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/entry-slot-drain.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "terminal-shell",
+        "transform": {
+          "position": [
+            -7.2,
+            -5.2,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/framed-kit/terminal-shell.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 14.4,
+                "depth": 10.4,
+                "officeFloors": 4,
+                "upperOnly": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "collision",
+        "components": [
+          {
+            "id": "solid",
+            "type": "collision.boxes",
+            "config": {
+              "boxes": [
+                {
+                  "center": [
+                    0,
+                    0,
+                    10.055
+                  ],
+                  "size": [
+                    14.4,
+                    10.4,
+                    20.11
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "components": [
+      {
+        "id": "distance",
+        "type": "render.lod",
+        "config": {
+          "near": [
+            "foundation",
+            "wall-street-ground",
+            "wall-street-1",
+            "wall-street-2",
+            "wall-street-3",
+            "wall-street-4",
+            "wall-street-crown",
+            "wall-east-1",
+            "wall-east-2",
+            "wall-east-3",
+            "wall-east-4",
+            "wall-east-5",
+            "wall-east-crown",
+            "wall-west-ground",
+            "wall-west-1",
+            "wall-west-2",
+            "wall-west-3",
+            "wall-west-4",
+            "wall-west-crown",
+            "wall-rear-ground",
+            "wall-rear-1",
+            "wall-rear-2",
+            "wall-rear-3",
+            "wall-rear-4",
+            "wall-rear-crown",
+            "office-1-frame",
+            "office-1-fascia",
+            "office-1-pane-1",
+            "office-1-mullion-1",
+            "office-1-pane-2",
+            "office-1-mullion-2",
+            "office-1-pane-3",
+            "office-1-mullion-3",
+            "office-1-pane-4",
+            "office-1-mullion-4",
+            "office-1-pane-5",
+            "office-1-mullion-5",
+            "office-1-pane-6",
+            "office-1-mullion-6",
+            "office-1-pane-7",
+            "office-2-frame",
+            "office-2-fascia",
+            "office-2-pane-1",
+            "office-2-mullion-1",
+            "office-2-pane-2",
+            "office-2-mullion-2",
+            "office-2-pane-3",
+            "office-2-mullion-3",
+            "office-2-pane-4",
+            "office-2-mullion-4",
+            "office-2-pane-5",
+            "office-2-mullion-5",
+            "office-2-pane-6",
+            "office-2-mullion-6",
+            "office-2-pane-7",
+            "office-3-frame",
+            "office-3-fascia",
+            "office-3-pane-1",
+            "office-3-mullion-1",
+            "office-3-pane-2",
+            "office-3-mullion-2",
+            "office-3-pane-3",
+            "office-3-mullion-3",
+            "office-3-pane-4",
+            "office-3-mullion-4",
+            "office-3-pane-5",
+            "office-3-mullion-5",
+            "office-3-pane-6",
+            "office-3-mullion-6",
+            "office-3-pane-7",
+            "office-4-frame",
+            "office-4-fascia",
+            "office-4-pane-1",
+            "office-4-mullion-1",
+            "office-4-pane-2",
+            "office-4-mullion-2",
+            "office-4-pane-3",
+            "office-4-mullion-3",
+            "office-4-pane-4",
+            "office-4-mullion-4",
+            "office-4-pane-5",
+            "office-4-mullion-5",
+            "office-4-pane-6",
+            "office-4-mullion-6",
+            "office-4-pane-7",
+            "office-roof-band",
+            "east-window-1-1-frame",
+            "east-window-1-1-pane",
+            "east-window-1-2-frame",
+            "east-window-1-2-pane",
+            "east-window-2-1-frame",
+            "east-window-2-1-pane",
+            "east-window-2-2-frame",
+            "east-window-2-2-pane",
+            "east-window-3-1-frame",
+            "east-window-3-1-pane",
+            "east-window-3-2-frame",
+            "east-window-3-2-pane",
+            "east-window-4-1-frame",
+            "east-window-4-1-pane",
+            "east-window-4-2-frame",
+            "east-window-4-2-pane",
+            "east-window-5-1-frame",
+            "east-window-5-1-pane",
+            "east-window-5-2-frame",
+            "east-window-5-2-pane",
+            "west-window-1-1-frame",
+            "west-window-1-1-pane",
+            "west-window-1-2-frame",
+            "west-window-1-2-pane",
+            "west-window-2-1-frame",
+            "west-window-2-1-pane",
+            "west-window-2-2-frame",
+            "west-window-2-2-pane",
+            "west-window-3-1-frame",
+            "west-window-3-1-pane",
+            "west-window-3-2-frame",
+            "west-window-3-2-pane",
+            "west-window-4-1-frame",
+            "west-window-4-1-pane",
+            "west-window-4-2-frame",
+            "west-window-4-2-pane",
+            "west-service-entry",
+            "rear-service-entry",
+            "service-return-grille",
+            "roof-deck",
+            "roof-coping-street",
+            "roof-coping-east",
+            "roof-coping-rear",
+            "roof-coping-west",
+            "roof-overrun",
+            "roof-main-unit",
+            "roof-vestibule-unit",
+            "roof-duct",
+            "roof-conduit",
+            "entry-cast-stair",
+            "entry-wearing-course",
+            "entry-threshold",
+            "storefront-fixed-glazing",
+            "entry-intercom",
+            "entry-directory",
+            "entry-planter",
+            "entry-rainwater-return",
+            "entry-lobby",
+            "entry-lobby-fittings",
+            "storefront-pivot-leaves",
+            "entry-slot-drain"
+          ],
+          "far": "terminal-shell",
+          "distance": 150
+        }
+      }
+    ]
+  }
+}

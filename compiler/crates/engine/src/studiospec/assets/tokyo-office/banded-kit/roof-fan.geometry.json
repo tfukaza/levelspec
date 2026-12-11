@@ -1,0 +1,174 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-banded-roof-fan",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "probes",
+  "attachments": [
+    {
+      "name": "curb-bearing",
+      "position": [0, 0, 0],
+      "direction": [0, 0, -1]
+    }
+  ],
+  "parts": [
+    {
+      "id": "roof-curb",
+      "generator": {
+        "kind": "box",
+        "size": [3.7, 3.1, 0.16],
+        "bevel": "0.014 * renderDetail",
+        "bevelAxis": "z"
+      },
+      "slots": {
+        "side": "joint",
+        "top": "joint"
+      }
+    },
+    {
+      "id": "fan-housing",
+      "generator": {
+        "kind": "panel",
+        "width": 3.7,
+        "height": 1.69,
+        "thickness": 3.06,
+        "openings": [
+          {
+            "id": "air-discharge",
+            "mode": "recess",
+            "depth": 0.26,
+            "width": 3.14,
+            "height": 1.14,
+            "u": {
+              "from": "start",
+              "offset": 0.28
+            },
+            "v": {
+              "from": "start",
+              "offset": 0.23
+            }
+          }
+        ]
+      },
+      "placement": {
+        "position": [0, 0.04, 0.16]
+      },
+      "slots": {
+        "front": "equipment",
+        "back": "equipment",
+        "edge": "equipment",
+        "reveal": "shadow"
+      }
+    },
+    {
+      "id": "louver-tray",
+      "generator": {
+        "kind": "box",
+        "size": [3.14, 0.045, 1.14]
+      },
+      "placement": {
+        "position": [0.28, 0.231, 0.39]
+      },
+      "slots": {
+        "side": "shadow"
+      }
+    },
+    {
+      "id": "blade",
+      "generator": {
+        "kind": "box",
+        "size": [3.131, 0.092, 0.047],
+        "bevel": "0.009 * renderDetail",
+        "bevelAxis": "x"
+      },
+      "placement": {
+        "position": [0.285, 0.124, "0.45 + blade * .13"],
+        "rotation": [-22, 0, 0]
+      },
+      "slots": {
+        "side": "shutter",
+        "bottom": "shutter",
+        "top": "shutter"
+      },
+      "repeat": [
+        {
+          "name": "blade",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "louver-sill",
+      "generator": {
+        "kind": "box",
+        "size": [3.17, 0.128, 0.054],
+        "bevel": "0.008 * renderDetail",
+        "bevelAxis": "x"
+      },
+      "placement": {
+        "position": [0.265, 0.03, 0.371]
+      },
+      "slots": {
+        "side": "shutter",
+        "top": "shutter"
+      }
+    }
+  ],
+  "slots": {
+    "equipment": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.61, 0.61, 0.56],
+        "panelWidth": 1.28,
+        "panelHeight": 2.15,
+        "jointWidth": 0.021,
+        "roughness": 0.6,
+        "contrast": 0.26
+      }
+    },
+    "joint": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.29, 0.33, 0.34],
+        "panelWidth": 2.3,
+        "panelHeight": 2.9,
+        "jointWidth": 0,
+        "roughness": 0.69,
+        "contrast": 0.15
+      }
+    },
+    "shutter": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.23, 0.26, 0.26],
+        "panelWidth": 8,
+        "panelHeight": 0.15,
+        "jointWidth": 0,
+        "roughness": 0.56,
+        "contrast": 0.22
+      }
+    },
+    "shadow": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.061, 0.069, 0.071],
+        "panelWidth": 2.3,
+        "panelHeight": 2.9,
+        "jointWidth": 0,
+        "roughness": 0.87,
+        "contrast": 0.15,
+        "edgeSheen": 0
+      }
+    }
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-factory-hex-fixing",
+  "parameters": {
+    "diameter": {"type": "number", "default": 0.022, "min": 0.008, "max": 0.045, "unit": "m"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "washer",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": "diameter * 0.68"}, "points": [[0, 0, 0], [0, 0, "diameter * 0.115"]], "segments": "select(renderDetail, 16, 8)", "capped": true},
+      "slots": {"body": "zinc", "end": "zinc"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "hex-head",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": "diameter * 0.5"}, "points": [[0, 0, "diameter * 0.115"], [0, 0, "diameter * 0.36"]], "segments": 6, "capped": true},
+      "slots": {"body": "zinc", "end": "zinc"}
+    }
+  ],
+  "slots": {
+    "zinc": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.42, 0.43, 0.43], "roughness": 0.43, "metalness": 0.73, "brushDepth": 0.000012}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

@@ -1,0 +1,82 @@
+---
+name: buildingspec-generator-review
+description: Use when developing or reviewing StudioSpec construction generators. Evaluate dimensional increments, instancing, model and material caching, bundle size, generation and render performance, surface mapping, joints, and levels of detail across themes.
+---
+
+# StudioSpec construction generator review
+
+For new reference-driven architecture, use the [3D Modeling Harness](https://github.com/tfukaza/3d-modeling-harness) to review reference coverage, envelope and facade construction, and staged comparisons. Apply the workflow to the editable TypeScript generator and rendered placements. Compare the close representative build before generalizing its construction across footprints or detail levels.
+
+Use the [building-junction directives](../itemspec-authoring/references/street-level-buildings.md#corners-panels-and-pilasters) on a representative generated corner and a variant that tests the joint dimensions. For an entrance, shopfront, or service facade seen at walking distance, apply the full [street-level building review](../itemspec-authoring/references/street-level-buildings.md) on the assembled build.
+
+Apply the mixed-scene directives in `docs/LOD.md` when optimizing SuperSpec. Use resolved geometry and capabilities across asset sources. Check frontage and clearance against placed StudioSpec imports as well as AML geometry. Verify gaps in the actual mesh and keep imported placements independent of the building.
+
+For SuperSpec LOD work, read **Shared authoring and review directives** in `docs/LOD.md` from the SuperSpec repository root. Apply them when choosing module sizes, facade switching bounds and instance batches. Use the [LOD golf workflow](../../../docs/LOD.md#lod-golf) when authoring distance levels or tuning their cost and appearance.
+
+Use the [assembly optimization reference](../lod-golf/references/assembly-optimization.md) when designing repeated courses, facade bays, or distant shells. Rank the resulting draw savings and the source branches the renderer can bypass.
+
+Start with the intended construction, reference, and closest expected viewing distance. Decide what resizing should preserve. A pattern may have a fixed physical pitch or a fixed count over a whole face. Choose a generated example that exposes the issue in the assembled building. Keep its AML, seed, camera, lighting, and graphics tier fixed for the before/after comparison.
+
+For a new visual kit, establish its Ultra construction and finish before deriving simpler renditions. Use real detail references or an image-generated paintover of the assembled prototype. Review joints, openings, fasteners, surface character and silhouettes from the closest supported view. Keep the close version as the reference for the shared LOD directives.
+
+## Match the reference in the assembled building
+
+Confirm the exact demo variant and open it beside the candidate at the same lighting and graphics tier. Trace a mismatched finish, window, plant, or fitting to the role the selected theme uses. Keep independent props such as Stoa's hallway plugs in the StudioSpec set. Check the kit on a second footprint or section and inspect the physical result separately when wall joints, openings, or clearances change.
+
+## Design the kit around reuse
+
+- Publish each new reusable prop and finish in the owning spec's asset catalog alongside its companions. Use its canonical key in the generator and verify it opens from the appropriate Studio picker.
+- Express variation through the building's semantic controls and section overrides. Exercise the same rule on distinct footprints, heights, and an atypical input. Look for properties the theme should choose, properties the AML author should control, and accidental dependencies on a single showcase building.
+- Exchange parts through architectural mounting seats. Check the contact position, orientation, installed bounds, and access clearance on both kits. A rear-aligned planter may need a horizontal offset when its depth changes. A roof curb stays in plane and needs room next to ducts and parapets. Change the local placement and preserve the canonical geometry key, parameters and placement ID. For glazing, verify the wall cut, fixing seat and aperture collision as one assembly before exposing swaps.
+- Identify the dimensions AML owns, such as the footprint, openings, floor levels, and clearances. Choose increments for the repeated **parts** from the design's intended module and useful size range. For a wall run, reserve the openings and corners, fit whole bays between them, then absorb the remainder in an adjustable end or a small set of infill sizes. Very short runs may need a single fitted part. Try spans just below and above a module boundary, a short return, and an off-grid opening. Check the fit, the number of distinct parts, and which prototypes survive a small edit. Dividing a run evenly can give excellent sharing within one elevation while a millimetre edit invalidates every bay.
+- Build continuity within a physical part. Parameterize the connected frame, return or casting at its own dimensions and instance equivalent parts. Keep real joints and separately placed, moving or independently switched parts at their own boundaries. Check one normal bay and one resized corner or end condition for profile continuity, fit and reuse. Evaluate draw batching independently of the authored part boundaries.
+- Decide which variation needs new geometry. Reuse a prototype with placement transforms where its UV scale, edge profiles, normals, and physical behavior survive the transform. Use parameters or per-instance variation only if the exporter **and** runtime preserve sharing. Keep custom geometry available where it changes the silhouette, fit, or authored intent. Check whether stretching a near-identical module destroys its detail or creates a new bake for every instance.
+- Canonicalize equivalent geometry inputs before expensive work. Use stable dimension classes or exact canonical units where the geometry permits them. Separate geometry, finish recipes, raster artifacts, and placements. Key each artifact by its source and dependency revisions and the inputs that affect its output. For geometry this includes shape parameters and LOD. For rasters it includes mapping, density, relevant seeds, and any position-dependent inputs actually read. Names, placement IDs, and irrelevant options should not split otherwise identical artifacts. Deduplicate equal requests before building them. Change one placement, one dimension, and one finish to verify both reuse and invalidation.
+- Keep compound dimensions out of repeated surface jobs. A full-height wall can create a new atlas for every combination of width, height and depth, even when every window is shared. Stack standard storey courses where the construction supports them. Keep fitted closures, roof edges and lobby openings on their own dimensions. Use a shared metric tile for continuous fields where the finish permits it, and tie dirt and trim to their actual features. At each course cut, compare the assembled opening and corner geometry with the original, omit coincident caps, and keep the sealant and edge mask on physical joints. Check the split at a grazing angle with baked lighting.
+
+### Carry shared geometry into GPU batches
+
+- For a curved curtain wall, fit one stock flat chord wherever its departure is acceptable. Preserve authored corners, reserve portals, and use exact fitted widths at the ends. On a reachable glass wall, measure the departure from the physical guide and subdivide tight turns before accepting the bay grid. Keep continuous fascia and coping tied to the same outline. A recessed or detached guide needs a section drawing at the base, head, jamb and nearest reachable glass.
+- Lower generated, hosted and directly authored facade runs through the same layout and local mesh geometry cache. Separate physical hosts from picked render owners. Batch opaque repeated parts by facade section and maintain the sorting needed by clear storefront glass. Test overlapping wings from an oblique view before choosing transparent upper panes. Use bounded reusable course stacks when the finished material bindings make one placement per part too expensive. Count delivered geometry bytes and image bytes at several repeat counts and verify the actual batch transforms.
+
+- Keep each placement's `objectId` unique. Give equivalent local geometry at the same LOD a shared `meshArtifactId` derived from the prototype and its geometry inputs. Repeated bays, mullions and panel profiles should reuse that prototype when their dimensions and vertex attributes match. Carry the shared geometry into an actual instance batch when the material, lighting bindings and render state allow it.
+- When per-placement baked lightmap UVs prevent direct instancing, batch compatible static pieces within a spatial chunk and carry their UVs and lightmap page bindings through the merge. Group by render compatibility across placement IDs while preserving per-part LOD, source ownership and culling.
+- Inspect the published scene for each affected graphics tier. Check for shared prototype IDs and actual batches with multiple placements. A glTF `EXT_mesh_gpu_instancing` node with one transform is still a separate draw. Confirm the runtime draw count in a view with many repeated parts before calling the reuse complete.
+
+## Measure generation, delivery, and drawing separately
+
+Use a representative multi-building scene with repeated parts and deliberately different inputs. Compare baseline and candidate under the same configuration. Vary the repeat count to see which costs grow with placements.
+
+Measure two series. Repeat the same kit repertoire at increasing placement counts, then compare with the same number of genuinely distinct supported sizes or finishes. Hold the ground, bake domain, reflection captures and tier fixed. The first series exposes placement overhead and duplicate assets. The second exposes new prototypes and resized receiver atlases. Count each runtime dependency once and identify optional diagnostic files separately. Check that representative translations and quarter turns retain the same geometry and encoded image bytes where the inputs permit sharing.
+
+| Question | Evidence |
+| --- | --- |
+| Does the generator reuse work? | Cold and warm wall time, unique geometry builds and material rasters, cache hits and misses, and peak memory where relevant. Compare repeats with an intentionally changed seed, finish, or dimension. |
+| What did we ship? | Final bundle bytes split by geometry, images, and other payloads. Count unique prototypes, images and material variants against placement count. Check the exported payload for duplicate bytes as well as near-identical variants that defeat sharing. |
+| What does the runtime draw? | Actual instanced or batched draws, visible instances, triangles, texture residency/upload, and CPU/GPU frame times where available. Compare close and distant views on the intended tier, including LOD switches. Check a partly occluded view too. Batching multiple wings can reduce draw count while defeating culling or increasing transparent overdraw. |
+
+Use those results to choose between exact sizing, a smaller module family, shared finishes, or a custom piece. If identical meshes share bytes but still issue a draw each, address the runtime batch boundary. If geometry already instances well and the bundle is dominated by unique images, investigate the bake inputs first. Keep any size or time budget tied to the project, reference scene, and target hardware. Record the cost and visual or authoring benefit of exceptions.
+
+For a self-contained GLB, run `python scripts/glb_inventory.py before.glb after.glb` from this skill directory. It reports embedded images, duplicate encoded image bytes, other binary bytes, node and document metadata, mesh references, and declared GPU instances across the file including stored LODs. Use a runtime capture for active draws or residency. For multipart delivery, measure the manifest and its unique referenced payloads together.
+
+## Check scale and direction
+
+- Find the receiving face, its physical dimensions, and the material actually bound to it in the exported scene. Follow coordinates from the part through instancing, rotation, surface mapping, and atlas packing. Procedural pattern coordinates and final sampling UVs can be different.
+- When scale or orientation is ambiguous, temporarily bind a numbered, **asymmetric square grid of known physical size** through the same mapping path. Check a front face, a return or end face, and a rotated or resized instance. Count squares over a known length. Labels reveal mirroring and quarter-turns that square proportions alone can hide. To isolate packing, display an unlit checker through the exported material UVs at the bound texture's aspect ratio. Inspect lighting UVs separately if the defect appears only when lit. Restore the intended finish and verify its own pattern direction.
+- For image-mapped surfaces, measure exported texels per metre using world-space triangle edges, their texture-coordinate differences, and the dimensions of the bound image. Include instance and texture transforms, UV-set selection, and the active detail level. Check the principal stretches of the surface-to-texel transform when shear is possible. Measure curved runs along the surface. A square grid can still be blurry when both axes are equally undersampled.
+- For procedural or projected shading, measure the pattern in its actual coordinate space and check it on the final surface. If the source is sharp but the runtime view blurs or shimmers, inspect filtering and mip selection during a short camera sweep.
+- Derive directional patterns from the part's intended construction axes. Check continuity across a continuous run and intentional breaks at separate pieces. Vary a span and rotate a placement to expose world-axis or normalized-box assumptions.
+
+## Check edges and surface character
+
+- Compare the physical joint, reveal, bevel, and surface-effect widths separately. Inspect the silhouette or section and compare a neutral finish with the authored one under grazing light from two sides. A glint that follows the light, a painted band, a shadow, and an opening can look alike from one camera.
+- For a suspected gap, inspect an oblique view or probe the two sides and the center of the joint. Establish which surface is visible behind it and whether that matches the construction. Fix repeated failures in the rule that joins or terminates parts.
+- Judge the scale, coverage, contrast, and placement of surface variation against the intended finish and condition. Examine broad faces, exposed edges, and sheltered returns. Choose values from that design's references and physical size.
+
+## Check the generated result
+
+For a shell with authored rooms, record the boundary datums and stable native host IDs. Use a single host for an opening, let AML assign finishes to each exposed face, and verify exterior finishes on both faces where the construction is open to the air. Check the stair, sill and walkable floor as a single measured route. For a manual podium under generated storeys, inspect each side's junction height and verify that upper collision leaves the lower room clear. Use explicit building membership to keep separate authored and generated nodes together in provenance and delivery. Membership carries identity independently of construction and collision.
+
+Use the normal build/export and intended runtime. Compare a near view and a whole-building view, then move through the relevant LOD transition while watching the silhouette, pattern continuity, and flicker. Check which representation the runtime actually selects. Include a second meaningful input such as another span, orientation, floor count, or section override when a shared rule changes.
+
+Keep the verification proportional to the change. Record the matched views and a measurement that distinguishes the cause. If a correction increases density or geometry, test the largest individual receiver as well as the overall scene. A low, wide building can have a larger continuous face than a tower. Verify page boundaries, pattern continuity, and delivered density when partitioning a surface. Verify collision or navigation separately when a geometry change could affect them. Report remaining issues in the views where they occur.

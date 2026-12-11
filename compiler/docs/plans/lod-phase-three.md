@@ -1,0 +1,47 @@
+# Phase three design for levels of detail
+
+Implemented in the compiler, publisher, renderer, Studio and Klali source. The street-to-lobby fixture lives in the sibling LevelSpec repository under `demos/lod-street-to-lobby/`. The authoring and runtime contracts are documented in [SuperSpec levels of detail](../LOD.md) and [graphics settings](../graphics-settings.md).
+
+## Ownership and terminology
+
+| Owner | Phase-three contract |
+| --- | --- |
+| MaterialSpec, ItemSpec, TreeSpec and BuildingSpec | Each asset has its own ordered chain from LOD0, its finest representation, through an optional LOD8. One representation is sufficient. An ItemSpec level can describe meshes and their material bindings together. |
+| Application, including Studio and the game | Owns named presets, platform choices and project defaults. Resolves them into concrete settings for mesh and material detail ceilings, texture density, shadow resolution, memory budgets and streaming priority. |
+| SuperSpec compiler and publisher | Preserve available asset levels, placement identity, bounds and assembly membership. Accept concrete delivery limits from the host and record which resources a package actually contains. |
+| Super Render | Takes resolved settings and camera state. Selects a representation for each visible placement, requests texture pages, and reports requested, allowed and resident detail. |
+
+A **mesh or material LOD** is an asset representation. A **mip** is a texture resolution. A **page** is the part of a mip that can be fetched independently. An asset with one mesh and one material can use many texture pages and mip levels in a single frame.
+
+## Selection and composition
+
+Use projected screen size as the default mesh selection rule. Also support a project-wide table of camera distances in meters mapped to requested LODs. Allow an asset or explicitly grouped assembly to override its transition thresholds. Apply the host's detail ceiling to the resulting request. Resolve each placement independently, even when placements share the same underlying mesh. Use hysteresis when crossing thresholds in either direction.
+
+LOD numbers are local. If the policy requests LOD4, a chair ending at LOD2 uses LOD2 and a building with LOD0 through LOD6 can use LOD4. A single-level import continues to use its sole representation. Two copies of the chair on opposite sides of the lounge can display different levels simultaneously.
+
+A parent can explicitly declare a visual replacement and the children it covers. A distant facade can stand in for doors, glazing and fittings. A tree can switch its trunk and crown together. Keep the current representation visible until its replacement is resident, then switch the covered set together. Nearby children regain independent selection. Preserve canonical collision, navigation, shadow casting and source identity through the transition.
+
+Unity combines per-group screen thresholds with a quality-wide LOD bias. Unreal also supports project-configured asset categories with per-mesh settings. These examples support a shared project policy with local exceptions. [Unity LOD Group](https://docs.unity3d.com/Manual/class-LODGroup.html) · [Unity quality settings](https://docs.unity3d.com/Manual/class-QualitySettings.html) · [Unreal static mesh LOD groups](https://dev.epicgames.com/documentation/en-us/unreal-engine/static-mesh-automatic-lod-generation-in-unreal-engine)
+
+## The long concrete slab
+
+Keep the slab at one mesh LOD. Use the authored physical scale and the projected size of each visible surface page to select its mip within the resolved texture-density ceiling. Under the player's feet, concrete can use its finest allowed page. The far end of the same slab can use a coarse mip. Walking down the slab moves the high-resolution region along it. Neighboring pages must retain pattern alignment and filter cleanly across their boundaries. Unreal's streaming virtual texturing uses independently requested tiles within mip levels. [Unreal streaming virtual texturing](https://dev.epicgames.com/documentation/en-us/unreal-engine/streaming-virtual-texturing-in-unreal-engine)
+
+Keep artistic distance response in the material recipe. Concrete that blends fine flecks into broad tonal variation should still do so when its material LOD is locked. Preserve the appearance of existing `pigmentLod` recipes during migration. Add guidance to the MaterialSpec authoring skill recommending lower texel density for broad, distant layers at every asset LOD when their pattern and coverage survive filtering.
+
+## Delivery sequence and acceptance
+
+1. **Define the shared contracts.** Document the LOD range, available-level fallback, group membership, threshold units and policy precedence. Separate artistic distance response from representation selection in the authoring vocabulary. Verify the same inputs resolve identically in native and Wasm.
+2. **Prototype one street-to-lobby route.** In the LevelSpec harness, combine a facade replacement, independent entrance fittings, two chairs and the long slab. Walk in, turn around and zoom from a fixed position. Inspect which mesh, material and texture pages are requested and resident. Verify the transition in both directions and check the doorway's collision and selection.
+3. **Move named presets into application profiles.** Migrate Studio, the game, and publication entry points to resolved settings. Translate legacy saved preset IDs, URLs and delivery manifests at host boundaries. Verify existing projects reopen at the same camera and reproduce their prior appearance. Preserve the current host preference for smooth movement through Very High and detail-first streaming on Ultra.
+4. **Verify runtime and delivery costs.** Reuse the phase-two paging and residency paths on WebGL and WebGPU. Hold material LOD fixed while testing its artistic distance response. Check page seams, off-camera requests, memory-limit warnings and settled stills. Compare the Graphic Pop lounge and three-building block on discrete and integrated GPUs against matched controls, retaining the phase-two target of at most 5% regression in warmed movement p95. Record cold-open cost and canonical shadow requests separately.
+
+## Implementation evidence
+
+- **Source and publication.** Native and Wasm agreed on a nested nine-level fixture and on the authored entrance fittings in the street scene. The publication retained the facade replacement through delivery-tier pruning. The entrance's collision buffers and sampled navigation matched a build with independent fittings. See `generated/lod-phase-three/contract-parity/report.json` and `lit-route-contract.log` in the same output directory.
+- **Camera behavior.** The six-camera walk ran on WebGL and WebGPU. Fixed-position zoom selected the finer facade under the screen-size policy. The metre policy kept the distant facade until the camera moved forward. At the doorway one chair used LOD0 while the other used LOD1. Their levels reversed at the far end. Studio picked the original west jamb with either facade representation. See `generated/lod-phase-three/route-review/acceptance.md`.
+- **Regional materials.** In one frame the 42 m slab used a 1056-pixel-wide near page and a 136-pixel-wide distant page. The distant page reached its full 544-pixel width on approach. With a single material representation, disabling the artistic pigment operation changed the concrete's rendered color while preserving texture selections in all 76 sampled pairs.
+- **Cost and appearance.** The Graphic Pop lounge and the three-building block ran on an NVIDIA RTX 5060 Ti and an integrated AMD GPU through both renderers. All 24 settled views passed the image tolerances. Seven of eight standalone comparisons met the 5% warmed movement p95 target. The discrete WebGPU block measured 54.2 ms for the control and 70.9 ms for streaming. An interleaved repeat measured 54.1 ms for each across 294 movement frames per mode. Mean frame times in that repeat were 34.26 ms and 37.31 ms. Cold-open and network measurements are in `generated/lod-phase-three/bench-final/verification.json` and `shadow-requests.json`. Buffers shared between shadow and visible draws count once. The interleaved timings are in `generated/lod-phase-three/pacing-review/final-summary.json`.
+- **Consumer rollout.** The application resolves the user's preset before passing concrete settings to the runtime. Existing packages and saved settings retain a compatibility path. Publishing the source again adds the geometry-page metadata to older game packages. Distribution pins advance through the usual consumer release process.
+- **Desktop WebGPU retest.** After caching transformed bounds for stationary placements, the same standalone block benchmark measured 54.3 ms for the control and 53.2 ms for streaming. The interleaved run measured 53.3 ms and 53.4 ms respectively. One of its six streaming passes reached 70.2 ms. All eight device/scene/backend combinations have now passed the original target on a measured run. The first failure and the per-pass timings are preserved in `generated/lod-phase-three/pacing-review/report.md`.
+- **Checks.** The runtime smoke suite passed 97 tests. The render smoke, architecture boundaries, native/Wasm agreement and installed renderer consumer checks passed. The repository-wide milestone suite stopped at its Rust formatting check in the shared worktree. See `generated/lod-phase-three/milestone-checked-artifacts.log`.

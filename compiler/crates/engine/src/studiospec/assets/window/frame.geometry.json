@@ -1,0 +1,160 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-full-floor-window-frame",
+  "parameters": {
+    "detail": {"type": "integer", "default": 2, "captureDefault": 3, "min": 0, "max": 3},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1},
+    "width": {"type": "number", "default": 1.325, "min": 0.8, "max": 4.2, "unit": "m"},
+    "height": {"type": "number", "default": 3.2, "min": 2.15, "max": 5, "unit": "m"},
+    "bayCount": {"type": "integer", "default": 1, "min": 1, "max": 12},
+    "jambSection": {"type": "points", "default": [
+      [0, -0.057], [0.008, -0.064], [0.056, -0.064], [0.064, -0.057],
+      [0.064, -0.040], [0.08, -0.040], [0.08, -0.014], [0.068, -0.014],
+      [0.068, 0.025], [0.077, 0.033], [0.077, 0.044], [0.056, 0.052],
+      [0.008, 0.052], [0, 0.045]
+    ]},
+    "mullionSection": {"type": "points", "default": [
+      [0.009, -0.064], [0.055, -0.064], [0.064, -0.058], [0.064, -0.017],
+      [0.056, -0.010], [0.056, 0.030], [0.064, 0.040], [0.055, 0.052],
+      [0.009, 0.052], [0, 0.040], [0.008, 0.030], [0.008, -0.010],
+      [0, -0.017], [0, -0.058]
+    ]},
+    "sillSection": {"type": "points", "default": [
+      [0.008, -0.078], [0.024, -0.078], [0.034, -0.069], [0.053, -0.037],
+      [0.041, -0.037], [0.024, -0.049], [0.008, -0.055]
+    ]}
+  },
+  "derived": {
+    "sectionedDetail": "detail * renderDetail",
+    "bays": "bayCount",
+    "span": "bays * width",
+    "jamb": "0.08",
+    "halfMullion": "0.032",
+    "endInset": "jamb - halfMullion",
+    "mullionSeat": "0.056",
+    "sillNoseEnd": "0.054",
+    "plugInset": "0.036"
+  },
+  "parts": [
+    {
+      "id": "distant-frame",
+      "when": "sectionedDetail == 0",
+      "generator": {
+        "kind": "panel", "width": "span", "height": "height", "thickness": 0.116,
+        "openings": [{
+          "id": "pane-seat",
+          "repeat": {"name": "bay", "count": "bays"},
+          "width": "width - 2 * halfMullion - endInset * (max(1 - bay, 0) + max(bay + 2 - bay_count, 0))",
+          "height": "height - 2 * jamb",
+          "u": {"from": "start", "offset": "bay * width + halfMullion + endInset * max(1 - bay, 0)"},
+          "v": {"from": "start", "offset": "jamb"}
+        }]
+      },
+      "placement": {"position": [0, -0.064, 0]},
+      "slots": {"front": "frame", "back": "frame", "edge": "frame", "reveal": "frame"}
+    },
+    {
+      "id": "distant-sill-nose",
+      "when": "sectionedDetail == 0",
+      "generator": {"kind": "prism", "footprint": {"points": "sillSection"}, "height": "span - 2 * sillNoseEnd"},
+      "placement": {"position": ["span - sillNoseEnd", 0, 0], "rotation": [0, -90, 0]},
+      "slots": {"side": "frame", "top": "frame", "bottom": "frame"}
+    },
+    {
+      "id": "left-jamb",
+      "when": "sectionedDetail >= 1",
+      "generator": {"kind": "prism", "footprint": {"points": "jambSection"}, "height": "height", "miters": [1, 1]},
+      "slots": {"side": "frame"}
+    },
+    {
+      "id": "right-jamb",
+      "when": "sectionedDetail >= 1",
+      "generator": {"kind": "prism", "footprint": {"points": "jambSection"}, "height": "height", "miters": [1, 1]},
+      "placement": {"position": ["span", 0, "height"], "rotation": [0, 180, 0]},
+      "slots": {"side": "frame"}
+    },
+    {
+      "id": "sill-rail",
+      "when": "sectionedDetail >= 1",
+      "repeat": [{"name": "bay", "count": "bays"}],
+      "generator": {"kind": "prism", "footprint": {"points": "jambSection"}, "height": "width",
+        "miters": ["max(bay + 2 - bay_count, 0)", "max(1 - bay, 0)"]},
+      "placement": {"position": ["(bay + 1) * width", 0, 0], "rotation": [0, -90, 0]},
+      "slots": {"side": "frame"}
+    },
+    {
+      "id": "head-rail",
+      "when": "sectionedDetail >= 1",
+      "repeat": [{"name": "bay", "count": "bays"}],
+      "generator": {"kind": "prism", "footprint": {"points": "jambSection"}, "height": "width",
+        "miters": ["max(1 - bay, 0)", "max(bay + 2 - bay_count, 0)"]},
+      "placement": {"position": ["bay * width", 0, "height"], "rotation": [0, 90, 0]},
+      "slots": {"side": "frame"}
+    },
+    {
+      "id": "shared-mullion",
+      "when": "sectionedDetail >= 1",
+      "repeat": [{"name": "joint", "count": "bays - 1"}],
+      "generator": {"kind": "prism", "footprint": {"points": "mullionSection"}, "height": "height - 2 * mullionSeat"},
+      "placement": {"position": ["(joint + 1) * width - halfMullion", 0, "mullionSeat"]},
+      "slots": {"side": "frame"}
+    },
+    {
+      "id": "sloped-sill-nose",
+      "when": "sectionedDetail >= 1",
+      "repeat": [{"name": "bay", "count": "bays"}],
+      "generator": {"kind": "prism", "footprint": {"points": "sillSection"},
+        "height": "width - sillNoseEnd * (max(1 - bay, 0) + max(bay + 2 - bay_count, 0))"},
+      "placement": {"position": ["(bay + 1) * width - sillNoseEnd * max(bay + 2 - bay_count, 0)", 0, 0], "rotation": [0, -90, 0]},
+      "slots": {"side": "frame"}
+    },
+    {
+      "id": "left-sill-nose-cap",
+      "when": "sectionedDetail >= 1",
+      "generator": {"kind": "prism", "footprint": {"points": "sillSection"}, "height": "sillNoseEnd"},
+      "placement": {"position": ["2 * sillNoseEnd", 0, 0], "rotation": [0, -90, 0]},
+      "slots": {"top": "frame"}
+    },
+    {
+      "id": "right-sill-nose-cap",
+      "when": "sectionedDetail >= 1",
+      "generator": {"kind": "prism", "footprint": {"points": "sillSection"}, "height": "sillNoseEnd"},
+      "placement": {"position": ["span - sillNoseEnd", 0, 0], "rotation": [0, -90, 0]},
+      "slots": {"bottom": "frame"}
+    },
+    {
+      "id": "weep-cover",
+      "when": "sectionedDetail >= 2",
+      "repeat": [{"name": "bay", "count": "bays"}, {"name": "vent", "count": 2}],
+      "generator": {"kind": "box", "size": [0.028, 0.003, 0.007], "bevel": 0.0009},
+      "placement": {"position": ["bay * width + halfMullion + endInset * max(1 - bay, 0) + (vent + 1) * (width - 2 * halfMullion - endInset * (max(1 - bay, 0) + max(bay + 2 - bay_count, 0))) / 3 - 0.014", -0.080, 0.013]},
+      "slots": {"side": "gasket", "top": "gasket", "bottom": "gasket"}
+    },
+    {
+      "id": "interior-jamb-plug",
+      "when": "sectionedDetail >= 2",
+      "repeat": [{"name": "post", "count": "bays + 1"}, {"name": "plug", "count": "ceil(height / 0.55) - 1"}],
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.0065},
+        "points": [[0, 0, 0], [0, 0.0025, 0]], "segments": "12 + 4 * (detail == 3)", "capped": true
+      },
+      "placement": {"position": ["post * width + plugInset * (max(1 - post, 0) - max(post + 1 - bays, 0))", 0.0515, "jamb + (height - 2 * jamb) * (plug + 1) / (plug_count + 1)"]},
+      "slots": {"body": "hardware", "end": "hardware"}
+    },
+    {
+      "id": "interior-jamb-plug-slot",
+      "when": "sectionedDetail >= 2",
+      "repeat": [{"name": "post", "count": "bays + 1"}, {"name": "plug", "count": "ceil(height / 0.55) - 1"}],
+      "generator": {"kind": "box", "size": [0.006, 0.0008, 0.00135]},
+      "placement": {"position": ["post * width + plugInset * (max(1 - post, 0) - max(post + 1 - bays, 0)) - 0.003", 0.0536, "jamb + (height - 2 * jamb) * (plug + 1) / (plug_count + 1) - 0.000675"]},
+      "slots": {"side": "gasket", "top": "gasket", "bottom": "gasket"}
+    }
+  ],
+  "handles": [
+    {"id": "overall-height", "parameter": "height", "at": ["span / 2", 0, "height"], "axis": [0, 0, 1]},
+    {"id": "overall-width", "parameter": "width", "at": ["width", 0, "height / 2"], "axis": [1, 0, 0]}
+  ],
+  "lods": [{"distance": 14, "parameters": {"detail": 1}}, {"distance": 38, "parameters": {"detail": 0}}],
+  "collision": "none"
+}

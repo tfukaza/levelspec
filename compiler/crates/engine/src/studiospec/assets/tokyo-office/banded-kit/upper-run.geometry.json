@@ -1,0 +1,563 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-banded-upper-run",
+  "bakedLighting": "probes",
+  "parameters": {
+    "section": {
+      "type": "choice",
+      "default": "Ribbon",
+      "choices": ["Transition", "Ribbon", "Crown"]
+    },
+    "span": {
+      "type": "number",
+      "unit": "m",
+      "default": 4.08,
+      "min": 1.0,
+      "max": 4.08
+    },
+    "caps": {
+      "type": "integer",
+      "default": 3,
+      "min": 0,
+      "max": 3
+    },
+    "profiled": {
+      "type": "boolean",
+      "role": "geometry",
+      "default": true
+    },
+    "facadeTint": {
+      "type": "color",
+      "role": "finish",
+      "default": "#bfc7c9"
+    },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "attachments": [
+    {
+      "name": "course-start",
+      "position": [0, 0, 0],
+      "direction": [-1, 0, 0]
+    },
+    {
+      "name": "course-end",
+      "position": ["span", 0, 0],
+      "direction": [1, 0, 0]
+    }
+  ],
+  "parts": [
+    {
+      "id": "transition-face",
+      "generator": {
+        "kind": "panel",
+        "width": "span",
+        "height": 0.6,
+        "thickness": 0.5
+      },
+      "slots": {
+        "front": "enamel"
+      },
+      "when": "section == 0"
+    },
+    {
+      "id": "transition-ledges",
+      "generator": {
+        "kind": "box",
+        "size": ["span", 0.5, 0.6]
+      },
+      "slots": {
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 0"
+    },
+    {
+      "id": "ribbon-spandrel-face",
+      "generator": {
+        "kind": "panel",
+        "width": "span",
+        "height": 2.14,
+        "thickness": 0.455
+      },
+      "placement": {
+        "position": [0, 0.045, 1.06]
+      },
+      "slots": {
+        "front": "enamel"
+      },
+      "when": "section == 1"
+    },
+    {
+      "id": "ribbon-spandrel-ledges",
+      "generator": {
+        "kind": "box",
+        "size": ["span", 0.455, 2.14]
+      },
+      "placement": {
+        "position": [0, 0.045, 1.06]
+      },
+      "slots": {
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 1"
+    },
+    {
+      "id": "register-backing",
+      "generator": {
+        "kind": "panel",
+        "width": "span",
+        "height": 15.31,
+        "thickness": 0.335
+      },
+      "placement": {
+        "position": [0, 0.185, 0]
+      },
+      "slots": {
+        "front": "reveal"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "fine-register-1-face",
+      "generator": {
+        "kind": "panel",
+        "width": "span",
+        "height": 1.24,
+        "thickness": 0.25
+      },
+      "slots": {
+        "front": "enamel"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "fine-register-1-ledges",
+      "generator": {
+        "kind": "box",
+        "size": ["span", 0.25, 1.24]
+      },
+      "slots": {
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "fine-register-2-face",
+      "generator": {
+        "kind": "panel",
+        "width": "span",
+        "height": 1.24,
+        "thickness": 0.25
+      },
+      "placement": {
+        "position": [0, 0, 1.35]
+      },
+      "slots": {
+        "front": "enamel"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "fine-register-2-ledges",
+      "generator": {
+        "kind": "box",
+        "size": ["span", 0.25, 1.24]
+      },
+      "placement": {
+        "position": [0, 0, 1.35]
+      },
+      "slots": {
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "fine-register-3-face",
+      "generator": {
+        "kind": "panel",
+        "width": "span",
+        "height": 1.24,
+        "thickness": 0.25
+      },
+      "placement": {
+        "position": [0, 0, 2.7]
+      },
+      "slots": {
+        "front": "enamel"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "fine-register-3-ledges",
+      "generator": {
+        "kind": "box",
+        "size": ["span", 0.25, 1.24]
+      },
+      "placement": {
+        "position": [0, 0, 2.7]
+      },
+      "slots": {
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "fine-register-4-face",
+      "generator": {
+        "kind": "panel",
+        "width": "span",
+        "height": 1.24,
+        "thickness": 0.25
+      },
+      "placement": {
+        "position": [0, 0, 4.05]
+      },
+      "slots": {
+        "front": "enamel"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "fine-register-4-ledges",
+      "generator": {
+        "kind": "box",
+        "size": ["span", 0.25, 1.24]
+      },
+      "placement": {
+        "position": [0, 0, 4.05]
+      },
+      "slots": {
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "fine-register-5-face",
+      "generator": {
+        "kind": "panel",
+        "width": "span",
+        "height": 1.24,
+        "thickness": 0.25
+      },
+      "placement": {
+        "position": [0, 0, 5.4]
+      },
+      "slots": {
+        "front": "enamel"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "fine-register-5-ledges",
+      "generator": {
+        "kind": "box",
+        "size": ["span", 0.25, 1.24]
+      },
+      "placement": {
+        "position": [0, 0, 5.4]
+      },
+      "slots": {
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "middle-register-face",
+      "generator": {
+        "kind": "panel",
+        "width": "span",
+        "height": 2.12,
+        "thickness": 0.25
+      },
+      "placement": {
+        "position": [0, 0, 6.75]
+      },
+      "slots": {
+        "front": "enamel"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "middle-register-ledges",
+      "generator": {
+        "kind": "box",
+        "size": ["span", 0.25, 2.12]
+      },
+      "placement": {
+        "position": [0, 0, 6.75]
+      },
+      "slots": {
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "high-register-face",
+      "generator": {
+        "kind": "panel",
+        "width": "span",
+        "height": 2.67,
+        "thickness": 0.25
+      },
+      "placement": {
+        "position": [0, 0, 8.98]
+      },
+      "slots": {
+        "front": "enamel"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "high-register-ledges",
+      "generator": {
+        "kind": "box",
+        "size": ["span", 0.25, 2.67]
+      },
+      "placement": {
+        "position": [0, 0, 8.98]
+      },
+      "slots": {
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "cornice-face",
+      "generator": {
+        "kind": "panel",
+        "width": "span",
+        "height": 3.55,
+        "thickness": 0.25
+      },
+      "placement": {
+        "position": [0, 0, 11.76]
+      },
+      "slots": {
+        "front": "enamel"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "cornice-ledges",
+      "generator": {
+        "kind": "box",
+        "size": ["span", 0.25, 3.55]
+      },
+      "placement": {
+        "position": [0, 0, 11.76]
+      },
+      "slots": {
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "coping-face",
+      "generator": {
+        "kind": "panel",
+        "width": "span",
+        "height": 0.62,
+        "thickness": 0.28
+      },
+      "placement": {
+        "position": [0, 0, 15.31]
+      },
+      "slots": {
+        "front": "enamel"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "coping-inner-return",
+      "generator": {
+        "kind": "panel",
+        "width": "span",
+        "height": 0.62,
+        "thickness": 0.028
+      },
+      "placement": {
+        "position": ["span", 0.28, 15.31],
+        "rotation": [0, 0, 180]
+      },
+      "slots": {
+        "front": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "coping-ledges",
+      "generator": {
+        "kind": "box",
+        "size": ["span", 0.28, 0.62]
+      },
+      "placement": {
+        "position": [0, 0, 15.31]
+      },
+      "slots": {
+        "top": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "vision-ribbon",
+      "generator": {
+        "kind": "panel",
+        "width": "span",
+        "height": 1.06,
+        "thickness": 0.083
+      },
+      "placement": {
+        "position": [0, 0.48, 0]
+      },
+      "slots": {
+        "front": "glazing"
+      },
+      "when": "(section == 1) * (profiled + (caps == 0))"
+    },
+    {
+      "id": "vision-ribbon-course-lod",
+      "generator": {
+        "kind": "panel",
+        "width": "span",
+        "height": 1.06,
+        "thickness": 0.083
+      },
+      "placement": {
+        "position": [0, 0.48, 0]
+      },
+      "slots": {
+        "front": "glazing-distant"
+      },
+      "when": "(section == 1) * (1 - profiled) * (caps > 0)"
+    },
+    {
+      "id": "pressure-cap-retainer",
+      "generator": {
+        "kind": "box",
+        "size": [0.044, 0.062, 1.141],
+        "bevel": "0.005 * renderDetail",
+        "bevelAxis": "z"
+      },
+      "placement": {
+        "position": ["bay * 1.36 - .022", 0.444, -0.043]
+      },
+      "slots": {
+        "side": "cap"
+      },
+      "when": "(section == 1) * profiled * (bay < caps)",
+      "repeat": [
+        {
+          "name": "bay",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "slots": {
+    "enamel": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": {
+          "parameter": "facadeTint"
+        },
+        "panelWidth": 1.36,
+        "panelHeight": 0.68,
+        "jointWidth": 0.016,
+        "roughness": 0.54,
+        "contrast": 0.22,
+        "edgeSheen": 0.67,
+        "edgeDirectionality": 0.67,
+        "edgeBounce": 0.35
+      }
+    },
+    "ledge": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": {
+          "parameter": "facadeTint"
+        },
+        "panelWidth": 1.36,
+        "panelHeight": 0.68,
+        "jointWidth": 0,
+        "roughness": 0.58,
+        "contrast": 0.22,
+        "edgeSheen": 0.61,
+        "edgeDirectionality": 0.69,
+        "edgeBounce": 0.33
+      }
+    },
+    "glazing": {
+      "entry": "@standard/tokyo-office/curtain-wall.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.06, 0.103, 0.13],
+        "bayWidth": 1.36,
+        "floorHeight": 3.2,
+        "mullionWidth": 0,
+        "transomWidth": 0,
+        "roughness": 0.34,
+        "contrast": 0.38,
+        "roomDetail": 0.2,
+        "waviness": 0.0012
+      }
+    },
+    "glazing-distant": {
+      "entry": "@standard/tokyo-office/curtain-wall.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.06, 0.103, 0.13],
+        "bayWidth": 1.36,
+        "floorHeight": 3.2,
+        "mullionWidth": 0.044,
+        "transomWidth": 0,
+        "roughness": 0.34,
+        "contrast": 0.38,
+        "roomDetail": 0.2,
+        "waviness": 0.0012
+      }
+    },
+    "reveal": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.29, 0.33, 0.34],
+        "panelWidth": 2.3,
+        "panelHeight": 2.9,
+        "jointWidth": 0,
+        "roughness": 0.69,
+        "contrast": 0.15,
+        "edgeSheen": 0.25,
+        "edgeBounce": 0.14
+      }
+    },
+    "cap": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.115, 0.135, 0.132],
+        "roughness": 0.53,
+        "metalness": 0.5,
+        "brushDepth": 1.6e-05,
+        "brushFrequency": [44, 44, 8],
+        "probeBrightness": 0.57,
+        "edgeSpecular": 1.35,
+        "edgeBounce": 0.2
+      }
+    }
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

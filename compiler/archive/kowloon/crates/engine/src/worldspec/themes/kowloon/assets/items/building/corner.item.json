@@ -1,0 +1,125 @@
+{
+  "format": "itemspec",
+  "version": 2,
+  "id": "kowloon-corner",
+  "parameters": {
+    "graphicsDetail": {"type": "integer", "default": 0, "min": 0, "max": 3},
+    "variantBudget": {"type": "integer", "default": -1, "min": -1, "max": 64},
+    "u0": {"type": "number", "default": 0, "min": -1000, "max": 1000, "unit": "m"},
+    "paint": {"type": "color", "default": "#c0b49e"},
+    "peeling": {"type": "number", "default": 0.15, "min": 0, "max": 1},
+    "radius": {"type": "number", "default": 0.55, "min": 0.05, "max": 10, "unit": "m"},
+    "turn": {"type": "number", "default": 90, "min": 5, "max": 175, "unit": "deg"},
+    "segments": {"type": "integer", "default": 8, "min": 2, "max": 16},
+    "floors": {"type": "integer", "default": 4, "min": 1, "max": 12},
+    "storyHeight": {"type": "number", "default": 3.0, "min": 2.6, "max": 4.5, "unit": "m"},
+    "startFloor": {"type": "integer", "default": 1, "min": 1, "max": 12},
+    "groundHeight": {"type": "number", "default": 3.35, "min": 2.6, "max": 6, "unit": "m"},
+    "thickness": {"type": "number", "default": 0.25, "min": 0.1, "max": 0.6, "unit": "m"},
+    "parapet": {"type": "number", "default": 0.95, "min": 0.3, "max": 2, "unit": "m"},
+    "sill": {"type": "number", "default": 0.95, "min": 0.3, "max": 1.6, "unit": "m"},
+    "plinth": {"type": "number", "default": 0, "min": 0, "max": 2, "unit": "m"},
+    "tileStrip": {"type": "boolean", "default": false},
+    "verandah": {"type": "boolean", "default": false},
+    "verandahDepth": {"type": "number", "default": 1.22, "min": 0.3, "max": 3, "unit": "m"},
+    "bands": {"type": "boolean", "default": true},
+    "ledge": {"type": "boolean", "default": true},
+    "copingBevel": {"type": "number", "default": 0.02, "min": 0, "max": 0.035, "unit": "m"}
+  },
+  "derived": {
+    "upperBase": "groundHeight * (startFloor == 1)",
+    "upperFloors": "floors - (startFloor == 1)",
+    "height": "upperBase + upperFloors * storyHeight",
+    "top": "height + parapet"
+  },
+  "parts": [
+    {
+      "id": "wall",
+      "generator": {"kind": "arc", "radius": {"parameter": "radius"}, "turn": {"parameter": "turn"}, "segments": {"parameter": "segments"},
+        "closed": false, "step": {"parameter": "storyHeight"},
+        "section": [[0, 0], [0, {"derived": "top"}], ["-thickness", {"derived": "top"}], ["-thickness", "height - 0.22"]],
+        "patternAnchor": ["-u0", 0],
+        "rings": [{"name": "pavement", "at": [0, 0]},
+                  {"name": "coping", "at": [0, {"derived": "top"}]}],
+        "recesses": [{"from": 0, "to": {"parameter": "plinth"}, "depth": 0.05, "when": "plinth > 0"},
+                     {"from": "upperBase + j * storyHeight + 0.06", "to": "upperBase + j * storyHeight + sill - 0.06", "depth": 0.05,
+                      "repeat": {"name": "j", "count": "upperFloors"}, "when": "tileStrip"}]},
+      "slots": {"side": "wall-round"},
+      "zones": [{"name": "runoff-coping", "below": "coping", "length": {"parameter": "parapet"}, "u0": {"parameter": "u0"}}]
+    },
+    {
+      "id": "plinth",
+      "when": "plinth > 0",
+      "generator": {"kind": "arc", "radius": {"parameter": "radius"}, "turn": {"parameter": "turn"}, "segments": {"parameter": "segments"},
+        "closed": false, "bevel": "select((graphicsDetail == 1) + (graphicsDetail == 2), 0, min(0.008, plinth / 4))",
+        "section": [[0, 0], [0.018, 0], [0.018, {"parameter": "plinth"}], [0, {"parameter": "plinth"}]],
+        "patternAnchor": ["-u0", 0]},
+      "slots": {"side": "plinth"}
+    },
+    {
+      "id": "tiles",
+      "repeat": [{"name": "j", "count": "upperFloors"}],
+      "when": "tileStrip",
+      "generator": {"kind": "arc", "radius": {"parameter": "radius"}, "turn": {"parameter": "turn"}, "segments": {"parameter": "segments"},
+        "closed": false,
+        "section": [[0, 0], [0.01, 0], [0.01, "sill - 0.12"], [0, "sill - 0.12"]],
+        "patternAnchor": ["-u0", "-(upperBase + j * storyHeight + 0.06)"]},
+      "placement": {"position": [0, 0, "upperBase + j * storyHeight + 0.06"]},
+      "slots": {"side": "tile"}
+    },
+    {
+      "id": "band",
+      "repeat": [{"name": "j", "count": "upperFloors"}],
+      "when": "bands * (1 - verandah)",
+      "generator": {"kind": "arc", "radius": {"parameter": "radius"}, "turn": {"parameter": "turn"}, "segments": {"parameter": "segments"},
+        "bevel": "select(graphicsDetail == 2, 0, 0.012)", "bevelSegments": "select((graphicsDetail == 1) + (graphicsDetail == 2), 1, 2)",
+        "section": [[-0.01, -0.06], [0.07, -0.06], [0.11, -0.02], [0.11, 0.035], [0.02, 0.06]],
+        "patternAnchor": ["-u0", "-(upperBase + j * storyHeight)"],
+        "rings": [{"name": "eave", "at": [0, 0]}]},
+      "placement": {"position": [0, 0, "upperBase + j * storyHeight"]},
+      "slots": {"side": "trim"},
+      "zones": [{"name": "runoff-top", "below": "eave", "length": "select(j == 0, groundHeight, storyHeight)", "u0": {"parameter": "u0"}}]
+    },
+    {
+      "id": "verandah",
+      "repeat": [{"name": "j", "count": "min(3, upperFloors)"}],
+      "when": "verandah",
+      "generator": {"kind": "arc", "radius": {"parameter": "radius"}, "turn": {"parameter": "turn"},
+        "segments": {"parameter": "segments"}, "closed": false,
+        "section": [[0, -0.21], [{"parameter": "verandahDepth"}, -0.21], [{"parameter": "verandahDepth"}, 0.795], ["verandahDepth - 0.075", 0.795], ["verandahDepth - 0.075", 0], [0, 0]],
+        "patternAnchor": ["-u0", "-(upperBase + j * storyHeight)"]},
+      "placement": {"position": [0, 0, "upperBase + j * storyHeight"]},
+      "slots": {"side": "trim"}
+    },
+    {
+      "id": "ledge",
+      "when": "ledge",
+      "generator": {"kind": "arc", "radius": {"parameter": "radius"}, "turn": {"parameter": "turn"}, "segments": {"parameter": "segments"},
+        "bevel": "select(graphicsDetail == 2, 0, 0.012)", "bevelSegments": "select((graphicsDetail == 1) + (graphicsDetail == 2), 1, 2)",
+        "section": [[-0.01, -0.06], [0.07, -0.06], [0.11, -0.02], [0.11, 0.035], [0.02, 0.06]],
+        "patternAnchor": ["-u0", "-height"],
+        "rings": [{"name": "eave", "at": [0, 0]}]},
+      "placement": {"position": [0, 0, {"derived": "height"}]},
+      "slots": {"side": "trim"},
+      "zones": [{"name": "runoff-top", "below": "eave", "length": {"parameter": "storyHeight"}, "u0": {"parameter": "u0"}}]
+    },
+    {
+      "id": "coping",
+      "generator": {"kind": "arc", "radius": {"parameter": "radius"}, "turn": {"parameter": "turn"}, "segments": {"parameter": "segments"},
+        "bevel": "select(graphicsDetail == 2, 0, copingBevel)", "bevelSegments": "select((graphicsDetail == 1) + (graphicsDetail == 2), 1, 2)",
+        "section": [["-thickness - 0.05", 0], [0.05, 0], [0.05, 0.08], ["-thickness - 0.05", 0.08]],
+        "patternAnchor": ["-u0", "-top"]},
+      "placement": {"position": [0, 0, {"derived": "top"}]},
+      "slots": {"side": "trim"}
+    }
+  ],
+  "layers": {
+    "wall-round": [
+      {"entry": "@kowloon/layers/paint/coat.material.ts", "parameters": {"color": {"parameter": "paint"}, "peeling": 0, "patches": 0, "patchScale": 1.3, "unevenness": 0.5, "illustration": 0.72, "brushStrokes": 0.4, "warmTint": [1.03, 0.975, 0.965], "coolTint": [0.95, 0.955, 0.99]}, "seed": 1},
+      {"entry": "@kowloon/layers/ink/edges.material.ts", "parameters": {"inkColor": [0.075, 0.066, 0.055], "inkStrength": 1, "inkWidth": 0.1, "highlight": 0.5, "highlightWidth": 0.016}, "seed": 9, "follow": {"joint": ["end", "start"]}},
+      {"entry": "@kowloon/layers/streaks/grime.material.ts", "parameters": {"strength": 1.6, "color": [0.3, 0.27, 0.22], "streakLength": 2.6, "period": 3.8, "variety": 0.6}, "seed": 3, "follow": {"zone": ["drip","ledge","runoff-coping","runoff-sill","runoff-top"]}},
+      {"entry": "@kowloon/layers/streaks/grime.material.ts", "parameters": {"strength": 1.6, "color": [0.27, 0.24, 0.2], "streakLength": 1.6, "shift": 1.7, "period": 2.6, "variety": 0.4, "lip": 0.6}, "seed": 5, "follow": {"zone": ["runoff-coping", "runoff-sill", "runoff-top"]}},
+      {"entry": "@kowloon/layers/soot/band.material.ts", "parameters": {"reach": 1.02, "haze": 0.6, "hazeStrength": 0.5, "ragged": 0.3}, "seed": 2, "follow": {"base": "pavement"}}
+    ]
+  }
+}

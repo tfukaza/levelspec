@@ -1,0 +1,88 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-ice-glass-entry",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 1.1, "min": 0.88, "max": 1.35, "unit": "m"},
+    "height": {"type": "number", "default": 2.2, "min": 2.04, "max": 2.55, "unit": "m"},
+    "depth": {"type": "number", "default": 0.15, "min": 0.105, "max": 0.28, "unit": "m"},
+    "openAngle": {"type": "number", "default": 0, "min": 0, "max": 90, "unit": "deg"},
+    "glassTint": {"type": "color", "role": "finish", "default": "#91c8ed"},
+    "curveSegments": {"type": "integer", "default": 12, "min": 6, "max": 16}
+  },
+  "derived": {
+    "jamb": "0.048",
+    "head": "0.062",
+    "frameDepth": "depth * 0.37 + 0.009",
+    "frameRadius": "max(jamb, frameDepth) / 2 + 0.002",
+    "pivotX": "jamb + 0.035",
+    "pivotY": "frameDepth * 0.63",
+    "baseGap": "0.009",
+    "leafWidth": "width - jamb - pivotX - 0.004",
+    "leafHeight": "height - head - baseGap - 0.006"
+  },
+  "parts": [
+    {
+      "id": "formed-steel-surround",
+      "generator": {
+        "kind": "route", "section": {"kind": "rect", "width": "jamb", "height": "frameDepth"}, "up": [0, 1, 0],
+        "points": [["jamb / 2", "frameDepth / 2", 0], ["jamb / 2", "frameDepth / 2", "height - jamb / 2"],
+                   ["width - jamb / 2", "frameDepth / 2", "height - jamb / 2"], ["width - jamb / 2", "frameDepth / 2", 0]],
+        "bendRadius": "frameRadius", "bendSegments": "curveSegments", "capped": false
+      },
+      "slots": {"body": "formed-steel"}
+    },
+    {
+      "id": "radiused-entrance-bead",
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.008}, "up": [0, 1, 0],
+        "points": [["jamb / 2", 0.001, 0.02], ["jamb / 2", 0.001, "height - jamb / 2"],
+                   ["width - jamb / 2", 0.001, "height - jamb / 2"], ["width - jamb / 2", 0.001, 0.02]],
+        "bendRadius": "frameRadius", "bendSegments": "curveSegments", "segments": "curveSegments", "capped": true
+      },
+      "slots": {"body": "opal-bead", "end": "opal-bead"}
+    },
+    {
+      "id": "recessed-pivot-jamb",
+      "generator": {"kind": "box", "size": ["pivotX - jamb - 0.023", 0.031, "height - head"], "bevelAxis": "z", "bevel": 0.002},
+      "placement": {"position": ["jamb - 0.001", "pivotY - 0.020", 0]},
+      "slots": {"side": "vertical-steel", "top": "vertical-steel", "bottom": "vertical-steel"}
+    },
+    {
+      "id": "hinge-shoe",
+      "repeat": [{"name": "shoe", "count": 2}],
+      "generator": {"kind": "box", "size": [0.046, 0.034, 0.029], "bevel": 0.004},
+      "placement": {"position": ["jamb - 0.009", "pivotY - 0.017", "shoe * (height - jamb - 0.026)"]},
+      "slots": {"side": "horizontal-steel", "top": "horizontal-steel", "bottom": "horizontal-steel"}
+    },
+    {
+      "id": "glass-leaf",
+      "generator": {"kind": "geometry", "entry": "./ice-glass-leaf.geometry.json", "parameters": {
+        "width": {"derived": "leafWidth"}, "height": {"derived": "leafHeight"}, "glassTint": {"parameter": "glassTint"},
+        "curveSegments": {"parameter": "curveSegments"}
+      }},
+      "placement": {"position": ["pivotX", "pivotY", "baseGap"], "rotation": [0, 0, "openAngle"]}
+    }
+  ],
+  "slots": {
+    "formed-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [32, 310, 32]}},
+    "vertical-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts"},
+    "horizontal-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [16, 310, 310]}},
+    "opal-bead": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": [0.69, 0.83, 0.90]}}
+  },
+  "attachments": [
+    {"name": "threshold", "position": ["width / 2", 0, 0], "direction": [0, 0, -1]},
+    {"name": "head", "position": ["width / 2", 0, "height"], "direction": [0, 0, 1]},
+    {"name": "left-jamb", "position": [0, 0, "height / 2"], "direction": [-1, 0, 0]},
+    {"name": "right-jamb", "position": ["width", 0, "height / 2"], "direction": [1, 0, 0]},
+    {"name": "pivot", "position": ["pivotX", "pivotY", "baseGap"], "direction": [0, 0, 1]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", 0, "height / 2"], "axis": [1, 0, 0]},
+    {"id": "height", "parameter": "height", "at": ["width / 2", 0, "height"], "axis": [0, 0, 1]},
+    {"id": "depth", "parameter": "depth", "at": [0, "depth", "height / 2"], "axis": [0, 1, 0]}
+  ],
+  "lods": [{"distance": 18, "parameters": {"curveSegments": 8}}],
+  "collision": "mesh"
+}

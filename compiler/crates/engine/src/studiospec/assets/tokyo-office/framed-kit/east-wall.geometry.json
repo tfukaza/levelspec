@@ -1,0 +1,66 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-east-wall",
+  "bakedLighting": "surface",
+  "parameters": {
+    "depth": {"type":"number","default":10.4,"min":9.3,"max":18,"unit":"m"},
+    "officeFloors": {"type":"integer","default":4,"min":2,"max":9},
+    "course": {"type":"choice","default":"Whole","choices":["Whole","Storey","Crown"]}
+  },
+  "derived": {
+    "height":"select(course == 0, 19.86 + (officeFloors - 4) * 3.36, select(course == 1, 3.36, 3.06))",
+    "windowCount":"select(course == 0, officeFloors + 1, course == 1)"
+  },
+  "parts": [
+    {
+      "id": "east-grey-side",
+      "generator": {
+        "kind": "panel",
+        "width": "depth",
+        "height": "height",
+        "thickness": 0.46,
+        "openings": [
+          {
+            "id": "side-window-left",
+            "width": 0.88,
+            "height": 1.25,
+            "u": {"from":"start","offset":5.25},
+            "v": {"from":"start","offset":"1.66 + floor * 3.36"},
+            "repeat": {"name":"floor","count":"windowCount"}
+          },
+          {
+            "id": "side-window-right",
+            "width": 0.88,
+            "height": 1.25,
+            "u": {"from":"start","offset":7.68},
+            "v": {"from":"start","offset":"1.66 + floor * 3.36"},
+            "repeat": {"name":"floor","count":"windowCount"}
+          }
+        ],
+        "miters": [2.260869565217391,0.8043478260869564]
+      },
+      "slots": {"front":"side-enamel","reveal":"side-enamel"}
+    }
+  ],
+  "slots": {
+    "side-enamel": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.36,0.403,0.433],
+        "panelWidth": 1.34,
+        "panelHeight": 3.36,
+        "jointWidth": 0.019,
+        "roughness": 0.65,
+        "contrast": 0.16
+      }
+    }
+  },
+  "attachments": [
+    {"name":"start","position":[0,0,0],"direction":[-1,0,0]},
+    {"name":"end","position":["depth",0,0],"direction":[1,0,0]},
+    {"name":"roof-bearing","position":[0,0,"height"],"direction":[0,0,1]}
+  ],
+  "collision": "none"
+}

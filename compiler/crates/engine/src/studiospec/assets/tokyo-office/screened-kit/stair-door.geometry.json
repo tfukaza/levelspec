@@ -1,0 +1,28 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-screened-stair-door",
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "threshold", "position": [2.45, -4.775, 0.188], "direction": [1, 0, 0]}
+  ],
+  "parts": [
+    {
+      "id": "stair-floor-door-leaves",
+      "generator": {"kind": "box", "size": [0.06, 0.926, 2.09]},
+      "placement": {"position": [2.377, -5.238, 0.191]},
+      "slots": {"side": "service-door", "top": "service-door"}
+    },
+    {
+      "id": "stair-floor-door-thresholds",
+      "generator": {"kind": "box", "size": [0.235, 0.93, 0.15]},
+      "placement": {"position": [2.215, -5.24, 0.038]},
+      "slots": {"side": "service-steel", "top": "service-steel"}
+    }
+  ],
+  "slots": {
+    "service-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.49, 0.525, 0.52], "roughness": 0.53, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "service-door": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.318, 0.347, 0.352], "panelWidth": 1.1, "panelHeight": 2.2, "jointWidth": 0, "roughness": 0.59, "contrast": 0.3}}
+  },
+  "collision": "none"
+}

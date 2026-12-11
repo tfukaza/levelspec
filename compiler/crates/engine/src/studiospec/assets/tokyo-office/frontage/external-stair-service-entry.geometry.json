@@ -1,0 +1,341 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "external-stair-service-entry",
+  "bakedLighting": "surface",
+  "parameters": {
+    "canopyPlan": {"type": "points", "default": [
+      [-2.4, -7.19], [-0.667, -7.19], [-0.682, -7.153], [-0.719, -7.068],
+      [-0.719, -6.975], [-0.695, -6.886], [-0.674, -6.815], [-0.674, -6.425],
+      [-0.586, -6.401], [-0.586, -6.255], [-2.4, -6.255]
+    ]},
+    "louverBladeSection": {"type": "points", "default": [[0, 0], [0.018, 0], [0.018, 0.013], [0.110, 0.057], [0.125, 0.057], [0.125, 0.071], [0.105, 0.071], [0.014, 0.028], [0, 0.028]]},
+    "louverSillSection": {"type": "points", "default": [[0, 0], [0.012, 0], [0.012, 0.011], [0.165, 0.024], [0.165, 0.05], [0.151, 0.05], [0.151, 0.036], [0, 0.022]]},
+    "louverHeadSection": {"type": "points", "default": [[0, 0], [0.012, 0], [0.063, 0.012], [0.063, 0.024], [0.049, 0.022], [0, 0.013]]},
+    "louverBaffleSection": {"type": "points", "default": [[0, 0], [0.15, 0], [0.15, 0.57], [0, 0.57], [0, 0.555], [0.135, 0.555], [0.135, 0.015], [0, 0.015]]},
+    "louverBaffleAnchorPlan": {"type": "points", "default": [[-0.049, 0], [0, 0], [0, 0.412], [-0.049, 0.412], [-0.049, 0.396], [-0.016, 0.396], [-0.016, 0.016], [-0.049, 0.016]]},
+    "louverRightShoulderPlan": {"type": "points", "default": [[0, 0.01], [0.236, 0], [0.236, 0.021], [0, 0.021]]},
+    "louverSealOuter": {"type": "points", "default": [[0, 0], [1.126, 0], [1.126, 0.736], [0, 0.736]]},
+    "louverSealOpening": {"type": "grid", "default": [[[0.008, 0.008], [1.118, 0.008], [1.118, 0.728], [0.008, 0.728]]]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "service_wall_x": "-0.47",
+    "service_wall_y": "-6.24",
+    "service_wall_z": "0.22",
+    "louver_x": "1.42",
+    "louver_z": "1.76",
+    "louver_width": "1.11",
+    "louver_height": "0.72",
+    "louver_joint": "0.008",
+    "louver_jamb": "0.036",
+    "louver_bottom": "0.06",
+    "louver_top": "0.04",
+    "louver_clear_width": "louver_width - 2 * louver_jamb",
+    "louver_clear_height": "louver_height - louver_bottom - louver_top",
+    "stair_pier_start": "2.325",
+    "stair_pier_front": "-6.06",
+    "louver_liner_right": "stair_pier_start - 0.001",
+    "louver_throat_right": "louver_liner_right - 0.022"
+  },
+  "parts": [
+    {
+      "id": "service-ground-backpanel",
+      "generator": {"kind": "panel", "width": 3.06, "height": 3.21, "thickness": 0.27, "openings": [
+        {"id": "electrical-enclosure-pocket", "width": 0.973, "height": 0.915, "u": {"from": "start", "offset": 1.979}, "v": {"from": "start", "offset": 0.445}},
+        {"id": "ventilating-louver-opening", "width": "louver_width + 2 * louver_joint", "height": "louver_height + 2 * louver_joint", "u": {"from": "start", "offset": "louver_x - service_wall_x - louver_joint"}, "v": {"from": "start", "offset": "louver_z - service_wall_z - louver_joint"}}
+      ]},
+      "placement": {"position": ["service_wall_x", "service_wall_y", "service_wall_z"]},
+      "slots": {"front": "fibre-cement", "back": "fibre-cement", "edge": "fibre-cement", "reveal": "fibre-cement"}
+    },
+    {
+      "id": "service-entry-masonry-surround",
+      "generator": {"kind": "panel", "width": 2.24, "height": 3.21, "thickness": 0.25, "openings": [{"id": "entry", "width": 1.72, "height": 2.63, "u": {"from": "start", "offset": 0.356}, "v": {"from": "start", "offset": 0.12}, "frame": {"border": 0.079, "depth": 0.164}}]},
+      "placement": {"position": [-2.7, -6.43, 0.22]},
+      "slots": {"front": "service-threshold", "edge": "service-threshold", "reveal": "service-threshold", "frame": "dark-sash"}
+    },
+    {
+      "id": "service-approach-tread",
+      "generator": {"kind": "panel", "width": 2.18, "height": 0.31, "thickness": 0.083, "openings": [{"id": "outside-drain-channel", "width": 1.97, "height": 0.084, "u": {"from": "start", "offset": 0.105}, "v": {"from": "start", "offset": 0.071}}]},
+      "placement": {"position": [-2.72, -7.13, 0.083], "rotation": [-90, 0, 0]},
+      "slots": {"front": "service-threshold", "back": "service-threshold", "edge": "service-threshold", "reveal": "service-threshold"}
+    },
+    {
+      "id": "service-entry-platform",
+      "generator": {"kind": "box", "size": [2.16, 0.69, 0.22], "bevel": 0.024},
+      "placement": {"position": [-2.7, -6.91, 0]},
+      "slots": {"side": "service-threshold", "top": "service-threshold"}
+    },
+    {
+      "id": "service-threshold-nosing",
+      "generator": {"kind": "box", "size": [2.09, 0.086, 0.031], "bevel": "0.005 * renderDetail"},
+      "placement": {"position": [-2.66, -6.88, 0.207]},
+      "slots": {"side": "threshold-trim", "top": "threshold-trim", "bottom": "threshold-trim"}
+    },
+    {
+      "id": "service-door-floor-threshold",
+      "generator": {"kind": "box", "size": [1.66, 0.16, 0.085], "bevel": "0.009 * renderDetail"},
+      "placement": {"position": [-2.315, -6.47, 0.299]},
+      "slots": {"side": "threshold-trim", "top": "threshold-trim", "bottom": "threshold-trim"}
+    },
+    {
+      "id": "service-door-leaves",
+      "repeat": [{"name": "leaf", "count": 2}],
+      "generator": {"kind": "panel", "width": 0.766, "height": 2.436, "thickness": 0.084, "openings": [{"id": "vision-lite", "width": 0.35, "height": 0.42, "u": {"from": "start", "offset": 0.208}, "v": {"from": "start", "offset": 1.4}, "frame": {"border": 0.036, "depth": 0.078}, "glazing": {"thickness": 0.04}}]},
+      "placement": {"position": ["-2.265 + leaf * .796", -6.323, 0.377]},
+      "slots": {"front": "service-door-paint", "edge": "service-door-paint", "reveal": "service-door-paint", "glazing": "service-clear-glass", "frame": "door-hardware"}
+    },
+    {
+      "id": "service-door-kickplates",
+      "repeat": [{"name": "leaf", "count": 2}],
+      "generator": {"kind": "box", "size": [0.73, 0.032, 0.244], "bevel": "0.007 * renderDetail"},
+      "placement": {"position": ["-2.247 + leaf * .796", -6.347, 0.393]},
+      "slots": {"side": "threshold-trim", "top": "threshold-trim", "bottom": "threshold-trim"}
+    },
+    {
+      "id": "service-door-hinges",
+      "repeat": [{"name": "leaf", "count": 2}, {"name": "hinge", "count": 3}],
+      "generator": {"kind": "box", "size": [0.042, 0.058, 0.127], "bevel": "0.011 * renderDetail"},
+      "placement": {"position": ["-2.285 + leaf * 1.566", -6.351, ".552 + hinge * .952"]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    },
+    {
+      "id": "service-door-pulls",
+      "repeat": [{"name": "leaf", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.014}, "points": [["-1.632 + leaf * .276", -6.316, 0.936], ["-1.632 + leaf * .276", -6.438, 0.936], ["-1.632 + leaf * .276", -6.438, 1.301], ["-1.632 + leaf * .276", -6.316, 1.301]], "bendRadius": 0.028, "segments": "select(renderDetail, 12, 8)", "bendSegments": "select(renderDetail, 5, 3)", "capped": true},
+      "slots": {"body": "threshold-trim", "end": "threshold-trim"}
+    },
+    {
+      "id": "service-lockset",
+      "generator": {"kind": "box", "size": [0.082, 0.041, 0.102], "bevel": "0.006 * renderDetail"},
+      "placement": {"position": [-1.585, -6.356, 1.404]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    },
+    {
+      "id": "service-canopy",
+      "generator": {"kind": "prism", "footprint": {"points": "canopyPlan"}, "height": 0.162, "bevel": "0.009 * renderDetail"},
+      "placement": {"position": [0, 0, 3.11]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "service-canopy-bent-nose",
+      "generator": {"kind": "box", "size": [1.731, 0.051, 0.1], "bevel": "0.007 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.4, -7.22, 3.091]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "service-canopy-luminaire",
+      "generator": {"kind": "box", "size": [0.81, 0.081, 0.05]},
+      "placement": {"position": [-1.996, -6.7, 3.062]},
+      "slots": {"side": "lobby-lamp", "top": "lobby-lamp", "bottom": "lobby-lamp"}
+    },
+    {
+      "id": "service-bay-interior-floor",
+      "generator": {"kind": "box", "size": [1.77, 1.32, 0.123]},
+      "placement": {"position": [-2.365, -6.31, 0.232]},
+      "slots": {"side": "service-threshold", "top": "service-threshold", "bottom": "service-threshold"}
+    },
+    {
+      "id": "service-bay-interior-backing",
+      "generator": {"kind": "box", "size": [1.68, 0.15, 2.56]},
+      "placement": {"position": [-2.335, -5.12, 0.356]},
+      "slots": {"side": "service-threshold", "top": "service-threshold", "bottom": "service-threshold"}
+    },
+    {
+      "id": "service-bay-interior-panel",
+      "generator": {"kind": "box", "size": [0.462, 0.1, 0.49], "bevel": "0.01 * renderDetail"},
+      "placement": {"position": [-1.35, -5.24, 1.6]},
+      "slots": {"side": "guard-paint", "top": "guard-paint", "bottom": "guard-paint"}
+    },
+    {
+      "id": "service-call-box",
+      "generator": {"kind": "box", "size": [0.144, 0.092, 0.306], "bevel": "0.012 * renderDetail"},
+      "placement": {"position": [-0.605, -6.46, 1.238]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    },
+    {
+      "id": "service-call-face",
+      "generator": {"kind": "box", "size": [0.104, 0.013, 0.231]},
+      "placement": {"position": [-0.586, -6.462, 1.275]},
+      "slots": {"side": "threshold-trim", "top": "threshold-trim", "bottom": "threshold-trim"}
+    },
+    {
+      "id": "service-louver-perimeter-seal",
+      "generator": {"kind": "prism", "footprint": {"points": "louverSealOuter", "holes": "louverSealOpening"}, "height": 0.018},
+      "placement": {"position": ["louver_x - louver_joint", "service_wall_y + 0.022", "louver_z - louver_joint"], "rotation": [90, 0, 0]},
+      "slots": {"side": "louver-plenum", "top": "louver-plenum", "bottom": "louver-plenum"}
+    },
+    {
+      "id": "service-louver-drainable-casing",
+      "generator": {"kind": "panel", "width": "louver_width", "height": "louver_height", "thickness": 0.16, "bevel": "0.002 * renderDetail", "openings": [
+        {"id": "clear-louver-airway", "width": "louver_clear_width", "height": "louver_clear_height", "u": {"from": "start", "offset": "louver_jamb"}, "v": {"from": "start", "offset": "louver_bottom"}}
+      ]},
+      "placement": {"position": ["louver_x", "service_wall_y - 0.014", "louver_z"]},
+      "slots": {"front": "louver-metal", "edge": "louver-metal", "reveal": "louver-metal"}
+    },
+    {
+      "id": "service-louver-folded-blades",
+      "repeat": [{"name": "blade", "count": 7}],
+      "generator": {"kind": "prism", "footprint": {"points": "louverBladeSection"}, "height": "louver_clear_width"},
+      "placement": {"position": ["louver_x + louver_jamb", "service_wall_y + 0.004", "louver_z + 0.078 + blade * 0.088"], "rotation": [90, 0, 90]},
+      "slots": {"side": "louver-metal", "top": "louver-metal", "bottom": "louver-metal"}
+    },
+    {
+      "id": "service-louver-fallen-sill-pan",
+      "generator": {"kind": "prism", "footprint": {"points": "louverSillSection"}, "height": "louver_clear_width"},
+      "placement": {"position": ["louver_x + louver_jamb", "service_wall_y - 0.024", "louver_z + louver_bottom - 0.009"], "rotation": [90, 0, 90]},
+      "slots": {"side": "louver-metal", "top": "louver-metal", "bottom": "louver-metal"}
+    },
+    {
+      "id": "service-louver-folded-head-drip",
+      "generator": {"kind": "prism", "footprint": {"points": "louverHeadSection"}, "height": "louver_width"},
+      "placement": {"position": ["louver_x", "service_wall_y - 0.029", "louver_z + louver_height - 0.017"], "rotation": [90, 0, 90]},
+      "slots": {"side": "louver-metal", "top": "louver-metal", "bottom": "louver-metal"}
+    },
+    {
+      "id": "service-louver-rear-screen",
+      "generator": {"kind": "panel", "width": "louver_clear_width + 0.02", "height": "louver_clear_height + 0.02", "thickness": 0.004},
+      "placement": {"position": ["louver_x + louver_jamb - 0.01", "service_wall_y + 0.142", "louver_z + louver_bottom - 0.01"]},
+      "slots": {"front": "louver-screen"}
+    },
+    {
+      "id": "service-louver-screen-keeper",
+      "generator": {"kind": "panel", "width": "louver_width", "height": "louver_height", "thickness": 0.012, "openings": [
+        {"id": "clear-screen-area", "width": "louver_clear_width", "height": "louver_clear_height", "u": {"from": "start", "offset": "louver_jamb"}, "v": {"from": "start", "offset": "louver_bottom"}}
+      ]},
+      "placement": {"position": ["louver_x", "service_wall_y + 0.146", "louver_z"]},
+      "slots": {"front": "louver-plenum", "edge": "louver-plenum", "reveal": "louver-plenum"}
+    },
+    {
+      "id": "service-louver-dark-duct-liner",
+      "generator": {"kind": "panel", "width": "louver_liner_right - louver_x + louver_joint", "height": "louver_height + 2 * louver_joint", "thickness": 0.112, "openings": [
+        {"id": "duct-airway", "width": "louver_throat_right - louver_x - louver_jamb", "height": "louver_clear_height", "u": {"from": "start", "offset": "louver_jamb + louver_joint"}, "v": {"from": "start", "offset": "louver_bottom + louver_joint"}}
+      ]},
+      "placement": {"position": ["louver_x - louver_joint", "service_wall_y + 0.158", "louver_z - louver_joint"]},
+      "slots": {"front": "louver-plenum", "edge": "louver-plenum", "reveal": "louver-plenum"}
+    },
+    {
+      "id": "service-louver-beveled-pier-shoulder",
+      "generator": {"kind": "prism", "footprint": {"points": "louverRightShoulderPlan"}, "height": "louver_height + 2 * louver_joint"},
+      "placement": {"position": ["louver_throat_right", "stair_pier_front - 0.022", "louver_z - louver_joint"]},
+      "slots": {"side": "louver-plenum", "top": "louver-plenum", "bottom": "louver-plenum"}
+    },
+    {
+      "id": "service-louver-offset-duct-baffle",
+      "generator": {"kind": "prism", "footprint": {"points": "louverBaffleSection"}, "height": "louver_width + 0.08"},
+      "placement": {"position": ["louver_x - 0.04", "service_wall_y + 0.508", "louver_z + 0.116"], "rotation": [90, 0, 90]},
+      "slots": {"side": "louver-plenum", "top": "louver-plenum", "bottom": "louver-plenum"}
+    },
+    {
+      "id": "service-louver-baffle-mounting-ears",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "prism", "footprint": {"points": "louverBaffleAnchorPlan"}, "height": 0.084},
+      "placement": {"position": ["louver_x + louver_jamb - 0.008 + side * (louver_clear_width + 0.016)", "service_wall_y + 0.255", "louver_z + 0.305 + side * 0.084"], "rotation": [0, "side * 180", 0]},
+      "slots": {"side": "louver-plenum", "top": "louver-plenum", "bottom": "louver-plenum"}
+    },
+    {
+      "id": "riser-grade-curb",
+      "generator": {"kind": "box", "size": [2.0, 0.91, 0.25], "bevel": 0.035},
+      "placement": {"position": [-0.52, -7.18, 0]},
+      "slots": {"side": "service-threshold", "top": "service-threshold"}
+    },
+    {
+      "id": "west-branch-wall-collar",
+      "generator": {"kind": "box", "size": [0.354, 0.12, 0.382], "bevel": 0.024},
+      "placement": {"position": [-0.657, -6.33, 0.899]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    },
+    {
+      "id": "riser-low-clamps",
+      "generator": {"kind": "box", "size": [1.98, 0.31, 0.093], "bevel": "0.009 * renderDetail"},
+      "placement": {"position": [-0.71, -6.97, 1.11]},
+      "slots": {"side": "threshold-trim", "top": "threshold-trim", "bottom": "threshold-trim"}
+    },
+    {
+      "id": "pipe-foot-sleeves",
+      "repeat": [{"name": "sleeve", "count": 5}],
+      "generator": {"kind": "box", "size": [0.26, 0.23, 0.15], "bevel": 0.027},
+      "placement": {"position": ["-.66 + sleeve * .41", -6.38, 0.537]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    },
+    {
+      "id": "service-guard-bollards",
+      "repeat": [{"name": "post", "count": 2}],
+      "generator": {"kind": "box", "size": [0.16, 0.16, 0.81], "bevel": 0.035},
+      "placement": {"position": [".12 + post * 1.94", -7.76, 0]},
+      "slots": {"side": "guard-paint", "top": "guard-paint"}
+    },
+    {
+      "id": "service-bollard-feet",
+      "repeat": [{"name": "post", "count": 2}],
+      "generator": {"kind": "box", "size": [0.26, 0.26, 0.072], "bevel": "0.016 * renderDetail"},
+      "placement": {"position": [".07 + post * 1.94", -7.81, 0]},
+      "slots": {"side": "threshold-trim", "top": "threshold-trim"}
+    },
+    {
+      "id": "service-bollard-caps",
+      "repeat": [{"name": "post", "count": 2}],
+      "generator": {"kind": "box", "size": [0.163, 0.163, 0.103], "bevel": "0.018 * renderDetail"},
+      "placement": {"position": [".118 + post * 1.94", -7.761, 0.731]},
+      "slots": {"side": "threshold-trim", "top": "threshold-trim", "bottom": "threshold-trim"}
+    },
+    {
+      "id": "service-room-liner-returns",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.13, 1.28, 2.58]},
+      "placement": {"position": ["-2.366 + side * 1.647", -6.243, 0.347]},
+      "slots": {"side": "service-threshold", "top": "service-threshold", "bottom": "service-threshold"}
+    },
+    {
+      "id": "service-room-ceiling",
+      "generator": {"kind": "box", "size": [1.78, 1.2, 0.093]},
+      "placement": {"position": [-2.365, -6.239, 2.875]},
+      "slots": {"side": "service-threshold", "top": "service-threshold", "bottom": "service-threshold"}
+    },
+    {
+      "id": "service-room-opal",
+      "generator": {"kind": "box", "size": [1.275, 0.093, 0.028], "bevel": "0.007 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.261, -5.739, 2.851]},
+      "slots": {"side": "lobby-lamp", "top": "lobby-lamp", "bottom": "lobby-lamp"}
+    },
+    {
+      "id": "service-room-locker",
+      "generator": {"kind": "box", "size": [0.494, 0.52, 1.789], "bevel": "0.019 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-2.317, -5.649, 0.34]},
+      "slots": {"side": "service-door-paint", "top": "service-door-paint", "bottom": "service-door-paint"}
+    },
+    {
+      "id": "service-room-locker-slots",
+      "repeat": [{"name": "slot", "count": 4}],
+      "generator": {"kind": "box", "size": [0.36, 0.028, 0.024], "bevel": "0.005 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.25, -5.675, "1.781 + slot * .08"]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    },
+    {
+      "id": "service-room-locking-crate",
+      "generator": {"kind": "box", "size": [0.545, 0.53, 0.718], "bevel": "0.019 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-1.548, -5.642, 0.341]},
+      "slots": {"side": "service-door-paint", "top": "service-door-paint", "bottom": "service-door-paint"}
+    }
+  ],
+  "slots": {
+    "fibre-cement": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.525, 0.57, 0.574], "panelWidth": 1.53, "panelHeight": 1.31, "jointWidth": 0.021, "roughness": 0.63, "contrast": 0.37}},
+    "rail-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.354,0.391,0.398], "roughness": 0.57, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "service-door-paint": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.237, 0.298, 0.312], "panelWidth": 0.8, "panelHeight": 2.41, "jointWidth": 0, "roughness": 0.63, "contrast": 0.63}},
+    "service-clear-glass": {"entry": "@standard/tokyo-office/storefront-glass.material.ts", "mapping": "metric", "parameters": {"tint": [0.128, 0.14, 0.117], "clarity": 0.71, "cleanRoughness": 0.19, "residue": 0.015, "waviness": 0, "probeBrightness": 0.62}},
+    "door-hardware": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.125, 0.164, 0.167], "panelWidth": 1.25, "panelHeight": 1.05, "jointWidth": 0, "roughness": 0.59, "contrast": 0.48}},
+    "threshold-trim": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.435,0.471,0.475], "roughness": 0.54, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "service-threshold": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.393, 0.402, 0.383], "panelWidth": 0.75, "panelHeight": 0.54, "jointWidth": 0.014, "roughness": 0.77, "contrast": 0.57}},
+    "guard-paint": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.41, 0.269, 0.077], "panelWidth": 1.25, "panelHeight": 1.05, "jointWidth": 0, "roughness": 0.63, "contrast": 0.53}},
+    "lobby-lamp": {"entry": "builtin:batten-opal-glass"},
+    "dark-sash": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.204,0.238,0.241], "roughness": 0.49, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "louver-metal": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.255, 0.283, 0.287], "roughness": 0.51, "polish": 0.34, "edgeWidth": 0.003, "edgeRoughness": 0.31, "edgeReflectance": 1.04, "glint": 1.15}},
+    "louver-plenum": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.04, 0.047, 0.05], "roughness": 0.86, "jointWidth": 0, "edgeSheen": 0, "contrast": 0.12}},
+    "louver-screen": {"entry": "@standard/tokyo-office/screen.material.ts", "mapping": "metric", "parameters": {"tint": [0.075, 0.082, 0.085], "meshPitch": 0.035, "wireWidth": 0.004, "roughness": 0.75, "transparency": 0.89}}
+  },
+  "densities": {"louver-metal": 176, "louver-screen": 156},
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

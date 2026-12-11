@@ -1,0 +1,29 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-dark-ribbon-service-storey",
+  "bakedLighting": "probes",
+  "parameters": {
+    "joinery": {"type": "boolean", "default": true},
+    "side": {"type": "choice", "default": "East", "choices": ["East", "West"]},
+    "span": {"type": "number", "default": 16.88, "min": 16.88, "max": 22.08, "unit": "m"}
+  },
+  "attachments": [
+    {"name": "course-start", "position": [0, 0, 0], "direction": [-1, 0, 0]},
+    {"name": "course-end", "position": ["span", 0, 0], "direction": [1, 0, 0]},
+    {"name": "next-course", "position": [0, 0, 3.25], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {"id": "east-facade", "generator": {"kind": "panel", "width": "span", "height": "3.238 + (1 - joinery) * 0.012", "thickness": 0.41, "openings": [{"id": "service", "width": 1.48, "height": 1.15, "u": {"from": "start", "offset": 10.84}, "v": {"from": "start", "offset": "1.104 + 0.006 * (1 - joinery)"}, "frame": {"border": 0.064, "depth": 0.14}, "glazing": {"thickness": 0.04}}]}, "placement": {"position": [0, 0, "0.006 * joinery"]}, "slots": {"front": "rear-cladding", "edge": "rear-cladding", "reveal": "rear-cladding", "glazing": "side-glass", "frame": "dark-sash"}, "when": "side == 0"},
+    {"id": "west-facade", "generator": {"kind": "panel", "width": "span", "height": "3.238 + (1 - joinery) * 0.012", "thickness": 0.41, "openings": [{"id": "service", "width": 1.54, "height": 1.13, "u": {"from": "start", "offset": 7.81}, "v": {"from": "start", "offset": "1.114 + 0.006 * (1 - joinery)"}, "frame": {"border": 0.064, "depth": 0.14}, "glazing": {"thickness": 0.04}}]}, "placement": {"position": [0, 0, "0.006 * joinery"]}, "slots": {"front": "graphite-panel", "edge": "graphite-panel", "reveal": "graphite-panel", "glazing": "side-glass", "frame": "dark-sash"}, "when": "side == 1"},
+    {"id": "service-bed-joint", "when": "joinery", "generator": {"kind": "box", "size": ["span", 0.358, 0.014]}, "placement": {"position": [0, 0.026, -0.007]}, "slots": {"side": "dark-sash", "top": "dark-sash", "bottom": "dark-sash"}}
+  ],
+  "slots": {
+    "rear-cladding": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.131, 0.145, 0.148], "panelWidth": 1.19, "panelHeight": 1.08, "jointWidth": 0.014, "roughness": 0.66, "contrast": 0.29}},
+    "side-glass": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": [0.086, 0.1, 0.11], "bayWidth": 0.97, "floorHeight": 3.3, "mullionWidth": 0.042, "transomWidth": 0, "roughness": 0.29, "contrast": 0.31}},
+    "dark-sash": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.157, 0.171, 0.173], "roughness": 0.59, "polish": 0.64, "edgeWidth": 0.008, "glint": 1.56, "edgeScreenWidth": 2, "edgeReflectance": 1, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "graphite-panel": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.081, 0.098, 0.109], "panelWidth": 2.17, "panelHeight": 1.08, "jointWidth": 0.017, "roughness": 0.64, "contrast": 0.32}}
+  },
+  "lods": [{"distance": 78, "parameters": {"joinery": false}}],
+  "collision": "none"
+}

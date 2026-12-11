@@ -1,0 +1,51 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-entry-directory",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "attachments": [
+    {"name":"face-of-wall-receptor","position":[0,0,0],"direction":[0,-1,0]}
+  ],
+  "parts": [
+    {
+      "id": "central-directory-formed-bronze-receptor",
+      "generator": {"kind":"panel","width":1.631,"height":1.007,"thickness":0.079,"openings":[{"id":"satin-directory-inlay","width":1.531,"height":0.912,"u":{"from":"start","offset":0.047},"v":{"from":"start","offset":0.045}}]},
+      "slots": {"front":"frame","back":"frame","edge":"frame","reveal":"frame"}
+    },
+    {
+      "id": "directory-recess-fixing-block",
+      "generator": {"kind":"box","size":[1.625,0.318,1.007]},
+      "placement": {"position":[0.001,0.113,0.003]},
+      "slots": {"side":"stone","top":"stone","bottom":"stone"}
+    },
+    {
+      "id": "directory-alignment-pins",
+      "repeat": [{"name":"col","count":2},{"name":"row","count":2}],
+      "generator": {"kind":"pipe","length":0.011,"radius":0.012,"wallThickness":0,"segments":"select(renderDetail, 14, 8)","capped":true},
+      "placement": {"position":["0.065 + col * 1.484",0.024,"0.069 + row * .873"],"rotation":[90,0,0]},
+      "slots": {"surface":"hardware"}
+    },
+    {
+      "id": "central-building-directory-face",
+      "generator": {"kind":"box","size":[1.541,0.088,0.923],"bevel":"0.009 * renderDetail","bevelAxis":"z"},
+      "placement": {"position":[0.041,0.019,0.042]},
+      "slots": {"side":"directory","top":"directory","bottom":"directory"}
+    }
+  ],
+  "decals": [
+    {"id":"central-building-directory-lettering","image":"@standard/tokyo-office/frontage/framed-window-entry-lettering.png","size":[1.374,0.799],"on":{"part":"central-building-directory-face"},"u":{"from":"start","offset":0.084},"v":{"from":"start","offset":0.063}}
+  ],
+  "slots": {
+    "frame": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.15,0.135,0.095],"roughness":0.42,"metalness":0.57,"brushDepth":0.000034,"brushFrequency":[44,44,10]}},
+    "stone": {"entry":"@standard/tokyo-office/facade-panels.material.ts","mapping":"metric","parameters":{"tint":[0.37,0.39,0.37],"panelWidth":0.55,"panelHeight":0.59,"jointWidth":0.013,"roughness":0.63,"contrast":0.33}},
+    "hardware": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.45,0.45,0.4],"roughness":0.28,"metalness":0.72,"brushDepth":0.000034,"brushFrequency":[44,44,10]}},
+    "directory": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.51,0.448,0.345],"roughness":0.43,"metalness":0.59,"brushDepth":0.000034,"brushFrequency":[44,44,10]}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

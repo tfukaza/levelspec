@@ -1,0 +1,55 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-blue-glass-door-leaf",
+  "parameters": {
+    "width": {"type": "number", "default": 1.016, "min": 0.65, "max": 1.45, "unit": "m"},
+    "height": {"type": "number", "default": 2.142, "min": 1.8, "max": 2.55, "unit": "m"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "laminated-leaf",
+      "generator": {"kind": "box", "size": ["width", 0.016, "height"]},
+      "placement": {"position": [0, -0.008, 0]},
+      "slots": {"side": "leaf-glass", "top": "leaf-glass", "bottom": "leaf-glass"}
+    },
+    {
+      "id": "stainless-bottom-shoe",
+      "generator": {"kind": "box", "size": ["width", 0.041, 0.079], "bevelAxis": "x", "bevel": "0.0035 * renderDetail"},
+      "placement": {"position": [0, -0.0205, 0]},
+      "slots": {"side": "shoe", "top": "shoe", "bottom": "shoe"}
+    },
+    {
+      "id": "top-pivot-patch",
+      "generator": {"kind": "box", "size": [0.135, 0.036, 0.064], "bevelAxis": "x", "bevel": "0.004 * renderDetail"},
+      "placement": {"position": [0, -0.018, "height - 0.064"]},
+      "slots": {"side": "shoe", "top": "shoe", "bottom": "shoe"}
+    },
+    {
+      "id": "ladder-pull-upright",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.012}, "points": [[0, 0, 0], [0, 0, 0.49]], "segments": "select(renderDetail, 12, 8)", "capped": true},
+      "placement": {"position": ["width - 0.088", "0.051 * (2 * side - 1)", "height * 0.43"]},
+      "slots": {"body": "pull", "end": "pull"}
+    },
+    {
+      "id": "ladder-pull-mount",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.0075}, "points": [[0, -0.049, 0], [0, 0.049, 0]], "segments": 8, "capped": true},
+      "placement": {"position": ["width - 0.088", 0, "height * 0.43 + 0.047 + end * 0.396"]},
+      "slots": {"body": "mount", "end": "mount"}
+    }
+  ],
+  "slots": {
+    "leaf-glass": {"entry": "@standard/tokyo-y2k/blue-glass/laminated-glass.material.ts", "parameters": {"tint": [0.32, 0.59, 0.76]}},
+    "shoe": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [16, 310, 310]}},
+    "pull": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts"},
+    "mount": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [310, 16, 310]}}
+  },
+  "attachments": [{"name": "pivot", "position": [0, 0, 0], "direction": [0, 0, 1]}],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

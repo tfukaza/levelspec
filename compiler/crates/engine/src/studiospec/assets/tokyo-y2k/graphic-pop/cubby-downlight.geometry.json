@@ -1,0 +1,45 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-graphic-pop-cubby-downlight",
+  "bakedLighting": "probes",
+  "parameters": {
+    "radius": {"type":"number","default":0.019,"min":0.0085,"max":0.025,"unit":"m"},
+    "output": {"type":"number","role":"finish","default":1.05,"min":0,"max":2.5},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "satin-nickel-bezel",
+      "when": "renderDetail",
+      "generator": {"kind":"pipe","radius":"radius","wallThickness":"0.19 * radius","length":0.0065,"segments":24,"capped":true},
+      "placement": {"position":[0,0,0.003]},
+      "slots": {"surface":"cubby-nickel"}
+    },
+    {
+      "id": "recessed-opal-optic",
+      "generator": {"kind":"pipe","radius":"0.805 * radius","wallThickness":0,"length":0.0032,"segments":"select(renderDetail, 24, 8)","capped":true},
+      "placement": {"position":[0,0,"select(renderDetail, 0.0052, 0.0024)"]},
+      "slots": {"surface":"cubby-optic"}
+    },
+    {
+      "id": "solid-terminal-bezel",
+      "when": "1 - renderDetail",
+      "generator": {"kind":"pipe","radius":"radius","wallThickness":0,"length":0.0065,"segments":8,"capped":true},
+      "placement": {"position":[0,0,0.003]},
+      "slots": {"surface":"cubby-nickel"}
+    }
+  ],
+  "slots": {
+    "cubby-nickel": {"entry":"@standard/tokyo-y2k/blue-glass/satin-steel.material.ts","parameters":{"tint":[0.42,0.45,0.48],"grainFrequency":[210,210,16]}},
+    "cubby-optic": {"entry":"@standard/tokyo-y2k/furniture/white-shelf-diffuser.material.ts","parameters":{"output":{"parameter":"output"}}}
+  },
+  "attachments": [
+    {"name":"shelf-underside","position":[0,0,0.0075],"direction":[0,0,1]},
+    {"name":"emitter","position":[0,0,-0.0015],"direction":[0,0,-1]}
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

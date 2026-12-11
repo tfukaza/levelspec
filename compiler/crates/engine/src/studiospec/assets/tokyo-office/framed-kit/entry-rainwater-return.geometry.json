@@ -1,0 +1,49 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-entry-rainwater-return",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "attachments": [
+    {"name":"lower-wall-penetration","position":[0,0,0],"direction":[0,-1,0]},
+    {"name":"upper-wall-penetration","position":[0,-0.005,3.242],"direction":[0,-1,0]}
+  ],
+  "parts": [
+    {
+      "id": "arrised-cladding-rainwater-return",
+      "generator": {"kind":"route","section":{"kind":"round","radius":0.035},"points":[[0,-0.005,3.242],[0,-0.259,3.242],[0,-0.259,0],[0,0,0]],"bendRadius":0.086,"segments":"select(renderDetail, 16, 8)","bendSegments":"select(renderDetail, 7, 4)","capped":true},
+      "slots": {"body":"frame","end":"frame"}
+    },
+    {
+      "id": "arrised-rainwater-clamp-wall-anchors",
+      "repeat": [{"name":"bracket","count":2}],
+      "generator": {"kind":"box","size":[0.087,0.061,0.084],"bevel":"0.006 * renderDetail","bevelAxis":"z"},
+      "placement": {"position":[-0.043,-0.153,"0.53 + bracket * 1.31"]},
+      "slots": {"side":"hardware","top":"hardware","bottom":"hardware"}
+    },
+    {
+      "id": "arrised-rainwater-clamp-seat-arms",
+      "repeat": [{"name":"bracket","count":2}],
+      "generator": {"kind":"box","size":[0.045,0.142,0.04],"bevel":"0.005 * renderDetail","bevelAxis":"y"},
+      "placement": {"position":[-0.021,-0.274,"0.556 + bracket * 1.31"]},
+      "slots": {"side":"frame","top":"frame","bottom":"frame"}
+    },
+    {
+      "id": "arrised-rainwater-clamp-bands",
+      "repeat": [{"name":"bracket","count":2}],
+      "generator": {"kind":"pipe","length":0.036,"radius":0.048,"wallThickness":0.013,"segments":"select(renderDetail, 14, 8)","capped":true},
+      "placement": {"position":[0,-0.259,"0.561 + bracket * 1.31"]},
+      "slots": {"surface":"hardware"}
+    }
+  ],
+  "slots": {
+    "frame": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.15,0.135,0.095],"roughness":0.42,"metalness":0.57,"brushDepth":0.000034,"brushFrequency":[44,44,10]}},
+    "hardware": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.45,0.45,0.4],"roughness":0.28,"metalness":0.72,"brushDepth":0.000034,"brushFrequency":[44,44,10]}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

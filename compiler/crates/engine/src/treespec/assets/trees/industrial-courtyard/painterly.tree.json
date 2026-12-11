@@ -1,0 +1,227 @@
+{
+  "format": "treespec",
+  "version": 1,
+  "kind": "tree",
+  "id": "courtyard-birch",
+  "meta": {
+    "label": "Courtyard birch · Gaussian",
+    "tags": [
+      "birch",
+      "painterly",
+      "gaussian"
+    ]
+  },
+  "seed": 17,
+  "trunk": {
+    "height": 4.78,
+    "radius": 0.108,
+    "tip": 0.19,
+    "segments": 11,
+    "wobble": 3.7,
+    "lean": 3
+  },
+  "growth": {
+    "rules": {
+      "level-1": {
+        "parent": "trunk",
+        "shape": {
+          "count": 12,
+          "start": 0.36,
+          "end": 0.97,
+          "angle": [
+            59,
+            34
+          ],
+          "length": [
+            0.4,
+            0.19
+          ],
+          "radius": 0.46,
+          "tip": 0.3,
+          "segments": 7,
+          "gravity": 19,
+          "wobble": 7,
+          "jitter": 0.6,
+          "reach": 0.37
+        }
+      },
+      "level-2": {
+        "parent": "level-1",
+        "shape": {
+          "count": 6,
+          "start": 0.21,
+          "end": 1,
+          "angle": [
+            48,
+            35
+          ],
+          "length": [
+            0.56,
+            0.36
+          ],
+          "radius": 0.5,
+          "tip": 0.35,
+          "segments": 5,
+          "gravity": 49,
+          "wobble": 8,
+          "jitter": 0.64,
+          "reach": 0.63
+        }
+      },
+      "level-3": {
+        "parent": "level-2",
+        "shape": {
+          "count": 3,
+          "start": 0.32,
+          "end": 0.92,
+          "angle": [
+            47,
+            34
+          ],
+          "length": [
+            0.36,
+            0.21
+          ],
+          "radius": 0.43,
+          "tip": 0.28,
+          "segments": 3,
+          "gravity": 30,
+          "wobble": 7,
+          "jitter": 0.6,
+          "reach": 0.23
+        }
+      }
+    }
+  },
+  "envelope": {
+    "kind": "ellipsoid",
+    "center": [
+      0,
+      0,
+      3.4
+    ],
+    "radii": [
+      1.8,
+      1.72,
+      1.96
+    ]
+  },
+  "leaves": {
+    "level": 2,
+    "spacing": 0.045,
+    "start": 0.2,
+    "size": [
+      0.078,
+      0.123
+    ],
+    "aspect": 0.6,
+    "cards": 3,
+    "spread": 130,
+    "angle": 45,
+    "lift": 0.1,
+    "shape": "leaf",
+    "thin": 0.6
+  },
+  "mass": {
+    "radius": 0.17,
+    "dense": 6,
+    "clump": 5,
+    "cell": 0.145,
+    "sprig": 4,
+    "group": 3,
+    "twig": 0.5,
+    "tips": 1,
+    "dab": 0.19,
+    "blend": 0.8,
+    "sparkles": 0,
+    "layers": 1
+  },
+  "lods": [
+    {
+      "radialSegments": 8,
+      "ringStep": 1,
+      "maxLevel": 3,
+      "leafKeep": 1,
+      "leafCards": 3,
+      "distance": 0,
+      "hull": "none"
+    },
+    {
+      "radialSegments": 8,
+      "ringStep": 1,
+      "maxLevel": 2,
+      "leafKeep": 0.68,
+      "leafCards": 3,
+      "distance": 6,
+      "hull": "none"
+    },
+    {
+      "radialSegments": 5,
+      "ringStep": 2,
+      "maxLevel": 1,
+      "leafKeep": 0.45,
+      "leafCards": 2,
+      "distance": 22,
+      "hull": "backing"
+    },
+    {
+      "radialSegments": 4,
+      "ringStep": 4,
+      "maxLevel": 0,
+      "leafKeep": 0.14,
+      "leafCards": 1,
+      "distance": 45,
+      "hull": "backing"
+    },
+    {
+      "radialSegments": 3,
+      "ringStep": 8,
+      "maxLevel": 0,
+      "leafKeep": 0.03,
+      "leafCards": 1,
+      "distance": 90,
+      "hull": "silhouette"
+    }
+  ],
+  "appearance": {
+    "billboardDistance": 135,
+    "representation": "gaussian",
+    "gaussianLook": {
+      "densityShade": 0.62,
+      "interiorOpacity": 0.46
+    },
+    "bark": {
+      "id": "birch-bark",
+      "color": "#b6aa91",
+      "roughness": 0.94
+    },
+    "leaves": {
+      "id": "birch-brush-leaves",
+      "color": "#ffffff",
+      "roughness": 0.95,
+      "foliageAngleFade": [
+        62,
+        84
+      ],
+      "foliageLighting": {
+        "shade": "#20384a",
+        "mid": "#5e8047",
+        "sun": "#a79d5e",
+        "strength": 0.9
+      }
+    },
+    "hull": {
+      "id": "birch-crown-shell",
+      "color": "#627147",
+      "roughness": 0.98,
+      "repeat": 3,
+      "outline": false,
+      "foliageLighting": {
+        "shade": "#20384a",
+        "mid": "#5e8047",
+        "sun": "#a79d5e",
+        "strength": 0.9
+      }
+    }
+  }
+}

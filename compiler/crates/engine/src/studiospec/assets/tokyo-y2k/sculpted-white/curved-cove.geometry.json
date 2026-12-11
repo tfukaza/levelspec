@@ -1,0 +1,103 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-sculpted-white-curved-cove",
+  "bakedLighting": "surface",
+  "transform": [[1, 0, 0], [0, -1, 0], [0, 0, 1], [0, 0, 0]],
+  "parameters": {
+    "radius": {"type": "number", "default": 2.30, "min": 0.60, "max": 8, "unit": "m"},
+    "turn": {"type": "number", "default": -90, "min": -150, "max": -15, "unit": "deg"},
+    "height": {"type": "number", "default": 2.7, "min": 2.3, "max": 4.0, "unit": "m"},
+    "projection": {"type": "number", "default": 0.23, "min": 0.17, "max": 0.34, "unit": "m"},
+    "drop": {"type": "number", "default": 0.20, "min": 0.185, "max": 0.32, "unit": "m"},
+    "gap": {"type": "number", "default": 0.075, "min": 0.055, "max": 0.095, "unit": "m"},
+    "segments": {"type": "integer", "default": 48, "min": 24, "max": 64},
+    "plasterTint": {"type": "color", "role": "finish", "default": "#e8e1d2"},
+    "illumination": {"type": "number", "role": "finish", "default": 0.70, "min": 0, "max": 1},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "soffit": "height - drop",
+    "lipTop": "height - gap",
+    "lensOut": "0.105 - projection",
+    "lensZ": "soffit + 0.060"
+  },
+  "parts": [
+    {
+      "id": "molded-fascia",
+      "when": "renderDetail",
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": "-turn", "segments": "segments", "uvMapping": "surface-meters",
+        "section": [
+          ["-projection", "soffit + 0.045"],
+          ["0.012 - projection", "soffit + 0.019"],
+          ["0.041 - projection", "soffit + 0.004"],
+          ["0.060 - projection", "soffit"],
+          [0.010, "soffit"],
+          [0.010, "soffit + 0.048"],
+          ["0.063 - projection", "soffit + 0.048"],
+          ["0.043 - projection", "soffit + 0.060"],
+          ["0.034 - projection", "soffit + 0.079"],
+          ["0.034 - projection", "lipTop"],
+          ["-projection", "lipTop"]
+        ],
+        "bevel": "0.004 * renderDetail",
+        "bevelSegments": 2,
+        "rings": [{"name": "wash-mouth", "at": ["-projection", "lipTop"]}]
+      },
+      "slots": {"side": "plaster", "end": "plaster"}
+    },
+    {
+      "id": "terminal-cove-fascia",
+      "when": "1 - renderDetail",
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": "-turn", "segments": "segments", "uvMapping": "surface-meters",
+        "section": [
+          ["-projection", "soffit + 0.045"],
+          ["0.060 - projection", "soffit"],
+          [0.010, "soffit"],
+          [0.010, "soffit + 0.048"],
+          ["0.063 - projection", "soffit + 0.048"],
+          ["0.034 - projection", "soffit + 0.079"],
+          ["0.034 - projection", "lipTop"],
+          ["-projection", "lipTop"]
+        ],
+        "rings": [{"name": "wash-mouth", "at": ["-projection", "lipTop"]}]
+      },
+      "slots": {"side": "plaster", "end": "plaster"}
+    },
+    {
+      "id": "opal-strip",
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": "-turn", "segments": "segments", "uvMapping": "surface-meters",
+        "section": [
+          ["lensOut - 0.013", "soffit + 0.047"],
+          ["lensOut + 0.013", "soffit + 0.047"],
+          ["lensOut + 0.010", "lensZ"],
+          ["lensOut - 0.010", "lensZ"]
+        ],
+        "bevel": "0.002 * renderDetail",
+        "bevelSegments": 2,
+        "rings": [{"name": "source-center", "at": ["lensOut", "lensZ"]}]
+      },
+      "slots": {"side": "opal", "end": "opal"}
+    }
+  ],
+  "slots": {
+    "plaster": {"entry": "@standard/tokyo-y2k/sculpted-white/chalk-plaster.material.ts", "mapping": "uv", "parameters": {"tint": {"parameter": "plasterTint"}}},
+    "opal": {"entry": "@standard/tokyo-y2k/sculpted-white/opal-diffuser.material.ts", "parameters": {"tint": [0.95, 0.83, 0.63], "output": {"parameter": "illumination"}}}
+  },
+  "attachments": [
+    {"name": "wall-start", "position": [0, 0, "height"], "direction": [-1, 0, 0]},
+    {"name": "source-start", "position": [0, "-lensOut", "lensZ"], "direction": [0, 0, 1]}
+  ],
+  "handles": [
+    {"id": "height", "parameter": "height", "at": [0, 0, "height"], "axis": [0, 0, 1]},
+    {"id": "radius", "parameter": "radius", "at": [0, "radius", "lipTop"], "axis": [0, 1, 0]},
+    {"id": "projection", "parameter": "projection", "at": [0, "projection", "lipTop"], "axis": [0, 1, 0]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0, "segments": 24}}
+  ]
+}

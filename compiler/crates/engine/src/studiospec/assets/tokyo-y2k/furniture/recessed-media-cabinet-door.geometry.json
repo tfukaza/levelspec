@@ -1,0 +1,94 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-recessed-media-cabinet-door",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": {"type": "number", "default": 0.808, "min": 0.36, "max": 1.05, "unit": "m"},
+    "height": {"type": "number", "default": 0.544, "min": 0.28, "max": 0.83, "unit": "m"},
+    "layout":{"type":"choice","default":"Door","choices":["Door","Drawers"]},
+    "detail":{"type":"integer","default":2,"min":0,"max":2},
+    "doorTint": {"type": "color", "role": "finish", "default": "#8da3b1"},
+    "pullTint": {"type": "color", "role": "finish", "default": "#b7a58f"}
+  },
+  "derived": {
+    "leafWidth":"width - 0.006",
+    "leafCount":"select(layout == 0, 1, 3)",
+    "panelSpan":"height - 0.004 * (leafCount + 1)",
+    "insetPullWidth":"min(0.214, leafWidth * 0.47)",
+    "insetPullHeight":"select(layout == 0, 0.039, 0.028)",
+    "insetPullTop":"select(layout == 0, 0.053, 0.023)",
+    "lowerDrawer":"0.42",
+    "middleDrawer":"0.31",
+    "upperDrawer":"1 - lowerDrawer - middleDrawer"
+  },
+  "parts": [
+    {
+      "id":"shadow-joint-backplate",
+      "generator":{"kind":"box","size":["width",0.006,"height"],"bevel":0.001},
+      "placement":{"position":[0,0.022,0]},
+      "slots":{"side":"reveal","top":"reveal","bottom":"reveal"}
+    },
+    {
+      "id": "powder-enamel-front-with-finger-recess",
+      "repeat":[{"name":"leaf","count":"leafCount"}],
+      "generator": {
+        "kind": "panel", "width": "leafWidth", "height": "panelSpan * select(layout == 0, 1, select(leaf == 0, lowerDrawer, select(leaf == 1, middleDrawer, upperDrawer)))", "thickness": 0.023,
+        "bevel": 0.0015, "bevelSegments": "1 + min(detail, 1)",
+        "openings": [{
+          "id": "finger-pocket", "mode": "recess", "depth": 0.016,
+          "width": "insetPullWidth", "height": "insetPullHeight",
+          "u": {"fraction":0.5}, "v": {"from": "end", "offset": "insetPullTop"}
+        }]
+      },
+      "placement":{"position":[0.003,0,"0.004 * (leaf + 1) + panelSpan * select(leaf == 0, 0, select(leaf == 1, lowerDrawer, lowerDrawer + middleDrawer))"]},
+      "slots": {"front": "lacquer", "back": "lacquer", "edge": "lacquer", "reveal": "pocket"}
+    },
+    {
+      "id": "folded-satin-lifting-lip",
+      "repeat":[{"name":"leaf","count":"leafCount"}],
+      "generator": {
+        "kind": "box", "size": ["insetPullWidth - 0.006", 0.008, 0.007], "bevel": 0.0015, "bevelSegments": "1 + min(detail, 1)"
+      },
+      "placement": {"position": ["(width - insetPullWidth + 0.006) / 2", 0.006, "0.004 * (leaf + 1) + panelSpan * select(layout == 0, 1, select(leaf == 0, lowerDrawer, select(leaf == 1, lowerDrawer + middleDrawer, 1))) - insetPullTop - 0.009"]},
+      "slots": {"top": "nickel", "side": "nickel", "bottom": "nickel"}
+    },
+    {
+      "id": "blackened-pocket-back",
+      "repeat":[{"name":"leaf","count":"leafCount"}],
+      "when":"detail >= 1",
+      "generator":{"kind":"box","size":["insetPullWidth - 0.005",0.002,"insetPullHeight - 0.005"]},
+      "placement": {"position": ["(width - insetPullWidth + 0.005) / 2", 0.0145, "0.004 * (leaf + 1) + panelSpan * select(layout == 0, 1, select(leaf == 0, lowerDrawer, select(leaf == 1, lowerDrawer + middleDrawer, 1))) - insetPullTop - insetPullHeight + 0.0025"]},
+      "slots": {"top": "pocket", "side": "pocket", "bottom": "pocket"}
+    },
+    {
+      "id":"pull-lock-cylinder",
+      "when":"(detail >= 2) * (layout == 1)",
+      "generator":{"kind":"route","section":{"kind":"round","radius":0.0065},"points":[[0,0,0],[0,0.002,0]],"segments":16,"capped":true},
+      "placement":{"position":["width / 2 + insetPullWidth / 2 + 0.031",-0.0005,"height - insetPullTop - 0.014"]},
+      "slots":{"body":"nickel","end":"nickel"}
+    },
+    {
+      "id":"pull-lock-keyway",
+      "when":"(detail >= 2) * (layout == 1)",
+      "generator":{"kind":"box","size":[0.004,0.002,0.0015]},
+      "placement":{"position":["width / 2 + insetPullWidth / 2 + 0.029",-0.0015,"height - insetPullTop - 0.01475"]},
+      "slots":{"side":"reveal","top":"reveal","bottom":"reveal"}
+    }
+  ],
+  "slots": {
+    "lacquer": {"entry": "@standard/tokyo-y2k/blue-glass/enamel.material.ts", "parameters": {"tint": {"parameter": "doorTint"}, "roughness": 0.4}},
+    "nickel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"tint": {"parameter": "pullTint"}, "grainFrequency": [14, 195, 255]}},
+    "pocket": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": [0.065, 0.098, 0.125], "roughness": 0.46}},
+    "reveal":{"entry":"@standard/tokyo-y2k/furniture/shelf-enamel.material.ts","parameters":{"tint":[0.095,0.124,0.145],"roughness":0.58}}
+  },
+  "attachments": [
+    {"name": "rear-fit", "position": ["width / 2", 0.028, "height / 2"], "direction": [0, 1, 0]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", 0, "height / 2"], "axis": [1, 0, 0]},
+    {"id": "height", "parameter": "height", "at": ["width / 2", 0, "height"], "axis": [0, 0, 1]}
+  ],
+  "lods":[{"distance":12,"parameters":{"detail":0}}],
+  "collision": "none"
+}

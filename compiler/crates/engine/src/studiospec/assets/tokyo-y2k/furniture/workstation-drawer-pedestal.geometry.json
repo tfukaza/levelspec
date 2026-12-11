@@ -1,0 +1,113 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-workstation-drawer-pedestal",
+  "parameters": {
+    "width": {"type":"number","default":0.344,"min":0.30,"max":0.44,"unit":"m"},
+    "depth": {"type":"number","default":0.51,"min":0.42,"max":0.58,"unit":"m"},
+    "height": {"type":"number","default":0.684,"min":0.55,"max":0.80,"unit":"m"},
+    "detail": {"type":"integer","default":2,"min":0,"max":3},
+    "caseTint": {"type":"color","role":"finish","default":"#d0d8d9"},
+    "drawerTint": {"type":"color","role":"finish","default":"#e2e5de"},
+    "pullTint": {"type":"color","role":"finish","default":"#899ca5"}
+  },
+  "derived": {
+    "sideGauge": "0.016",
+    "toeHeight": "0.054",
+    "drawerBase": "toeHeight + 0.017",
+    "drawerStack": "height - drawerBase - 0.040",
+    "frontWidth": "width - 2 * sideGauge - 0.006",
+    "pullWidth": "frontWidth * 0.63"
+  },
+  "parts": [
+    {
+      "id":"recessed-plinth",
+      "generator":{"kind":"box","size":["width - 0.037","depth - 0.078","toeHeight + 0.003"],"bevel":0.004,"bevelSegments":2},
+      "placement":{"position":["-width / 2 + 0.0185","-depth / 2 + 0.051",0]},
+      "slots":{"side":"bass","top":"bass","bottom":"bass"}
+    },
+    {
+      "id":"powder-coated-carcass-cheeks",
+      "repeat":[{"name":"side","count":2}],
+      "generator":{"kind":"box","size":["sideGauge","depth","height - toeHeight - 0.013"],"bevel":0.0025,"bevelSegments":2},
+      "placement":{"position":["-width / 2 + side * (width - sideGauge)","-depth / 2","toeHeight"]},
+      "slots":{"side":"enamel","top":"enamel","bottom":"enamel"}
+    },
+    {
+      "id":"folded-top-bridge",
+      "generator":{"kind":"box","size":["width - 2 * sideGauge + 0.002","depth - 0.020",0.025],"bevel":0.002,"bevelSegments":2},
+      "placement":{"position":["-width / 2 + sideGauge - 0.001","-depth / 2 + 0.013","height - 0.038"]},
+      "slots":{"side":"enamel","top":"enamel","bottom":"enamel"}
+    },
+    {
+      "id":"rear-backing",
+      "generator":{"kind":"box","size":["width - 2 * sideGauge + 0.002",0.018,"height - toeHeight - 0.035"],"bevel":0.002},
+      "placement":{"position":["-width / 2 + sideGauge - 0.001","depth / 2 - 0.019","toeHeight + 0.002"]},
+      "slots":{"side":"enamel","top":"enamel","bottom":"enamel"}
+    },
+    {
+      "id":"drawer-shadow-backing",
+      "generator":{"kind":"box","size":["width - 2 * sideGauge + 0.002",0.015,"drawerStack + 0.020"],"bevel":0.001},
+      "placement":{"position":["-width / 2 + sideGauge - 0.001","-depth / 2 + 0.032","drawerBase - 0.012"]},
+      "slots":{"side":"bass","top":"bass","bottom":"bass"}
+    },
+    {
+      "id":"drawer-front",
+      "repeat":[{"name":"drawer","count":3}],
+      "generator":{
+        "kind":"panel","width":"frontWidth","height":"drawerStack * select(drawer == 0, 0.44, select(drawer == 1, 0.31, 0.25)) - 0.004",
+        "thickness":0.024,"bevel":0.0018,"bevelSegments":2,
+        "openings":[{"id":"cast-finger-recess","mode":"recess","depth":0.015,"width":"pullWidth","height":0.027,
+          "u":{"fraction":0.5},"v":{"from":"end","offset":0.023}}]
+      },
+      "placement":{"position":["-frontWidth / 2","-depth / 2 + 0.004","drawerBase + 0.002 + drawerStack * select(drawer == 0, 0, select(drawer == 1, 0.44, 0.75))"]},
+      "slots":{"front":"face","back":"enamel","edge":"face","reveal":"bass"}
+    },
+    {
+      "id":"recessed-finger-lip",
+      "repeat":[{"name":"drawer","count":3}],
+      "generator":{"kind":"box","size":["pullWidth - 0.003",0.008,0.007],"bevel":0.0015,"bevelSegments":2},
+      "placement":{"position":["-(pullWidth - 0.003) / 2","-depth / 2 + 0.008","drawerBase + drawerStack * select(drawer == 0, 0.44, select(drawer == 1, 0.75, 1)) - 0.036"]},
+      "slots":{"top":"pull","side":"pull","bottom":"pull"}
+    },
+    {
+      "id":"desk-mounting-pads",
+      "repeat":[{"name":"mount","count":2}],
+      "generator":{"kind":"box","size":["width - 0.091",0.065,0.013],"bevel":0.002},
+      "placement":{"position":["-(width - 0.091) / 2","(2 * mount - 1) * (depth / 2 - 0.088) - 0.0325","height - 0.013"]},
+      "slots":{"side":"pull","top":"pull","bottom":"pull"}
+    },
+    {
+      "id":"lock-cylinder",
+      "when":"detail >= 2",
+      "generator":{"kind":"route","section":{"kind":"round","radius":0.0065},"points":[[0,0,0],[0,0.003,0]],"segments":16,"capped":true},
+      "placement":{"position":["frontWidth / 2 - 0.029","-depth / 2 + 0.002","drawerBase + drawerStack - 0.027"]},
+      "slots":{"body":"pull","end":"pull"}
+    },
+    {
+      "id":"lock-keyway",
+      "when":"detail >= 2",
+      "generator":{"kind":"box","size":[0.004,0.002,0.002]},
+      "placement":{"position":["frontWidth / 2 - 0.031","-depth / 2 + 0.001","drawerBase + drawerStack - 0.028"]},
+      "slots":{"side":"bass","top":"bass","bottom":"bass"}
+    }
+  ],
+  "slots": {
+    "enamel":{"entry":"@standard/tokyo-y2k/furniture/shelf-enamel.material.ts","parameters":{"tint":{"parameter":"caseTint"},"roughness":0.39}},
+    "face":{"entry":"@standard/tokyo-y2k/furniture/molded-polymer.material.ts","parameters":{"tint":{"parameter":"drawerTint"},"roughness":0.38}},
+    "pull":{"entry":"@standard/tokyo-y2k/blue-glass/satin-steel.material.ts","parameters":{"tint":{"parameter":"pullTint"},"grainFrequency":[16,260,260]}},
+    "bass":{"entry":"@standard/tokyo-y2k/furniture/grip-rubber.material.ts","parameters":{"tint":[0.052,0.065,0.078]}}
+  },
+  "attachments":[
+    {"name":"floor","position":[0,0,0],"direction":[0,0,-1]},
+    {"name":"desk-mount","position":[0,0,"height"],"direction":[0,0,1]},
+    {"name":"drawer-front","position":[0,"-depth / 2","height / 2"],"direction":[0,-1,0]}
+  ],
+  "handles":[
+    {"id":"height","parameter":"height","at":[0,0,"height"],"axis":[0,0,1]},
+    {"id":"width","parameter":"width","at":["width / 2",0,"height / 2"],"axis":[1,0,0],"scale":2},
+    {"id":"depth","parameter":"depth","at":[0,"depth / 2","height / 2"],"axis":[0,1,0],"scale":2}
+  ],
+  "lods":[{"distance":14,"parameters":{"detail":1}}],
+  "collision":"bounds"
+}

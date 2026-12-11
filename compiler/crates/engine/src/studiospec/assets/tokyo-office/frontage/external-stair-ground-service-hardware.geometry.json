@@ -1,0 +1,90 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-ground-service-hardware",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "parts": [
+    {
+      "id": "electrical-enclosure-return",
+      "generator": {"kind": "panel", "width": 0.994, "height": 0.936, "thickness": 0.116, "openings": [{"id": "framed-access-leaf", "width": 0.883, "height": 0.827, "u": {"from": "start", "offset": 0.054}, "v": {"from": "start", "offset": 0.055}}]},
+      "placement": {"position": [1.497, -6.238, 0.654]},
+      "slots": {"front": "zinc", "back": "zinc", "edge": "zinc", "reveal": "zinc"}
+    },
+    {
+      "id": "electrical-enclosure-back",
+      "generator": {"kind": "box", "size": [0.988, 0.156, 0.914], "bevel": "0.014 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [1.505, -6.122, 0.664]},
+      "slots": {"side": "black", "top": "black", "bottom": "black"}
+    },
+    {
+      "id": "electrical-enclosure-piano-hinge",
+      "generator": {"kind": "box", "size": [0.038, 0.043, 0.728], "bevel": "0.006 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [1.53, -6.239, 0.749]},
+      "slots": {"side": "zinc", "top": "zinc", "bottom": "zinc"}
+    },
+    {
+      "id": "electrical-enclosure-flush-keyplate",
+      "generator": {"kind": "box", "size": [0.082, 0.026, 0.137], "bevel": "0.009 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [2.325, -6.223, 0.935]},
+      "slots": {"side": "zinc", "top": "zinc", "bottom": "zinc"}
+    },
+    {
+      "id": "electrical-enclosure-triangular-key-slot",
+      "generator": {"kind": "box", "size": [0.034, 0.012, 0.032], "bevel": "0.005 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [2.347, -6.228, 0.986]},
+      "slots": {"side": "black", "top": "black", "bottom": "black"}
+    },
+    {
+      "id": "electrical-enclosure-anchors",
+      "repeat": [{"name": "col", "count": 2}, {"name": "row", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.011, "radius": 0.012, "wallThickness": 0, "segments": "select(renderDetail, 14, 8)", "capped": true},
+      "placement": {"position": ["1.527 + col * .919", -6.236, ".689 + row * .862"], "rotation": [90, 0, 0]},
+      "slots": {"surface": "zinc"}
+    },
+    {
+      "id": "electrical-enclosure-top-drip",
+      "generator": {"kind": "box", "size": [1.018, 0.13, 0.047], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [1.485, -6.262, 1.582]},
+      "slots": {"side": "zinc", "top": "zinc", "bottom": "zinc"}
+    },
+    {
+      "id": "side-drain-dark-channel-backing",
+      "generator": {"kind": "box", "size": [1.981, 0.091, 0.018], "bevel": "0.004 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.621, -7.061, 0.003]},
+      "slots": {"side": "black", "top": "black", "bottom": "black"}
+    },
+    {
+      "id": "side-drain-frames",
+      "repeat": [{"name": "rail", "count": 2}],
+      "generator": {"kind": "box", "size": [1.988, 0.017, 0.035], "bevel": "0.004 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.619, "-7.064 + rail*.074", 0.048]},
+      "slots": {"side": "zinc", "top": "zinc", "bottom": "zinc"}
+    },
+    {
+      "id": "side-drain-cross-bearers",
+      "repeat": [{"name": "bar", "count": 9}],
+      "generator": {"kind": "box", "size": [0.021, 0.068, 0.052], "bevel": "0.003 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["-2.571 + bar*.231", -7.048, 0.02]},
+      "slots": {"side": "black", "top": "black", "bottom": "black"}
+    },
+    {
+      "id": "side-drain-walking-slots",
+      "repeat": [{"name": "rail", "count": 4}],
+      "generator": {"kind": "box", "size": [1.946, 0.011, 0.012], "bevel": "0.002 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.607, "-7.051 + rail*.019", 0.069]},
+      "slots": {"side": "hardware", "top": "hardware", "bottom": "hardware"}
+    }
+  ],
+  "slots": {
+    "hardware": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.45, 0.45, 0.4], "roughness": 0.28, "metalness": 0.72, "brushDepth": 0.000034, "brushFrequency": [44, 44, 10]}},
+    "black": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.06, 0.065, 0.065], "roughness": 0.58, "metalness": 0.46, "brushDepth": 0.000034, "brushFrequency": [44, 44, 10]}},
+    "zinc": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.37, 0.4, 0.4], "roughness": 0.44, "metalness": 0.66, "brushDepth": 0.000034, "brushFrequency": [44, 44, 10]}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

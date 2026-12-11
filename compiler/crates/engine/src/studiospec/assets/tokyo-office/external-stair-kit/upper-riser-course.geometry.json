@@ -1,0 +1,61 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-upper-riser-course",
+  "bakedLighting": "probes",
+  "parameters": {
+    "lastCourse": {"type": "boolean", "role": "geometry", "default": false},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "attachments": [
+    {"name": "coupling-start", "position": [-0.53, -7.03, 0], "direction": [0, 0, -1]},
+    {"name": "coupling-end", "position": [-0.53, -7.03, 4.25], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "main-jacket-course",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.154}, "points": [["-.53 + pipe * .41", -7.03, 0], ["-.53 + pipe * .41", -7.03, 4.25]], "bendRadius": 0, "segments": "select(renderDetail, 12, 8)", "bendSegments": "select(renderDetail, 6, 3)", "capped": true},
+      "slots": {"body": "duct-jacket", "end": "duct-jacket"},
+      "repeat": [{"name": "pipe", "count": 5}]
+    },
+    {
+      "id": "course-jacket-coupling",
+      "repeat": [{"name": "pipe", "count": 5}],
+      "generator": {"kind": "pipe", "length": 0.11, "radius": 0.176, "wallThickness": 0.021, "segments": "select(renderDetail, 12, 8)", "capped": true},
+      "placement": {"position": ["-.53 + pipe * .41", -7.03, -0.055]},
+      "slots": {"surface": "duct-jacket"}
+    },
+    {
+      "id": "west-auxiliary-riser-course",
+      "when": "1 - lastCourse",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.15}, "points": [[-0.48, -6.61, 0], [-0.48, -6.61, 4.25]], "segments": "select(renderDetail, 12, 8)", "capped": true},
+      "slots": {"body": "duct-jacket", "end": "duct-jacket"}
+    },
+    {
+      "id": "west-auxiliary-terminal-offset",
+      "when": "lastCourse",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.15}, "points": [[-0.48, -6.61, 0], [-0.48, -6.61, 2.79], [-2.38, -6.61, 2.79], [-2.38, -5.47, 2.79]], "bendRadius": 0.19, "segments": "select(renderDetail, 12, 8)", "bendSegments": "select(renderDetail, 5, 3)", "capped": true},
+      "slots": {"body": "duct-jacket", "end": "duct-jacket"}
+    },
+    {
+      "id": "west-auxiliary-jacket-coupling",
+      "generator": {"kind": "pipe", "length": 0.09, "radius": 0.17, "wallThickness": 0.02, "segments": "select(renderDetail, 12, 8)", "capped": true},
+      "placement": {"position": [-0.48, -6.61, -0.045]},
+      "slots": {"surface": "duct-jacket"}
+    },
+    {
+      "id": "riser-stand-off-brackets",
+      "generator": {"kind": "box", "size": [2.39, 0.92, 0.14]},
+      "placement": {"position": [-0.85, -7.01, 0.91]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    }
+  ],
+  "slots": {
+    "duct-jacket": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.615, 0.659, 0.666], "roughness": 0.41, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "rail-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.354, 0.391, 0.398], "roughness": 0.57, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

@@ -1,0 +1,94 @@
+<architecture version="1" id="external-stair-variants" validation="premap"
+              lighting-profile="@standard/painterly-day.lighting.ts"
+              lighting-fixtures="east-pendant-west east-pendant-east west-pendant-west west-pendant-east rear-pendant-west rear-pendant-east">
+  <building-membership id="stair-hybrid" members="hybrid-podium hybrid-upper"/>
+  <material id="sidewalk-stone" recipe="@standard/tile/honed-stone-pavers.material.ts"
+            recipe-mapping="metric" color="#aaa7a0" roughness="0.83"/>
+  <material id="podium-fibre" recipe="@standard/tokyo-office/facade-panels.material.ts"
+            recipe-mapping="metric" color="#81888c" roughness="0.76"/>
+  <material id="podium-mullion" color="#292e35" roughness="0.5" metalness="0.48"/>
+  <material id="podium-glass" recipe="@standard/tokyo-office/storefront-glass.material.ts"
+            recipe-mapping="metric" color="#a9c2ca" opacity="0.23" roughness="0.2"/>
+  <material id="lobby-plaster" recipe="@standard/tokyo-y2k/sculpted-white/chalk-plaster.material.ts"
+            recipe-mapping="metric" color="#eee7d9"/>
+  <material id="lobby-resin" recipe="@standard/tokyo-y2k/polished-resin-floor.material.ts"
+            recipe-mapping="metric" color="#c0bab0"/>
+  <profile id="site" points="-16 -17; 66 -17; 66 13; -16 13"/>
+  <slab id="sidewalk" profile="site" thickness="0.2" material="sidewalk-stone"/>
+  <object id="stair-stock" src="@standard/external-stair-block.prefab.json"/>
+  <object id="stair-tall" src="tall.prefab.json" position="23 0 0" rotation="0 0 -9"/>
+
+  <profile id="podium-plan" points="-7.85 -6.27; 7.85 -6.27; 7.85 6.40; -7.85 6.40"/>
+  <path id="street-axis" points="-7.85 -6.27 0; 7.85 -6.27 0"/>
+  <path id="east-axis" points="7.85 -5.97 0; 7.85 6.10 0"/>
+  <path id="rear-axis" points="7.85 6.40 0; -7.85 6.40 0"/>
+  <path id="west-axis" points="-7.85 6.10 0; -7.85 -5.97 0"/>
+  <path id="inner-return" points="3.1 -5.97 0; 3.1 1.0 0"/>
+  <path id="inner-back" points="3.1 1.0 0; -4.95 1.0 0"/>
+  <coordinate-frame id="west-pendant-west" position="42.15 -2.78 2.53"/>
+  <coordinate-frame id="west-pendant-east" position="44.05 -2.78 2.53"/>
+  <coordinate-frame id="east-pendant-west" position="46.00 -2.78 2.53"/>
+  <coordinate-frame id="east-pendant-east" position="48.00 -2.78 2.53"/>
+  <coordinate-frame id="rear-pendant-west" position="43.10 0.195 2.53"/>
+  <coordinate-frame id="rear-pendant-east" position="47.00 0.195 2.53"/>
+  <group id="hybrid-placement" position="46 0 0">
+    <object id="hybrid-upper" src="upper.prefab.json"/>
+    <group id="hybrid-podium">
+      <slab id="hybrid-floor" profile="podium-plan" elevation="0.04" thickness="0.15" material="lobby-resin"/>
+      <slab id="hybrid-ceiling" profile="podium-plan" elevation="3.02" thickness="0.18" material="lobby-plaster"/>
+      <wall id="hybrid-street" path="street-axis" alignment="left" thickness="0.30"
+            height="2.84" material="podium-fibre"/>
+      <opening id="hybrid-entry" host="hybrid-street" mode="notch" center="6.37 1.27" width="1.78" height="2.54"/>
+      <opening id="hybrid-west-light" host="hybrid-street" center="4.90 1.49" width="0.96" height="2.34"/>
+      <opening id="hybrid-east-light" host="hybrid-street" center="8.37 1.49" width="1.75" height="2.34"/>
+      <frame id="hybrid-entry-reveal" opening="hybrid-entry" depth="0.11" border="0.045" material="podium-mullion"/>
+      <frame id="hybrid-west-frame" opening="hybrid-west-light" depth="0.11" border="0.055" material="podium-mullion"/>
+      <frame id="hybrid-east-frame" opening="hybrid-east-light" depth="0.11" border="0.055" material="podium-mullion"/>
+      <glazing id="hybrid-west-glass" opening="hybrid-west-light" depth="0.021" offset="0.035"
+               material="podium-glass" collidable="true"/>
+      <glazing id="hybrid-east-glass" opening="hybrid-east-light" depth="0.021" offset="0.035"
+               material="podium-glass" collidable="true"/>
+      <face-material id="hybrid-street-inside" host="hybrid-street" face="back" material="lobby-plaster"/>
+      <wall id="hybrid-east" path="east-axis" alignment="left" thickness="0.30" height="2.84" material="podium-fibre"/>
+      <wall id="hybrid-rear" path="rear-axis" alignment="left" thickness="0.30" height="2.84" material="podium-fibre"/>
+      <wall id="hybrid-west" path="west-axis" alignment="left" thickness="0.30" height="2.84" material="podium-fibre"/>
+      <face-material id="hybrid-east-inside" host="hybrid-east" face="back" material="lobby-plaster"/>
+      <face-material id="hybrid-rear-inside" host="hybrid-rear" face="back" material="lobby-plaster"/>
+      <face-material id="hybrid-west-inside" host="hybrid-west" face="back" material="lobby-plaster"/>
+      <wall id="lobby-right" path="inner-return" thickness="0.15" height="2.84" material="lobby-plaster"/>
+      <wall id="lobby-back" path="inner-back" thickness="0.15" height="2.84" material="lobby-plaster"/>
+      <visual-item id="hybrid-reception" src="@standard/tokyo-y2k/furniture/reception-desk.geometry.json"
+                   position="-2.65 -1.45 0.04" parameters='{"fasciaFinish":"opal"}'/>
+      <visual-item id="hybrid-seat" src="@standard/tokyo-y2k/furniture/serpentine-sofa.geometry.json"
+                   position="2.00 -2.15 0.04" rotation="0 0 -90"
+                   parameters='{"shellTint":"#394e69","upholsteryTint":"#588bc8"}'/>
+      <visual-item id="hybrid-table" src="@standard/tokyo-y2k/furniture/s-curve-coffee-table.geometry.json"
+                   position="0.97 -2.33 0.04" rotation="0 0 -90"/>
+      <visual-item id="hybrid-display" src="@standard/tokyo-y2k/furniture/luminous-display-tower.geometry.json"
+                   position="-2.30 0.57 0.04" parameters='{"lightOutput":3}'/>
+      <visual-item id="hybrid-opal-west" src="@standard/tokyo-y2k/furniture/media-grid-opal.geometry.json"
+                   position="0.42 0.886 1.66"/>
+      <visual-item id="hybrid-opal-east" src="@standard/tokyo-y2k/furniture/media-grid-opal.geometry.json"
+                   position="1.14 0.886 1.66"/>
+      <visual-item id="hybrid-west-lights" src="@standard/tokyo-y2k/sculpted-white/ceiling.geometry.json"
+                   position="-4.8 -5.03 2.71" parameters='{"width":3.8,"depth":4.5,"leftReveal":0.004,"rightReveal":0.004,"pendants":2,"drop":0.18}'/>
+      <visual-item id="hybrid-east-lights" src="@standard/tokyo-y2k/sculpted-white/ceiling.geometry.json"
+                   position="-1 -5.03 2.71" parameters='{"width":4,"depth":4.5,"leftReveal":0.004,"rightReveal":0.004,"pendants":2,"drop":0.18}'/>
+      <visual-item id="hybrid-rear-west-light" src="@standard/tokyo-y2k/sculpted-white/ceiling.geometry.json"
+                   position="-4.8 -0.53 2.71" parameters='{"width":3.8,"depth":1.45,"leftReveal":0.004,"rightReveal":0.004,"pendants":1,"drop":0.18}'/>
+      <visual-item id="hybrid-rear-east-light" src="@standard/tokyo-y2k/sculpted-white/ceiling.geometry.json"
+                   position="-1 -0.53 2.71" parameters='{"width":4,"depth":1.45,"leftReveal":0.004,"rightReveal":0.004,"pendants":1,"drop":0.18}'/>
+      <box id="hybrid-west-stair-foot" position="-7.27 -8.34 0" width="0.40" depth="0.43" height="0.22" material="podium-fibre"/>
+      <box id="hybrid-west-stair-post" position="-7.14 -8.20 0.22" width="0.14" depth="0.15" height="2.8" material="podium-mullion"/>
+      <box id="hybrid-east-stair-foot" position="2.26 -8.34 0" width="0.40" depth="0.43" height="0.22" material="podium-fibre"/>
+      <box id="hybrid-east-stair-post" position="2.39 -8.20 0.22" width="0.14" depth="0.15" height="2.8" material="podium-mullion"/>
+      <box id="hybrid-west-midlanding-foot" position="-2.63 -8.274 0" width="0.31" depth="0.30" height="0.235" material="podium-fibre"/>
+      <box id="hybrid-west-midlanding-post" position="-2.51 -8.20 0.235" width="0.14" depth="0.15" height="2.785" material="podium-mullion"/>
+      <box id="hybrid-east-midlanding-foot" position="6.90 -8.274 0" width="0.31" depth="0.30" height="0.235" material="podium-fibre"/>
+      <box id="hybrid-east-midlanding-post" position="7.02 -8.20 0.235" width="0.14" depth="0.15" height="2.785" material="podium-mullion"/>
+    </group>
+  </group>
+  <marker id="hybrid-sidewalk" kind="spawn" element="sidewalk" position="44.52 -8 0"/>
+  <marker id="hybrid-inside" kind="objective" element="hybrid-floor" position="44.52 -3.38 0.04"/>
+  <route id="street-to-hybrid-lobby" from="hybrid-sidewalk" to="hybrid-inside" min-routes="1"/>
+</architecture>

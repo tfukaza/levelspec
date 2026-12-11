@@ -1,0 +1,23 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "timber-bench",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/wood/bench.geometry.json"
+        }
+      },
+      {
+        "id": "collision",
+        "type": "collision.geometry",
+        "config": {
+          "src": "@standard/wood/bench.geometry.json"
+        }
+      }
+    ]
+  }
+}

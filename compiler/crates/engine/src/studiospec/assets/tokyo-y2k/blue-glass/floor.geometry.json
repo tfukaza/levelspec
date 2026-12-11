@@ -1,0 +1,62 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-blue-glass-floor",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 3, "min": 1.2, "max": 6, "unit": "m"},
+    "depth": {"type": "number", "default": 3, "min": 1.2, "max": 6, "unit": "m"},
+    "thickness": {"type": "number", "default": 0.16, "min": 0.06, "max": 0.32, "unit": "m"},
+    "tilePitch": {"type": "number", "default": 0.6, "min": 0.45, "max": 1.2, "unit": "m"},
+    "individualTiles": {"type": "boolean", "default": true},
+    "tint": {"type": "color", "role": "finish", "default": "#bac5ca"}
+  },
+  "derived": {
+    "columns": "ceil(width / tilePitch)",
+    "rows": "ceil(depth / tilePitch)",
+    "tileWidth": "width / columns",
+    "tileDepth": "depth / rows",
+    "joint": "0.004"
+  },
+  "parts": [
+    {
+      "id": "grouted-bed",
+      "when": "individualTiles",
+      "generator": {"kind": "box", "size": ["width", "depth", "thickness - 0.003"]},
+      "placement": {"position": [0, 0, "-thickness"]},
+      "slots": {"side": "bed", "top": "grout", "bottom": "bed"}
+    },
+    {
+      "id": "honed-unit",
+      "when": "individualTiles",
+      "repeat": [{"name": "column", "count": "columns"}, {"name": "row", "count": "rows"}],
+      "generator": {"kind": "panel", "width": "tileWidth - joint", "height": "tileDepth - joint", "thickness": 0.003},
+      "placement": {"position": ["column * tileWidth + joint / 2", "row * tileDepth + joint / 2", 0], "rotation": [-90, 0, 0]},
+      "slots": {"front": "mineral", "edge": "mineral"}
+    },
+    {
+      "id": "continuous-mineral-floor",
+      "when": "individualTiles == 0",
+      "generator": {"kind": "box", "size": ["width", "depth", "thickness"]},
+      "placement": {"position": [0, 0, "-thickness"]},
+      "slots": {"top": "mineral", "side": "bed", "bottom": "bed"}
+    }
+  ],
+  "slots": {
+    "mineral": {"entry": "@standard/tokyo-y2k/blue-glass/mineral-tile.material.ts", "parameters": {"tint": {"parameter": "tint"}}},
+    "bed": {"entry": "@standard/tokyo-y2k/blue-glass/mineral-tile.material.ts", "parameters": {"tint": [0.23, 0.25, 0.27], "roughness": 0.76}},
+    "grout": {"entry": "@standard/tokyo-y2k/blue-glass/mineral-tile.material.ts", "parameters": {"tint": [0.21, 0.24, 0.27], "roughness": 0.82}}
+  },
+  "attachments": [
+    {"name": "left", "position": [0, "depth / 2", 0], "direction": [-1, 0, 0]},
+    {"name": "right", "position": ["width", "depth / 2", 0], "direction": [1, 0, 0]},
+    {"name": "front", "position": ["width / 2", 0, 0], "direction": [0, -1, 0]},
+    {"name": "back", "position": ["width / 2", "depth", 0], "direction": [0, 1, 0]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", "depth / 2", 0], "axis": [1, 0, 0]},
+    {"id": "depth", "parameter": "depth", "at": ["width / 2", "depth", 0], "axis": [0, 1, 0]}
+  ],
+  "collision": "bounds",
+  "lods": [{"parameters": {"individualTiles": false}}]
+}

@@ -1,0 +1,38 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-screened-ground-entry-screen",
+  "bakedLighting": "surface",
+  "attachments": [
+    {"name": "base-seat", "position": [1.05, -5.29, 0.23], "direction": [0, 0, -1]},
+    {"name": "lower-screen-bearing", "position": [1.05, -5.29, 2.97], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "entry-service-screen",
+      "repeat": [{"name": "course", "count": 2}],
+      "generator": {"kind": "panel", "width": 1.13, "height": 1.37, "thickness": 0.026},
+      "placement": {"position": [1.05, -5.29, ".23 + course * 1.37"]},
+      "slots": {"front": "entry-screen-mesh"}
+    },
+    {
+      "id": "entry-service-screen-uprights",
+      "repeat": [{"name": "rail", "count": 2}],
+      "generator": {"kind": "box", "size": [0.071, 0.12, 2.79]},
+      "placement": {"position": ["1.008 + rail * 1.135", -5.38, 0.18]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "entry-service-screen-crossbar",
+      "generator": {"kind": "box", "size": [1.21, 0.1, 0.067]},
+      "placement": {"position": [1.01, -5.37, 1.5665]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    }
+  ],
+  "slots": {
+    "screen-frame": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.242, 0.216, 0.179], "roughness": 0.68, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "entry-screen-mesh": {"entry": "@standard/tokyo-office/screen.material.ts", "mapping": "metric", "parameters": {"tint": [0.203, 0.181, 0.141], "meshPitch": 0.128, "wireWidth": 0.021, "roughness": 0.58, "transparency": 0.72}}
+  },
+  "collision": "none",
+  "densities": {"entry-screen-mesh": 96}
+}

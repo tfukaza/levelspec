@@ -1,0 +1,56 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-banquette-end-shelf",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 0.69, "min": 0.57, "max": 1.2, "unit": "m"},
+    "depth": {"type": "number", "default": 0.65, "min": 0.36, "max": 0.8, "unit": "m"},
+    "height": {"type": "number", "default": 0.81, "min": 0.65, "max": 0.98, "unit": "m"},
+    "caseTint": {"type": "color", "role": "finish", "default": "#dfd9cb"},
+    "lampOutput": {"type": "number", "role": "finish", "default": 0.74, "min": 0, "max": 1},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "molded-case",
+      "generator": {
+        "kind": "panel",
+        "width": "width", "height": "height - 0.034", "thickness": "depth",
+        "bevel": "0.019 * renderDetail", "bevelSegments": 2,
+        "openings": [{
+          "id": "display-pocket",
+          "mode": "recess", "depth": "depth - 0.108",
+          "width": "width - 0.155", "height": "height - 0.355",
+          "u": {"from": "center", "offset": 0}, "v": {"from": "start", "offset": 0.187}
+        }]
+      },
+      "placement": {"position": [0, 0, 0.034]},
+      "slots": {"front": "shell", "back": "shell", "edge": "shell", "reveal": "shell"}
+    },
+    {
+      "id": "recessed-plinth",
+      "generator": {"kind": "box", "size": ["width - 0.07", "depth - 0.08", 0.036], "bevel": "0.009 * renderDetail", "bevelSegments": 2, "bevelAxis": "z"},
+      "placement": {"position": [0.035, 0.044, 0]},
+      "slots": {"side": "shell", "top": "shell", "bottom": "shell"}
+    },
+    {
+      "id": "concealed-shelf-diffuser",
+      "generator": {"kind": "box", "size": ["width - 0.22", 0.024, 0.009], "bevel": "0.002 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [0.11, 0.075, "height - 0.137"]},
+      "slots": {"side": "shell", "top": "shell", "bottom": "opal"}
+    }
+  ],
+  "slots": {
+    "shell": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "caseTint"}, "roughness": 0.37}},
+    "opal": {"entry": "@standard/tokyo-y2k/sculpted-white/opal-diffuser.material.ts", "parameters": {"output": {"parameter": "lampOutput"}}}
+  },
+  "attachments": [
+    {"name": "left-seat-joint", "position": [0, 0, "height"], "direction": [-1, 0, 0]},
+    {"name": "wall-contact", "position": ["width / 2", "depth", "height / 2"], "direction": [0, 1, 0]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

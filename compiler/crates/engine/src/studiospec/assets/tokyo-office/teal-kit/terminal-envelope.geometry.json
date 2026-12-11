@@ -1,0 +1,55 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-teal-terminal-envelope",
+  "bakedLighting": "probes",
+  "collision": "none",
+  "parameters": {
+    "hasPodium": {"type":"boolean","default":true},
+    "hasMainUnit": {"type":"boolean","default":true},
+    "shoulder": {"type":"number","default":10.98,"min":1,"max":15,"unit":"m"},
+    "rise": {"type":"number","default":0,"min":-150,"max":100000,"unit":"m"},
+    "westOutline": {"type":"points","default":[[-31,-17],[-29,-20],[-21,-22],[-11,-22.5],[-4,-21],[-2,-19],[-2,17],[-4,19],[-25,19],[-31,16]]},
+    "westReveal": {"type":"points","default":[[-30.68,-16.73],[-28.72,-19.68],[-20.9,-21.65],[-11.12,-22.14],[-4.28,-20.66],[-2.32,-18.7],[-2.32,16.73],[-4.28,18.7],[-24.81,18.7],[-30.68,15.74]]},
+    "westPodium": {"type":"points","default":[[-28.2,-16],[-26.9,-17.5],[-20.2,-19.3],[-11.2,-19.7],[-5.7,-18.75],[-4.8,-17.8],[-4.8,16],[-5.3,16.2],[-24,16.2],[-28.2,14.2]]},
+    "westEntrance": {"type":"points","default":[[-28.2,-16],[-26.9,-17.5],[-22.29,-18.74],[-22.29,-14.8],[-13.84,-14.8],[-13.84,-19.58],[-11.2,-19.7],[-5.7,-18.75],[-4.8,-17.8],[-4.8,16],[-5.3,16.2],[-24,16.2],[-28.2,14.2]]},
+    "westPaving": {"type":"points","default":[[-31.24,-17],[-29.15,-20.2],[-21.02,-22.24],[-10.98,-22.74],[-3.8,-21.22],[-1.76,-19.09],[-1.76,17.1],[-3.9,19.24],[-25.05,19.24],[-31.24,16.11]]},
+    "westMainTop": {"type":"number","default":154.10,"min":12,"max":100000,"unit":"m"},
+    "westCrownBase": {"type":"number","default":155.40,"min":13,"max":100000,"unit":"m"},
+    "westCrownTop": {"type":"number","default":168.60,"min":25,"max":100000,"unit":"m"},
+    "westCoping": {"type":"number","default":0.33,"min":0.1,"max":1,"unit":"m"},
+    "eastOutline": {"type":"points","default":[[1,-16],[3,-18],[6.4,-18.92],[15,-19.8],[23,-18.5],[28,-16.5],[31,-13],[31,14],[26,17],[4,17],[1,15]]},
+    "eastReveal": {"type":"points","default":[[1.33,-15.74],[3.29,-17.71],[6.61,-18.62],[15.02,-19.48],[22.85,-18.2],[27.74,-16.24],[30.67,-12.79],[30.67,13.78],[25.78,16.73],[4.26,16.73],[1.33,14.76]]},
+    "eastPodium": {"type":"points","default":[[3.25,-15.1],[4.32,-16.0],[6.8,-16.69],[14.93,-17.54],[22.4,-16.32],[26.6,-14.6],[28.75,-12.1],[28.75,12.73],[25.38,14.75],[4.68,14.75],[3.25,13.8]]},
+    "eastEntrance": {"type":"points","default":[[3.25,-15.1],[4.32,-16.0],[6.8,-16.69],[10.99,-17.13],[10.99,-13.55],[17.01,-13.55],[17.01,-17.2],[22.4,-16.32],[26.6,-14.6],[28.75,-12.1],[28.75,12.73],[25.38,14.75],[4.68,14.75],[3.25,13.8]]},
+    "eastPaving": {"type":"points","default":[[0.76,-16.1],[2.85,-18.21],[6.36,-19.16],[15,-20.04],[23.08,-18.73],[28.15,-16.7],[31.24,-13.09],[31.24,14.14],[26.07,17.24],[3.93,17.24],[0.76,15.13]]},
+    "eastMainTop": {"type":"number","default":147.50,"min":12,"max":100000,"unit":"m"},
+    "eastCrownBase": {"type":"number","default":148.80,"min":13,"max":100000,"unit":"m"},
+    "eastCrownTop": {"type":"number","default":161.30,"min":25,"max":100000,"unit":"m"},
+    "eastCoping": {"type":"number","default":0.32,"min":0.1,"max":1,"unit":"m"}
+  },
+  "derived": {"linkBase":"select(hasPodium, 0, shoulder)"},
+  "parts": [
+    {"id":"west-wing","generator":{"kind":"geometry","entry":"./terminal-wing.geometry.json","parameters":{
+      "side":"west","hasPodium":{"parameter":"hasPodium"},"shoulder":{"parameter":"shoulder"},
+      "outline":{"parameter":"westOutline"},"reveal":{"parameter":"westReveal"},"podium":{"parameter":"westPodium"},"entrance":{"parameter":"westEntrance"},"paving":{"parameter":"westPaving"},
+      "mainTop":{"parameter":"westMainTop"},"crownBase":{"parameter":"westCrownBase"},"crownTop":{"parameter":"westCrownTop"},"coping":{"parameter":"westCoping"}
+    }}},
+    {"id":"east-wing","generator":{"kind":"geometry","entry":"./terminal-wing.geometry.json","parameters":{
+      "side":"east","hasPodium":{"parameter":"hasPodium"},"shoulder":{"parameter":"shoulder"},
+      "outline":{"parameter":"eastOutline"},"reveal":{"parameter":"eastReveal"},"podium":{"parameter":"eastPodium"},"entrance":{"parameter":"eastEntrance"},"paving":{"parameter":"eastPaving"},
+      "mainTop":{"parameter":"eastMainTop"},"crownBase":{"parameter":"eastCrownBase"},"crownTop":{"parameter":"eastCrownTop"},"coping":{"parameter":"eastCoping"}
+    }}},
+    {"id":"central-link","generator":{"kind":"box","size":[3.28,28.2,"154.55 + rise - linkBase"]},"placement":{"position":[-2.05,-13.8,"linkBase"]},"slots":{"side":"shadow","top":"roof","bottom":"shadow"}},
+    {"id":"lift-head-house","generator":{"kind":"box","size":[14.1,14.25,13.6]},"placement":{"position":[-8.2,-4.5,"161.33 + rise"]},"slots":{"side":"roof","top":"roof"}},
+    {"id":"roof-canopy-reveal","generator":{"kind":"box","size":[15.6,15.7,0.63]},"placement":{"position":[-8.9,-5.2,"174.75 + rise"]},"slots":{"side":"shadow"}},
+    {"id":"projecting-roof-canopy","generator":{"kind":"box","size":[22.7,22.6,1.06]},"placement":{"position":[-12.45,-8.7,"175.38 + rise"]},"slots":{"side":"stone","top":"roof","bottom":"roof"}},
+    {"id":"west-ventilation-plant","generator":{"kind":"box","size":[9.1,13.2,2.25]},"placement":{"position":[-26.85,-9.4,"168.93 + rise"]},"slots":{"side":"roof","top":"roof"}},
+    {"id":"roof-main-unit","when":"hasMainUnit","generator":{"kind":"box","size":[4.04,2.26,1.51]},"placement":{"position":[16,4.79,"161.62 + rise"]},"slots":{"side":"roof","top":"roof"}}
+  ],
+  "slots": {
+    "stone": {"entry":"@standard/tokyo-office/terminal-elevation.material.ts","parameters":{"tint":[0.48,0.52,0.51],"roughness":0.62}},
+    "roof": {"entry":"@standard/tokyo-office/terminal-elevation.material.ts","parameters":{"tint":[0.27,0.3,0.287],"roughness":0.75}},
+    "shadow": {"entry":"@standard/tokyo-office/terminal-elevation.material.ts","parameters":{"tint":[0.035,0.072,0.082],"roughness":0.66}}
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-factory-ceiling",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 4, "min": 1.2, "max": 6, "unit": "m"},
+    "depth": {"type": "number", "default": 4, "min": 1.2, "max": 6, "unit": "m"},
+    "finish": {"type": "choice", "role": "finish", "default": "light-gray-painterly", "choices": ["light-gray-painterly", "charcoal-painterly", "warm-white-painterly"]},
+    "beamTint": {"type": "color", "role": "finish", "default": "#303236"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "memberCount": "max(2, ceil(depth / 1.8))",
+    "memberInset": "0.25",
+    "memberSpacing": "(depth - 2 * memberInset) / (memberCount - 1)",
+    "ribRim": "0.035",
+    "ribCount": "clamp(round((width - 2 * ribRim) / 0.24), 1, 28)",
+    "ribPitch": "(width - 2 * ribRim) / ribCount",
+    "channelWidth": "ribPitch * 0.52"
+  },
+  "parts": [
+    {
+      "id": "formed-roof-face",
+      "generator": {
+        "kind": "panel", "width": "width", "height": "depth", "thickness": 0.023, "bevel": "0.004 * renderDetail", "bevelSegments": 2,
+        "openings": [{
+          "id": "rib-channel", "mode": "recess", "depth": 0.021,
+          "repeat": {"name": "rib", "count": "ribCount"},
+          "width": "channelWidth", "height": "depth - 2 * ribRim",
+          "u": {"from": "start", "offset": "ribRim + (rib + 0.5) * ribPitch - channelWidth / 2"},
+          "v": {"from": "start", "offset": "ribRim"}
+        }]
+      },
+      "placement": {"rotation": [-90, 0, 0]},
+      "slots": {"front": "deck", "edge": "deck", "reveal": "deck"}
+    },
+    {
+      "id": "formed-roof-soffit",
+      "generator": {
+        "kind": "panel", "width": "width", "height": "depth", "thickness": 0.019, "bevel": "0.003 * renderDetail", "bevelSegments": 2,
+        "openings": [{
+          "id": "rib-return", "mode": "recess", "depth": 0.014,
+          "repeat": {"name": "rib", "count": "ribCount - 1"},
+          "width": "ribPitch * 0.34", "height": "depth - 2 * ribRim",
+          "u": {"from": "start", "offset": "ribRim + (rib + 0.83) * ribPitch"},
+          "v": {"from": "start", "offset": "ribRim"}
+        }]
+      },
+      "placement": {"position": [0, "depth", -0.042], "rotation": [90, 0, 0]},
+      "slots": {"front": "deck", "reveal": "deck", "edge": "soffit"}
+    },
+    {
+      "id": "folded-eave-closure",
+      "repeat": [{"name": "edge", "count": 2}],
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/steel-member.geometry.json", "parameters": {
+        "length": {"parameter": "width"},
+        "section": [[0, -0.073], [0.014, -0.067], [0.014, -0.035], [0.070, -0.035], [0.070, -0.023], [0, -0.023]]
+      }},
+      "placement": {"position": ["edge * width", "edge * depth", 0], "rotation": [90, 0, "90 - 180 * edge"]},
+      "slots": {"steel": "soffit"}
+    },
+    {
+      "id": "exposed-steel-beam",
+      "repeat": [{"name": "beam", "count": "memberCount"}],
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/steel-member.geometry.json", "parameters": {
+        "length": {"expr": "width - 0.028"},
+        "section": [
+          [-0.09, -0.135], [0.09, -0.135], [0.09, -0.117], [0.009, -0.117],
+          [0.009, 0.117], [0.09, 0.117], [0.09, 0.135], [-0.09, 0.135],
+          [-0.09, 0.117], [-0.009, 0.117], [-0.009, -0.117], [-0.09, -0.117]
+        ]
+      }},
+      "placement": {"position": [0.014, "memberInset + beam * memberSpacing", -0.173], "rotation": [90, 0, 90]},
+      "slots": {"steel": "beam-steel"}
+    },
+    {
+      "id": "welded-beam-end-plate",
+      "repeat": [{"name": "beam", "count": "memberCount"}, {"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": [0.014, 0.195, 0.24], "bevel": "0.0015 * renderDetail", "bevelSegments": 2, "bevelAxis": "x"},
+      "placement": {"position": ["end * (width - 0.014)", "memberInset + beam * memberSpacing - 0.0975", -0.293]},
+      "slots": {"side": "beam-steel", "top": "beam-steel", "bottom": "beam-steel"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "end-plate-fixing",
+      "repeat": [{"name": "beam", "count": "memberCount"}, {"name": "end", "count": 2}, {"name": "bolt", "count": 4}],
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/factory-hex-fixing.geometry.json", "parameters": {"diameter": 0.028, "renderDetail": {"parameter":"renderDetail"}}},
+      "placement": {
+        "position": ["0.014 + end * (width - 0.028)", "memberInset + beam * memberSpacing + (2 * (bolt % 2) - 1) * 0.065", "-0.112 - floor(bolt / 2) * 0.121"],
+        "rotation": [0, "90 - 180 * end", 0]
+      },
+      "when": "renderDetail"
+    },
+    {
+      "id": "deck-stitch-screw",
+      "repeat": [{"name": "beam", "count": "memberCount"}, {"name": "screw", "count": "floor(ribCount / 2)"}],
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/factory-hex-fixing.geometry.json", "parameters": {"diameter": 0.013, "renderDetail": {"parameter":"renderDetail"}}},
+      "placement": {"position": ["ribRim + (2 * screw + 0.5) * ribPitch", "memberInset + beam * memberSpacing", -0.021]},
+      "when": "renderDetail"
+    }
+  ],
+  "slots": {
+    "beam-steel": {"entry": "@standard/metal/brushed.material.ts", "mapping": "uv", "seed": 7, "parameters": {
+      "tint": {"parameter": "beamTint"}, "brushed": false, "roughness": 0.64, "metalness": 0.66,
+      "edgeWidth": 0.0056, "edgeRoughness": 0.29, "edgeReflectance": 1.35, "glint": 1.65,
+      "reflection": 0.35, "probeBrightness": 0.55, "probeFilterStrength": 2, "probeVerticalScale": 1.45
+    }},
+    "deck": {"parameter": "finish", "cases": {
+      "light-gray-painterly": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.47, 0.49, 0.50], "roughness": 0.45, "metalness": 0.58, "brushDepth": 0.000024, "brushFrequency": [58, 9, 58]}},
+      "charcoal-painterly": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.086, 0.092, 0.097], "roughness": 0.56, "metalness": 0.55, "brushDepth": 0.000025, "brushFrequency": [58, 9, 58]}},
+      "warm-white-painterly": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.79, 0.75, 0.68], "roughness": 0.56, "metalness": 0.20, "brushDepth": 0.000017, "brushFrequency": [58, 9, 58]}}
+    }},
+    "soffit": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.31, 0.33, 0.34], "roughness": 0.52, "metalness": 0.56, "brushDepth": 0.000018}}
+  },
+  "attachments": [
+    {"name": "left", "position": [0, "depth / 2", 0], "direction": [-1, 0, 0]},
+    {"name": "right", "position": ["width", "depth / 2", 0], "direction": [1, 0, 0]},
+    {"name": "front", "position": ["width / 2", 0, 0], "direction": [0, -1, 0]},
+    {"name": "back", "position": ["width / 2", "depth", 0], "direction": [0, 1, 0]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", "depth / 2", 0], "axis": [1, 0, 0]},
+    {"id": "depth", "parameter": "depth", "at": ["width / 2", "depth", 0], "axis": [0, 1, 0]}
+  ],
+  "collision": "bounds",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

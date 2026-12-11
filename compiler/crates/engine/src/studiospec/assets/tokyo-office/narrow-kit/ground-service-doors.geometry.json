@@ -1,0 +1,83 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-narrow-ground-service-doors",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "attachments": [
+    {"name": "west-service-threshold", "position": [-6.4, 3.685, 0.463], "direction": [-1, 0, 0]},
+    {"name": "rear-service-threshold", "position": [-4.065, 5.075, 0.463], "direction": [0, 1, 0]}
+  ],
+  "parts": [
+    {
+      "id": "west-secondary-door-pressed-steel",
+      "generator": {"kind": "box", "size": [1.018, 0.086, 2.34], "bevel": "0.011 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-6.45, 4.194, 0.463], "rotation": [0, 0, 270]},
+      "slots": {"side": "utility-door", "top": "utility-door"}
+    },
+    {
+      "id": "west-secondary-door-push-plate",
+      "generator": {"kind": "box", "size": [0.09, 0.012, 0.18], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-6.46, 4.074, 1.703], "rotation": [0, 0, 270]},
+      "slots": {"side": "stainless", "top": "stainless"}
+    },
+    {
+      "id": "west-secondary-door-kickplate",
+      "generator": {"kind": "box", "size": [0.908, 0.012, 0.14], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-6.46, 4.139, 0.553], "rotation": [0, 0, 270]},
+      "slots": {"side": "stainless", "top": "stainless"}
+    },
+    {
+      "id": "west-secondary-door-lever",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.011}, "points": [[0, 0, 0], [0, -0.055, 0], [0.13, -0.055, 0]], "bendRadius": 0.021, "segments": 10, "bendSegments": 4, "up": [0, 0, 1], "capped": true},
+      "placement": {"position": [-6.451, 4.035, 1.773], "rotation": [0, 0, 270]},
+      "slots": {"body": "stainless", "end": "stainless"}
+    },
+    {
+      "id": "rear-maintenance-door-pressed-steel",
+      "generator": {"kind": "box", "size": [1.283, 0.086, 2.26], "bevel": "0.011 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-3.423, 5.114, 0.46], "rotation": [0, 0, 180]},
+      "slots": {"side": "utility-door", "top": "utility-door"}
+    },
+    {
+      "id": "rear-maintenance-door-push-plate",
+      "generator": {"kind": "box", "size": [0.09, 0.012, 0.18], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-3.543, 5.124, 1.7], "rotation": [0, 0, 180]},
+      "slots": {"side": "stainless", "top": "stainless"}
+    },
+    {
+      "id": "rear-maintenance-door-kickplate",
+      "generator": {"kind": "box", "size": [1.173, 0.012, 0.14], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-3.478, 5.124, 0.55], "rotation": [0, 0, 180]},
+      "slots": {"side": "stainless", "top": "stainless"}
+    },
+    {
+      "id": "rear-maintenance-door-lever",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.011}, "points": [[0, 0, 0], [0, -0.055, 0], [0.13, -0.055, 0]], "bendRadius": 0.021, "segments": 10, "bendSegments": 4, "up": [0, 0, 1], "capped": true},
+      "placement": {"position": [-3.582, 5.123, 1.77], "rotation": [0, 0, 180]},
+      "slots": {"body": "stainless", "end": "stainless"}
+    },
+    {
+      "id": "rear-and-west-service-stoops",
+      "repeat": [{"name": "door", "count": 2}],
+      "generator": {"kind": "geometry", "entry": "@standard/tokyo-office/stair.geometry.json", "parameters": {
+        "width": {"expr": "1.53 - door * 0.24"}, "run": 1.11, "rise": 0.463, "steps": 3, "thickness": 0.02,
+        "treadProfile": [[0.28, 0.154, 0], [0.56, 0.309, 0], [1.11, 0.463, 0]]
+      }},
+      "placement": {"position": ["select(door == 0, -4.065, -7.515)", "select(door == 0, 6.18, 3.619)", 0], "rotation": [0, 0, "180 + door * 90"]},
+      "slots": {"body": "threshold-stone", "tread": "threshold-stone"}
+    }
+  ],
+  "slots": {
+    "stainless": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.6, 0.62, 0.61], "roughness": 0.37, "metalness": 0.73, "brushDepth": 0.000016, "brushFrequency": [44, 44, 8]}},
+    "threshold-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.31, 0.335, 0.337], "panelWidth": 1.05, "panelHeight": 0.66, "jointWidth": 0.014, "roughness": 0.76, "contrast": 0.32}},
+    "utility-door": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.186, 0.205, 0.211], "panelWidth": 2.3, "panelHeight": 3, "jointWidth": 0, "roughness": 0.65, "contrast": 0.32}}
+  },
+  "collision": "none",
+  "densities": {"threshold-stone": 76},
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

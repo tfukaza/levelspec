@@ -1,0 +1,127 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-blue-glass-meeting-screen",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": {"type":"number","default":2.02,"min":1.60,"max":2.35,"unit":"m"},
+    "detail": {"type":"boolean","default":true},
+    "bezelTint": {"type":"color","role":"finish","default":"#38444f"},
+    "screenTint": {"type":"color","role":"finish","default":"#1e2c3d"},
+    "displayState": {"type":"choice","role":"finish","default":"Standby","choices":["Standby","Off"]}
+  },
+  "derived": {
+    "activeWidth":"width - 0.068",
+    "activeHeight":"activeWidth * 9 / 16",
+    "bodyHeight":"activeHeight + 0.092",
+    "screenCenterZ":"0.060 + activeHeight / 2",
+    "backWidth":"width - 0.070",
+    "backHeight":"bodyHeight - 0.062",
+    "cleatZ":"bodyHeight * 0.54"
+  },
+  "parts": [
+    {
+      "id":"folded-wall-cleat",
+      "generator":{"kind":"box","size":[0.720,0.024,0.148],"bevelAxis":"y","bevel":0.006,"bevelSegments":2},
+      "placement":{"position":[-0.360,-0.024,"cleatZ - 0.074"]},
+      "slots":{"side":"mount","top":"mount","bottom":"mount"}
+    },
+    {
+      "id":"hook-carriage",
+      "repeat":[{"name":"side","count":2}],
+      "generator":{"kind":"box","size":[0.082,0.033,0.170],"bevelAxis":"z","bevel":0.005,"bevelSegments":2},
+      "placement":{"position":["(2 * side - 1) * 0.238 - 0.041",-0.046,"cleatZ - 0.080"]},
+      "slots":{"side":"mount","top":"mount","bottom":"mount"}
+    },
+    {
+      "id":"folded-ventilated-back",
+      "generator":{"kind":"panel","width":"backWidth","height":"backHeight","thickness":0.075,"bevel":0.004,"bevelSegments":2,
+        "openings":[
+          {"id":"upper-vent-left","when":"detail","mode":"recess","depth":0.012,"width":0.29,"height":0.014,"u":{"from":"start","offset":0.36},"v":{"from":"end","offset":0.087}},
+          {"id":"upper-vent-right","when":"detail","mode":"recess","depth":0.012,"width":0.29,"height":0.014,"u":{"from":"end","offset":0.36},"v":{"from":"end","offset":0.087}},
+          {"id":"lower-vent-left","when":"detail","mode":"recess","depth":0.012,"width":0.29,"height":0.014,"u":{"from":"start","offset":0.36},"v":{"from":"end","offset":0.125}},
+          {"id":"lower-vent-right","when":"detail","mode":"recess","depth":0.012,"width":0.29,"height":0.014,"u":{"from":"end","offset":0.36},"v":{"from":"end","offset":0.125}},
+          {"id":"recessed-service-bay","when":"detail","mode":"recess","depth":0.020,"width":0.27,"height":0.088,"u":{"from":"end","offset":0.40},"v":{"from":"start","offset":0.104}}
+        ]},
+      "placement":{"position":["backWidth / 2",-0.027,0.031],"rotation":[0,0,180]},
+      "slots":{"front":"back-shell","back":"back-shell","edge":"back-shell","reveal":"seal"}
+    },
+    {
+      "id":"continuous-satin-bezel",
+      "generator":{"kind":"panel","width":"width","height":"bodyHeight","thickness":0.033,"bevel":0.007,"bevelSegments":2,
+        "openings":[{"id":"plasma-aperture","mode":"through","width":"activeWidth + 0.012","height":"activeHeight + 0.012",
+          "u":{"fraction":0.5},"v":{"from":"start","offset":0.054}}]},
+      "placement":{"position":["-width / 2",-0.128,0]},
+      "slots":{"front":"bezel","back":"back-shell","edge":"bezel","reveal":"seal"}
+    },
+    {
+      "id":"recessed-compression-gasket",
+      "generator":{"kind":"panel","width":"activeWidth + 0.014","height":"activeHeight + 0.014","thickness":0.021,
+        "openings":[{"id":"glass-seat","mode":"recess","seat":true,"depth":0.008,"width":"activeWidth + 0.001","height":"activeHeight + 0.001",
+          "u":{"fraction":0.5},"v":{"fraction":0.5}}]},
+      "placement":{"position":["-(activeWidth + 0.014) / 2",-0.122,0.053]},
+      "slots":{"front":"seal","back":"seal","edge":"seal","reveal":"seal"}
+    },
+    {
+      "id":"flat-smoked-plasma-glass",
+      "generator":{"kind":"panel","width":"activeWidth","height":"activeHeight","thickness":0.006,"bevel":0.001,"bevelSegments":2},
+      "placement":{"position":["-activeWidth / 2",-0.119,0.060]},
+      "slots":{"front":"screen","back":"seal","edge":"screen"}
+    },
+    {
+      "id":"rolled-anodized-chin-line",
+      "generator":{"kind":"box","size":["width - 0.060",0.008,0.006],"bevelAxis":"x","bevel":0.0018,"bevelSegments":2},
+      "placement":{"position":["-width / 2 + 0.030",-0.134,0.041]},
+      "slots":{"side":"satin-line","top":"satin-line","bottom":"satin-line"}
+    },
+    {
+      "id":"seated-control-strip",
+      "when":"detail",
+      "generator":{"kind":"panel","width":0.133,"height":0.027,"thickness":0.007,
+        "openings":[{"id":"power-key-seat","mode":"recess","seat":true,"depth":0.003,"width":0.020,"height":0.012,"u":{"from":"end","offset":0.022},"v":{"fraction":0.5}}]},
+      "placement":{"position":["width / 2 - 0.177",-0.132,0.009]},
+      "slots":{"front":"back-shell","back":"back-shell","edge":"satin-line","reveal":"seal"}
+    },
+    {
+      "id":"power-key",
+      "when":"detail",
+      "generator":{"kind":"box","size":[0.016,0.004,0.009],"bevelAxis":"y","bevel":0.0015,"bevelSegments":2},
+      "placement":{"position":["width / 2 - 0.084",-0.134,0.018]},
+      "slots":{"side":"bezel","top":"bezel","bottom":"bezel"}
+    },
+    {
+      "id":"status-pin",
+      "generator":{"kind":"route","section":{"kind":"round","radius":0.0026},"points":[[0,0,0],[0,-0.006,0]],"up":[0,0,1],"segments":12,"capped":true},
+      "placement":{"position":["width / 2 - 0.090",-0.128,0.0225]},
+      "slots":{"body":"seal","end":"status"}
+    },
+    {
+      "id":"recessed-cable-port",
+      "when":"detail",
+      "generator":{"kind":"box","size":[0.079,0.011,0.024],"bevelAxis":"y","bevel":0.002,"bevelSegments":2},
+      "placement":{"position":["-backWidth / 2 + 0.45",-0.048,0.164]},
+      "slots":{"side":"mount","top":"mount","bottom":"seal"}
+    }
+  ],
+  "slots": {
+    "bezel":{"entry":"@standard/tokyo-y2k/blue-glass/enamel.material.ts","parameters":{"tint":{"parameter":"bezelTint"},"roughness":0.41}},
+    "back-shell":{"entry":"@standard/tokyo-y2k/blue-glass/enamel.material.ts","parameters":{"tint":[0.028,0.039,0.055],"roughness":0.64}},
+    "satin-line":{"entry":"@standard/tokyo-y2k/blue-glass/satin-steel.material.ts","parameters":{"tint":[0.20,0.27,0.34],"grainFrequency":[15,310,310]}},
+    "mount":{"entry":"@standard/tokyo-y2k/blue-glass/enamel.material.ts","parameters":{"tint":[0.045,0.054,0.066],"roughness":0.56}},
+    "seal":{"entry":"@standard/tokyo-y2k/furniture/grip-rubber.material.ts","parameters":{"tint":[0.012,0.016,0.022]}},
+    "screen":{"entry":"@standard/tokyo-y2k/blue-glass/laminated-glass.material.ts","parameters":{"tint":{"parameter":"screenTint"},"clarity":0.75,"etch":0.18,"waviness":0.00003}},
+    "status":{"parameter":"displayState","cases":{
+      "Standby":{"entry":"@standard/tokyo-y2k/blue-glass/opal-diffuser.material.ts","parameters":{"tint":[0.08,0.36,0.67],"glow":0.48}},
+      "Off":{"entry":"@standard/tokyo-y2k/blue-glass/opal-diffuser.material.ts","parameters":{"tint":[0.03,0.06,0.11],"glow":0}}
+    }}
+  },
+  "attachments": [
+    {"name":"mount-origin","position":[0,0,0],"direction":[0,1,0]},
+    {"name":"wall-cleat","position":[0,0,"cleatZ"],"direction":[0,1,0]},
+    {"name":"active-center","position":[0,-0.119,"screenCenterZ"],"direction":[0,-1,0]},
+    {"name":"screen-top","position":[0,-0.128,"bodyHeight"],"direction":[0,0,1]}
+  ],
+  "handles": [{"id":"width","parameter":"width","at":["width / 2",-0.128,"bodyHeight / 2"],"axis":[1,0,0],"scale":2}],
+  "lods": [{"distance":13,"parameters":{"detail":false}}],
+  "collision": "bounds"
+}

@@ -1,0 +1,409 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-scalloped-crown-frontage",
+  "parts": [
+    {
+      "id": "broad-rebated-granite-approach",
+      "generator": {"kind": "panel", "width": 9.79, "height": 2.59, "thickness": 0.154, "bevel": "0.009 * renderDetail", "bevelSegments": 2, "openings": [{"id": "porch-first-tread-drain", "mode": "recess", "depth": 0.088, "width": 9.3, "height": 0.145, "u": {"from": "start", "offset": 0.25}, "v": {"from": "start", "offset": 0.149}, "seat": true}]},
+      "placement": {"position": [-8.23, -22.79, 0.154], "rotation": [-90, 0, 0]},
+      "slots": {"front": "porch-tread-stone", "edge": "porch-tread-stone", "reveal": "porch-tread-stone", "back": "porch-tread-stone"}
+    },
+    {
+      "id": "porch-upper-stair",
+      "generator": {"kind": "geometry", "entry": "@standard/tokyo-office/stair.geometry.json", "parameters": {
+        "width": 9.79, "run": 1.34, "rise": 0.264, "steps": 2, "thickness": 0.02,
+        "treadProfile": [[0.52, 0.135, 0], [1.34, 0.264, 0]]
+      }},
+      "placement": {"position": [-3.335, -22.24, 0.154]},
+      "slots": {"body": "porch-tread-stone", "tread": "porch-tread-stone"}
+    },
+    {
+      "id": "approach-upper-anti-slip-nosing",
+      "generator": {"kind": "box", "size": [9.55, 0.044, 0.006], "bevel": "0.002 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-8.12, -22.207, 0.286]},
+      "slots": {"side": "door-gasket", "top": "door-gasket", "bottom": "door-gasket"}
+    },
+    {
+      "id": "approach-landing-anti-slip-nosing",
+      "generator": {"kind": "box", "size": [9.55, 0.044, 0.006], "bevel": "0.002 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-8.12, -21.678, 0.416]},
+      "slots": {"side": "door-gasket", "top": "door-gasket", "bottom": "door-gasket"}
+    },
+    {
+      "id": "porch-first-tread-drain-cast-channel",
+      "generator": {"kind": "prism", "footprint": {"points": "recessedDrainChannelSection"}, "height": 9.294},
+      "placement": {"position": [-7.977, -22.641, 0.066], "rotation": [90, 0, 90]},
+      "slots": {"top": "entry-metal", "side": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "porch-first-tread-drain-metal-end-seats",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": [0.016, 0.129, 0.03], "bevel": "0.004 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["-7.976 + end * 9.276", -22.633, 0.123]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    },
+    {
+      "id": "porch-first-tread-drain-frame-rim",
+      "repeat": [{"name": "rim", "count": 2}],
+      "generator": {"kind": "box", "size": [9.292, 0.018, 0.022], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-7.976, "-22.638 + rim * 0.121", 0.131]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    },
+    {
+      "id": "porch-first-tread-drain-cross-webs",
+      "repeat": [{"name": "web", "count": 17}],
+      "generator": {"kind": "box", "size": [0.024, 0.125, 0.016], "bevel": "0.003 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["-7.924 + web * 0.5731", -22.631, 0.125]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    },
+    {
+      "id": "porch-first-tread-drain-heel-safe-bars",
+      "repeat": [{"name": "blade", "count": 6}],
+      "generator": {"kind": "box", "size": [9.276, 0.01, 0.015], "bevel": "0.002 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-7.968, "-22.6255 + blade * 0.0208", 0.138]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    },
+    {
+      "id": "porch-brushed-stainless-stair-handrails",
+      "repeat": [{"name": "rail", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.022}, "points": [["-7.976 + rail * 9.25", -22.74, 0.995], ["-7.976 + rail * 9.25", -22.48, 1.014], ["-7.976 + rail * 9.25", -21.561, 1.279], ["-7.976 + rail * 9.25", -21.321, 1.279], ["-7.976 + rail * 9.25", -21.321, 1.198]], "up": [1, 0, 0], "bendRadius": 0.024, "bendSegments": "select(renderDetail, 6, 3)", "segments": "select(renderDetail, 18, 8)", "capped": true},
+      "slots": {"body": "door-hardware", "end": "door-hardware"}
+    },
+    {
+      "id": "porch-handrail-lower-post-base-plates",
+      "repeat": [{"name": "rail", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.014, "radius": 0.051, "wallThickness": 0, "segments": "select(renderDetail, 18, 8)", "capped": true},
+      "placement": {"position": ["-7.976 + rail * 9.25", -22.43, 0.149]},
+      "slots": {"surface": "door-hardware"}
+    },
+    {
+      "id": "porch-handrail-upper-post-base-plates",
+      "repeat": [{"name": "rail", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.014, "radius": 0.051, "wallThickness": 0, "segments": "select(renderDetail, 18, 8)", "capped": true},
+      "placement": {"position": ["-7.976 + rail * 9.25", -21.415, 0.414]},
+      "slots": {"surface": "door-hardware"}
+    },
+    {
+      "id": "porch-handrail-lower-posts",
+      "repeat": [{"name": "rail", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.877, "radius": 0.019, "wallThickness": 0, "segments": "select(renderDetail, 18, 8)", "capped": true},
+      "placement": {"position": ["-7.976 + rail * 9.25", -22.43, 0.153]},
+      "slots": {"surface": "door-hardware"}
+    },
+    {
+      "id": "porch-handrail-upper-posts",
+      "repeat": [{"name": "rail", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.874, "radius": 0.019, "wallThickness": 0, "segments": "select(renderDetail, 18, 8)", "capped": true},
+      "placement": {"position": ["-7.976 + rail * 9.25", -21.415, 0.415]},
+      "slots": {"surface": "door-hardware"}
+    },
+    {
+      "id": "wide-canopy-reveal-angle",
+      "generator": {"kind": "box", "size": [9.09, 3.27, 0.141], "bevel": 0.028, "bevelAxis": "x"},
+      "placement": {"position": [-7.85, -22.84, 4.157]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "canopy-stage-downlights",
+      "repeat": [{"name": "light", "count": 5}],
+      "generator": {"kind": "box", "size": [0.344, 0.327, 0.035], "bevel": "0.014 * renderDetail"},
+      "placement": {"position": ["-7.232 + light * 1.915", -22.389, 4.128]},
+      "slots": {"side": "entry-light", "top": "entry-light", "bottom": "entry-light"}
+    },
+    {
+      "id": "lobby-granite-side-pier",
+      "repeat": [{"name": "pier", "count": 2}],
+      "generator": {"kind": "box", "size": [0.421, 2.04, 3.816], "bevel": 0.058, "bevelAxis": "z"},
+      "placement": {"position": ["-7.83 + pier * 8.64", -21.306, 0.419]},
+      "slots": {"side": "porch-stone", "top": "porch-stone", "bottom": "porch-stone"}
+    },
+    {
+      "id": "lobby-deep-inner-wall",
+      "generator": {"kind": "panel", "width": 8.24, "height": 3.716, "thickness": 0.256, "openings": [{"id": "back-office-door", "width": 1.13, "height": 2.26, "u": {"from": "start", "offset": 5.68}, "v": {"from": "start", "offset": 0.027}, "frame": {"border": 0.06, "depth": 0.19}}]},
+      "placement": {"position": [-7.43, -14.04, 0.421]},
+      "slots": {"front": "lobby-backing", "frame": "entry-metal", "reveal": "lobby-backing"}
+    },
+    {
+      "id": "lobby-beige-inner-return",
+      "generator": {"kind": "box", "size": [0.24, 7.2, 3.717]},
+      "placement": {"position": [-7.448, -21.054, 0.42]},
+      "slots": {"side": "lobby-backing", "top": "lobby-backing", "bottom": "lobby-backing"}
+    },
+    {
+      "id": "lobby-beige-inner-right-return",
+      "generator": {"kind": "box", "size": [0.273, 7.2, 3.717]},
+      "placement": {"position": [0.57, -21.054, 0.42]},
+      "slots": {"side": "lobby-backing", "top": "lobby-backing", "bottom": "lobby-backing"}
+    },
+    {
+      "id": "interior-pale-granite-floor",
+      "generator": {"kind": "box", "size": [8.238, 7.42, 0.036]},
+      "placement": {"position": [-7.42, -21.195, 0.413]},
+      "slots": {"top": "porch-stone"}
+    },
+    {
+      "id": "interior-ceiling-pan",
+      "generator": {"kind": "box", "size": [8.239, 7.416, 0.174], "bevel": 0.025, "bevelAxis": "x"},
+      "placement": {"position": [-7.422, -21.196, 4.11]},
+      "slots": {"side": "lobby-backing", "top": "lobby-backing", "bottom": "lobby-backing"}
+    },
+    {
+      "id": "interior-wide-wall-light",
+      "generator": {"kind": "box", "size": [7.2, 0.104, 0.063], "bevel": "0.013 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-7, -14.129, 2.951]},
+      "slots": {"side": "entry-light", "top": "entry-light", "bottom": "entry-light"}
+    },
+    {
+      "id": "interior-ceiling-light-tracks",
+      "repeat": [{"name": "track", "count": 2}],
+      "generator": {"kind": "box", "size": [4.83, 0.12, 0.049], "bevel": "0.012 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-5.81, "-18.62 + track * 2.78", 4.067]},
+      "slots": {"side": "entry-metal", "bottom": "entry-light"}
+    },
+    {
+      "id": "interior-sitting-plinth",
+      "generator": {"kind": "box", "size": [2.86, 0.427, 0.46], "bevel": 0.04, "bevelAxis": "x"},
+      "placement": {"position": [-6.642, -19.845, 0.451]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "interior-sitting-cap",
+      "generator": {"kind": "box", "size": [2.972, 0.559, 0.103], "bevel": 0.031, "bevelAxis": "x"},
+      "placement": {"position": [-6.698, -19.918, 0.87]},
+      "slots": {"side": "lobby-wood", "top": "lobby-wood", "bottom": "lobby-wood"}
+    },
+    {
+      "id": "interior-feature-wall",
+      "generator": {"kind": "box", "size": [1.81, 0.2, 3.67], "bevel": "0.019 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-7.234, -17.35, 0.442]},
+      "slots": {"side": "lobby-wood", "top": "lobby-wood", "bottom": "lobby-wood"}
+    },
+    {
+      "id": "lobby-back-office-door-leaf",
+      "generator": {"kind": "box", "size": [1.054, 0.06, 2.238], "bevel": "0.009 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-1.712, -13.944, 0.45]},
+      "slots": {"side": "lobby-wood", "top": "lobby-wood", "bottom": "lobby-wood"}
+    },
+    {
+      "id": "lobby-back-office-door-kickplate",
+      "generator": {"kind": "box", "size": [0.975, 0.018, 0.112], "bevel": "0.004 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-1.672, -13.959, 0.533]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    },
+    {
+      "id": "lobby-back-office-door-lever",
+      "generator": {"kind": "box", "size": [0.169, 0.054, 0.026], "bevel": "0.006 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-0.929, -13.998, 1.489]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    },
+    {
+      "id": "lobby-concierge-counter-recessed-base",
+      "generator": {"kind": "box", "size": [2.291, 0.653, 0.084], "bevel": "0.011 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-6.61, -15.94, 0.445]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "lobby-concierge-counter-walnut-face",
+      "generator": {"kind": "box", "size": [2.368, 0.742, 0.963], "bevel": 0.024, "bevelAxis": "z"},
+      "placement": {"position": [-6.649, -15.986, 0.525]},
+      "slots": {"side": "lobby-wood", "top": "lobby-wood", "bottom": "lobby-wood"}
+    },
+    {
+      "id": "lobby-concierge-counter-stone-top",
+      "generator": {"kind": "box", "size": [2.445, 0.822, 0.055], "bevel": "0.013 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-6.686, -16.026, 1.48]},
+      "slots": {"side": "porch-stone", "top": "porch-stone", "bottom": "porch-stone"}
+    },
+    {
+      "id": "lobby-concierge-monitor-stand",
+      "generator": {"kind": "box", "size": [0.19, 0.167, 0.17], "bevel": "0.009 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-5.456, -15.56, 1.527]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "lobby-concierge-monitor",
+      "generator": {"kind": "box", "size": [0.478, 0.054, 0.287], "bevel": "0.018 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-5.595, -15.461, 1.655]},
+      "slots": {"side": "door-gasket", "top": "door-gasket", "bottom": "door-gasket"}
+    },
+    {
+      "id": "lobby-side-wall-baseboards",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.043, 7.077, 0.106], "bevel": "0.006 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["-7.207 + side * 7.742", -21.075, 0.449]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "large-porch-transom-ledger",
+      "generator": {"kind": "box", "size": [8.34, 0.17, 0.161], "bevel": 0.026, "bevelAxis": "x"},
+      "placement": {"position": [-7.52, -21.326, 2.943]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "high-porch-head-jamb",
+      "generator": {"kind": "box", "size": [8.34, 0.839, 0.168], "bevel": 0.023, "bevelAxis": "x"},
+      "placement": {"position": [-7.52, -21.326, 3.981]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "large-sidelight-sill",
+      "generator": {"kind": "box", "size": [8.27, 0.206, 0.116], "bevel": 0.023, "bevelAxis": "x"},
+      "placement": {"position": [-7.48, -21.286, 0.42]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    },
+    {
+      "id": "wide-light-mullion",
+      "repeat": [{"name": "upright", "count": 4}],
+      "generator": {"kind": "box", "size": [0.138, 0.209, 3.466], "bevel": 0.022, "bevelAxis": "z"},
+      "placement": {"position": ["-7.51 + upright * 2.735", -21.331, 0.531]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "fixed-sidelight-to-door-jamb-joint-backing",
+      "generator": {"kind": "box", "size": [0.042, 0.132, 2.448], "bevel": "0.006 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-2.067, -21.256, 0.521]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "clerestory-vertical-post",
+      "generator": {"kind": "box", "size": [0.117, 0.208, 0.893], "bevel": "0.012 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-3.391, -21.332, 3.104]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "scalloped-center-entry-door",
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/glazed-entry-frame.geometry.json", "parameters": {"width": 2.714, "height": 2.55, "detailed": true, "captureDetail": true}},
+      "placement": {"position": [-4.77, -21.249, 0.428]},
+      "slots": {"frame": "entry-metal", "hardware": "door-hardware", "seal": "door-gasket"}
+    },
+    {
+      "id": "scalloped-high-porch-glass",
+      "generator": {"kind": "panel", "width": 8.065, "height": 0.88, "thickness": 0.012},
+      "placement": {"position": [-7.369, -21.25, 3.102]},
+      "slots": {"front": "entry-glass"}
+    },
+    {
+      "id": "front-porch-control-pedestal",
+      "generator": {"kind": "box", "size": [0.214, 0.199, 1.108], "bevel": "0.015 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [0.356, -21.485, 0.421]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "control-pedestal-recessed-assistance-face",
+      "generator": {"kind": "panel", "width": 0.168, "height": 0.272, "thickness": 0.075, "openings": [{"id": "display-and-push-button-recess", "mode": "recess", "depth": 0.022, "width": 0.127, "height": 0.152, "u": {"from": "start", "offset": 0.021}, "v": {"from": "start", "offset": 0.068}, "seat": true}]},
+      "placement": {"position": [0.378, -21.507, 1.232]},
+      "slots": {"front": "door-hardware", "edge": "door-hardware", "reveal": "door-hardware"}
+    },
+    {
+      "id": "control-pedestal-anchored-shoe",
+      "generator": {"kind": "box", "size": [0.323, 0.309, 0.025], "bevel": "0.01 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [0.302, -21.535, 0.415]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    },
+    {
+      "id": "control-pedestal-anchor-caps",
+      "repeat": [{"name": "screw", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.011, "radius": 0.012, "wallThickness": 0, "segments": "select(renderDetail, 20, 8)", "capped": true},
+      "placement": {"position": ["0.333 + screw * .258", -21.494, 0.437]},
+      "slots": {"surface": "entry-metal"}
+    },
+    {
+      "id": "control-pedestal-assistance-face-inset",
+      "generator": {"kind": "box", "size": [0.115, 0.013, 0.13], "bevel": "0.004 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [0.406, -21.488, 1.312]},
+      "slots": {"side": "door-gasket", "top": "door-gasket", "bottom": "door-gasket"}
+    },
+    {
+      "id": "control-pedestal-assistance-screen",
+      "generator": {"kind": "box", "size": [0.083, 0.009, 0.038], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [0.423, -21.493, 1.395]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "control-pedestal-call-button",
+      "generator": {"kind": "pipe", "length": 0.01, "radius": 0.02, "wallThickness": 0, "segments": "select(renderDetail, 20, 8)", "capped": true},
+      "placement": {"position": [0.464, -21.487, 1.347], "rotation": [90, 0, 0]},
+      "slots": {"surface": "door-hardware"}
+    },
+    {
+      "id": "rear-service-surround",
+      "generator": {"kind": "box", "size": [6.943, 0.666, 4.951], "bevel": 0.087},
+      "placement": {"position": [8.395, 20.184, 0.42]},
+      "slots": {"side": "porch-stone", "top": "porch-stone", "bottom": "porch-stone"}
+    },
+    {
+      "id": "rear-service-roller-shutter",
+      "generator": {"kind": "panel", "width": 4.899, "height": 4.05, "thickness": 0.012},
+      "placement": {"position": [15.15, 20.881, 0.48], "rotation": [0, 0, 180]},
+      "slots": {"front": "entry-grille"}
+    },
+    {
+      "id": "rear-service-lockout-jamb",
+      "repeat": [{"name": "jamb", "count": 2}],
+      "generator": {"kind": "box", "size": [0.131, 0.225, 4.196], "bevel": 0.023, "bevelAxis": "z"},
+      "placement": {"position": ["10.087 + jamb * 5.102", 20.836, 0.429]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "rear-shutter-slats",
+      "repeat": [{"name": "slat", "count": 16}],
+      "generator": {"kind": "box", "size": [4.87, 0.091, 0.059], "bevel": "0.011 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [10.282, 20.883, "0.727 + slat * 0.234"]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "rear-shutter-kickplate",
+      "generator": {"kind": "box", "size": [4.89, 0.089, 0.225], "bevel": "0.014 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [10.282, 20.89, 0.485]},
+      "slots": {"side": "door-hardware", "top": "door-hardware", "bottom": "door-hardware"}
+    },
+    {
+      "id": "rear-service-personnel-door",
+      "generator": {"kind": "box", "size": [1.315, 0.098, 2.503], "bevel": 0.026, "bevelAxis": "z"},
+      "placement": {"position": [8.523, 20.883, 0.435]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "rear-personnel-door-pull",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.014}, "points": [[0, 0, 0], [0, -0.067, 0], [0, -0.067, 0.351], [0, 0, 0.351]], "up": [1, 0, 0], "bendRadius": 0.025, "bendSegments": 4, "segments": "select(renderDetail, 12, 8)", "capped": true},
+      "placement": {"position": [9.674, 20.984, 0.911], "rotation": [0, 0, 180]},
+      "slots": {"body": "door-hardware", "end": "door-hardware"}
+    },
+    {
+      "id": "rear-personnel-door-overlight",
+      "generator": {"kind": "box", "size": [0.981, 0.136, 0.117], "bevel": 0.022, "bevelAxis": "x"},
+      "placement": {"position": [8.688, 20.965, 3.042]},
+      "slots": {"side": "entry-light", "top": "entry-light", "bottom": "entry-light"}
+    }
+  ],
+  "features": [
+    {"name": "porch-drain-end-sediment", "part": "broad-rebated-granite-approach", "face": "front", "points": [[1.372, -22.606, 0.154], [1.362, -22.565, 0.154], [1.346, -22.479, 0.154], [1.23, -22.479, 0.154]], "normal": [0, 0, 1], "width": 0.004}
+  ],
+  "layers": {
+    "porch-tread-stone": [
+      {"entry": "@standard/layers/grime/contact-deposit.material.ts", "follow": {"contact": "porch-drain-end-sediment"}, "parameters": {"amount": 0.52, "near": 0.012, "far": 0.16, "patchScale": 0.21, "color": [0.096, 0.084, 0.061], "roughness": 0.84}}
+    ]
+  },
+  "slots": {
+    "porch-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.337, 0.336, 0.315], "panelWidth": 1.2, "panelHeight": 0.51, "jointWidth": 0.02, "roughness": 0.74, "contrast": 0.26}},
+    "porch-tread-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.337, 0.336, 0.315], "jointWidth": 0, "roughness": 0.74, "contrast": 0.26, "edgeDirectionality": 0.56, "edgeBounce": 0.14}},
+    "entry-grille": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.073, 0.087, 0.091], "panelWidth": 0.66, "panelHeight": 0.228, "jointWidth": 0.051, "roughness": 0.65, "contrast": 0.46}},
+    "entry-metal": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.167, 0.152, 0.128], "roughness": 0.39, "metalness": 0.61, "brushDepth": 0.000025, "brushFrequency": [56, 56, 8]}},
+    "entry-light": {"entry": "builtin:batten-opal-glass"},
+    "lobby-backing": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.329, 0.283, 0.208], "panelWidth": 0.73, "panelHeight": 3.11, "jointWidth": 0.027, "roughness": 0.69, "contrast": 0.31}},
+    "lobby-wood": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.307, 0.206, 0.112], "panelWidth": 0.25, "panelHeight": 2.31, "jointWidth": 0.023, "roughness": 0.64, "contrast": 0.42}},
+    "door-hardware": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.485, 0.462, 0.41], "roughness": 0.28, "metalness": 0.73, "brushDepth": 0.000025, "brushFrequency": [56, 56, 8]}},
+    "door-gasket": {"entry": "@standard/window/seal.material.ts", "mapping": "metric", "parameters": {"coarseAtDistance": true}},
+    "entry-glass": {"entry": "@standard/tokyo-office/storefront-glass.material.ts", "mapping": "metric", "parameters": {"tint": [0.167, 0.184, 0.19], "clarity": 0.872, "cleanRoughness": 0.105, "probeBrightness": 0.82, "probeFilterStrength": 0.89, "residue": 0.006}}
+  },
+  "densities": {"porch-stone": 72, "porch-tread-stone": 144, "entry-metal": 82, "door-hardware": 98, "entry-glass": 72},
+  "collision": "none",
+  "parameters": {
+    "recessedDrainChannelSection": {"type": "points", "default": [[0.002, 0], [0.143, 0], [0.143, 0.083], [0.131, 0.083], [0.131, 0.012], [0.014, 0.012], [0.014, 0.083], [0.002, 0.083]]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "exposure": 1.18,
+  "toneMapping": "aces",
+  "sky": {
+    "kind": "gradient",
+    "zenith": [
+      0.75,
+      0.92,
+      1
+    ],
+    "horizon": [
+      0.64,
+      0.79,
+      1
+    ],
+    "ground": [
+      0.55,
+      0.57,
+      0.6
+    ],
+    "intensity": 2.45
+  },
+  "environment": {
+    "source": "studio",
+    "intensity": 0.29
+  },
+  "ambient": {
+    "sky": [
+      0.93,
+      0.96,
+      1
+    ],
+    "ground": [
+      0.55,
+      0.57,
+      0.60
+    ],
+    "intensity": 0.78
+  },
+  "bake": {
+    "globalIllumination": "hybrid",
+    "pageSize": 2048,
+    "probeSpacing": 1.5,
+    "reflections": "auto",
+    "reflectionResolution": 256
+  },
+  "lights": [
+    {
+      "id": "sun",
+      "role": "sun",
+      "kind": "directional",
+      "direction": [
+        0.374,
+        -0.62,
+        0.69
+      ],
+      "color": [
+        1,
+        0.94,
+        0.81
+      ],
+      "intensity": 3.0,
+      "castsShadow": true
+    }
+  ]
+}

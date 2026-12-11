@@ -1,0 +1,191 @@
+{"format":"studiospec-geometry","version":1,"id":"tokyo-external-stair-west-office",
+  "parameters": {"renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}},"bakedLighting":"surface",
+  "parts": [
+    {
+      "id": "west-window-jamb-liners",
+      "repeat": [{"name": "jamb", "count": 2}],
+      "generator": {"kind": "box", "size": [0.246, 0.07, 1.282], "bevel": "0.006 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-7.818, "-4.027 + jamb * 4.624", 1.341]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "west-window-sill",
+      "generator": {"kind": "box", "size": [0.27, 4.68, 0.059], "bevel": "0.008 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": [-7.829, -4.01, 1.324]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "west-window-head",
+      "generator": {"kind": "box", "size": [0.23, 4.68, 0.061], "bevel": "0.009 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": [-7.826, -4.01, 2.56]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "west-window-pressure-caps",
+      "repeat": [{"name": "pane", "count": 5}],
+      "generator": {"kind": "box", "size": [0.118, 0.061, 1.213], "bevel": "0.004 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-7.808, "-3.990 + pane * 1.143", 1.367]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "west-office-individual-vision-panes",
+      "generator": {"kind": "panel", "width": 1.102, "height": 1.201, "thickness": 0.018},
+      "placement": {"position": [-7.757, "0.597 - pane * 1.143", 1.369], "rotation": [0, 0, 270]},
+      "slots": {"front": "glass"},
+      "repeat": [{"name": "pane", "count": 4}]
+    },
+    {
+      "id": "office-floor",
+      "generator": {"kind": "box", "size": [3.442, 4.97, 0.065]},
+      "placement": {"position": [-7.839, -4.14, 0.221]},
+      "slots": {"side": "floor", "top": "floor", "bottom": "floor"}
+    },
+    {
+      "id": "office-ceiling",
+      "generator": {"kind": "box", "size": [3.317, 4.97, 0.097]},
+      "placement": {"position": [-7.709, -4.14, 2.699]},
+      "slots": {"side": "plaster", "top": "plaster", "bottom": "plaster"}
+    },
+    {
+      "id": "office-partition-returns",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [3.316, 0.158, 2.425]},
+      "placement": {"position": [-7.705, "-4.165 + side * 4.835", 0.281]},
+      "slots": {"side": "plaster", "top": "plaster", "bottom": "plaster"}
+    },
+    {
+      "id": "office-back-wall",
+      "generator": {"kind": "box", "size": [0.15, 5, 2.428]},
+      "placement": {"position": [-4.508, -4.153, 0.278]},
+      "slots": {"side": "plaster", "top": "plaster", "bottom": "plaster"}
+    },
+    {
+      "id": "painted-back-wall-base",
+      "generator": {"kind": "box", "size": [0.035, 4.71, 0.135]},
+      "placement": {"position": [-4.53, -4.02, 0.28]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "office-recessed-diffusers",
+      "repeat": [{"name": "line", "count": 2}],
+      "generator": {"kind": "box", "size": [0.083, 3.79, 0.04], "bevel": "0.009 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["-7.092 + line * 1.32", -3.632, 2.67]},
+      "slots": {"side": "opal", "top": "opal", "bottom": "opal"}
+    },
+    {
+      "id": "service-desktop-panels",
+      "repeat": [{"name": "table", "count": 2}],
+      "generator": {"kind": "box", "size": [1.59, 0.715, 0.067], "bevel": "0.012 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-6.88, "-3.48 + table * 2.09", 0.994]},
+      "slots": {"side": "wood", "top": "wood", "bottom": "wood"}
+    },
+    {
+      "id": "service-desktop-pedestals",
+      "repeat": [{"name": "pedestal", "count": 2}],
+      "generator": {"kind": "box", "size": [0.434, 0.517, 0.723], "bevel": "0.013 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-6.634, "-3.387 + pedestal * 2.09", 0.283]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "service-desktop-return-legs",
+      "repeat": [{"name": "foot", "count": 2}],
+      "generator": {"kind": "box", "size": [0.072, 0.502, 0.723], "bevel": "0.009 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-5.504, "-3.377 + foot * 2.09", 0.282]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "office-chair-seat",
+      "generator": {"kind": "box", "size": [0.501, 0.49, 0.091], "bevel": 0.024, "bevelAxis": "y"},
+      "placement": {"position": [-5.97, -2.38, 0.713]},
+      "slots": {"side": "leather", "top": "leather", "bottom": "leather"}
+    },
+    {
+      "id": "office-chair-back",
+      "generator": {"kind": "box", "size": [0.071, 0.484, 0.523], "bevel": 0.028, "bevelAxis": "z"},
+      "placement": {"position": [-5.541, -2.377, 0.743]},
+      "slots": {"side": "leather", "top": "leather", "bottom": "leather"}
+    },
+    {
+      "id": "office-chair-pedestal",
+      "generator": {"kind": "box", "size": [0.122, 0.125, 0.421], "bevel": "0.015 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-5.787, -2.189, 0.312]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "office-chair-floor-skid",
+      "generator": {"kind": "box", "size": [0.553, 0.411, 0.036], "bevel": "0.008 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-6.005, -2.33, 0.286]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "staff-notice-frame",
+      "generator": {"kind": "box", "size": [0.074, 1.421, 0.654], "bevel": "0.015 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-4.571, -1.953, 1.592]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "staff-notice-cork",
+      "generator": {"kind": "box", "size": [0.023, 1.343, 0.572]},
+      "placement": {"position": [-4.579, -1.914, 1.633]},
+      "slots": {"side": "wood", "top": "wood", "bottom": "wood"}
+    },
+    {
+      "id": "staff-notice-pinned-sheets",
+      "repeat": [{"name": "sheet", "count": 3}],
+      "generator": {"kind": "box", "size": [0.008, "0.16 + sheet * .049", "0.25 + sheet * .044"], "bevel": "0.002 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-4.583, "-1.751 + sheet * .338", "1.75 + sheet * .025"]},
+      "slots": {"side": "plaster", "top": "plaster", "bottom": "plaster"}
+    },
+    {
+      "id": "records-cabinet",
+      "generator": {"kind": "box", "size": [0.49, 0.71, 1.301], "bevel": "0.015 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-4.999, -3.85, 0.278]},
+      "slots": {"side": "wood", "top": "wood", "bottom": "wood"}
+    },
+    {
+      "id": "records-cabinet-drawer-pulls",
+      "repeat": [{"name": "drawer", "count": 4}],
+      "generator": {"kind": "box", "size": [0.032, 0.257, 0.048], "bevel": "0.008 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": [-5.027, -3.62, "0.508 + drawer * .281"]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "monitor-plinth",
+      "generator": {"kind": "box", "size": [0.328, 0.314, 0.028], "bevel": "0.009 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": [-5.882, -3.48, 1.05]},
+      "slots": {"side": "leather", "top": "leather", "bottom": "leather"}
+    },
+    {
+      "id": "monitor-stem",
+      "generator": {"kind": "box", "size": [0.07, 0.086, 0.24]},
+      "placement": {"position": [-5.745, -3.363, 1.071]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "monitor-enclosure",
+      "generator": {"kind": "box", "size": [0.074, 0.596, 0.388], "bevel": "0.019 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-5.746, -3.63, 1.25]},
+      "slots": {"side": "leather", "top": "leather", "bottom": "leather"}
+    },
+    {
+      "id": "monitor-face",
+      "generator": {"kind": "box", "size": [0.016, 0.535, 0.328]},
+      "placement": {"position": [-5.758, -3.599, 1.276]},
+      "slots": {"side": "screen", "top": "screen", "bottom": "screen"}
+    }
+  ],
+  "slots": {
+    "glass": {"entry": "@standard/tokyo-office/storefront-glass.material.ts", "mapping": "metric", "parameters": {"tint": [0.125, 0.162, 0.158], "clarity": 0.86, "residue": 0.018, "waviness": 0.004, "cleanRoughness": 0.135, "probeBrightness": 0.68}},
+    "metal": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.24, 0.27, 0.26], "roughness": 0.37, "metalness": 0.53, "brushDepth": 0.000015, "brushFrequency": [44, 44, 8]}},
+    "plaster": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.58, 0.565, 0.51], "panelWidth": 1.65, "panelHeight": 2.4, "jointWidth": 0, "roughness": 0.83, "contrast": 0.23}},
+    "floor": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.32, 0.34, 0.32], "panelWidth": 0.62, "panelHeight": 0.62, "jointWidth": 0.011, "roughness": 0.62, "contrast": 0.23}},
+    "wood": {"entry": "@standard/wood/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.41,0.285,0.17], "finish": 0.7, "fiberLength": 0.24, "width": 0.016, "fiberContrast": 0.1, "coarseAtDistance": true}},
+    "opal": {"entry": "builtin:batten-opal-glass"},
+    "leather": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.072, 0.09, 0.086], "panelWidth": 1.65, "panelHeight": 2.4, "jointWidth": 0, "roughness": 0.69, "contrast": 0.23}},
+    "screen": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.081, 0.128, 0.142], "panelWidth": 1.65, "panelHeight": 2.4, "jointWidth": 0, "roughness": 0.37, "contrast": 0.23}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-sculpted-white-wall",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 3, "min": 0.3, "max": 6, "unit": "m"},
+    "height": {"type": "number", "default": 2.7, "min": 0.25, "max": 4.5, "unit": "m"},
+    "depth": {"type": "number", "default": 0.18, "min": 0.12, "max": 0.35, "unit": "m"},
+    "roundedEnd": {"type": "boolean", "default": false},
+    "lightBox": {"type": "boolean", "default": true},
+    "plasterTint": {"type": "color", "role": "finish", "default": "#e8e1d2"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "noseRadius": "depth / 2",
+    "straightWidth": "width - roundedEnd * noseRadius",
+    "hasLightBox": "lightBox * (straightWidth >= 1.2) * (height >= 1.6)",
+    "lensWidth": "min(straightWidth * 0.57, 1.75)",
+    "lensHeight": "min(height * 0.20, 0.64)",
+    "lensBase": "height * 0.55 - lensHeight / 2",
+    "baseHeight": "min(0.115, height * 0.22)"
+  },
+  "parts": [
+    {
+      "id": "plaster-field",
+      "generator": {
+        "kind": "panel", "width": "straightWidth", "height": "height", "thickness": "depth",
+        "openings": [
+          {
+            "id": "opal-light-box", "when": "hasLightBox", "mode": "recess", "depth": 0.060,
+            "width": "lensWidth + 0.10", "height": "lensHeight + 0.10", "jambs": 0.034,
+            "u": {"from": "center", "offset": 0}, "v": {"from": "start", "offset": "lensBase - 0.05"}
+          },
+          {
+            "id": "skirting-seat", "mode": "recess", "seat": true, "depth": 0.025,
+            "width": "straightWidth - 0.008", "height": "baseHeight",
+            "u": {"from": "start", "offset": 0.004}, "v": {"from": "start", "offset": 0.004}
+          }
+        ]
+      },
+      "slots": {"front": "plaster", "back": "plaster", "edge": "plaster", "reveal": "plaster"}
+    },
+    {
+      "id": "formed-bullnose",
+      "when": "roundedEnd",
+      "generator": {
+        "kind": "arc", "radius": "depth / 2", "turn": 180, "segments": "select(renderDetail, 16, 10)",
+        "section": [[0, 0], [0, "height"], ["0.002 - noseRadius", "height"], ["0.002 - noseRadius", 0]],
+        "uvMapping": "surface-meters"
+      },
+      "placement": {"position": ["straightWidth", 0, 0]},
+      "slots": {"side": "plaster", "end": "plaster"}
+    },
+    {
+      "id": "molded-skirting",
+      "generator": {
+        "kind": "box", "size": ["straightWidth - 0.010", 0.022, "baseHeight - 0.004"],
+        "bevel": "0.009 * renderDetail", "bevelSegments": 2, "bevelAxis": "x"
+      },
+      "placement": {"position": [0.005, 0, 0.006]},
+      "slots": {"side": "plaster", "top": "plaster", "bottom": "plaster"}
+    },
+    {
+      "id": "opal-lens",
+      "when": "hasLightBox",
+      "generator": {"kind": "panel", "width": "lensWidth", "height": "lensHeight", "thickness": 0.038, "bevel": "0.017 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["(straightWidth - lensWidth) / 2", 0.022, "lensBase"]},
+      "slots": {"front": "opal", "edge": "opal", "back": "opal"}
+    }
+  ],
+  "slots": {
+    "plaster": {"entry": "@standard/tokyo-y2k/sculpted-white/chalk-plaster.material.ts", "parameters": {"tint": {"parameter": "plasterTint"}}},
+    "opal": {"entry": "@standard/tokyo-y2k/sculpted-white/opal-diffuser.material.ts"}
+  },
+  "attachments": [
+    {"name": "left", "position": [0, 0, 0], "direction": [-1, 0, 0]},
+    {"name": "right", "position": ["width", 0, 0], "direction": [1, 0, 0]},
+    {"name": "floor", "position": ["width / 2", 0, 0], "direction": [0, 0, -1]},
+    {"name": "ceiling", "position": ["width / 2", 0, "height"], "direction": [0, 0, 1]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", 0, "height / 2"], "axis": [1, 0, 0]},
+    {"id": "height", "parameter": "height", "at": ["width / 2", 0, "height"], "axis": [0, 0, 1]},
+    {"id": "depth", "parameter": "depth", "at": ["width / 2", "depth", "height / 2"], "axis": [0, 1, 0]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

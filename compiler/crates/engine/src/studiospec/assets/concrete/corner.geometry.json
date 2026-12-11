@@ -1,0 +1,87 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "concrete-corner",
+  "bakedLighting": "surface",
+  "parts": [
+    {
+      "id": "slab",
+      "generator": {
+        "kind": "box",
+        "size": [
+          3,
+          2.85,
+          0.2
+        ]
+      },
+      "placement": {
+        "position": [
+          -0.55,
+          -2.45,
+          -0.2
+        ]
+      },
+      "slots": {
+        "top": "colored-concrete",
+        "bottom": "colored-concrete",
+        "side": "colored-concrete"
+      }
+    },
+    {
+      "id": "wall-low",
+      "generator": {
+        "kind": "box",
+        "size": [
+          0.4,
+          2.3,
+          1.2
+        ]
+      },
+      "placement": {
+        "position": [
+          -0.4,
+          -2.3,
+          0
+        ]
+      },
+      "slots": {
+        "top": "colored-concrete",
+        "bottom": "colored-concrete",
+        "side": "colored-concrete"
+      }
+    },
+    {
+      "id": "wall-tall",
+      "generator": {
+        "kind": "panel",
+        "width": 2.7,
+        "height": 2.6,
+        "thickness": 0.25
+      },
+      "placement": {
+        "position": [
+          -0.4,
+          0,
+          0
+        ],
+        "along": [
+          1,
+          0
+        ]
+      },
+      "slots": {
+        "front": "grime-wall",
+        "back": "colored-concrete",
+        "edge": "colored-concrete"
+      },
+      "zones": [
+        {
+          "name": "runoff-top",
+          "below": "top",
+          "face": "front",
+          "length": 2.6
+        }
+      ]
+    }
+  ]
+}

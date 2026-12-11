@@ -1,0 +1,799 @@
+{
+  "texelDensities": {
+    "render-paint": 256,
+    "render-paint-round": 256,
+    "balcony-concrete": 256,
+    "facade-tile": 256,
+    "dado-tile": 256,
+    "arena-concrete": 288,
+    "arcade-soffit": 192,
+    "arcade-fascia": 216,
+    "retaining-wall": 132
+  },
+  "roles": {
+    "pillar": {"slots": {"concrete": "washroom-concrete"}},
+    "wall": {"slots": {"concrete": "washroom-concrete"}},
+    "building": {
+      "slots": {
+        "wall": "render-paint",
+        "wall-round": "render-paint-round",
+        "plinth": "render-paint",
+        "trim": "render-paint",
+        "concrete": "render-paint",
+        "suspended-concrete": "balcony-concrete",
+        "frame": "frame-green",
+        "tile": "facade-tile",
+        "dado": "dado-tile",
+        "glass": "window-glass",
+        "pane": "room-dark",
+        "recess": "recess-plaster",
+        "galvanized": "duct-galvanized",
+        "vent-metal": "galvanized",
+        "brushed-metal": "weathered-galvanized",
+        "steel": "flat-steel",
+        "metal": "aged-metal",
+        "vent-edge": "flat-steel",
+        "opening": "openings",
+        "interior-lit": "openings",
+        "aircon": "aircon-casing",
+        "paint": "aged-paint",
+        "sheet": "aged-sheet",
+        "posters": "poster-print",
+        "tarp": "canvas",
+        "balcony-cloth": "canvas",
+        "balcony-plants": "leaves",
+        "shop-timber": "bench-wood",
+        "timber": "bench-wood",
+        "rust": "rusted-pipe",
+        "board": "sign-board",
+        "lettering": "sign-lettering",
+        "tube-light": "tube-light",
+        "room-lit": "room-lit",
+        "shop-floor": "shop-floor",
+        "paving": "paving",
+        "kerb": "kerb",
+        "roof-tile": "paving",
+        "interior": "shop-plaster"
+      },
+      "slotDensities": {
+        "lettering": 800,
+        "posters": 640,
+        "shop-timber": 320,
+        "timber": 320,
+        "rust": 320,
+        "aircon": 256
+      }
+    },
+    "avenue": {
+      "slots": {
+        "paving": "avenue-paving",
+        "kerb": "kerb",
+        "soil": "room-dark",
+        "metal": "street-metal",
+        "timber": "weathered-timber"
+      },
+      "slotDensities": {
+        "paving": 64,
+        "kerb": 96,
+        "soil": 24,
+        "metal": 96,
+        "timber": 256
+      }
+    },
+    "road": {
+      "slots": {
+        "asphalt": "asphalt"
+      },
+      "slotDensities": {
+        "asphalt": 80
+      }
+    },
+    "sidewalk": {
+      "slots": {
+        "paving": "paving",
+        "kerb": "kerb",
+        "metal": "aged-metal"
+      },
+      "slotDensities": {
+        "paving": 64,
+        "kerb": 96,
+        "metal": 96
+      }
+    },
+    "lamp": {
+      "slots": {
+        "metal": "street-metal",
+        "lamp": "lamp-lens",
+        "banner": "canvas"
+      },
+      "slotDensities": {
+        "metal": 128,
+        "lamp": 160,
+        "banner": 192
+      }
+    }
+  },
+  "materials": [
+    {
+      "id": "balcony-concrete",
+      "entry": "@standard/concrete/weathered.material.ts",
+      "parameters": {"darknessA": 0.095, "darknessB": 0.10, "hueAmount": 0.065, "hueAngle": 40, "groundContact": false, "holes": false, "cutouts": false, "intactRoughness": 0.75, "chippedRoughness": 0.93, "mottlingBreakup": 0.9, "chipAmount": 0.28, "chipScale": 0.4, "chipRelief": 0.0018, "edgeWidth": 0.035, "edgeChipping": 0.6, "edgeContrast": 1.15, "flatten": 0.85, "illustration": 0.4, "patchScale": 2.4, "blendScale": 4, "warmTint": [1.06, 1.015, 0.965], "coolTint": [0.95, 0.96, 1.01], "brushStrokes": 0.25},
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "washroom-concrete",
+      "entry": "@standard/concrete/weathered.material.ts",
+      "parameters": {"darknessA": 0.095, "darknessB": 0.10, "hueAmount": 0.065, "hueAngle": 40, "aggregateFinish": 1, "mottlingBreakup": 0.9, "chipAmount": 0.28, "chipScale": 0.4, "chipRelief": 0.0018, "edgeWidth": 0.035, "edgeChipping": 0.6, "edgeContrast": 1.15, "flatten": 0.85, "illustration": 0.4, "patchScale": 2.4, "blendScale": 4, "warmTint": [1.06, 1.015, 0.965], "coolTint": [0.95, 0.96, 1.01], "brushStrokes": 0.25},
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "galvanized",
+      "entry": "@kowloon/metal/item-steel.material.ts",
+      "parameters": {
+        "substrate": [
+          0.5,
+          0.55,
+          0.57
+        ],
+        "metalness": 0.85,
+        "roughness": 0.38,
+        "surfaceRust": 0.12,
+        "rainRust": 0.25
+      },
+      "meshes": [],
+      "seed": 7
+    },
+    {
+      "id": "rusted-pipe",
+      "entry": "@kowloon/metal/item-steel.material.ts",
+      "parameters": {
+        "substrate": [
+          0.3,
+          0.15,
+          0.08
+        ],
+        "metalness": 0.45,
+        "roughness": 0.5,
+        "oxideLight": [
+          0.36,
+          0.13,
+          0.035
+        ],
+        "surfaceRust": 0.8
+      },
+      "meshes": [],
+      "seed": 7
+    },
+    {
+      "id": "flat-steel",
+      "entry": "@standard/metal/rusted-steel.material.ts",
+      "parameters": {
+        "rainRust": 0.5
+      },
+      "meshes": [],
+      "seed": 7
+    },
+    {
+      "id": "openings",
+      "entry": "@standard/metal/rusted-steel.material.ts",
+      "parameters": {
+        "bandedGloss": 0,
+        "silhouette": 0,
+        "polishedEdges": 0,
+        "substrate": [
+          0.012,
+          0.012,
+          0.012
+        ],
+        "metalness": 0,
+        "roughness": 1,
+        "edgeRust": 0,
+        "surfaceRust": 0,
+        "rainRust": 0
+      },
+      "meshes": [],
+      "seed": 7
+    },
+    {
+      "id": "bench-wood",
+      "entry": "@standard/wood/weathered-planks.material.ts",
+      "parameters": {},
+      "meshes": [],
+      "seed": 7
+    },
+    {
+      "id": "render-paint",
+      "entry": "@kowloon/concrete/anchored.material.ts",
+      "parameters": {
+        "plaster": false,
+        "cutouts": false,
+        "holes": false,
+        "joints": false,
+        "chipAmount": 0.55,
+        "chipScale": 0.36,
+        "chipRelief": 0.002,
+        "darknessA": 0.23,
+        "darknessB": 0.18,
+        "blendContrast": 1.3,
+        "hueAmount": 0.026,
+        "hueAngle": 60,
+        "intactRoughness": 0.85,
+        "flatten": 0.85,
+        "illustration": 0.62,
+        "patchScale": 2.4,
+        "warmTint": [1.06, 1.015, 0.965],
+        "coolTint": [0.95, 0.96, 1.01],
+        "brushStrokes": 0.34
+      },
+      "seed": 11,
+      "meshes": []
+    },
+    {
+      "id": "frame-green",
+      "entry": "@standard/metal/rusted-steel.material.ts",
+      "parameters": {
+        "bandedGloss": 0,
+        "silhouette": 0,
+        "polishedEdges": 0,
+        "substrate": [
+          0.8,
+          0.8,
+          0.77
+        ],
+        "metalness": 0.1,
+        "roughness": 0.7,
+        "edgeRust": 0.5,
+        "surfaceRust": 0.14,
+        "rainRust": 0.55
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "window-glass",
+      "entry": "@kowloon/glass/window.material.ts",
+      "parameters": {
+        "tint": [
+          0.05,
+          0.052,
+          0.05
+        ],
+        "sky": 0.6,
+        "lamps": 0.1,
+        "dirt": 0.6,
+        "transmission": 0.3,
+        "interior": 0.2
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "room-dark",
+      "entry": "@standard/metal/rusted-steel.material.ts",
+      "parameters": {
+        "bandedGloss": 0,
+        "silhouette": 0,
+        "polishedEdges": 0,
+        "substrate": [
+          0.85,
+          0.85,
+          0.85
+        ],
+        "metalness": 0,
+        "roughness": 0.92,
+        "edgeRust": 0,
+        "surfaceRust": 0,
+        "rainRust": 0
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "recess-plaster",
+      "entry": "@standard/metal/rusted-steel.material.ts",
+      "parameters": {
+        "bandedGloss": 0,
+        "silhouette": 0,
+        "polishedEdges": 0,
+        "substrate": [
+          0.2,
+          0.185,
+          0.16
+        ],
+        "metalness": 0,
+        "roughness": 0.95,
+        "edgeRust": 0,
+        "surfaceRust": 0.1,
+        "rainRust": 0.25
+      },
+      "seed": 5,
+      "meshes": []
+    },
+    {
+      "id": "facade-tile",
+      "entry": "@kowloon/tile/wall.material.ts",
+      "parameters": {
+        "tileSize": 0.12,
+        "jointWidth": 0.011,
+        "glaze": [
+          0.2,
+          0.25,
+          0.2
+        ],
+        "spare": [
+          0.26,
+          0.29,
+          0.24
+        ],
+        "replaced": 0.015,
+        "missing": 0.03,
+        "variation": 0.14,
+        "fade": 0.45,
+        "grime": 0.8,
+        "jointRuns": 0.45,
+        "runReach": 1.4
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "dado-tile",
+      "entry": "@kowloon/tile/wall.material.ts",
+      "parameters": {
+        "tileSize": 0.12,
+        "jointWidth": 0.011,
+        "glaze": [
+          0.1,
+          0.19,
+          0.13
+        ],
+        "spare": [
+          0.16,
+          0.24,
+          0.17
+        ],
+        "replaced": 0.012,
+        "missing": 0.06,
+        "variation": 0.12,
+        "grime": 0.8
+      },
+      "seed": 11,
+      "meshes": []
+    },
+    {
+      "id": "aircon-casing",
+      "entry": "@kowloon/print/aircon.material.ts",
+      "parameters": {
+        "yellowing": 0.25
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "shop-plaster",
+      "entry": "@standard/metal/rusted-steel.material.ts",
+      "parameters": {
+        "bandedGloss": 0,
+        "silhouette": 0,
+        "polishedEdges": 0,
+        "substrate": [
+          0.82,
+          0.8,
+          0.76
+        ],
+        "metalness": 0,
+        "roughness": 0.92,
+        "edgeRust": 0,
+        "surfaceRust": 0.06,
+        "rainRust": 0.2
+      },
+      "seed": 3,
+      "meshes": []
+    },
+    {
+      "id": "poster-print",
+      "entry": "@kowloon/print/poster.material.ts",
+      "parameters": {},
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "sign-board",
+      "entry": "@kowloon/sign/board.material.ts",
+      "parameters": {
+        "flaking": 0.8,
+        "fading": 0.65,
+        "grime": 0.75,
+        "rust": 0.7
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "sign-lettering",
+      "entry": "@kowloon/sign/lettering.material.ts",
+      "parameters": {
+        "wear": 0.2,
+        "fading": 0.3
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "tube-light",
+      "entry": "@kowloon/light/tube.material.ts",
+      "parameters": {},
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "room-lit",
+      "entry": "@kowloon/light/tube.material.ts",
+      "parameters": {
+        "tint": [
+          1,
+          0.8,
+          0.55
+        ],
+        "glow": 0.08,
+        "aged": 0,
+        "dust": 0,
+        "falloff": 0.85
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "shop-floor",
+      "entry": "@kowloon/paving/flags.material.ts",
+      "parameters": {
+        "flag": [
+          3,
+          3
+        ],
+        "stagger": 0,
+        "jointWidth": 0.002,
+        "joints": 0,
+        "cracked": 0,
+        "fractures": 0.3,
+        "stone": [
+          0.62,
+          0.61,
+          0.58
+        ],
+        "variation": 0.04,
+        "grime": 0.25,
+        "spots": 0.25
+      },
+      "seed": 4,
+      "meshes": []
+    },
+    {
+      "id": "weathered-galvanized",
+      "entry": "@standard/metal/rusted-steel.material.ts",
+      "parameters": {
+        "substrate": [
+          0.42,
+          0.41,
+          0.38
+        ],
+        "metalness": 0.5,
+        "roughness": 0.62,
+        "edgeRust": 0.7,
+        "surfaceRust": 0.35,
+        "rainRust": 0.85
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "duct-galvanized",
+      "entry": "@standard/metal/rusted-steel.material.ts",
+      "parameters": {
+        "substrate": [
+          0.46,
+          0.47,
+          0.46
+        ],
+        "metalness": 0.6,
+        "roughness": 0.5,
+        "edgeRust": 0.35,
+        "surfaceRust": 0.45,
+        "rainRust": 0.75
+      },
+      "seed": 13,
+      "meshes": []
+    },
+    {
+      "id": "street-metal",
+      "entry": "@standard/metal/rusted-steel.material.ts",
+      "parameters": {
+        "bandedGloss": 0,
+        "silhouette": 0,
+        "polishedEdges": 0,
+        "substrate": [
+          0.62,
+          0.62,
+          0.6
+        ],
+        "metalness": 0.2,
+        "roughness": 0.75,
+        "edgeRust": 0.85,
+        "surfaceRust": 0.4,
+        "rainRust": 0.85
+      },
+      "seed": 17,
+      "meshes": []
+    },
+    {
+      "id": "lamp-lens",
+      "entry": "@kowloon/light/tube.material.ts",
+      "parameters": {
+        "tint": [
+          1,
+          0.82,
+          0.55
+        ],
+        "glow": 0.35,
+        "aged": 0.2,
+        "dust": 0.6
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "weathered-timber",
+      "entry": "@standard/wood/weathered-planks.material.ts",
+      "parameters": {
+        "light": [
+          0.42,
+          0.6,
+          0.92
+        ],
+        "dark": [
+          0.2,
+          0.28,
+          0.42
+        ]
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "avenue-paving",
+      "entry": "@kowloon/paving/flags.material.ts",
+      "parameters": {
+        "flag": [
+          3,
+          3
+        ],
+        "stagger": 0,
+        "jointWidth": 0.002,
+        "joints": 0,
+        "cracked": 0,
+        "stone": [
+          0.66,
+          0.66,
+          0.65
+        ],
+        "variation": 0.08,
+        "grime": 1,
+        "spots": 0.5,
+        "wet": 0.5
+      },
+      "seed": 21,
+      "meshes": []
+    },
+    {
+      "id": "aged-paint",
+      "entry": "@standard/metal/rusted-steel.material.ts",
+      "parameters": {
+        "bandedGloss": 0,
+        "silhouette": 0,
+        "polishedEdges": 0,
+        "substrate": [
+          0.8,
+          0.79,
+          0.75
+        ],
+        "metalness": 0.1,
+        "roughness": 0.72,
+        "edgeRust": 0.92,
+        "surfaceRust": 0.38,
+        "rainRust": 0.6
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "aged-sheet",
+      "entry": "@standard/metal/rusted-steel.material.ts",
+      "parameters": {
+        "bandedGloss": 0,
+        "silhouette": 0,
+        "polishedEdges": 0,
+        "substrate": [
+          0.78,
+          0.78,
+          0.76
+        ],
+        "metalness": 0.4,
+        "roughness": 0.6,
+        "edgeRust": 0.8,
+        "surfaceRust": 0.35,
+        "rainRust": 0.7
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "aged-metal",
+      "entry": "@standard/metal/rusted-steel.material.ts",
+      "parameters": {
+        "bandedGloss": 0,
+        "silhouette": 0,
+        "polishedEdges": 0,
+        "substrate": [
+          0.72,
+          0.72,
+          0.7
+        ],
+        "metalness": 0.35,
+        "roughness": 0.6,
+        "edgeRust": 0.9,
+        "surfaceRust": 0.4,
+        "rainRust": 0.9
+      },
+      "seed": 5,
+      "meshes": []
+    },
+    {
+      "id": "canvas",
+      "entry": "@kowloon/cloth/canvas.material.ts",
+      "parameters": {
+        "clothA": [
+          0.86,
+          0.85,
+          0.82
+        ],
+        "clothB": [
+          0.86,
+          0.85,
+          0.82
+        ],
+        "striped": 0,
+        "bleaching": 0,
+        "soil": 0.4,
+        "wallRuns": 1
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "paving",
+      "entry": "@kowloon/paving/flags.material.ts",
+      "parameters": {
+        "flag": [
+          3,
+          3
+        ],
+        "stagger": 0,
+        "jointWidth": 0.002,
+        "joints": 0,
+        "cracked": 0,
+        "stone": [
+          0.62,
+          0.62,
+          0.61
+        ],
+        "variation": 0.06,
+        "grime": 1,
+        "wet": 0.6
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "kerb",
+      "entry": "@kowloon/paving/flags.material.ts",
+      "parameters": {
+        "flag": [
+          3,
+          3
+        ],
+        "stagger": 0,
+        "jointWidth": 0.002,
+        "joints": 0,
+        "cracked": 0,
+        "stone": [
+          0.5,
+          0.49,
+          0.46
+        ],
+        "variation": 0.05,
+        "spots": 0.3,
+        "grime": 0.9
+      },
+      "seed": 9,
+      "meshes": []
+    },
+    {
+      "id": "asphalt",
+      "entry": "@kowloon/road/asphalt.material.ts",
+      "parameters": {
+        "binder": [
+          0.105,
+          0.105,
+          0.1
+        ],
+        "cracks": 0,
+        "patches": 0.1,
+        "wearing": 0.12,
+        "stains": 0.12
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "leaves",
+      "entry": "@standard/metal/rusted-steel.material.ts",
+      "parameters": {
+        "bandedGloss": 0,
+        "silhouette": 0,
+        "polishedEdges": 0,
+        "substrate": [
+          0.08,
+          0.22,
+          0.06
+        ],
+        "metalness": 0,
+        "roughness": 0.75,
+        "edgeRust": 0,
+        "surfaceRust": 0,
+        "rainRust": 0
+      },
+      "seed": 7,
+      "meshes": []
+    },
+    {
+      "id": "render-paint-round",
+      "entry": "@kowloon/concrete/anchored.material.ts",
+      "parameters": {
+        "plaster": false,
+        "cutouts": false,
+        "holes": false,
+        "joints": false,
+        "chipAmount": 0.55,
+        "chipScale": 0.36,
+        "chipRelief": 0.002,
+        "darknessA": 0.23,
+        "darknessB": 0.18,
+        "blendContrast": 1.3,
+        "hueAmount": 0.026,
+        "hueAngle": 60,
+        "intactRoughness": 0.85,
+        "flatten": 0.85,
+        "illustration": 0.62,
+        "patchScale": 2.4,
+        "warmTint": [1.06, 1.015, 0.965],
+        "coolTint": [0.95, 0.96, 1.01],
+        "brushStrokes": 0.34
+      },
+      "seed": 11,
+      "meshes": []
+    },
+    {
+      "id": "painted-bark",
+      "entry": "@kowloon/bark/street.material.ts",
+      "parameters": {},
+      "meshes": [],
+      "seed": 7
+    }
+  ],
+  "mappings": {
+    "render-paint": "anchored",
+    "render-paint-round": "uv"
+  }
+}

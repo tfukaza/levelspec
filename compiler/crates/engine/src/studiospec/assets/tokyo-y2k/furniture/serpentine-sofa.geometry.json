@@ -1,0 +1,41 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-serpentine-sofa",
+  "bakedLighting": "probes",
+  "parameters": {
+    "baseReveal": {"type": "number", "role": "geometry", "default": 0.042, "min": 0.026, "max": 0.085, "unit": "m"},
+    "meshScene": {"type": "integer", "role": "geometry", "default": 0, "min": 0, "max": 1},
+    "shellTint": {"type": "color", "role": "finish", "default": "#252e45"},
+    "upholsteryTint": {"type": "color", "role": "finish", "default": "#30569d"},
+    "footTint": {"type": "color", "role": "finish", "default": "#8b939e"}
+  },
+  "parts": [
+    {
+      "id": "swept-chassis-and-cushions",
+      "generator": {"kind": "glb", "asset": "./serpentine-sofa-shell.glb", "scene": "meshScene"},
+      "placement": {"position": [0, 0, "baseReveal"]},
+      "slots": {"material/0": "shell", "material/1": "upholstery"}
+    },
+    {
+      "id": "satin-plinth-mount",
+      "repeat": [{"name": "end", "count": 2}, {"name": "side", "count": 2}],
+      "generator": {"kind": "pipe", "radius": 0.039, "length": "baseReveal + 0.008", "segments": "16 - 8 * meshScene", "capped": true},
+      "placement": {"position": ["end * 1.94 - 0.97", "end * 0.366 - 0.302 + side * 0.237", 0]},
+      "slots": {"surface": "metal"}
+    }
+  ],
+  "slots": {
+    "shell": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "shellTint"}, "roughness": 0.40}},
+    "upholstery": {"entry": "@standard/tokyo-y2k/furniture/woven-upholstery.material.ts", "parameters": {"tint": {"parameter": "upholsteryTint"}}},
+    "metal": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"tint": {"parameter": "footTint"}}}
+  },
+  "lods": [{"distance": 14, "parameters": {"meshScene": 1}}],
+  "attachments": [
+    {"name": "floor", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "seat", "position": [0, -0.12, "0.421 + baseReveal"], "direction": [0, 0, 1]},
+    {"name": "front", "position": [0, -0.39, "0.365 + baseReveal"], "direction": [0, -1, 0]}
+  ],
+  "handles": [{"id": "base-reveal", "parameter": "baseReveal", "at": [0, -0.39, "baseReveal"], "axis": [0, 0, 1]}],
+  "collision": "mesh"
+}

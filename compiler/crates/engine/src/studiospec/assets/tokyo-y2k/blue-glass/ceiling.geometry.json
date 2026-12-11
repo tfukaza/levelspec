@@ -1,0 +1,83 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-blue-glass-ceiling",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 3, "min": 1.2, "max": 6, "unit": "m"},
+    "depth": {"type": "number", "default": 3, "min": 1.2, "max": 6, "unit": "m"},
+    "light": {"type": "boolean", "default": true},
+    "returnGrille": {"type": "boolean", "default": true},
+    "tint": {"type": "color", "role": "finish", "default": "#e8edf0"},
+    "glow": {"type": "number", "role": "finish", "default": 1.6, "min": 0, "max": 3},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "modules": "ceil(width / 1.04)",
+    "panelWidth": "width / modules",
+    "lightChannel": "select(light, 0.182, 0.008)",
+    "grilleChannel": "select(returnGrille, 0.105, 0)",
+    "fieldDepth": "(depth - lightChannel - grilleChannel) / 2",
+    "grilleY": "depth - grilleChannel"
+  },
+  "parts": [
+    {
+      "id": "shadow-backpan",
+      "generator": {"kind": "box", "size": ["width", "depth", 0.068]},
+      "placement": {"position": [0, 0, 0.042]},
+      "slots": {"side": "shadow", "top": "shadow", "bottom": "shadow"}
+    },
+    {
+      "id": "enamel-cassette",
+      "repeat": [{"name": "field", "count": 2}, {"name": "i", "count": "modules"}],
+      "generator": {"kind": "box", "size": ["panelWidth - 0.006", "fieldDepth", 0.042], "bevel": "0.0015 * renderDetail"},
+      "placement": {"position": ["i * panelWidth + 0.003", "field * (fieldDepth + lightChannel)", 0]},
+      "slots": {"side": "enamel", "bottom": "enamel"}
+    },
+    {
+      "id": "folded-light-return",
+      "when": "light",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": ["width", 0.023, 0.026], "bevelAxis": "x", "bevel": "0.003 * renderDetail"},
+      "placement": {"position": [0, "fieldDepth + 0.006 + side * (lightChannel - 0.035)", 0.006], "rotation": ["(1 - 2 * side) * 20", 0, 0]},
+      "slots": {"side": "alloy", "bottom": "alloy", "top": "alloy"}
+    },
+    {
+      "id": "recessed-linear-diffuser",
+      "when": "light",
+      "repeat": [{"name": "i", "count": "modules"}],
+      "generator": {"kind": "box", "size": ["panelWidth - 0.006", "lightChannel - 0.056", 0.022]},
+      "placement": {"position": ["i * panelWidth + 0.003", "fieldDepth + 0.028", 0.020]},
+      "slots": {"side": "diffuser", "bottom": "diffuser"}
+    },
+    {
+      "id": "return-air-louver",
+      "when": "returnGrille",
+      "repeat": [{"name": "vane", "count": 4}],
+      "generator": {"kind": "box", "size": ["width", 0.007, 0.024], "bevelAxis": "x", "bevel": "0.002 * renderDetail"},
+      "placement": {"position": [0, "grilleY + 0.011 + vane * 0.026", 0.004], "rotation": [18, 0, 0]},
+      "slots": {"side": "alloy", "bottom": "alloy", "top": "shadow"}
+    }
+  ],
+  "slots": {
+    "enamel": {"entry": "@standard/tokyo-y2k/blue-glass/enamel.material.ts", "parameters": {"tint": {"parameter": "tint"}}},
+    "shadow": {"entry": "@standard/window/seal.material.ts"},
+    "alloy": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [16, 310, 310]}},
+    "diffuser": {"entry": "@standard/tokyo-y2k/blue-glass/opal-diffuser.material.ts", "parameters": {"glow": {"parameter": "glow"}}}
+  },
+  "attachments": [
+    {"name": "left", "position": [0, "depth / 2", 0], "direction": [-1, 0, 0]},
+    {"name": "right", "position": ["width", "depth / 2", 0], "direction": [1, 0, 0]},
+    {"name": "front", "position": ["width / 2", 0, 0], "direction": [0, -1, 0]},
+    {"name": "back", "position": ["width / 2", "depth", 0], "direction": [0, 1, 0]},
+    {"name": "soffit", "position": ["width / 2", "depth / 2", 0], "direction": [0, 0, -1]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", "depth / 2", 0], "axis": [1, 0, 0]},
+    {"id": "depth", "parameter": "depth", "at": ["width / 2", "depth", 0], "axis": [0, 1, 0]}
+  ],
+  "collision": "bounds",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

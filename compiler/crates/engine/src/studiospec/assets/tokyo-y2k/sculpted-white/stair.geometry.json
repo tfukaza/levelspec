@@ -1,0 +1,129 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-sculpted-white-stair",
+  "bakedLighting": "surface",
+  "parameters": {
+    "farEnvelope": {"type":"boolean","default":false},
+    "rise": {"type": "number", "default": 3, "min": 2.4, "max": 3.4, "unit": "m"},
+    "run": {"type": "number", "default": 5.04, "min": 5, "max": 7, "unit": "m"},
+    "width": {"type": "number", "default": 1.4, "min": 1.12, "max": 2.4, "unit": "m"},
+    "railings": {"type": "boolean", "default": true},
+    "railSegments": {"type": "integer", "default": 12, "min": 6, "max": 24},
+    "plasterTint": {"type": "color", "role": "finish", "default": "#e8e1d2"},
+    "treadTint": {"type": "color", "role": "finish", "default": "#a49f98"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "steps": "ceil(rise / 0.17)",
+    "riser": "rise / steps",
+    "going": "run / steps",
+    "posts": "ceil(run / 0.95) + 1",
+    "treadSkin": "0.006",
+    "railHeight": "0.94",
+    "waistDrop": "0.145"
+  },
+  "parts": [
+    {
+      "id": "flight-envelope", "when":"farEnvelope",
+      "generator": {"kind":"native","name":"straight-flight-envelope","parameters":{
+        "run":{"parameter":"run"},"width":{"parameter":"width"},"rise":{"parameter":"rise"},
+        "steps":{"expr":"steps"},"railHeight":{"expr":"railings * railHeight"},"soffitDepth":0.18
+      }},
+      "slots": {"body":"plaster","tread":"rubber","rail":"alloy"}
+    },
+    {
+      "id": "cast-waist", "when": "1 - farEnvelope",
+      "generator": {
+        "kind": "route", "section": {"kind": "rect", "width": "width - 0.18", "height": 0.17},
+        "points": [["going * 1.85", 0, "riser * 1.85 - waistDrop"], ["run - going / 2", 0, "rise - riser / 2 - waistDrop"]],
+        "up": [0, 0, 1], "capped": true
+      },
+      "placement": {"position": [0, "width / 2", 0]},
+      "slots": {"body": "plaster", "end": "plaster"}
+    },
+    {
+      "id": "cast-nose", "when": "1 - farEnvelope",
+      "repeat": [{"name": "step", "count": "steps"}],
+      "generator": {
+        "kind": "box", "size": ["going", "width", "(step + 1) * riser - treadSkin - select(step < 2, 0, step * riser - 0.082)"],
+        "bevel": "0.012 * renderDetail", "bevelSegments": 2, "bevelAxis": "y"
+      },
+      "placement": {"position": ["step * going", 0, "select(step < 2, 0, step * riser - 0.082)"]},
+      "slots": {"side": "plaster", "top": "plaster", "bottom": "plaster"}
+    },
+    {
+      "id": "rubber-insert", "when": "1 - farEnvelope",
+      "repeat": [{"name": "step", "count": "steps"}],
+      "generator": {"kind": "box", "size": ["going - 0.026", "width - 0.024", "treadSkin"]},
+      "placement": {"position": ["step * going + 0.013", 0.012, "(step + 1) * riser - treadSkin"]},
+      "slots": {"side": "rubber", "top": "rubber"}
+    },
+    {
+      "id": "rail-post",
+      "when": "(1 - farEnvelope) * (railings)",
+      "repeat": [{"name": "side", "count": 2}, {"name": "post", "count": "posts"}],
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.013},
+        "points": [[0, 0, "-treadSkin"], [0, 0, "railHeight"]],
+        "up": [1, 0, 0], "segments": "railSegments", "capped": true
+      },
+      "placement": {
+        "position": [
+          "(0.5 + floor(post * (steps - 1) / (posts - 1))) * going",
+          "0.060 + side * (width - 0.120)",
+          "(1 + floor(post * (steps - 1) / (posts - 1))) * riser"
+        ]
+      },
+      "slots": {"body": "alloy", "end": "alloy"}
+    },
+    {
+      "id": "guard-rails",
+      "when": "(1 - farEnvelope) * (railings)",
+      "repeat": [{"name": "side", "count": 2}, {"name": "rail", "count": 3}],
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.010},
+        "points": [["going / 2", 0, "riser + (rail + 1) * railHeight / 4"], ["run - going / 2", 0, "rise + (rail + 1) * railHeight / 4"]],
+        "up": [0, 0, 1], "segments": "railSegments", "capped": true
+      },
+      "placement": {"position": [0, "0.060 + side * (width - 0.120)", 0]},
+      "slots": {"body": "alloy", "end": "alloy"}
+    },
+    {
+      "id": "satin-handrail",
+      "when": "(1 - farEnvelope) * (railings)",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.026},
+        "points": [["going / 2", 0, "riser + railHeight"], ["run - going / 2", 0, "rise + railHeight"]],
+        "up": [0, 0, 1], "segments": "railSegments", "capped": true
+      },
+      "placement": {"position": [0, "0.060 + side * (width - 0.120)", 0]},
+      "slots": {"body": "alloy", "end": "alloy"}
+    }
+  ],
+  "surfaceSeams": [
+    {"id":"distant-tread-rhythm","when":"farEnvelope","target":{"part":"flight-envelope","face":"tread"},
+     "u":[1,0,0], "v":[0,1,0],"width":"min(0.038, going * 0.16)","pattern":{"kind":"stripes","pitch":"going","phase":0},
+     "color":[0.28,0.27,0.25],"roughness":0.52,"relief":0.006}
+  ],
+  "slots": {
+    "plaster": {"entry": "@standard/tokyo-y2k/sculpted-white/chalk-plaster.material.ts", "parameters": {"tint": {"parameter": "plasterTint"}, "roughness": 0.62}},
+    "rubber": {"entry": "@standard/tokyo-y2k/sculpted-white/mineral-rubber.material.ts", "parameters": {"tint": {"parameter": "treadTint"}}},
+    "alloy": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.53, 0.55, 0.58], "roughness": 0.42}}
+  },
+  "attachments": [
+    {"name": "lower", "position": [0, "width / 2", 0], "direction": [-1, 0, 0]},
+    {"name": "upper", "position": ["run", "width / 2", "rise"], "direction": [1, 0, 0]}
+  ],
+  "handles": [
+    {"id": "run", "parameter": "run", "at": ["run", "width / 2", "rise"], "axis": [1, 0, 0]},
+    {"id": "rise", "parameter": "rise", "at": ["run", "width / 2", "rise"], "axis": [0, 0, 1]},
+    {"id": "width", "parameter": "width", "at": ["run / 2", "width", "rise / 2"], "axis": [0, 1, 0]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0, "railSegments": 6}},
+    {"parameters":{"renderDetail":0,"railSegments":6,"farEnvelope":true}}
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "blue-cable": {
+    "color": "#277cab",
+    "roughness": 0.64,
+    "recipe": {"entry": "@standard/power/molded-rubber.material.ts", "parameters": {"tint": [0.0203, 0.2016, 0.4072], "roughness": 0.64}}
+  },
+  "fixture-diffuser": {"color": "#e5dcc5", "roughness": 0.47, "emissive": "#ffe9ba", "emissive_strength": 0.35},
+  "office-silver": {"color": "#c0bcb3", "roughness": 0.48, "metalness": 0.32, "recipe": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.62, 0.59, 0.54], "roughness": 0.48, "metalness": 0.32, "brushDepth": 0.000018, "brushFrequency": [17, 75, 120]}}},
+  "office-glass": {"recipe": {"entry": "@standard/window/glass.material.ts", "parameters": {"clarity": 0.882, "tint": [0.069, 0.129, 0.132], "cleanRoughness": 0.09, "probeBrightness": 0.9}}},
+  "office-curtain-glass": {"recipe": {"entry": "@standard/window/glass.material.ts", "parameters": {"clarity": 0.57, "tint": [0.13, 0.23, 0.30], "cleanRoughness": 0.085, "probeBrightness": 1.18}}},
+  "office-graphite": {"color": "#393b3b", "roughness": 0.55, "metalness": 0.25},
+  "hall-oxide": {"color": "#824f3b", "roughness": 0.64, "metalness": 0.22, "recipe": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.24, 0.097, 0.061], "roughness": 0.64, "metalness": 0.22, "brushDepth": 0.000012, "brushFrequency": [15, 60, 45]}}},
+  "office-lining": {"color": "#c6c0b4", "roughness": 0.79},
+  "office-worktop": {"color": "#ac815d", "roughness": 0.56},
+  "garden-soil": {"color": "#51503c", "roughness": 0.98},
+  "gold-cable": {
+    "color": "#e7b044",
+    "roughness": 0.64,
+    "recipe": {"entry": "@standard/power/molded-rubber.material.ts", "parameters": {"tint": [0.8026, 0.4828, 0.0508], "roughness": 0.64}}
+  },
+  "orange-cable": {
+    "color": "#e96624",
+    "roughness": 0.64,
+    "recipe": {"entry": "@standard/power/molded-rubber.material.ts", "parameters": {"tint": [0.8026, 0.1247, 0.0182], "roughness": 0.64}}
+  },
+  "red-cable": {
+    "color": "#c34242",
+    "roughness": 0.64,
+    "recipe": {"entry": "@standard/power/molded-rubber.material.ts", "parameters": {"tint": [0.5873, 0.0431, 0.0549], "roughness": 0.64}}
+  },
+  "window-glass": {"recipe": {"entry": "@standard/window/glass.material.ts"}},
+  "window-metal": {"color": "#25262a", "roughness": 0.49, "metalness": 0.39}
+}

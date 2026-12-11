@@ -1,0 +1,84 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-teal-east-door-head",
+  "parameters": {
+    "east_frame_left": {"type": "number", "unit": "m", "default": 11.002},
+    "east_frame_right": {"type": "number", "unit": "m", "default": 16.998},
+    "east_clear_left": {"type": "number", "unit": "m", "default": 10.99},
+    "east_clear_right": {"type": "number", "unit": "m", "default": 17.01},
+    "eastFixedHeadReceiverSection": {"type": "points", "default": [
+      [0, 0], [0.011, 0], [0.011, 0.014], [0.030, 0.014],
+      [0.030, 0], [0.041, 0], [0.041, 0.025], [0, 0.025]
+    ]},
+    "eastSlidingUpperGuideSection": {"type": "points", "default": [
+      [0, 0], [0.012, 0], [0.012, 0.014], [0.070, 0.014],
+      [0.070, 0], [0.082, 0], [0.082, 0.028], [0, 0.028]
+    ]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {"east_frame_width": "east_frame_right - east_frame_left"},
+  "parts": [
+    {
+      "id": "east-entry-sliding-door-drive",
+      "generator": {"kind": "box", "size": ["east_frame_width", 0.23, 0.172], "bevel": "0.007 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": ["east_frame_left", -18.986, 2.982]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "east-entry-drive-back-carrier",
+      "generator": {"kind": "box", "size": ["east_clear_right - east_clear_left + 0.09", 0.127, 0.12]},
+      "placement": {"position": ["east_clear_left - 0.045", -18.776, 3.104]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "east-drive-carrier-ceiling-anchors",
+      "repeat": [{"name": "anchor", "count": 3}],
+      "generator": {"kind": "box", "size": [0.057, 0.103, 0.331], "bevel": "0.003 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": ["11.89 + anchor * 2.06", -18.726, 3.213]},
+      "slots": {"side": "entry-metal", "top": "entry-metal"}
+    },
+    {
+      "id": "east-entry-recessed-head-infill",
+      "generator": {"kind": "box", "size": ["east_frame_width", 0.266, 0.386], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": ["east_frame_left", -18.938, 3.151]},
+      "slots": {"side": "portal-head-lining", "top": "portal-head-lining", "bottom": "portal-head-lining"}
+    },
+    {
+      "id": "east-fixed-sidelight-head-receivers",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "prism", "footprint": {"points": "eastFixedHeadReceiverSection"}, "height": "select(side == 0, 12.556 - east_frame_left - 0.04, east_frame_right - 0.04 - 15.463)"},
+      "placement": {"position": ["select(side == 0, east_frame_left + 0.04, 15.463)", -18.96, 2.968], "rotation": [90, 0, 90]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "east-sliding-sash-upper-guide",
+      "generator": {"kind": "prism", "footprint": {"points": "eastSlidingUpperGuideSection"}, "height": "east_frame_width"},
+      "placement": {"position": ["east_frame_left", -18.848, 2.962], "rotation": [90, 0, 90]},
+      "slots": {"side": "entry-metal", "bottom": "entry-metal", "top": "entry-metal"}
+    },
+    {
+      "id": "east-sliding-sash-top-rails",
+      "repeat": [{"name": "leaf", "count": 2}],
+      "generator": {"kind": "box", "size": ["1.44 - leaf * 0.001", 0.049, 0.028], "bevel": "0.0015 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": ["12.568 + leaf * 1.442", -18.833, 2.938]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "east-sliding-sash-head-hangers",
+      "repeat": [{"name": "leaf", "count": 2}, {"name": "hanger", "count": 2}],
+      "generator": {"kind": "box", "size": [0.064, 0.034, 0.01], "bevel": "0.001 * renderDetail"},
+      "placement": {"position": ["12.845 + leaf * 1.442 + hanger * 0.83", -18.825, 2.963]},
+      "slots": {"side": "door-hardware", "top": "door-hardware"}
+    }
+  ],
+  "slots": {
+    "entry-metal": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric"},
+    "door-hardware": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric"},
+    "portal-head-lining": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric"}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

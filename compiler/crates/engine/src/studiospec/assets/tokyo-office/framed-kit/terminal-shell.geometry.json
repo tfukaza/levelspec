@@ -1,0 +1,188 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-terminal-shell",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": {"type": "number", "default": 14.4, "min": 14.4, "max": 22.74, "unit": "m"},
+    "depth": {"type": "number", "default": 10.4, "min": 10.4, "max": 16.9, "unit": "m"},
+    "officeFloors": {"type": "integer", "default": 4, "min": 2, "max": 9},
+    "upperOnly": {"type": "boolean", "default": false}
+  },
+  "derived": {
+    "ribbonWidth": "width - 4.74",
+    "parapetBase": "20.38 + (officeFloors - 4) * 3.36",
+    "parapetHeight": "parapetBase + 0.9",
+    "streetBase": "select(upperOnly, 4.56, 0.25)",
+    "sideBase": "select(upperOnly, 3.61, 0.25)",
+    "roofWidth": "width + 0.05",
+    "roofDepth": "depth + 0.05"
+  },
+  "densities": {
+    "enamel": 1,
+    "side-enamel": 1,
+    "ribbon": 1,
+    "storefront": 1,
+    "side-inset": 1,
+    "roof": 1,
+    "equipment": 1
+  },
+  "parts": [
+    {
+      "id": "street-elevation",
+      "placement": {"position": [0, 0, "streetBase"]},
+      "generator": {
+        "kind": "panel", "width": "width", "height": "parapetHeight - streetBase", "thickness": 1.04,
+        "openings": [
+          {
+            "id": "office-ribbon", "width": "ribbonWidth", "height": 2.63,
+            "u": {"from": "start", "offset": 0.73},
+            "v": {"from": "start", "offset": "4.65 - streetBase + floor * 3.36"},
+            "repeat": {"name": "floor", "count": "officeFloors"},
+            "glazing": {"thickness": 0.041}
+          },
+          {
+            "id": "lobby-aperture", "width": 9.66, "height": 3.43,
+            "u": {"from": "start", "offset": 0.73},
+            "v": {"from": "start", "offset": 0.11},
+            "when": "1 - upperOnly"
+          }
+        ]
+      },
+      "slots": {"front": "enamel", "reveal": "enamel", "glazing": "ribbon"}
+    },
+    {
+      "id": "open-storefront-inset",
+      "when": "1 - upperOnly",
+      "placement": {"position": [0.73, 0.44, 0.36]},
+      "generator": {
+        "kind": "panel", "width": 9.66, "height": 3.43, "thickness": 0.048,
+        "openings": [
+          {
+            "id": "unfilled-entry", "width": 2.18, "height": 2.31,
+            "u": {"from": "start", "offset": 4.13},
+            "v": {"from": "start", "offset": 0.026}
+          }
+        ]
+      },
+      "slots": {"front": "storefront"}
+    },
+    {
+      "id": "east-elevation",
+      "placement": {"position": ["width", 0, "sideBase"], "rotation": [0, 0, 90]},
+      "generator": {
+        "kind": "panel", "width": "depth", "height": "parapetHeight - sideBase", "thickness": 0.46,
+        "openings": [
+          {
+            "id": "east-first-column", "width": 0.88, "height": 1.25,
+            "u": {"from": "start", "offset": 5.25},
+            "v": {"from": "start", "offset": "1.66 + floor * 3.36"},
+            "repeat": {"name": "floor", "count": "officeFloors + 1 - upperOnly"},
+            "glazing": {"thickness": 0.029}
+          },
+          {
+            "id": "east-second-column", "width": 0.88, "height": 1.25,
+            "u": {"from": "start", "offset": 7.68},
+            "v": {"from": "start", "offset": "1.66 + floor * 3.36"},
+            "repeat": {"name": "floor", "count": "officeFloors + 1 - upperOnly"},
+            "glazing": {"thickness": 0.029}
+          }
+        ]
+      },
+      "slots": {"front": "side-enamel", "glazing": "side-inset"}
+    },
+    {
+      "id": "west-elevation",
+      "placement": {"position": [0, "depth", "sideBase"], "rotation": [0, 0, 270]},
+      "generator": {
+        "kind": "panel", "width": "depth", "height": "parapetHeight - sideBase", "thickness": 0.46,
+        "openings": [
+          {
+            "id": "west-first-column", "width": 0.88, "height": 1.25,
+            "u": {"from": "start", "offset": 2.18},
+            "v": {"from": "start", "offset": "5.2 - sideBase + floor * 3.36"},
+            "repeat": {"name": "floor", "count": "officeFloors"},
+            "glazing": {"thickness": 0.029}
+          },
+          {
+            "id": "west-second-column", "width": 0.88, "height": 1.25,
+            "u": {"from": "start", "offset": 4.2},
+            "v": {"from": "start", "offset": "5.2 - sideBase + floor * 3.36"},
+            "repeat": {"name": "floor", "count": "officeFloors"},
+            "glazing": {"thickness": 0.029}
+          },
+          {
+            "id": "west-service-pocket", "width": 1.06, "height": 2.27,
+            "u": {"from": "start", "offset": 2.05},
+            "v": {"from": "start", "offset": 0.14},
+            "glazing": {"thickness": 0.045}, "when": "1 - upperOnly"
+          }
+        ]
+      },
+      "slots": {"front": "side-enamel", "glazing": "side-inset"}
+    },
+    {
+      "id": "rear-elevation",
+      "placement": {"position": ["width", "depth", "sideBase"], "rotation": [0, 0, 180]},
+      "generator": {
+        "kind": "panel", "width": "width", "height": "parapetHeight - sideBase", "thickness": 0.37,
+        "openings": [
+          {
+            "id": "rear-service-pocket", "width": 1.77, "height": 2.54,
+            "u": {"from": "start", "offset": 2.11}, "v": {"from": "start", "offset": 0.14},
+            "glazing": {"thickness": 0.045}, "when": "1 - upperOnly"
+          },
+          {
+            "id": "rear-return-pocket", "width": 0.88, "height": 2.36,
+            "u": {"from": "start", "offset": 4.3}, "v": {"from": "start", "offset": 0.19},
+            "glazing": {"thickness": 0.045}, "when": "1 - upperOnly"
+          }
+        ]
+      },
+      "slots": {"front": "enamel", "glazing": "side-inset"}
+    },
+    {
+      "id": "coping-well",
+      "placement": {"position": [-0.025, -0.025, "parapetHeight"], "rotation": [-90, 0, 0]},
+      "generator": {
+        "kind": "panel", "width": "roofWidth", "height": "roofDepth", "thickness": 0.9,
+        "openings": [
+          {
+            "id": "roof-well", "width": "roofWidth - 0.52", "height": "roofDepth - 0.52",
+            "u": {"from": "start", "offset": 0.26}, "v": {"from": "start", "offset": 0.26}
+          }
+        ]
+      },
+      "slots": {"front": "enamel", "reveal": "enamel"}
+    },
+    {
+      "id": "roof-deck",
+      "placement": {"position": [-0.025, -0.025, "parapetBase - 0.27"]},
+      "generator": {"kind": "box", "size": ["roofWidth", "roofDepth", 0.27]},
+      "slots": {"top": "roof"}
+    },
+    {
+      "id": "lift-head-outline",
+      "placement": {"position": [1.205, 5.985, "parapetBase"]},
+      "generator": {"kind": "box", "size": [3.42, 3.27, 2.87]},
+      "slots": {"side": "equipment", "top": "equipment"}
+    },
+    {
+      "id": "base-band",
+      "when": "1 - upperOnly",
+      "placement": {"position": [-0.08, -0.08, 0]},
+      "generator": {"kind": "box", "size": ["width + 0.16", "depth + 0.16", 0.25]},
+      "slots": {"side": "equipment", "top": "equipment"}
+    }
+  ],
+  "slots": {
+    "enamel": {"entry": "@standard/tokyo-office/terminal-elevation.material.ts", "parameters": {"tint": [0.655, 0.635, 0.584], "roughness": 0.59}},
+    "side-enamel": {"entry": "@standard/tokyo-office/terminal-elevation.material.ts", "parameters": {"tint": [0.36, 0.403, 0.433], "roughness": 0.65}},
+    "ribbon": {"entry": "@standard/tokyo-office/terminal-elevation.material.ts", "parameters": {"tint": [0.159, 0.236, 0.261], "roughness": 0.53}},
+    "storefront": {"entry": "@standard/tokyo-office/terminal-elevation.material.ts", "parameters": {"tint": [0.161, 0.205, 0.214], "roughness": 0.62}},
+    "side-inset": {"entry": "@standard/tokyo-office/terminal-elevation.material.ts", "parameters": {"tint": [0.087, 0.114, 0.126], "roughness": 0.59}},
+    "roof": {"entry": "@standard/tokyo-office/terminal-elevation.material.ts", "parameters": {"tint": [0.256, 0.276, 0.272], "roughness": 0.83}},
+    "equipment": {"entry": "@standard/tokyo-office/terminal-elevation.material.ts", "parameters": {"tint": [0.518, 0.521, 0.482], "roughness": 0.63}}
+  },
+  "collision": "none"
+}

@@ -1,0 +1,26 @@
+{
+  "shophouse": {
+    "streets": [true, false, false, false],
+    "paint": "#c88a76", "frame": "#466c64", "cut": 0,
+    "storyHeight": 2.8, "streetSill": 0.62, "streetWindowHeight": 1.95,
+    "parapet": 0.62, "peeling": 0.18, "spandrels": false,
+    "shopWidth": 2.6, "shopPlans": [["open", "door"]],
+    "tradePlans": [["herbalist"]], "awningPlans": [["striped", "none"]]
+  },
+  "verandah": {
+    "streets": [true, true, false, false],
+    "paint": "#e4d3ae", "frame": "#32655b", "cut": 1.45,
+    "cornerStyle": "round", "cornerSegments": 8,
+    "parapet": 0.83, "peeling": 0.08, "spandrels": false,
+    "shopWidth": 3.2, "shopPlans": [["open", "shop"], ["door", "gate"]],
+    "tradePlans": [["greengrocer"]], "awningPlans": [["awning", "none"], ["none", "none"]]
+  },
+  "postwar": {
+    "streets": [true, false, false, false],
+    "paint": "#93b5b7", "frame": "#4c6372", "cut": 0,
+    "storyHeight": 2.85, "streetSill": 1.02, "streetWindowHeight": 1.15,
+    "parapet": 1.02, "peeling": 0.14,
+    "shopWidth": 3.8, "shopPlans": [["open", "shutter", "service"]],
+    "tradePlans": [["hardware"]], "awningPlans": [["tarp", "none", "none"]]
+  }
+}

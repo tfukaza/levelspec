@@ -1,0 +1,73 @@
+{
+  "format": "itemspec",
+  "version": 2,
+  "id": "kowloon-sign",
+  "densities": {"lettering": 800, "board": 320},
+  "parameters": {
+    "graphicsDetail": {"type": "integer", "default": 0, "min": 0, "max": 3},
+    "variantBudget": {"type": "integer", "default": -1, "min": -1, "max": 64},
+    "mount": {"type": "choice", "default": "board", "choices": ["board", "blade", "hung", "flat"]},
+    "width": {"type": "number", "default": 0.94, "min": 0.2, "max": 8, "unit": "m"},
+    "height": {"type": "number", "default": 3.3, "min": 0.1, "max": 12, "unit": "m"},
+    "text": {"type": "text", "default": ""},
+    "scheme": {"type": "choice", "default": "red", "choices": ["ivory", "red", "green", "blue", "yellow", "black", "white"]},
+    "horizontal": {"type": "boolean", "default": false},
+    "face": {"type": "choice", "default": "auto", "choices": ["auto", "kai", "hei", "song", "brush", "heavy", "round", "slim"]},
+    "design": {"type": "choice", "default": "plain", "choices": ["plain", "hardware", "grocery", "electrical", "wholesale", "pharmacy"]},
+    "subtitle": {"type": "text", "default": ""},
+    "angle": {"type": "number", "default": 0, "min": -90, "max": 90, "unit": "deg"},
+    "reach": {"type": "number", "default": 0.8, "min": 0.05, "max": 4, "unit": "m"},
+    "anchor": {"type": "number", "default": 0, "min": -8, "max": 8, "unit": "m"},
+    "end": {"type": "number", "default": -100, "min": -100, "max": 8, "unit": "m"},
+    "ties": {"type": "boolean", "default": true},
+    "panels": {"type": "integer", "default": 0, "min": 0, "max": 24},
+    "panel": {"type": "color", "default": "#d2a23a"},
+    "panel2": {"type": "color", "default": "#d2a23a"},
+    "age": {"type": "number", "default": 0.7, "min": 0, "max": 1},
+    "seed": {"type": "integer", "default": 0, "min": 0, "max": 100000000}
+  },
+  "parts": [
+    {
+      "id": "board",
+      "when": "mount == 0",
+      "generator": {"kind": "native", "name": "kowloon/board-sign",
+        "parameters": {"graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"}, "text": {"parameter": "text"}, "width": {"parameter": "width"}, "height": {"parameter": "height"},
+                       "scheme": {"parameter": "scheme"}, "horizontal": {"parameter": "horizontal"},
+                       "angle": {"parameter": "angle"}, "reach": {"parameter": "reach"}, "anchor": {"parameter": "anchor"},
+                       "end": {"expr": "select(end <= -99, width, end)"}, "ties": {"parameter": "ties"},
+                       "panels": {"parameter": "panels"}, "panel": {"parameter": "panel"}, "panel2": {"parameter": "panel2"},
+                       "face": {"parameter": "face"}, "design": {"parameter": "design"}, "subtitle": {"parameter": "subtitle"},
+                       "age": {"parameter": "age"}, "seed": {"parameter": "seed"}}}
+    },
+    {
+      "id": "blade",
+      "when": "mount == 1",
+      "generator": {"kind": "native", "name": "kowloon/blade-sign",
+        "parameters": {"graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"}, "height": {"parameter": "height"}, "reach": {"parameter": "reach"}, "seed": {"parameter": "seed"}}}
+    },
+    {
+      "id": "hung",
+      "when": "mount == 2",
+      "generator": {"kind": "native", "name": "kowloon/hung-sign",
+        "parameters": {"graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"}, "height": {"parameter": "height"}, "reach": {"parameter": "reach"}, "seed": {"parameter": "seed"}}}
+    },
+    {
+      "id": "flat",
+      "when": "mount == 3",
+      "generator": {"kind": "native", "name": "kowloon/sign",
+        "parameters": {"graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"}, "width": {"parameter": "width"}, "height": {"parameter": "height"}, "text": {"parameter": "text"}, "invent": true, "subtitle": "",
+                       "ground": {"choose": ["#dfcfaa", "#793f32", "#2f5a48", "#2c4a6e", "#d2a23a", "#1f1d1b", "#dcd8cc"], "by": "scheme"},
+                       "ink": {"choose": ["#793f32", "#dfcfaa", "#e9d9a8", "#e8e2d0", "#4a1d17", "#d9b65a", "#8a4a2c"], "by": "scheme"},
+                       "border": {"choose": ["#793f32", "#dfcfaa", "#e9d9a8", "#e8e2d0", "#4a1d17", "#d9b65a", "#8a4a2c"], "by": "scheme"},
+                       "direction": {"choose": ["ttb", "ltr"], "by": "horizontal"}, "shadow": false, "face": {"parameter": "face"},
+                       "age": {"parameter": "age"}, "seed": {"parameter": "seed"}}}
+    }
+  ],
+  "features": [
+    {"name": "top", "part": "board", "points": [[0, "-reach", {"parameter": "height"}], ["select(angle == 0, width, 0)", "-reach - width * angle / 90", {"parameter": "height"}]], "when": "(mount == 0) * ((angle == 0) + (abs(angle) == 90))", "zone": {"length": {"parameter": "height"}}},
+    {"name": "fixing-drip", "part": "board", "points": [["anchor - 0.03", 0, -0.12], ["anchor + 0.03", 0, -0.12]], "when": "mount == 0", "reach": "item", "within": 1, "zone": {"length": 0.8}},
+    {"name": "fixing", "part": "board", "points": [[{"parameter": "anchor"}, 0, -0.12], [{"parameter": "anchor"}, 0, 0.06]], "when": "mount == 0"},
+    {"name": "fixing", "part": "board", "points": [[{"parameter": "anchor"}, 0, "height - 0.06"], [{"parameter": "anchor"}, 0, "height + 0.12"]], "when": "mount == 0"},
+    {"name": "top", "part": "flat", "points": [["-width / 2", 0, {"parameter": "height"}], ["width / 2", 0, {"parameter": "height"}]], "when": "mount == 3"}
+  ]
+}

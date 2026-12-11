@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "meta": { "label": "Illustration", "tags": ["illustration"] },
+  "shadow": {
+    "look": "illustration",
+    "softness": 0.045,
+    "spread": 0.12,
+    "maxSoftness": 0.4,
+    "darkness": 0.68,
+    "tint": [0.41, 0.50, 0.48],
+    "tintAlt": [0.38, 0.37, 0.31],
+    "tintStrength": 0.45,
+    "wrap": 0.45,
+    "noise": { "scale": 1.5, "edge": 0.004, "amount": 0.015, "seed": 7 },
+    "form": 0.14,
+    "formFill": 0.07
+  },
+  "occlusion": { "method": "horizon", "radius": 1.2, "intensity": 1.6, "thickness": 0.4, "tint": 1 },
+  "indirect": { "look": "painted", "strokeMeters": 0.36, "reflections": "painted" },
+  "edges": {
+    "contours": { "enabled": true, "width": 1, "darken": 0.34 },
+    "light": true
+  },
+  "surfaces": { "shop": "paint" },
+  "foliage": { "lawn": "strokes" },
+  "post": ["bloom"]
+}

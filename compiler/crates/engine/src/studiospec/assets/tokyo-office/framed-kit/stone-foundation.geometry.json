@@ -1,0 +1,48 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-stone-foundation",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type":"number","default":14.56,"min":11.77,"max":23,"unit":"m"},
+    "depth": {"type":"number","default":10.56,"min":9.46,"max":18.16,"unit":"m"}
+  },
+  "parts": [
+    {
+      "id": "cut-stone-footing",
+      "generator": {"kind":"box","size":["width","depth",0.25],"bevel":0.045},
+      "slots": {"side":"footing","top":"footing"}
+    }
+  ],
+  "slots": {
+    "footing": {
+      "entry": "@standard/concrete/painterly.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.45,0.438,0.407],
+        "roughness": 0.79,
+        "chipCoverage": 0.018,
+        "baseContrastReduction": 0.82,
+        "edgeShine": 0.9,
+        "edgeWidth": 0.024,
+        "edgeRoughness": 0.31,
+        "edgeSpecular": 2.6,
+        "edgeDiffuse": 0.18,
+        "edgeBounce": 1.55,
+        "edgeScreenWidth": 1.95,
+        "edgeWidthVariation": 0,
+        "hueAmount": 0.085,
+        "grainPigment": 0.017,
+        "weatherColorVariation": 0.13,
+        "middlePigmentContrast": 0.033,
+        "farPigmentContrast": 0.023,
+        "stainStrength": 0.045
+      }
+    }
+  },
+  "attachments": [
+    {"name":"southwest-bearing","position":[0.08,0.08,0.25],"direction":[0,0,1]},
+    {"name":"northeast-bearing","position":["width - 0.08","depth - 0.08",0.25],"direction":[0,0,1]}
+  ],
+  "collision": "none"
+}

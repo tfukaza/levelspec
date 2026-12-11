@@ -1,0 +1,132 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-blue-glass-stair",
+  "bakedLighting": "surface",
+  "parameters": {
+    "farEnvelope": {"type":"boolean","default":false},
+    "rise": {"type": "number", "default": 3, "min": 2.4, "max": 3.25, "unit": "m"},
+    "run": {"type": "number", "default": 5.04, "min": 4.4, "max": 5.95, "unit": "m"},
+    "width": {"type": "number", "default": 1.4, "min": 1.1, "max": 2.5, "unit": "m"},
+    "detail": {"type": "integer", "default": 1, "min": 0, "max": 1},
+    "tint": {"type": "color", "role": "finish", "default": "#a7b6bf"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "steps": "ceil(rise / 0.173)",
+    "riser": "rise / steps",
+    "going": "run / steps",
+    "postCount": "ceil(run / 1.05) + 1",
+    "postShoe": "0.062",
+    "steelInset": "0.075",
+    "guardInset": "0.26",
+    "guardCount": "ceil((run - guardInset * 2) / 1.16)",
+    "panelPitch": "(run - guardInset * 2) / guardCount"
+  },
+  "parts": [
+    {
+      "id": "flight-envelope", "when":"farEnvelope",
+      "generator": {"kind":"native","name":"straight-flight-envelope","parameters":{
+        "run":{"parameter":"run"},"width":{"parameter":"width"},"rise":{"parameter":"rise"},
+        "steps":{"expr":"steps"},"railHeight":{"expr":"1.033"},"soffitDepth":0.19
+      }},
+      "slots": {"body":"riser","tread":"mineral","rail":"rail-steel"}
+    }, {
+      "id":"distant-glass-guard","when":"farEnvelope","repeat":[{"name":"side","count":2}],
+      "generator":{"kind":"route","section":{"kind":"rect","width":0.012,"height":0.69},
+        "points":[["guardInset",0,"0.595 + rise * guardInset / run"],["run - guardInset",0,"0.595 + rise * (run - guardInset) / run"]],
+        "up":[0,0,1],"capped":false},
+      "placement":{"position":[0,"steelInset + side * (width - 2 * steelInset)",0]},
+      "slots":{"body":"glass"}
+    },
+    {
+      "id": "honed-stepped-tray", "when": "1 - farEnvelope",
+      "repeat": [{"name": "tread", "count": "steps"}],
+      "generator": {"kind": "box", "size": ["going - 0.024", "width", "riser"], "bevelAxis": "y", "bevel": "0.002 * detail"},
+      "placement": {"position": ["tread * going + 0.024", 0, "tread * riser"]},
+      "slots": {"side": "riser", "top": "mineral", "bottom": "riser"}
+    },
+    {
+      "id": "stainless-nosing", "when": "1 - farEnvelope",
+      "repeat": [{"name": "tread", "count": "steps"}],
+      "generator": {"kind": "box", "size": [0.024, "width", "riser"], "bevelAxis": "y", "bevel": "0.0015 * detail"},
+      "placement": {"position": ["tread * going", 0, "tread * riser"]},
+      "slots": {"side": "riser", "top": "edge-steel", "bottom": "riser"}
+    },
+    {
+      "id": "steel-stringer", "when": "1 - farEnvelope",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "rect", "width": 0.083, "height": 0.14}, "points": [["going * 0.75", 0, "riser - 0.065"], ["run - going * 0.24", 0, "rise - 0.065 - 0.24 * riser"]], "up": [0, 0, 1], "capped": true},
+      "placement": {"position": [0, "0.14 + side * (width - 0.28)", 0]},
+      "slots": {"body": "riser", "end": "riser"}
+    },
+    {
+      "id": "clamped-glass-bay", "when": "1 - farEnvelope",
+      "repeat": [{"name": "side", "count": 2}, {"name": "panel", "count": "guardCount"}],
+      "generator": {"kind": "route", "section": {"kind": "rect", "width": 0.012, "height": 0.69},
+        "points": [
+          ["guardInset + panel * panelPitch + 0.007", 0, "0.595 + rise * (guardInset + panel * panelPitch + 0.007) / run"],
+          ["guardInset + (panel + 1) * panelPitch - 0.007", 0, "0.595 + rise * (guardInset + (panel + 1) * panelPitch - 0.007) / run"]
+        ], "up": [0, 0, 1], "capped": true},
+      "placement": {"position": [0, "steelInset + side * (width - 2 * steelInset)", 0]},
+      "slots": {"body": "glass", "end": "glass"}
+    },
+    {
+      "id": "satin-baluster", "when": "1 - farEnvelope",
+      "repeat": [{"name": "side", "count": 2}, {"name": "post", "count": "postCount"}],
+      "generator": {"kind": "box", "size": [0.023, 0.040, "1.043 - riser / 2"], "bevelAxis": "z", "bevel": "0.0015 * detail"},
+      "placement": {"position": ["(0.5 + floor(post * (steps - 1) / (postCount - 1))) * going - 0.0115", "steelInset - 0.020 + side * (width - 2 * steelInset)", "(1 + floor(post * (steps - 1) / (postCount - 1))) * riser"]},
+      "slots": {"side": "post-steel", "top": "post-steel", "bottom": "post-steel"}
+    },
+    {
+      "id": "baluster-shoe",
+      "when": "(1 - farEnvelope) * (detail)",
+      "repeat": [{"name": "side", "count": 2}, {"name": "post", "count": "postCount"}],
+      "generator": {"kind": "box", "size": ["postShoe", 0.065, 0.015], "bevelAxis": "z", "bevel": "0.004 * renderDetail"},
+      "placement": {"position": ["(0.5 + floor(post * (steps - 1) / (postCount - 1))) * going - postShoe / 2", "steelInset - 0.0325 + side * (width - 2 * steelInset)", "(1 + floor(post * (steps - 1) / (postCount - 1))) * riser"]},
+      "slots": {"side": "post-steel", "top": "post-steel", "bottom": "post-steel"}
+    },
+    {
+      "id": "guard-pad",
+      "when": "(1 - farEnvelope) * (detail * (post > 0) * (post < postCount - 1))",
+      "repeat": [{"name": "side", "count": 2}, {"name": "post", "count": "postCount"}, {"name": "clamp", "count": 2}],
+      "generator": {"kind": "box", "size": [0.048, 0.026, 0.040], "bevelAxis": "z", "bevel": "0.003 * renderDetail"},
+      "placement": {"position": ["(0.5 + floor(post * (steps - 1) / (postCount - 1))) * going - 0.024", "steelInset - 0.013 + side * (width - 2 * steelInset)", "(1 + floor(post * (steps - 1) / (postCount - 1))) * riser + 0.34 + 0.45 * clamp"]},
+      "slots": {"side": "post-steel", "top": "post-steel", "bottom": "post-steel"}
+    },
+    {
+      "id": "stainless-handrail", "when": "1 - farEnvelope",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.0235}, "points": [["going * 0.5", 0, "1.033 + riser * 0.5"], ["run - going * 0.5", 0, "1.033 + rise - riser * 0.5"]], "segments": "6 + 6 * detail", "capped": true},
+      "placement": {"position": [0, "steelInset + side * (width - 2 * steelInset)", 0]},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    }
+  ],
+  "surfaceSeams": [
+    {"id":"distant-tread-rhythm","when":"farEnvelope","target":{"part":"flight-envelope","face":"tread"},
+     "u":[1,0,0], "v":[0,1,0],"width":"min(0.038, going * 0.16)","pattern":{"kind":"stripes","pitch":"going","phase":0},
+     "color":[0.28,0.27,0.25],"roughness":0.52,"relief":0.006}
+  ],
+  "slots": {
+    "mineral": {"entry": "@standard/tokyo-y2k/blue-glass/mineral-tile.material.ts", "parameters": {"tint": {"parameter": "tint"}, "roughness": 0.54}},
+    "riser": {"entry": "@standard/tokyo-y2k/blue-glass/enamel.material.ts", "parameters": {"tint": [0.16, 0.21, 0.26], "roughness": 0.34}},
+    "glass": {"entry": "@standard/tokyo-y2k/blue-glass/laminated-glass.material.ts", "parameters": {"tint": [0.17, 0.38, 0.58]}},
+    "post-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts"},
+    "edge-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [310, 16, 310]}},
+    "rail-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [16, 310, 310]}}
+  },
+  "attachments": [
+    {"name": "lower", "position": [0, "width / 2", 0], "direction": [-1, 0, 0]},
+    {"name": "upper", "position": ["run", "width / 2", "rise"], "direction": [1, 0, 0]}
+  ],
+  "handles": [
+    {"id": "run", "parameter": "run", "at": ["run", "width / 2", "rise"], "axis": [1, 0, 0]},
+    {"id": "width", "parameter": "width", "at": ["run / 2", "width", "rise / 2"], "axis": [0, 1, 0]},
+    {"id": "rise", "parameter": "rise", "at": ["run", "width / 2", "rise"], "axis": [0, 0, 1]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0, "detail": 0}},
+    {"parameters":{"renderDetail":0,"detail":0,"farEnvelope":true}}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-screened-office-header",
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "lower-course", "position": [-4.84, -5.16, 0], "direction": [0, 0, -1]}
+  ],
+  "parts": [
+    {
+      "id": "office-head-infill",
+      "generator": {"kind": "panel", "width": 4.25, "height": 0.85, "thickness": 0.36},
+      "placement": {"position": [-4.84, -5.16, 0]},
+      "slots": {"front": "pale-cladding", "edge": "pale-cladding"}
+    }
+  ],
+  "slots": {
+    "pale-cladding": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.66, 0.66, 0.635], "panelWidth": 1.38, "panelHeight": 1.17, "jointWidth": 0.016, "roughness": 0.58, "contrast": 0.37}}
+  },
+  "collision": "none"
+}

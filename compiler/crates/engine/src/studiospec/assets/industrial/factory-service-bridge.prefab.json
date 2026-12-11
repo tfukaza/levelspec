@@ -1,0 +1,23 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "industrial-factory-service-bridge",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/industrial/factory-service-bridge.geometry.json"
+        }
+      },
+      {
+        "id": "collision",
+        "type": "collision.geometry",
+        "config": {
+          "src": "@standard/industrial/factory-service-bridge.geometry.json"
+        }
+      }
+    ]
+  }
+}

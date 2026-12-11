@@ -1,0 +1,51 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-full-floor-window-panel",
+  "parameters": {
+    "width": {"type": "number", "default": 1.325, "min": 0.8, "max": 4.2, "unit": "m"},
+    "height": {"type": "number", "default": 3.2, "min": 2.15, "max": 5, "unit": "m"},
+    "bayCount": {"type": "integer", "default": 1, "min": 1, "max": 12},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "bays": "bayCount",
+    "span": "bays * width",
+    "jamb": "0.08",
+    "halfMullion": "0.032",
+    "endInset": "jamb - halfMullion"
+  },
+  "parts": [
+    {
+      "id": "frame",
+      "generator": {"kind": "geometry", "entry": "@standard/window/frame.geometry.json",
+        "parameters": {
+          "width": {"parameter": "width"},
+          "height": {"parameter": "height"},
+          "bayCount": {"parameter": "bayCount"},
+          "renderDetail": {"parameter": "renderDetail"}
+        }},
+      "slots": {"frame": "frame", "hardware": "hardware", "gasket": "gasket"}
+    },
+    {
+      "id": "infill",
+      "repeat": [{"name": "bay", "count": "bays"}],
+      "generator": {"kind": "geometry", "entry": "@standard/window/infill.geometry.json",
+        "parameters": {
+          "clearWidth": {"expr": "width - 2 * halfMullion - endInset * (max(1 - bay, 0) + max(bay + 2 - bay_count, 0))"},
+          "clearHeight": {"expr": "height - 2 * jamb"},
+          "renderDetail": {"parameter": "renderDetail"}
+        }},
+      "slots": {"frame": "frame", "gasket": "gasket", "spacer": "spacer", "glass": "glass"},
+      "placement": {"position": ["bay * width + halfMullion + endInset * max(1 - bay, 0)", 0, "jamb"]}
+    }
+  ],
+  "handles": [
+    {"id": "overall-height", "parameter": "height", "at": ["span / 2", 0, "height"], "axis": [0, 0, 1]},
+    {"id": "overall-width", "parameter": "width", "at": ["width", 0, "height / 2"], "axis": [1, 0, 0]}
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

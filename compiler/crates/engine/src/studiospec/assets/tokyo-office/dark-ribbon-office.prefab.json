@@ -1,0 +1,2351 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "dark-ribbon-office",
+    "children": [
+      {
+        "id": "body",
+        "components": [
+          {
+            "id": "solid",
+            "type": "collision.boxes",
+            "config": {
+              "boxes": [
+                {
+                  "center": [
+                    0,
+                    0,
+                    13.92
+                  ],
+                  "size": [
+                    13.66,
+                    16.88,
+                    27.84
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "foundation",
+        "transform": {
+          "position": [
+            -6.91,
+            -8.5,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/stone-foundation.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 13.82,
+                "depth": 17
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-street-ground",
+        "transform": {
+          "position": [
+            -6.83,
+            -8.44,
+            0.2
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/street-base.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "span": 13.66
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-street-1",
+        "transform": {
+          "position": [
+            -6.83,
+            -8.44,
+            3.27
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/ribbon-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Street",
+                "extraBays": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-street-2",
+        "transform": {
+          "position": [
+            -6.83,
+            -8.44,
+            6.52
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/ribbon-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Street",
+                "extraBays": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-street-3",
+        "transform": {
+          "position": [
+            -6.83,
+            -8.44,
+            9.77
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/ribbon-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Street",
+                "extraBays": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-street-4",
+        "transform": {
+          "position": [
+            -6.83,
+            -8.44,
+            13.02
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/ribbon-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Street",
+                "extraBays": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-street-5",
+        "transform": {
+          "position": [
+            -6.83,
+            -8.44,
+            16.27
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/ribbon-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Street",
+                "extraBays": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-street-6",
+        "transform": {
+          "position": [
+            -6.83,
+            -8.44,
+            19.52
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/ribbon-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Street",
+                "extraBays": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-street-7",
+        "transform": {
+          "position": [
+            -6.83,
+            -8.44,
+            22.77
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/ribbon-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Street",
+                "extraBays": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-street-crown",
+        "transform": {
+          "position": [
+            -6.83,
+            -8.44,
+            26.02
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/wall-crown.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Street",
+                "span": 13.66
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-street-ground",
+        "transform": {
+          "position": [
+            -6.878,
+            -8.468,
+            0.182
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "course": "Ground"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-street-1",
+        "transform": {
+          "position": [
+            -6.878,
+            -8.468,
+            3.27
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-street-2",
+        "transform": {
+          "position": [
+            -6.878,
+            -8.468,
+            6.52
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-street-3",
+        "transform": {
+          "position": [
+            -6.878,
+            -8.468,
+            9.77
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-street-4",
+        "transform": {
+          "position": [
+            -6.878,
+            -8.468,
+            13.02
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-street-5",
+        "transform": {
+          "position": [
+            -6.878,
+            -8.468,
+            16.27
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-street-6",
+        "transform": {
+          "position": [
+            -6.878,
+            -8.468,
+            19.52
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-street-7",
+        "transform": {
+          "position": [
+            -6.878,
+            -8.468,
+            22.77
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-street-crown",
+        "transform": {
+          "position": [
+            -6.878,
+            -8.468,
+            26.02
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "course": "Crown"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-east-ground",
+        "transform": {
+          "position": [
+            6.83,
+            -8.44,
+            0.2
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/wall-base.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "East",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-east-1",
+        "transform": {
+          "position": [
+            6.83,
+            -8.44,
+            3.27
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/service-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "East",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-east-2",
+        "transform": {
+          "position": [
+            6.83,
+            -8.44,
+            6.52
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/service-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "East",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-east-3",
+        "transform": {
+          "position": [
+            6.83,
+            -8.44,
+            9.77
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/service-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "East",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-east-4",
+        "transform": {
+          "position": [
+            6.83,
+            -8.44,
+            13.02
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/service-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "East",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-east-5",
+        "transform": {
+          "position": [
+            6.83,
+            -8.44,
+            16.27
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/service-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "East",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-east-6",
+        "transform": {
+          "position": [
+            6.83,
+            -8.44,
+            19.52
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/service-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "East",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-east-7",
+        "transform": {
+          "position": [
+            6.83,
+            -8.44,
+            22.77
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/service-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "East",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-east-crown",
+        "transform": {
+          "position": [
+            6.83,
+            -8.44,
+            26.02
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/wall-crown.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "East",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-east-ground",
+        "transform": {
+          "position": [
+            6.878,
+            -8.468,
+            0.182
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "course": "Ground"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-east-1",
+        "transform": {
+          "position": [
+            6.878,
+            -8.468,
+            3.27
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-east-2",
+        "transform": {
+          "position": [
+            6.878,
+            -8.468,
+            6.52
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-east-3",
+        "transform": {
+          "position": [
+            6.878,
+            -8.468,
+            9.77
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-east-4",
+        "transform": {
+          "position": [
+            6.878,
+            -8.468,
+            13.02
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-east-5",
+        "transform": {
+          "position": [
+            6.878,
+            -8.468,
+            16.27
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-east-6",
+        "transform": {
+          "position": [
+            6.878,
+            -8.468,
+            19.52
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-east-7",
+        "transform": {
+          "position": [
+            6.878,
+            -8.468,
+            22.77
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-east-crown",
+        "transform": {
+          "position": [
+            6.878,
+            -8.468,
+            26.02
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "course": "Crown"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-rear-ground",
+        "transform": {
+          "position": [
+            6.83,
+            8.44,
+            0.2
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/wall-base.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Rear",
+                "span": 13.66
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-rear-1",
+        "transform": {
+          "position": [
+            6.83,
+            8.44,
+            3.27
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/ribbon-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Rear",
+                "extraBays": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-rear-2",
+        "transform": {
+          "position": [
+            6.83,
+            8.44,
+            6.52
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/ribbon-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Rear",
+                "extraBays": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-rear-3",
+        "transform": {
+          "position": [
+            6.83,
+            8.44,
+            9.77
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/ribbon-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Rear",
+                "extraBays": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-rear-4",
+        "transform": {
+          "position": [
+            6.83,
+            8.44,
+            13.02
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/ribbon-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Rear",
+                "extraBays": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-rear-5",
+        "transform": {
+          "position": [
+            6.83,
+            8.44,
+            16.27
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/ribbon-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Rear",
+                "extraBays": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-rear-6",
+        "transform": {
+          "position": [
+            6.83,
+            8.44,
+            19.52
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/ribbon-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Rear",
+                "extraBays": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-rear-7",
+        "transform": {
+          "position": [
+            6.83,
+            8.44,
+            22.77
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/ribbon-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Rear",
+                "extraBays": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-rear-crown",
+        "transform": {
+          "position": [
+            6.83,
+            8.44,
+            26.02
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/wall-crown.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Rear",
+                "span": 13.66
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-rear-ground",
+        "transform": {
+          "position": [
+            6.878,
+            8.468,
+            0.182
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "course": "Ground"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-rear-1",
+        "transform": {
+          "position": [
+            6.878,
+            8.468,
+            3.27
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-rear-2",
+        "transform": {
+          "position": [
+            6.878,
+            8.468,
+            6.52
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-rear-3",
+        "transform": {
+          "position": [
+            6.878,
+            8.468,
+            9.77
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-rear-4",
+        "transform": {
+          "position": [
+            6.878,
+            8.468,
+            13.02
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-rear-5",
+        "transform": {
+          "position": [
+            6.878,
+            8.468,
+            16.27
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-rear-6",
+        "transform": {
+          "position": [
+            6.878,
+            8.468,
+            19.52
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-rear-7",
+        "transform": {
+          "position": [
+            6.878,
+            8.468,
+            22.77
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-rear-crown",
+        "transform": {
+          "position": [
+            6.878,
+            8.468,
+            26.02
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "course": "Crown"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-west-ground",
+        "transform": {
+          "position": [
+            -6.83,
+            8.44,
+            0.2
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/wall-base.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "West",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-west-1",
+        "transform": {
+          "position": [
+            -6.83,
+            8.44,
+            3.27
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/service-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "West",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-west-2",
+        "transform": {
+          "position": [
+            -6.83,
+            8.44,
+            6.52
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/service-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "West",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-west-3",
+        "transform": {
+          "position": [
+            -6.83,
+            8.44,
+            9.77
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/service-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "West",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-west-4",
+        "transform": {
+          "position": [
+            -6.83,
+            8.44,
+            13.02
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/service-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "West",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-west-5",
+        "transform": {
+          "position": [
+            -6.83,
+            8.44,
+            16.27
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/service-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "West",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-west-6",
+        "transform": {
+          "position": [
+            -6.83,
+            8.44,
+            19.52
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/service-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "West",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-west-7",
+        "transform": {
+          "position": [
+            -6.83,
+            8.44,
+            22.77
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/service-storey.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "West",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wall-west-crown",
+        "transform": {
+          "position": [
+            -6.83,
+            8.44,
+            26.02
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/wall-crown.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "West",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-west-ground",
+        "transform": {
+          "position": [
+            -6.878,
+            8.468,
+            0.182
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "course": "Ground"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-west-1",
+        "transform": {
+          "position": [
+            -6.878,
+            8.468,
+            3.27
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-west-2",
+        "transform": {
+          "position": [
+            -6.878,
+            8.468,
+            6.52
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-west-3",
+        "transform": {
+          "position": [
+            -6.878,
+            8.468,
+            9.77
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-west-4",
+        "transform": {
+          "position": [
+            -6.878,
+            8.468,
+            13.02
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-west-5",
+        "transform": {
+          "position": [
+            -6.878,
+            8.468,
+            16.27
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-west-6",
+        "transform": {
+          "position": [
+            -6.878,
+            8.468,
+            19.52
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-west-7",
+        "transform": {
+          "position": [
+            -6.878,
+            8.468,
+            22.77
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner-west-crown",
+        "transform": {
+          "position": [
+            -6.878,
+            8.468,
+            26.02
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "course": "Crown"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-deck",
+        "transform": {
+          "position": [
+            -6.54,
+            -8.15,
+            27.65
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/roof-deck.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 13.08,
+                "depth": 16.3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-coping-street",
+        "transform": {
+          "position": [
+            -6.83,
+            -8.44,
+            27.84
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/roof-coping.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Street",
+                "span": 13.66
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-coping-east",
+        "transform": {
+          "position": [
+            6.83,
+            -8.44,
+            27.84
+          ],
+          "rotation": [
+            0,
+            0,
+            90
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/roof-coping.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "East",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-coping-rear",
+        "transform": {
+          "position": [
+            6.83,
+            8.44,
+            27.84
+          ],
+          "rotation": [
+            0,
+            0,
+            180
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/roof-coping.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "Rear",
+                "span": 13.66
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-coping-west",
+        "transform": {
+          "position": [
+            -6.83,
+            8.44,
+            27.84
+          ],
+          "rotation": [
+            0,
+            0,
+            270
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/roof-coping.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "side": "West",
+                "span": 16.88
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-overrun",
+        "transform": {
+          "position": [
+            -5.08,
+            4.08,
+            27.83
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/roof-access.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "roof-main-unit",
+        "transform": {
+          "position": [
+            1.209,
+            4.4,
+            27.83
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/paired-roof-vents.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-frontage",
+        "transform": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/reception-frontage.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-exterior-metalwork",
+        "transform": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/frontage/dark-ribbon-entrance-metalwork.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-glazing",
+        "transform": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/reception-glazing.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "entry-planter",
+        "transform": {
+          "position": [
+            3.3,
+            -7.51,
+            0.294
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/reception-planter.geometry.json",
+              "lighting": "probes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "terminal-shell",
+        "transform": {
+          "position": [
+            -6.83,
+            -8.44,
+            0
+          ]
+        },
+        "components": [
+          {
+            "id": "visual",
+            "type": "render.model",
+            "config": {
+              "src": "@standard/tokyo-office/dark-ribbon-kit/terminal-shell.geometry.json",
+              "lighting": "probes",
+              "parameters": {
+                "width": 13.66,
+                "depth": 16.88,
+                "floors": 7,
+                "roofHeight": 27.84,
+                "stockRoofPlant": true,
+                "copingPlan": [
+                  [
+                    -0.07,
+                    -0.13
+                  ],
+                  [
+                    13.73,
+                    -0.13
+                  ],
+                  [
+                    13.73,
+                    16.95
+                  ],
+                  [
+                    -0.07,
+                    16.95
+                  ]
+                ],
+                "roofWell": [
+                  [
+                    [
+                      0.3,
+                      0.3
+                    ],
+                    [
+                      13.36,
+                      0.3
+                    ],
+                    [
+                      13.36,
+                      16.58
+                    ],
+                    [
+                      0.3,
+                      16.58
+                    ]
+                  ]
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "components": [
+      {
+        "id": "terminal-lod",
+        "type": "render.lod",
+        "config": {
+          "near": [
+            "foundation",
+            "wall-street-ground",
+            "wall-street-1",
+            "wall-street-2",
+            "wall-street-3",
+            "wall-street-4",
+            "wall-street-5",
+            "wall-street-6",
+            "wall-street-7",
+            "wall-street-crown",
+            "corner-street-ground",
+            "corner-street-1",
+            "corner-street-2",
+            "corner-street-3",
+            "corner-street-4",
+            "corner-street-5",
+            "corner-street-6",
+            "corner-street-7",
+            "corner-street-crown",
+            "wall-east-ground",
+            "wall-east-1",
+            "wall-east-2",
+            "wall-east-3",
+            "wall-east-4",
+            "wall-east-5",
+            "wall-east-6",
+            "wall-east-7",
+            "wall-east-crown",
+            "corner-east-ground",
+            "corner-east-1",
+            "corner-east-2",
+            "corner-east-3",
+            "corner-east-4",
+            "corner-east-5",
+            "corner-east-6",
+            "corner-east-7",
+            "corner-east-crown",
+            "wall-rear-ground",
+            "wall-rear-1",
+            "wall-rear-2",
+            "wall-rear-3",
+            "wall-rear-4",
+            "wall-rear-5",
+            "wall-rear-6",
+            "wall-rear-7",
+            "wall-rear-crown",
+            "corner-rear-ground",
+            "corner-rear-1",
+            "corner-rear-2",
+            "corner-rear-3",
+            "corner-rear-4",
+            "corner-rear-5",
+            "corner-rear-6",
+            "corner-rear-7",
+            "corner-rear-crown",
+            "wall-west-ground",
+            "wall-west-1",
+            "wall-west-2",
+            "wall-west-3",
+            "wall-west-4",
+            "wall-west-5",
+            "wall-west-6",
+            "wall-west-7",
+            "wall-west-crown",
+            "corner-west-ground",
+            "corner-west-1",
+            "corner-west-2",
+            "corner-west-3",
+            "corner-west-4",
+            "corner-west-5",
+            "corner-west-6",
+            "corner-west-7",
+            "corner-west-crown",
+            "roof-deck",
+            "roof-coping-street",
+            "roof-coping-east",
+            "roof-coping-rear",
+            "roof-coping-west",
+            "roof-overrun",
+            "roof-main-unit",
+            "entry-frontage",
+            "entry-exterior-metalwork",
+            "entry-glazing",
+            "entry-planter"
+          ],
+          "far": "terminal-shell",
+          "distance": 160
+        }
+      }
+    ]
+  }
+}

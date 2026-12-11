@@ -1,0 +1,76 @@
+{
+  "description": "Source images for the Kowloon concrete study and Standard starter materials. Linear means are the study’s recorded values.",
+  "assets": {
+    "concrete-plain.png": {
+      "source": "levelspec/projects/kowloon-concrete-study/textures/concrete-plain.png",
+      "generator": "Built-in ImageGen",
+      "purpose": "Plain gray concrete base with fine pores, no stains or cracks",
+      "sha256": "25341f2f7d6a6fa91de7a52b04ad0dcae3935c593939129a958c39d3004512ff",
+      "linearMean": [
+        0.37286770477657405,
+        0.3662141145046476,
+        0.3582086447939772
+      ]
+    },
+    "concrete-fine-sand.png": {
+      "source": "levelspec/projects/kowloon-concrete-study/textures/concrete-fine-sand.png",
+      "generator": "Built-in ImageGen",
+      "sha256": "59e2a45ae03bbf621093e97b8e07e4d005ba9292ce5a0bb0873b928c49d94c4a",
+      "linearMean": [
+        0.20798059217157364,
+        0.20320214220777086,
+        0.18970546072187944
+      ]
+    },
+    "concrete-photographic.jpg": {
+      "source": "User-supplied revised photographic concrete Photo 1.jpg",
+      "purpose": "Original photographic concrete reference",
+      "sha256": "9fca5d472a79ae30335bc742b49f5e98a6938f0f7397d361b257fef87d1eab34"
+    },
+    "concrete-photographic-4m.png": {
+      "source": "concrete-photographic.jpg",
+      "generator": "Built-in ImageGen",
+      "purpose": "Wider cast concrete albedo with fine aggregate and subdued mottling across a 4 m square",
+      "sha256": "6091d393235759a302134586500d6040bbdd29ed1464a2b3f1a578dea70091a2",
+      "linearMean": [0.30128795, 0.29524099, 0.29013740]
+    },
+    "concrete-painterly.jpg": {
+      "source": "User-supplied Photo 2.jpg",
+      "purpose": "Original diffuse source for Painterly cast concrete",
+      "sha256": "c2bde34abb8aecafccba5e65281111048ccfbce7ed1a791ade86d165e14b2a41"
+    },
+    "concrete-painterly-4m.png": {
+      "source": "concrete-painterly.jpg",
+      "generator": "ESPCN 3× super-resolution",
+      "purpose": "3520 px diffuse upscale for the 4 m Painterly concrete repeat, sized to fit the material image budget with its companion masks",
+      "sha256": "f188556cf3c4708e20cf28cc297f98a7a0f3ab0e25a3b7859ab2205b86ede118",
+      "linearMean": [0.20978440, 0.22630698, 0.24002625]
+    },
+    "concrete-painterly-chips.jpg": {
+      "source": "User-supplied chipping mask Photo 1.jpg",
+      "purpose": "Pale and dark chips scattered at the painterly concrete's weathering scale",
+      "sha256": "1bb8e98abf70b16bd4c26ce9d22d360a398b1130f6c8ecd14d5889779466608a"
+    },
+    "concrete-painterly-pigment.png": {
+      "source": "The painterly concrete hueNoise field with the stock blur, scale, detail and seed",
+      "generator": "cargo run --release --no-default-features -p superspec-cli --example painterly-concrete-pigment -- crates/engine/src/materialspec/assets/textures/concrete-painterly-pigment.png",
+      "purpose": "Nonrepeating blue-gray pigment sampled across -14 to +14 material metres at 32 texels/m. Fine concrete, fissures and wear retain their original coordinates.",
+      "sha256": "9b51612d535eb50a938348692352110dcd65cb38b48586be96a6bc898302bda2"
+    },
+    "concrete-painterly-cracks.jpg": {
+      "source": "User-supplied crack mask Photo 1.jpg",
+      "purpose": "Branching crack shapes for the painterly concrete's scattered weathering",
+      "sha256": "b4eb0a87659a7e8f08f60781288632fa18537cbac87f82772142d09f1c90dbfd"
+    },
+    "concrete-hue-blur-noise.png": {
+      "source": "standard-concrete-v1-variation.png",
+      "purpose": "512 px downsample for locally varying the hue field's blur radius",
+      "sha256": "5c27970c74102c131240baa9c906e15bb73803776e1a33005c4ceda2991e9d3c"
+    },
+    "weathering-flecks.jpg": {
+      "source": "User-supplied concrete weathering Photo 1.jpg",
+      "purpose": "Dark-on-light data mask for scattered surface flecks",
+      "sha256": "ebec868739bb1101e1ce05c5ed1ee7261e049ad24d2b13d8e54b7229d9cde481"
+    }
+  }
+}

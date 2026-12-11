@@ -1,0 +1,75 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-upper-riser-transition",
+  "bakedLighting": "probes",
+  "parameters": {
+    "serviceDetail": {"type": "boolean", "role": "geometry", "default": true}
+  },
+  "lods": [
+    {"distance": 125, "parameters": {"serviceDetail": false}}
+  ],
+  "attachments": [
+    {"name": "slim-stack-start", "position": [-0.95, -6.96, 11.52], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "west-slim-riser-first-offset",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.081}, "points": [[-0.95, -6.15, 5.34], [-0.95, -6.96, 5.34], [-0.95, -6.96, 11.52]], "bendRadius": 0.24, "segments": 10, "bendSegments": 6, "capped": true},
+      "slots": {"body": "duct-jacket", "end": "duct-jacket"}
+    },
+    {
+      "id": "east-slim-riser-first-offset",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.081}, "points": [[1.77, -6.15, 7.69], [1.77, -6.96, 7.69], [1.77, -6.96, 11.52]], "bendRadius": 0.24, "segments": 10, "bendSegments": 6, "capped": true},
+      "slots": {"body": "duct-jacket", "end": "duct-jacket"}
+    },
+    {
+      "id": "roof-riser-branch-east",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.15}, "points": [[1.51, -6.2, 3.243], [1.51, -6.79, 3.243], [1.51, -6.79, 17.43], [2.13, -6.79, 17.43], [2.13, -6.2, 17.43]], "bendRadius": 0.23, "segments": "8 + 8 * serviceDetail", "bendSegments": "4 + 3 * serviceDetail", "capped": true},
+      "slots": {"body": "duct-jacket", "end": "duct-jacket"}
+    },
+    {
+      "id": "small-conduits",
+      "repeat": [{"name": "pipe", "count": 4}],
+      "when": "serviceDetail",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.047}, "points": [["1.83 + pipe * .15", -6.18, 3.2], ["1.83 + pipe * .15", -6.63, 3.2], ["1.83 + pipe * .15", -6.63, 14.92], ["1.83 + pipe * .15", -6.22, 14.92]], "bendRadius": 0.14, "segments": 8, "bendSegments": 4, "capped": true},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "small-conduit-backed-entry-collars",
+      "repeat": [{"name": "pipe", "count": 4}],
+      "generator": {"kind": "pipe", "length": 0.046, "radius": 0.067, "wallThickness": 0.015, "segments": 14, "capped": true},
+      "placement": {"position": ["1.83 + pipe * .15", -6.213, 3.2], "rotation": [90, 0, 0]},
+      "slots": {"surface": "duct-jacket"},
+      "when": "serviceDetail"
+    },
+    {
+      "id": "small-conduit-receiver-gaskets",
+      "repeat": [{"name": "pipe", "count": 4}],
+      "when": "serviceDetail",
+      "generator": {"kind": "pipe", "length": 0.028, "radius": 0.054, "wallThickness": 0.008, "segments": 14, "capped": true},
+      "placement": {"position": ["1.83 + pipe * .15", -6.234, 3.2], "rotation": [90, 0, 0]},
+      "slots": {"surface": "conduit-gasket"}
+    },
+    {
+      "id": "east-return-backed-wall-collar",
+      "when": "serviceDetail",
+      "generator": {"kind": "pipe", "length": 0.065, "radius": 0.18, "wallThickness": 0.022, "segments": 20, "capped": true},
+      "placement": {"position": [1.51, -6.205, 3.243], "rotation": [90, 0, 0]},
+      "slots": {"surface": "duct-jacket"}
+    },
+    {
+      "id": "east-return-compression-gasket",
+      "when": "serviceDetail",
+      "generator": {"kind": "pipe", "length": 0.04, "radius": 0.16, "wallThickness": 0.011, "segments": 20, "capped": true},
+      "placement": {"position": [1.51, -6.233, 3.243], "rotation": [90, 0, 0]},
+      "slots": {"surface": "conduit-gasket"}
+    }
+  ],
+  "slots": {
+    "duct-jacket": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.615, 0.659, 0.666], "roughness": 0.41, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "rail-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.354, 0.391, 0.398], "roughness": 0.57, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "conduit-gasket": {"entry": "@standard/window/seal.material.ts", "parameters": {"coarseAtDistance": true}}
+  },
+  "collision": "none"
+}

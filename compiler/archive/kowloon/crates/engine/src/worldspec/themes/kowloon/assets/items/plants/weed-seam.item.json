@@ -1,0 +1,8 @@
+{
+  "format": "itemspec", "version": 2, "id": "kowloon-weed-seam",
+  "parts": [
+    { "id": "underpainting", "generator": { "kind": "native", "name": "kowloon/weed-underpainting", "parameters": { "variant": "seam" } } }
+  ],
+  "slots": { "undergrowth": { "entry": "builtin:foliage-undergrowth" } },
+  "collision": "none"
+}

@@ -1,0 +1,16 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "tokyo-framed-window-entry-wearing-course",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/tokyo-office/frontage/framed-window-entry-wearing-course.geometry.json"
+        }
+      }
+    ]
+  }
+}

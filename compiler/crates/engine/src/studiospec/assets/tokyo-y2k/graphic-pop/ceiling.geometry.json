@@ -1,0 +1,181 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-graphic-pop-ceiling",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": { "type": "number", "default": 3, "min": 1.2, "max": 6, "unit": "m" },
+    "depth": { "type": "number", "default": 3, "min": 1.2, "max": 6, "unit": "m" },
+    "thickness": { "type": "number", "default": 0.12, "min": 0.06, "max": 0.32, "unit": "m" },
+    "luminaires": { "type": "boolean", "default": true },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": { "columns": "ceil(width / 0.6)", "rows": "ceil(depth / 0.6)", "cellWidth": "width / columns", "cellDepth": "depth / rows", "lightRow": "floor(rows / 2)", "lightWidth": "cellWidth - 0.043" },
+  "parts": [
+    {
+      "id": "suspension-backing",
+      "generator": {
+        "kind": "box",
+        "size": ["width", "depth", "thickness - 0.018"]
+      },
+      "placement": {
+        "position": [0, 0, 0.018]
+      },
+      "slots": { "side": "grid", "top": "grid", "bottom": "grid" }
+    },
+    {
+      "id": "mineral-panel",
+      "repeat": [
+        {
+          "name": "x",
+          "count": "columns"
+        },
+        {
+          "name": "y",
+          "count": "rows"
+        }
+      ],
+      "when": "1 - luminaires * (y == lightRow) * (x % 2 == 0)",
+      "generator": {
+        "kind": "box",
+        "size": ["cellWidth - 0.006", "cellDepth - 0.006", 0.018]
+      },
+      "placement": {
+        "position": ["x * cellWidth + 0.003", "y * cellDepth + 0.003", 0]
+      },
+      "slots": { "side": "mineral", "top": "mineral", "bottom": "mineral" }
+    },
+    {
+      "id": "troffer-face",
+      "repeat": [
+        {
+          "name": "x",
+          "count": "columns"
+        }
+      ],
+      "when": "luminaires * (x % 2 == 0)",
+      "generator": {
+        "kind": "box",
+        "size": ["cellWidth - 0.006", "cellDepth - 0.006", 0.015]
+      },
+      "placement": {
+        "position": ["x * cellWidth + 0.003", "lightRow * cellDepth + 0.003", 0.003]
+      },
+      "slots": { "side": "ivory", "top": "ivory", "bottom": "ivory" }
+    },
+    {
+      "id": "light-channel",
+      "repeat": [
+        {
+          "name": "x",
+          "count": "columns"
+        },
+        {
+          "name": "strip",
+          "count": 2
+        }
+      ],
+      "when": "luminaires * (x % 2 == 0)",
+      "generator": {
+        "kind": "box",
+        "size": ["lightWidth", "cellDepth * 0.17", 0.014],
+        "bevel": "0.0015 * renderDetail",
+        "bevelAxis": "x"
+      },
+      "placement": {
+        "position": ["x * cellWidth + 0.0215", "lightRow * cellDepth + (0.23 + strip * 0.37) * cellDepth", -0.003]
+      },
+      "slots": { "side": "grid", "top": "grid", "bottom": "grid" }
+    },
+    {
+      "id": "opal-diffuser",
+      "repeat": [
+        {
+          "name": "x",
+          "count": "columns"
+        },
+        {
+          "name": "strip",
+          "count": 2
+        }
+      ],
+      "when": "luminaires * (x % 2 == 0)",
+      "generator": {
+        "kind": "box",
+        "size": ["lightWidth - 0.015", "cellDepth * 0.14", 0.006],
+        "bevel": "0.0015 * renderDetail",
+        "bevelAxis": "x"
+      },
+      "placement": {
+        "position": ["x * cellWidth + 0.029", "lightRow * cellDepth + (0.245 + strip * 0.37) * cellDepth", -0.006]
+      },
+      "slots": { "side": "opal", "top": "opal", "bottom": "opal" }
+    }
+  ],
+  "slots": {
+    "mineral": {
+      "entry": "@standard/tokyo-y2k/graphic-pop/mineral-ceiling.material.ts",
+      "parameters": {}
+    },
+    "grid": {
+      "entry": "@standard/tokyo-y2k/graphic-pop/lacquer.material.ts",
+      "parameters": {
+        "tint": [0.18, 0.174, 0.16],
+        "roughness": 0.6
+      }
+    },
+    "ivory": {
+      "entry": "@standard/tokyo-y2k/graphic-pop/lacquer.material.ts",
+      "parameters": {
+        "tint": [0.855, 0.815, 0.775],
+        "roughness": 0.53
+      }
+    },
+    "opal": { "entry": "builtin:opal-diffuser" }
+  },
+  "attachments": [
+    {
+      "name": "left",
+      "position": [0, "depth / 2", 0],
+      "direction": [-1, 0, 0]
+    },
+    {
+      "name": "right",
+      "position": ["width", "depth / 2", 0],
+      "direction": [1, 0, 0]
+    },
+    {
+      "name": "front",
+      "position": ["width / 2", 0, 0],
+      "direction": [0, -1, 0]
+    },
+    {
+      "name": "back",
+      "position": ["width / 2", "depth", 0],
+      "direction": [0, 1, 0]
+    },
+    {
+      "name": "finished-soffit",
+      "position": ["width / 2", "depth / 2", 0],
+      "direction": [0, 0, -1]
+    }
+  ],
+  "handles": [
+    {
+      "id": "width",
+      "parameter": "width",
+      "at": ["width", "depth / 2", 0],
+      "axis": [1, 0, 0]
+    },
+    {
+      "id": "depth",
+      "parameter": "depth",
+      "at": ["width / 2", "depth", 0],
+      "axis": [0, 1, 0]
+    }
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

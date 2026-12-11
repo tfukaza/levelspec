@@ -1,0 +1,165 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-ground-stair-approach",
+  "bakedLighting": "surface",
+  "parameters": {
+    "serviceDetail": {"type": "boolean", "role": "geometry", "default": true},
+    "groundTurnPlan": {"type": "points", "default": [[0, 0], [1.195, 0], [1.195, 0.07], [1.045, 0.07], [1.045, 2.16], [0, 2.16]]},
+    "groundBearingPlan": {"type": "points", "default": [[0, 0], [1.195, 0], [1.195, 0.07], [1.045, 0.07], [1.045, 1.58], [0, 1.58]]}
+  },
+  "derived": {
+    "flightStartX": "-6.15",
+    "halfLandingX": "-3.4",
+    "outsideRailY": "-8.11",
+    "insideRailY": "-7.23",
+    "groundRailStartX": "flightStartX + .065",
+    "groundRailRakeX": "flightStartX + .185",
+    "groundRailEndX": "halfLandingX + .05",
+    "groundRailNoseZ": "1.62",
+    "groundRailLandingZ": "3.505",
+    "groundRailRadius": ".027",
+    "groundRailMidOffset": ".48",
+    "landingColumnWestX": "-2.51",
+    "landingColumnSouthY": "-8.2",
+    "landingColumnDepth": ".15",
+    "landingColumnNorthY": "landingColumnSouthY + landingColumnDepth",
+    "returnRailSeatX": "landingColumnWestX + .10",
+    "railSegments": "select(serviceDetail, 24, 8)",
+    "railBendSegments": "select(serviceDetail, 12, 4)"
+  },
+  "attachments": [
+    {"name": "street-first-tread", "position": [-6.5975, -8.86, 0.147], "direction": [0, -1, 0]},
+    {"name": "outbound-flight-seat", "position": [-6.15, -7.705, 0.44], "direction": [1, 0, 0]},
+    {"name": "outer-column-continuation", "position": [-7.07, -8.125, 3.02], "direction": [0, 0, 1]},
+    {"name": "midlanding-column-continuation", "position": [-2.44, -8.125, 3.02], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "formed-turning-plate-bearing",
+      "generator": {"kind": "prism", "footprint": {"points": "groundBearingPlan"}, "height": 0.236, "inset": 0.012},
+      "placement": {"position": [-7.195, -8.22, -0.012]},
+      "slots": {"side": "bearing-concrete", "top": "bearing-concrete", "bottom": "bearing-concrete"}
+    },
+    {
+      "id": "mounted-outer-column-shoe",
+      "generator": {"kind": "box", "size": [0.22, 0.2, 0.032], "bevel": 0.006},
+      "placement": {"position": [-7.183, -8.214, 0.438]},
+      "slots": {"side": "stair-steel", "top": "stair-steel", "bottom": "stair-steel"}
+    },
+    {
+      "id": "midlanding-column-pedestal",
+      "generator": {"kind": "box", "size": [0.31, 0.3, 0.247], "bevel": 0.009},
+      "placement": {"position": [-2.63, -8.274, -0.012]},
+      "slots": {"side": "bearing-concrete", "top": "bearing-concrete", "bottom": "bearing-concrete"}
+    },
+    {
+      "id": "mounted-midlanding-column-shoe",
+      "generator": {"kind": "box", "size": [0.235, 0.24, 0.034], "bevel": 0.006},
+      "placement": {"position": [-2.58, -8.244, 0.233]},
+      "slots": {"side": "stair-steel", "top": "stair-steel", "bottom": "stair-steel"}
+    },
+    {
+      "id": "ground-stair-turning-plates",
+      "generator": {"kind": "prism", "footprint": {"points": "groundTurnPlan"}, "height": 0.22},
+      "placement": {"position": ["-7.195", -8.22, 0.22]},
+      "slots": {"side": "stair-steel", "top": "stair-steel", "bottom": "stair-steel"}
+    },
+    {
+      "id": "ground-stair-approach-treads",
+      "generator": {"kind": "geometry", "entry": "@standard/tokyo-office/stair.geometry.json", "parameters": {
+        "width": 1.195, "run": 0.64, "rise": 0.294, "steps": 2, "thickness": 0.02
+      }},
+      "placement": {"position": [-6.5975, -8.86, 0]},
+      "slots": {"body": "weathered-approach-stone", "tread": "weathered-approach-stone"}
+    },
+    {
+      "id": "ground-stair-outbound-handrail",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": "groundRailRadius"}, "points": [["groundRailStartX", "outsideRailY", 0.627], ["groundRailStartX", "outsideRailY", "groundRailNoseZ"], ["groundRailRakeX", "outsideRailY", "groundRailNoseZ"], ["halfLandingX", "outsideRailY", "groundRailLandingZ"], ["landingColumnWestX", "outsideRailY", "groundRailLandingZ"]], "bendRadius": 0.08, "segments": "railSegments", "bendSegments": "railBendSegments", "capped": false},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "ground-stair-return-handrail",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": "groundRailRadius"}, "points": [["returnRailSeatX", "landingColumnNorthY", "groundRailLandingZ"], ["returnRailSeatX", -6.21, "groundRailLandingZ"], ["halfLandingX", -6.21, "groundRailLandingZ"], ["flightStartX", -6.21, 5.63], [-6.4, -6.21, 5.63], [-6.4, -6.21, 4.67]], "bendRadius": 0.08, "segments": "railSegments", "bendSegments": "railBendSegments", "capped": false},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "ground-stair-inner-handrail",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": "groundRailRadius"}, "points": [["groundRailStartX", "insideRailY", 0.627], ["groundRailStartX", "insideRailY", "groundRailNoseZ"], ["groundRailRakeX", "insideRailY", "groundRailNoseZ"], ["halfLandingX", "insideRailY", "groundRailLandingZ"], ["groundRailEndX", "insideRailY", "groundRailLandingZ"]], "bendRadius": 0.08, "segments": "railSegments", "bendSegments": "railBendSegments", "capped": true},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "ground-stair-matched-infill-rails",
+      "repeat": [{"name": "side", "count": 2}],
+      "when": "serviceDetail",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.014}, "points": [["groundRailStartX", "select(side, insideRailY, outsideRailY)", "groundRailNoseZ - groundRailMidOffset"], ["groundRailRakeX", "select(side, insideRailY, outsideRailY)", "groundRailNoseZ - groundRailMidOffset"], ["halfLandingX", "select(side, insideRailY, outsideRailY)", "groundRailLandingZ - groundRailMidOffset"], ["select(side, groundRailEndX, landingColumnWestX)", "select(side, insideRailY, outsideRailY)", "groundRailLandingZ - groundRailMidOffset"]], "bendRadius": 0.035, "segments": "railSegments", "bendSegments": "railBendSegments", "capped": false},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "ground-landing-column-west-collars",
+      "repeat": [{"name": "rail", "count": 2}],
+      "when": "serviceDetail",
+      "generator": {"kind": "pipe", "length": 0.014, "radius": "select(rail, .023, .036)", "wallThickness": 0, "segments": 20, "capped": true},
+      "placement": {"position": ["landingColumnWestX - .014", "outsideRailY", "groundRailLandingZ - rail * groundRailMidOffset"], "rotation": [0, 90, 0]},
+      "slots": {"surface": "rail-steel"}
+    },
+    {
+      "id": "ground-landing-column-north-collars",
+      "repeat": [{"name": "rail", "count": 2}],
+      "when": "serviceDetail",
+      "generator": {"kind": "pipe", "length": 0.014, "radius": "select(rail, .023, .036)", "wallThickness": 0, "segments": 20, "capped": true},
+      "placement": {"position": ["returnRailSeatX", "landingColumnNorthY + .014", "groundRailLandingZ - rail * groundRailMidOffset"], "rotation": [90, 0, 0]},
+      "slots": {"surface": "rail-steel"}
+    },
+    {
+      "id": "ground-stair-matched-rake-posts",
+      "repeat": [{"name": "side", "count": 2}, {"name": "post", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.019}, "points": [["-5.29 + post", "select(side,  insideRailY,  outsideRailY)", "1.20672 + post * .77272"], ["-5.29 + post", "select(side,  insideRailY,  outsideRailY)", "groundRailNoseZ + (groundRailLandingZ - groundRailNoseZ) * (-5.29 + post - groundRailRakeX) / (halfLandingX - groundRailRakeX)"]], "segments": "railSegments", "capped": false},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "ground-stair-terminal-landing-posts",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": "groundRailRadius"}, "points": [["groundRailEndX", "select(side, insideRailY, outsideRailY)", 2.559], ["groundRailEndX", "select(side, insideRailY, outsideRailY)", "groundRailLandingZ"]], "segments": "railSegments", "capped": false},
+      "slots": {"body": "rail-steel", "end": "rail-steel"},
+      "repeat": [{"name": "side", "count": 2}]
+    },
+    {
+      "id": "ground-stair-post-shoes",
+      "repeat": [{"name": "side", "count": 2}, {"name": "at", "count": 4}],
+      "when": "serviceDetail",
+      "generator": {"kind": "pipe", "length": 0.012, "radius": 0.036, "wallThickness": 0, "segments": "railSegments", "capped": true},
+      "placement": {"position": ["select(at == 0,  groundRailStartX,  select(at == 3,  groundRailEndX,  -6.29 + at))", "select(side,  insideRailY,  outsideRailY)", "select(at == 0,  .629,  select(at == 3,  2.561,  1.20872 + (at - 1) * .77272))"]},
+      "slots": {"surface": "rail-steel"}
+    },
+    {
+      "id": "stair-support-columns",
+      "generator": {"kind": "box", "size": [0.14, 0.15, 2.572]},
+      "placement": {"position": [-7.14, -8.2, 0.448]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    }
+  ],
+  "slots": {
+    "rail-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.354, 0.391, 0.398], "roughness": 0.57, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "bearing-concrete": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.313, 0.33, 0.319], "panelWidth": 1.8, "panelHeight": 0.6, "jointWidth": 0, "roughness": 0.81, "contrast": 0.18}},
+    "stair-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.298, 0.338, 0.351], "roughness": 0.6, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "weathered-approach-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.284, 0.304, 0.292], "panelWidth": 1.23, "panelHeight": 0.49, "jointWidth": 0.018, "roughness": 0.71, "contrast": 0.37}}
+  },
+  "collision": "none",
+  "densities": {
+    "weathered-approach-stone": 144,
+    "bearing-concrete": 128
+  },
+  "features": [
+    {"name": "first-tread-end-rain", "part": "ground-stair-approach-treads-0", "face": "top", "points": [[-7.173, -8.541, 0.147], [-6.885, -8.541, 0.147]], "normal": [0, 0, 1], "width": 0.004, "zone": {"length": 0.212, "depth": 0.014, "down": [0, -1, 0], "seed": 5}},
+    {"name": "second-tread-end-rain", "part": "ground-stair-approach-treads-1", "face": "top", "points": [[-6.22, -8.221, 0.294], [-6.016, -8.221, 0.294]], "normal": [0, 0, 1], "width": 0.004, "zone": {"length": 0.164, "depth": 0.014, "down": [0, -1, 0], "seed": 13}},
+    {"name": "turning-bearing-pavement-settle", "part": "formed-turning-plate-bearing", "face": "side", "points": [[-7.183, -8.153, 0.017], [-7.183, -7.82, 0.017], [-7.183, -7.49, 0.017]], "normal": [-1, 0, 0], "width": 0.006, "zone": {"length": 0.084, "depth": 0.018, "down": [0, 0, 1], "seed": 21}},
+    {"name": "midlanding-pedestal-splash", "part": "midlanding-column-pedestal", "face": "side", "points": [[-2.607, -8.274, 0.014], [-2.36, -8.274, 0.014]], "normal": [0, -1, 0], "width": 0.006, "zone": {"length": 0.094, "depth": 0.018, "down": [0, 0, 1], "seed": 27}}
+  ],
+  "layers": {
+    "weathered-approach-stone": [{"entry": "@standard/layers/runoff/dirty-water.material.ts", "follow": {"zone": ["first-tread-end-rain", "second-tread-end-rain"]}, "parameters": {"amount": 0.55, "reach": 0.172, "spread": 0.066, "spacing": 0.26, "sourceWidth": 0.075, "sway": 0.018, "lipAmount": 0.46, "filamentAmount": 0.18, "color": [0.4, 0.36, 0.29]}}],
+    "bearing-concrete": [{"entry": "@standard/layers/runoff/dirty-water.material.ts", "follow": {"zone": ["turning-bearing-pavement-settle", "midlanding-pedestal-splash"]}, "parameters": {"amount": 0.49, "reach": 0.087, "spread": 0.054, "spacing": 0.25, "sourceWidth": 0.12, "sway": 0.01, "lipAmount": 0.72, "filamentAmount": 0.11, "color": [0.4, 0.35, 0.29]}}]
+  },
+  "lods": [
+    {"distance": 125, "parameters": {"serviceDetail": false}}
+  ]
+}

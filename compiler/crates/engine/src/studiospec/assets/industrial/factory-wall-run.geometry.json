@@ -1,0 +1,158 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-factory-wall-run",
+  "bakedLighting": "surface",
+  "parameters": {
+    "length": {"type": "number", "default": 4, "min": 1.2, "max": 64, "unit": "m"},
+    "height": {"type": "number", "default": 3.2, "min": 1.2, "max": 6, "unit": "m"},
+    "depth": {"type": "number", "default": 0.5, "min": 0.22, "max": 1.2, "unit": "m"},
+    "elevationOnly": {"type": "boolean", "default": false},
+    "services": {"type": "choice", "default": "auto", "choices": ["none", "auto", "pipe"]},
+    "seed": {"type": "integer", "default": 0, "min": 0, "max": 65535},
+    "detail": {"type": "integer", "default": 2, "min": 0, "max": 2},
+    "finish": {"type": "choice", "role": "finish", "default": "warm-white-painterly", "choices": ["warm-white-painterly", "charcoal-painterly", "weathered-brown-painterly"]},
+    "girtTint": {"type": "color", "role": "finish", "default": "#303236"},
+    "trimTint": {"type": "color", "role": "finish", "default": "#303236"},
+    "pipeTint": {"type": "color", "role": "finish", "default": "#8b9898"}
+  },
+  "derived": {
+    "module": "4",
+    "wholeBays": "max(0, floor((length - 1.20001) / module))",
+    "endBay": "length - wholeBays * module",
+    "backing": "depth - 0.22",
+    "wideCore": "backing > 0.001",
+    "boardHeight": "height - 0.62",
+    "capEmbed": "0.006",
+    "pipeInset": "0.32",
+    "pipeMount": "depth - 0.012",
+    "pipeHeight": "height - 0.41"
+  },
+  "parts": [
+    {
+      "id": "distant-elevation",
+      "when": "elevationOnly",
+      "generator": {"kind": "panel", "width": "length", "height": "height", "thickness": "depth"},
+      "slots": {"front": "elevationExterior", "back": "elevationLiner", "edge": "elevationEdge"}
+    },
+    {
+      "id": "wall-bay",
+      "when": "1 - elevationOnly",
+      "repeat": [{"name": "bay", "count": "wholeBays + 1"}],
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/factory-wall.geometry.json", "parameters": {
+        "width": {"expr": "select(bay < wholeBays, module, endBay)"},
+        "height": {"expr": "height - capEmbed"},
+        "detail": {"parameter": "detail"},
+        "memberLayout": {"choose": ["bay", "continuous", "omitted"], "by": "(detail == 0) * (wholeBays > 0) * (1 + (bay > 0))"},
+        "continuousLength": {"expr": "select((detail == 0) * (wholeBays > 0) * (bay == 0), length, 4)"},
+        "exteriorSkin": {"choose": [true, false], "by": "wideCore"},
+        "finish": {"parameter": "finish"},
+        "girtTint": {"parameter": "girtTint"}
+      }},
+      "placement": {"position": ["bay * module", "backing", 0]}
+    },
+    {
+      "id": "plinth-backing",
+      "when": "wideCore * (1 - elevationOnly)",
+      "generator": {"kind": "panel", "width": "length", "height": 0.62, "thickness": "backing + 0.004"},
+      "slots": {"front": "concrete", "back": "concrete", "edge": "concrete"}
+    },
+    {
+      "id": "cladding-backing",
+      "when": "wideCore * (1 - elevationOnly)",
+      "generator": {"kind": "panel", "width": "length", "height": "boardHeight - capEmbed", "thickness": "backing + 0.004"},
+      "placement": {"position": [0, 0.051, 0.62]},
+      "slots": {"front": "filler", "back": "filler", "edge": "filler"}
+    },
+    {
+      "id": "rear-skin",
+      "when": "wideCore * (1 - elevationOnly)",
+      "repeat": [{"name": "bay", "count": "wholeBays + 1"}],
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/ribbed-profile.geometry.json", "parameters": {
+        "width": {"expr": "select(bay < wholeBays, module, endBay)"},
+        "height": {"expr": "boardHeight - capEmbed"},
+        "detail": {"expr": "select(detail == 2, 3, detail)"},
+        "appearance": {"parameter": "finish"}
+      }},
+      "placement": {"position": ["bay * module", 0.052, 0.62]}
+    },
+    {
+      "id": "section-post",
+      "when": "1 - elevationOnly",
+      "repeat": [{"name": "joint", "count": "wholeBays + 2"}],
+      "generator": {"kind": "box", "size": [0.076, "depth - 0.006", "boardHeight - 0.1"], "bevel": "0.002 * (detail > 0)", "bevelAxis": "z"},
+      "placement": {"position": ["select(joint == wholeBays + 1, length - 0.076, max(0, joint * module - 0.038))", 0.003, 0.62]},
+      "slots": {"side": "frame", "top": "frame", "bottom": "frame"}
+    },
+    {
+      "id": "head-cap",
+      "when": "1 - elevationOnly",
+      "generator": {"kind": "box", "size": ["length", "depth", 0.095], "bevel": "0.002 * (detail > 0)", "bevelAxis": "x"},
+      "placement": {"position": [0, 0, "height - 0.095"]},
+      "slots": {"side": "head", "top": "head", "bottom": "head"}
+    },
+    {
+      "id": "pipe-mounting-channel",
+      "when": "(1 - elevationOnly) * (height >= 3.1) * (select(bay < wholeBays, module, endBay) >= 2.30) * ((services == 2) + (services == 1) * ((bay + seed) % 3 == 0))",
+      "repeat": [{"name": "bay", "count": "wholeBays + 1"}],
+      "generator": {"kind": "box", "size": ["select(bay < wholeBays, module, endBay) - 2 * pipeInset - 0.29", 0.048, 0.16], "bevel": "0.002 * (detail > 0)", "bevelAxis": "x"},
+      "placement": {"position": ["bay * module + pipeInset + 0.16", "pipeMount - 0.046", "pipeHeight - 0.08"]},
+      "slots": {"side": "frame", "top": "frame", "bottom": "frame"}
+    },
+    {
+      "id": "service-pipe",
+      "when": "(1 - elevationOnly) * (height >= 3.1) * (select(bay < wholeBays, module, endBay) >= 2.30) * ((services == 2) + (services == 1) * ((bay + seed) % 3 == 0))",
+      "repeat": [{"name": "bay", "count": "wholeBays + 1"}],
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/factory-pipe-system.geometry.json", "parameters": {
+        "span": {"expr": "select(bay < wholeBays, module, endBay) - 2 * pipeInset"},
+        "detail": {"parameter": "detail"},
+        "diameter": 0.10,
+        "wallClearance": 0.085,
+        "supportSpacing": 1.55,
+        "termination": {"choose": ["straight", "drop"], "by": "(select(bay < wholeBays, module, endBay) >= 2.8) * ((bay + seed) % 2 == 0)"},
+        "returnLength": 0.52,
+        "pipeTint": {"parameter": "pipeTint"},
+        "mountTint": {"parameter": "girtTint"}
+      }},
+      "placement": {"position": ["bay * module + pipeInset", "pipeMount", "pipeHeight"]}
+    }
+  ],
+  "slots": {
+    "elevationExterior": {"parameter": "finish", "cases": {
+      "warm-white-painterly": {"entry": "@standard/industrial/factory-elevation.material.ts", "mapping": "object", "parameters": {"coating": [0.81, 0.77, 0.68], "frame": {"parameter":"girtTint"}, "trim": {"parameter":"trimTint"}, "height": {"parameter":"height"}}},
+      "charcoal-painterly": {"entry": "@standard/industrial/factory-elevation.material.ts", "mapping": "object", "parameters": {"coating": [0.081, 0.086, 0.088], "frame": {"parameter":"girtTint"}, "trim": {"parameter":"trimTint"}, "height": {"parameter":"height"}}},
+      "weathered-brown-painterly": {"entry": "@standard/industrial/factory-elevation.material.ts", "mapping": "object", "parameters": {"coating": [0.20, 0.095, 0.052], "frame": {"parameter":"girtTint"}, "trim": {"parameter":"trimTint"}, "height": {"parameter":"height"}}}
+    }},
+    "elevationLiner": {"entry": "@standard/industrial/factory-elevation.material.ts", "mapping": "object", "parameters": {"liner": 1, "coating": [0.69, 0.66, 0.60], "frame": {"parameter":"girtTint"}, "trim": {"parameter":"trimTint"}, "height": {"parameter":"height"}}},
+    "elevationEdge": {"entry": "@standard/industrial/factory-elevation.material.ts", "mapping": "object", "parameters": {"cap": 1, "trim": {"parameter":"trimTint"}}},
+    "concrete": {"entry": "@standard/concrete/painterly.material.ts", "parameters": {"tint": [0.61, 0.59, 0.55], "roughness": 0.75}},
+    "filler": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.69, 0.66, 0.60], "roughness": 0.69, "metalness": 0.10, "brushDepth": 0.000012, "brushFrequency": [43, 43, 5]}},
+    "frame": {"entry": "@standard/metal/brushed.material.ts", "mapping": "uv", "seed": 7, "parameters": {
+      "tint": {"parameter": "girtTint"}, "brushed": false, "roughness": 0.64, "metalness": 0.66,
+      "edgeWidth": 0.0056, "edgeRoughness": 0.29, "edgeReflectance": 1.35, "glint": 1.65,
+      "reflection": 0.35, "probeBrightness": 0.55, "probeFilterStrength": 2, "probeVerticalScale": 1.45
+    }},
+    "head": {"entry": "@standard/metal/brushed.material.ts", "mapping": "uv", "seed": 7, "parameters": {
+      "tint": {"parameter": "trimTint"}, "brushed": false, "roughness": 0.54, "metalness": 0.40,
+      "edgeWidth": 0.0035, "edgeRoughness": 0.32, "edgeReflectance": 1.22, "glint": 1.10,
+      "reflection": 0.30, "probeBrightness": 0.55
+    }}
+  },
+  "densities": {"elevationExterior": 32, "elevationLiner": 32, "elevationEdge": 8},
+  "attachments": [
+    {"name": "left", "position": [0, "depth / 2", 0], "direction": [-1, 0, 0]},
+    {"name": "right", "position": ["length", "depth / 2", 0], "direction": [1, 0, 0]},
+    {"name": "head", "position": ["length / 2", "depth / 2", "height"], "direction": [0, 0, 1]}
+  ],
+  "handles": [
+    {"id": "length", "parameter": "length", "at": ["length", "depth / 2", "height / 2"], "axis": [1, 0, 0]},
+    {"id": "depth", "parameter": "depth", "at": ["length / 2", "depth", "height / 2"], "axis": [0, 1, 0]},
+    {"id": "height", "parameter": "height", "at": ["length / 2", "depth / 2", "height"], "axis": [0, 0, 1]}
+  ],
+  "lods": [
+    {"distance": 14, "parameters": {"detail": 1}},
+    {"distance": 38, "parameters": {"detail": 0}},
+    {"distance": 80, "parameters": {"detail": 0, "elevationOnly": true}}
+  ],
+  "collision": "mesh"
+}

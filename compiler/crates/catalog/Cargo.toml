@@ -1,0 +1,16 @@
+[package]
+name = "superspec-catalog"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+superspec-types = { path = "../../../node_modules/superspec/crates/types" }
+serde_json.workspace = true
+
+[build-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

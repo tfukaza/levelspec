@@ -1,0 +1,40 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-entry-intercom",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "attachments": [
+    {"name":"wall-mount","position":[0,0.024,0],"direction":[0,-1,0]}
+  ],
+  "parts": [
+    {
+      "id": "front-door-intercom-stainless-plate",
+      "generator": {"kind":"box","size":[0.128,0.032,0.235],"bevel":"0.009 * renderDetail","bevelAxis":"z"},
+      "slots": {"side":"stainless","top":"stainless"}
+    },
+    {
+      "id": "front-intercom-mic-slot",
+      "generator": {"kind":"box","size":[0.076,0.014,0.033],"bevel":"0.005 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0.021,-0.011,0.153]},
+      "slots": {"side":"gasket","top":"gasket"}
+    },
+    {
+      "id": "front-intercom-button",
+      "generator": {"kind":"box","size":[0.032,0.015,0.044],"bevel":"0.005 * renderDetail","bevelAxis":"z"},
+      "placement": {"position":[0.053,-0.014,0.055]},
+      "slots": {"side":"entry-metal","top":"entry-metal"}
+    }
+  ],
+  "slots": {
+    "stainless": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.6,0.62,0.61],"roughness":0.37,"metalness":0.73,"brushDepth":0.000016,"brushFrequency":[44,44,8]}},
+    "gasket": {"entry":"@standard/window/seal.material.ts","parameters":{"coarseAtDistance":true}},
+    "entry-metal": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.127,0.142,0.139],"roughness":0.5,"metalness":0.5,"brushDepth":0.000016,"brushFrequency":[44,44,8],"probeBrightness":0.7,"edgeSpecular":1.62,"edgeBounce":0.29}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

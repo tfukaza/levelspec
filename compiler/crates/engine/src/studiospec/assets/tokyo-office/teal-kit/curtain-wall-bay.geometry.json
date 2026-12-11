@@ -1,0 +1,105 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-teal-curtain-wall-bay",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": {"type": "number", "default": 1.53, "min": 0.12, "max": 4.5, "unit": "m"},
+    "height": {"type": "number", "default": 3.72, "min": 0.45, "max": 12, "unit": "m"},
+    "glazing": {"type": "choice", "default": "vision", "choices": ["vision", "crown", "lobby"]},
+    "backing": {"type": "choice", "role": "finish", "default": "quiet", "choices": ["quiet", "lit", "shade", "none"]},
+    "startCap": {"type": "boolean", "default": true},
+    "profiled": {"type": "boolean", "default": true},
+    "raisedRails": {"type": "boolean", "default": true},
+    "tint": {"type": "color", "role": "finish", "default": [0.037, 0.122, 0.156]}
+  },
+  "derived": {
+    "faceWidth": "width - 0.046",
+    "railWidth": "width - 0.058",
+    "band": "min(0.21, height * 0.18)",
+    "railHeight": "min(0.085, height * 0.11)",
+    "sill": "band + railHeight * 0.5",
+    "sash": "height - 2 * sill",
+    "spandrel": "band - railHeight * 0.5",
+    "opaqueHeight": "spandrel + (1 - raisedRails) * railHeight"
+  },
+  "parts": [
+    {
+      "id": "mullion",
+      "when": "startCap",
+      "generator": {"kind": "geometry", "entry": "./pressure-cap.geometry.json", "parameters": {"height": {"parameter": "height"}, "profiled": {"parameter": "profiled"}}}
+    },
+    {
+      "id": "vision-pane",
+      "when": "glazing == 0",
+      "generator": {"kind": "panel", "width": "faceWidth", "height": "sash + 0.004", "thickness": 0.024},
+      "placement": {"position": [0.023, 0, "sill - 0.002"]},
+      "slots": {"front": "vision"}
+    },
+    {
+      "id": "crown-pane",
+      "when": "glazing == 1",
+      "generator": {"kind": "panel", "width": "faceWidth", "height": "sash + 0.004", "thickness": 0.024},
+      "placement": {"position": [0.023, 0, "sill - 0.002"]},
+      "slots": {"front": "crown"}
+    },
+    {
+      "id": "opaque-floor-edge-glass",
+      "when": "glazing < 2",
+      "repeat": [{"name": "half", "count": 2}],
+      "generator": {"kind": "panel", "width": "faceWidth", "height": "opaqueHeight", "thickness": 0.024},
+      "placement": {"position": [0.023, 0, "half * (height - opaqueHeight)"]},
+      "slots": {"front": "spandrel"}
+    },
+    {
+      "id": "clear-lobby-pane",
+      "when": "glazing == 2",
+      "generator": {"kind": "panel", "width": "faceWidth", "height": "height - 0.073", "thickness": 0.024},
+      "placement": {"position": [0.023, 0, 0.0365]},
+      "slots": {"front": "lobby"}
+    },
+    {
+      "id": "horizontal-pressure-cover",
+      "when": "(glazing < 2) * raisedRails",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": ["railWidth", 0.078, "railHeight"], "bevel": "0.004 * profiled", "bevelAxis": "x", "bevelSegments": 2},
+      "placement": {"position": [0.029, -0.027, "spandrel + end * sash + end * railHeight"]},
+      "slots": {"side": "rail", "top": "rail", "bottom": "rail"}
+    },
+    {
+      "id": "lobby-perimeter-shoe",
+      "when": "glazing == 2",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": ["railWidth", 0.096, 0.046], "bevel": "0.003 * profiled", "bevelAxis": "x"},
+      "placement": {"position": [0.029, -0.029, "end * (height - 0.046)"]},
+      "slots": {"side": "lobby-shoe", "top": "lobby-shoe"}
+    }
+  ],
+  "slots": {
+    "vision": {
+      "parameter": "backing",
+      "cases": {
+        "quiet": {"entry": "@standard/tokyo-office/teal-vision-glass.material.ts", "mapping": "metric", "parameters": {"tint": {"parameter": "tint"}, "room": 0.12, "shade": 0}},
+        "lit": {"entry": "@standard/tokyo-office/teal-vision-glass.material.ts", "mapping": "metric", "parameters": {"tint": {"parameter": "tint"}, "room": 0.56, "shade": 0}},
+        "shade": {"entry": "@standard/tokyo-office/teal-vision-glass.material.ts", "mapping": "metric", "parameters": {"tint": {"parameter": "tint"}, "room": 0.055, "shade": 0.68}},
+        "none": {"entry": "@standard/tokyo-office/teal-vision-glass.material.ts", "mapping": "metric", "parameters": {"tint": {"parameter": "tint"}, "room": 0, "shade": 0}}
+      }
+    },
+    "crown": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": [0.028, 0.085, 0.105], "bayWidth": 1.53, "floorHeight": 3.72, "mullionWidth": 0, "transomWidth": 0, "reflectionTint": [0.07, 0.17, 0.202], "contrast": 0.56, "roughness": 0.34, "skyReflection": 0.64, "reflectionCoating": 0.88, "skyPaint": 0.92, "reflectionSpread": 0.11, "waviness": 0.005}},
+    "lobby": {"entry": "@standard/tokyo-office/storefront-glass.material.ts", "mapping": "metric", "parameters": {"tint": [0.09, 0.162, 0.178], "clarity": 0.90, "cleanRoughness": 0.125, "probeBrightness": 0.55, "probeFilterStrength": 1.02, "waviness": 0.00034}},
+    "spandrel": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": [0.033, 0.106, 0.139], "bayWidth": 1.53, "floorHeight": 3.72, "mullionWidth": 0, "transomWidth": 0, "reflectionTint": [0.072, 0.175, 0.211], "contrast": 0.49, "roughness": 0.38, "skyReflection": 0.68, "reflectionCoating": 0.84, "skyPaint": 0.92, "reflectionSpread": 0.11, "waviness": 0.004}},
+    "rail": {"entry": "@standard/tokyo-office/teal-frame-tile.material.ts", "mapping": "metric"},
+    "lobby-shoe": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.057, 0.093, 0.104], "roughness": 0.51, "metalness": 0.42, "brushDepth": 0.00001, "brushFrequency": [8, 60, 60]}}
+  },
+  "attachments": [
+    {"name": "start", "position": [0, 0, 0], "direction": [-1, 0, 0]},
+    {"name": "end", "position": ["width", 0, 0], "direction": [1, 0, 0]},
+    {"name": "next-course", "position": [0, 0, "height"], "direction": [0, 0, 1]}
+  ],
+  "lods": [
+    {"distance": 35, "parameters": {"profiled": false}},
+    {"distance": 130, "parameters": {"profiled": false, "raisedRails": false}}
+  ],
+  "densities": {"vision": 20, "crown": 20, "spandrel": 20, "metal": 96, "rail": 96, "lobby-shoe": 45},
+  "collision": "none"
+}

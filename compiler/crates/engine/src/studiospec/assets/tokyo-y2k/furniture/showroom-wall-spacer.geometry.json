@@ -1,0 +1,31 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-showroom-wall-spacer",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": {"type": "number", "default": 0.048, "min": 0.022, "max": 0.10, "unit": "m"},
+    "height": {"type": "number", "default": 0.034, "min": 0.018, "max": 0.07, "unit": "m"},
+    "projection": {"type": "number", "default": 0.026, "min": 0.008, "max": 0.065, "unit": "m"},
+    "tint": {"type": "color", "role": "finish", "default": "#4b5159"}
+  },
+  "parts": [
+    {
+      "id": "rounded-spacer",
+      "generator": {"kind": "box", "size": ["width", "projection", "height"], "bevel": "min(0.004, 0.24 * projection)", "bevelSegments": 2},
+      "placement": {"position": ["-width / 2", "-projection", "-height / 2"]},
+      "slots": {"side": "housing", "top": "housing", "bottom": "housing"}
+    }
+  ],
+  "slots": {
+    "housing": {
+      "entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts",
+      "parameters": {"tint": {"parameter": "tint"}, "roughness": 0.36}
+    }
+  },
+  "attachments": [
+    {"name": "back", "position": [0, 0, 0], "direction": [0, 1, 0]},
+    {"name": "front", "position": [0, "-projection", 0], "direction": [0, -1, 0]}
+  ],
+  "collision": "none"
+}

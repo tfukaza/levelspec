@@ -1,0 +1,53 @@
+.graphics-control-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap); }
+.graphics-control-row>label:not(.button, .check) {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  font-size: inherit;
+}
+.graphics-control-row :is(select, input) { max-width: 100%; }
+.graphics-controls { position: relative; }
+.graphics-controls summary { white-space: nowrap; }
+.graphics-controls form {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  gap: var(--ui-gap);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--ui-gutter));
+  max-height: 60dvh;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-panel);
+  box-shadow: var(--ui-shadow);
+}
+.graphics-controls form label:not(.button, .check) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(74px, 110px);
+  align-items: center;
+  gap: var(--ui-gap);
+  color: inherit;
+  font-size: inherit;
+}
+.graphics-controls form button { justify-self: end; }
+.graphics-profile-error:not([hidden]) {
+  display: block;
+  font-weight: 650;
+  padding: 4px 6px;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+}
+
+@media (max-width: 640px), (max-width: 1024px) and (pointer: coarse) {
+  .ui-toolbar { position: relative; z-index: 5; }
+  .graphics-controls { position: static; }
+  .graphics-controls form { right: 0; }
+  .ui-toolbar .graphics-controls form { right: var(--ui-gutter); }
+}

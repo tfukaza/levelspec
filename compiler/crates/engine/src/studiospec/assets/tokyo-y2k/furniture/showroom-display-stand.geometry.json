@@ -1,0 +1,87 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-showroom-display-stand",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": {"type": "number", "default": 0.65, "min": 0.20, "max": 1.58, "unit": "m"},
+    "depth": {"type": "number", "default": 0.18, "min": 0.13, "max": 0.34, "unit": "m"},
+    "leftOffset": {"type": "number", "default": -0.28, "min": -0.40, "max": -0.08},
+    "rightOffset": {"type": "number", "default": 0.28, "min": 0.08, "max": 0.40},
+    "leftHeight": {"type": "number", "default": 0.095, "min": 0.051, "max": 0.31, "unit": "m"},
+    "rightHeight": {"type": "number", "default": 0.095, "min": 0.051, "max": 0.31, "unit": "m"},
+    "plinthTint": {"type": "color", "role": "finish", "default": "#657888"},
+    "inlayOutput": {"type": "number", "role": "finish", "default": 0.64, "min": 0, "max": 2},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "deckTop": "0.039",
+    "leftX": "width * leftOffset",
+    "rightX": "width * rightOffset",
+    "padWidth": "clamp(width * 0.09, 0.027, 0.086)",
+    "padDepth": "min(depth * 0.40, 0.064)",
+    "padThickness": "0.006",
+    "inlayWidth": "min(width * 0.58, 0.48)"
+  },
+  "parts": [
+    {
+      "id": "inset-foot",
+      "generator": {"kind": "box", "size": ["width - 0.022", "depth - 0.020", 0.009], "bevel": "0.003 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["-width / 2 + 0.011", "-depth / 2 + 0.010", 0]},
+      "slots": {"side": "gasket", "top": "gasket", "bottom": "gasket"}
+    },
+    {
+      "id": "molded-plinth",
+      "generator": {"kind": "box", "size": ["width", "depth", 0.026], "bevel": "0.008 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["-width / 2", "-depth / 2", 0.008]},
+      "slots": {"side": "shell", "top": "shell", "bottom": "shell"}
+    },
+    {
+      "id": "satin-deck",
+      "generator": {"kind": "box", "size": ["width - 0.024", "depth - 0.024", 0.006], "bevel": "0.0025 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["-width / 2 + 0.012", "-depth / 2 + 0.012", "deckTop - 0.006"]},
+      "slots": {"side": "satin", "top": "satin", "bottom": "satin"}
+    },
+    {
+      "id": "opal-front-inlay",
+      "generator": {"kind": "box", "size": ["inlayWidth", 0.004, 0.0035], "bevel": "0.001 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["-inlayWidth / 2", "-depth / 2 - 0.001", 0.0195]},
+      "slots": {"side": "opal", "top": "opal", "bottom": "opal"}
+    },
+    {
+      "id": "support-stems",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {
+        "kind": "box",
+        "size": ["padWidth * 0.74", "padDepth * 0.72", "select(end, rightHeight, leftHeight) - deckTop - padThickness + 0.002"],
+        "bevel": "0.003 * renderDetail",
+        "bevelSegments": 2
+      },
+      "placement": {"position": ["select(end, rightX, leftX) - padWidth * 0.37", "-padDepth * 0.36", "deckTop - 0.001"]},
+      "slots": {"side": "satin", "top": "satin", "bottom": "satin"}
+    },
+    {
+      "id": "soft-pads",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": ["padWidth", "padDepth", "padThickness"], "bevel": "0.0016 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["select(end, rightX, leftX) - padWidth / 2", "-padDepth / 2", "select(end, rightHeight, leftHeight) - padThickness"]},
+      "slots": {"side": "pad", "top": "pad", "bottom": "pad"}
+    }
+  ],
+  "slots": {
+    "shell": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "plinthTint"}, "roughness": 0.33}},
+    "satin": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"tint": [0.41, 0.46, 0.49], "grainFrequency": [18, 210, 270]}},
+    "gasket": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts"},
+    "pad": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts", "parameters": {"tint": [0.055, 0.063, 0.072]}},
+    "opal": {"entry": "@standard/tokyo-y2k/furniture/white-shelf-diffuser.material.ts", "parameters": {"output": {"parameter": "inlayOutput"}}}
+  },
+  "attachments": [
+    {"name": "shelf", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "left-support", "position": ["leftX", 0, "leftHeight"], "direction": [0, 0, 1]},
+    {"name": "right-support", "position": ["rightX", 0, "rightHeight"], "direction": [0, 0, 1]}
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

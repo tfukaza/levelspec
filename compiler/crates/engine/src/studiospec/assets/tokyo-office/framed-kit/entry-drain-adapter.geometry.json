@@ -1,0 +1,24 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-entry-drain-adapter",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type":"number","default":9.56,"min":1.5,"max":10,"unit":"m"}
+  },
+  "attachments": [
+    {"name":"cast-pocket-bearing","position":[0,0,0],"direction":[0,0,1]},
+    {"name":"stock-channel-frame-seat","position":[0,0,0.0995],"direction":[0,0,1]}
+  ],
+  "parts": [
+    {
+      "id": "continuous-support-bed",
+      "generator": {"kind":"box","size":["width - 0.002",0.142,0.0995]},
+      "slots": {"side":"mortar","top":"mortar","bottom":"mortar"}
+    }
+  ],
+  "slots": {
+    "mortar": {"entry":"@standard/tokyo-office/facade-panels.material.ts","mapping":"metric","parameters":{"tint":[0.31,0.295,0.266],"panelWidth":1.21,"panelHeight":0.683,"jointWidth":0,"roughness":0.9,"contrast":0.18,"edgeSheen":0}}
+  },
+  "collision": "none"
+}

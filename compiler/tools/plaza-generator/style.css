@@ -1,0 +1,116 @@
+@import "../../editor/ui.css";
+
+h1, h2, p, dl, dd { margin: 0; }
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ui-gap);
+  padding: 5px max(var(--ui-gutter), calc((100vw - 1536px) / 2));
+  min-height: var(--ui-toolbar-height);
+  border-bottom: 1px solid var(--ui-line);
+}
+.masthead h1 { font-size: 15px; font-weight: 650; }
+.masthead p { color: var(--ui-muted); font-size: 12px; }
+.downloads { display: flex; flex-wrap: wrap; gap: var(--ui-gap); }
+
+.workspace {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: var(--ui-gutter);
+  display: grid;
+  grid-template-columns: minmax(215px, 260px) minmax(0, 1fr);
+  gap: var(--ui-gutter);
+  align-items: start;
+}
+.settings, .drawing {
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-panel);
+  overflow: hidden;
+}
+.settings section { padding: 8px; }
+.settings section + section { border-top: 1px solid var(--ui-line); }
+.settings h2 {
+  font-size: 12px;
+  font-weight: 650;
+  margin-bottom: var(--ui-gap);
+}
+.field + .field, .field-row + .field, .field + .field-row { margin-top: var(--ui-gap); }
+.field label { display: block; margin-bottom: 3px; font-weight: 550; font-size: 12px; }
+.field-row, .seed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-gap); }
+.field-row .field { margin-top: 0; }
+.seed { grid-template-columns: minmax(0, 1fr) auto; }
+select, input[type="number"] { display: block; width: 100%; }
+.upload { width: 100%; justify-content: center; margin-top: var(--ui-gap); }
+.gate { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--ui-gap); margin-bottom: 4px; }
+.gate button { width: 100%; text-align: left; }
+.gate button span {
+  display: inline-grid;
+  place-items: center;
+  background: var(--ui-hover);
+  color: var(--ui-text);
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  font-size: 11px;
+}
+.gate input { width: 100%; margin: 0; }
+.field-note { color: var(--ui-muted); font-size: 12px; }
+.drawing-header {
+  padding: 6px 8px;
+  display: flex;
+  gap: var(--ui-gap);
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--ui-line);
+}
+.drawing-header h2 { font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+.drawing-header p:not(:empty) { margin-top: 3px; }
+.scale-control { flex: none; }
+.scale-control label { display: block; font-size: 11px; margin-bottom: 3px; }
+.notice { padding: 5px 8px; border-bottom: 1px solid var(--ui-line); background: var(--ui-hover); }
+.notice[data-error="true"] { font-weight: 650; }
+.canvas {
+  background: var(--ui-canvas);
+  display: grid;
+  place-items: center;
+  padding: var(--ui-gutter);
+  min-height: 320px;
+}
+.canvas svg {
+  width: 100%;
+  height: auto;
+  max-height: min(76vh, max(275px, calc(100vh - 250px)), 810px);
+  display: block;
+  touch-action: manipulation;
+}
+.canvas[data-scale="metric"] { display: block; overflow: auto; max-height: 72vh; }
+.canvas[data-scale="metric"] svg { width: auto; max-width: none; max-height: none; margin: 0 auto; }
+.canvas[data-picking="true"] svg { cursor: crosshair; }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--ui-gap);
+  padding: 6px 8px;
+  border-top: 1px solid var(--ui-line);
+}
+.metrics dt { font-size: 11px; color: var(--ui-muted); }
+.metrics dd { font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 790px) {
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px), (max-width: 1024px) and (pointer: coarse) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .drawing { order: 1; }
+  .settings section:not(:first-child) { display: none; }
+  .settings section:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap); }
+  .settings h2 { margin: 0; }
+  .settings select { flex: 1 1 9rem; width: auto; }
+  .settings .upload { margin: 0; width: auto; }
+  .canvas { min-height: 0; }
+}

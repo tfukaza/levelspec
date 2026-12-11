@@ -1,0 +1,197 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-roof-deck",
+  "parameters": {"railFacets": {"type": "integer", "default": 8, "min": 4, "max": 8}},
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "deck-top", "position": [0, 0, 0.27], "direction": [0, 0, 1]},
+    {"name": "west-stair-arrival", "position": [-6.67, -6.27, 0.27], "direction": [0, -1, 0]},
+    {"name": "east-stair-arrival", "position": [2.86, -6.27, 0.27], "direction": [0, -1, 0]},
+    {"name": "primary-chiller-seat", "position": [-6.46, -3.97, 0.27], "direction": [0, 0, 1]},
+    {"name": "secondary-chiller-seat", "position": [-6.46, -0.53, 0.27], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "roof",
+      "generator": {"kind": "box", "size": [15.7, 12.67, 0.27]},
+      "placement": {"position": [-7.85, -6.27, 0]},
+      "slots": {"side": "roof-deck", "top": "weathered-roof-deck", "bottom": "roof-deck"}
+    },
+    {
+      "id": "parapets-side",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "box", "size": [0.24, 12.5, 0.52]},
+      "placement": {"position": ["-7.82 + bank * 15.40", -6.23, 0.27]},
+      "slots": {"side": "fibre-cement", "top": "fibre-cement", "bottom": "fibre-cement"}
+    },
+    {
+      "id": "parapet-rear",
+      "generator": {"kind": "box", "size": [15.16, 0.25, 0.52]},
+      "placement": {"position": [-7.58, 6.09, 0.27]},
+      "slots": {"side": "fibre-cement", "top": "fibre-cement", "bottom": "fibre-cement"}
+    },
+    {
+      "id": "west-corner-edge-grip",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.038}, "points": [[-7.58, -6.1, 1.33], [-7.14, -6.1, 1.33], [-7.14, -6.34, 1.33]], "bendRadius": 0.058, "segments": "railFacets", "bendSegments": 4, "capped": true},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "west-corner-edge-infill",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.021}, "points": [[-7.58, -6.1, 0.8], [-7.14, -6.1, 0.8], [-7.14, -6.34, 0.8]], "bendRadius": 0.058, "segments": "railFacets", "bendSegments": 4, "capped": true},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "front-plant-detour-grip",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.038}, "points": [[-6.09, -6.1, 1.33], [-2.73, -6.1, 1.33], [-2.73, -3.02, 1.33], [2.25, -3.02, 1.33], [2.25, -6.1, 1.33], [2.39, -6.34, 1.34]], "bendRadius": 0.058, "segments": "railFacets", "bendSegments": 4, "capped": true},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "front-plant-detour-infill",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.021}, "points": [[-6.09, -6.1, 0.8], [-2.73, -6.1, 0.8], [-2.73, -3.02, 0.8], [2.25, -3.02, 0.8], [2.25, -6.1, 0.8], [2.39, -6.34, 0.8]], "bendRadius": 0.058, "segments": "railFacets", "bendSegments": 4, "capped": true},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "east-edge-grip",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.038}, "points": [[3.44, -6.1, 1.33], [7.49, -6.1, 1.33], [7.49, -4.93, 1.33]], "bendRadius": 0.058, "segments": "railFacets", "bendSegments": 4, "capped": true},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "east-edge-infill",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.021}, "points": [[3.44, -6.1, 0.8], [7.49, -6.1, 0.8], [7.49, -4.93, 0.8]], "bendRadius": 0.058, "segments": "railFacets", "bendSegments": 4, "capped": true},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-1",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [-7.602, -6.1335, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-2",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [-7.172, -6.1335, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-3",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [-6.122, -6.1335, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-4",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [-4.982, -6.1335, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-5",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [-3.842, -6.1335, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-6",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [-2.762, -6.1335, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-7",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [-2.762, -4.6335, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-8",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [-2.762, -3.0535, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-9",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [-1.522, -3.0535, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-10",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [-0.272, -3.0535, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-11",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [0.968, -3.0535, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-12",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [2.218, -3.0535, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-13",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [2.218, -4.5935, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-14",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [2.218, -6.1335, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-15",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [3.408, -6.1335, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-16",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [4.758, -6.1335, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-17",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [6.108, -6.1335, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-18",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [7.458, -6.1335, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-guard-post-19",
+      "generator": {"kind": "box", "size": [0.064, 0.067, 1.06]},
+      "placement": {"position": [7.458, -4.9635, 0.27]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    }
+  ],
+  "slots": {
+    "roof-deck": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.315, 0.326, 0.311], "panelWidth": 2.64, "panelHeight": 2.85, "jointWidth": 0.022, "roughness": 0.76, "contrast": 0.37}},
+    "weathered-roof-deck": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.315, 0.326, 0.311], "panelWidth": 2.64, "panelHeight": 2.85, "jointWidth": 0.022, "roughness": 0.76, "contrast": 0.37}},
+    "fibre-cement": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.525, 0.57, 0.574], "panelWidth": 1.53, "panelHeight": 1.31, "jointWidth": 0.021, "roughness": 0.63, "contrast": 0.37}},
+    "rail-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.354, 0.391, 0.398], "roughness": 0.57, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "features": [
+    {"name": "rear-roof-parapet-foot-sediment", "part": "roof", "face": "top", "points": [[-7.55, 5.99, 0.27], [-6.74, 5.99, 0.27], [-6.24, 5.85, 0.27]], "normal": [0, 0, 1], "width": 0.004},
+    {"name": "roof-bulkhead-foot-sediment", "part": "roof", "face": "top", "points": [[3.05, 1.51, 0.27], [3.48, 1.51, 0.27], [3.93, 1.4, 0.27]], "normal": [0, 0, 1], "width": 0.004}
+  ],
+  "layers": {
+    "weathered-roof-deck": [{"entry": "@standard/layers/grime/feature.material.ts", "follow": {"follow": ["rear-roof-parapet-foot-sediment", "roof-bulkhead-foot-sediment"]}, "parameters": {"amount": 0.24, "near": 0.045, "far": 0.5, "color": [0.107, 0.103, 0.079], "roughness": 0.91}}]
+  },
+  "densities": {
+    "weathered-roof-deck": 19
+  },
+  "collision": "none",
+  "lods": [{"parameters": {"railFacets": 4}}]
+}

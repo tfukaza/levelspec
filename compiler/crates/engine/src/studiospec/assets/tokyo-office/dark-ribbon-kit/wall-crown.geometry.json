@@ -1,0 +1,25 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-dark-ribbon-wall-crown",
+  "bakedLighting": "probes",
+  "parameters": {
+    "side": {"type": "choice", "default": "Street", "choices": ["Street", "East", "Rear", "West"]},
+    "span": {"type": "number", "default": 13.66, "min": 13.66, "max": 22.21, "unit": "m"}
+  },
+  "attachments": [
+    {"name": "parapet-bearing", "position": [0, 0, 1.82], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {"id": "street-crown", "when": "side == 0", "generator": {"kind": "panel", "width": "span", "height": 1.82, "thickness": 0.38}, "slots": {"front": "graphite-panel", "back": "graphite-panel", "edge": "graphite-panel", "reveal": "graphite-panel"}},
+    {"id": "east-crown", "when": "side == 1", "generator": {"kind": "panel", "width": "span", "height": 1.82, "thickness": 0.41}, "slots": {"front": "rear-cladding", "back": "rear-cladding", "edge": "rear-cladding", "reveal": "rear-cladding"}},
+    {"id": "rear-crown", "when": "side == 2", "generator": {"kind": "panel", "width": "span", "height": 1.82, "thickness": 0.38}, "slots": {"front": "rear-cladding", "back": "rear-cladding", "edge": "rear-cladding", "reveal": "rear-cladding"}},
+    {"id": "west-crown", "when": "side == 3", "generator": {"kind": "panel", "width": "span", "height": 1.82, "thickness": 0.41}, "slots": {"front": "graphite-panel", "back": "graphite-panel", "edge": "graphite-panel", "reveal": "graphite-panel"}},
+    {"id": "sealed-crown-bearing", "generator": {"kind": "box", "size": ["span", 0.329, 0.014]}, "placement": {"position": [0, 0.026, -0.007]}, "slots": {"side": "graphite-panel", "top": "graphite-panel", "bottom": "graphite-panel"}}
+  ],
+  "slots": {
+    "graphite-panel": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.081, 0.098, 0.109], "panelWidth": 2.17, "panelHeight": 1.08, "jointWidth": 0.017, "roughness": 0.64, "contrast": 0.32}},
+    "rear-cladding": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.131, 0.145, 0.148], "panelWidth": 1.19, "panelHeight": 1.08, "jointWidth": 0.014, "roughness": 0.66, "contrast": 0.29}}
+  },
+  "collision": "none"
+}

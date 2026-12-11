@@ -1,0 +1,123 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-media-lounge-curved-booth-wall",
+  "bakedLighting": "surface",
+  "parameters": {
+    "radius": {"type": "number", "default": 2.3, "min": 1.45, "max": 4.5, "unit": "m"},
+    "height": {"type": "number", "default": 2.7, "min": 2.2, "max": 3.6, "unit": "m"},
+    "thickness": {"type": "number", "default": 0.18, "min": 0.10, "max": 0.3, "unit": "m"},
+    "segments": {"type": "integer", "default": 48, "min": 24, "max": 64},
+    "coveLight": {"type": "boolean", "default": true},
+    "feltTint": {"type": "color", "role": "finish", "default": "#464057"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "coveBottom": "height - 0.407",
+    "coveTop": "height - 0.26",
+    "fabricTop": "coveBottom - 0.008",
+    "lightZ": "height - 0.292"
+  },
+  "parts": [
+    {
+      "id": "continuous-shell",
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": 90, "segments": "segments", "uvMapping": "surface-meters",
+        "section": [[0.016,0],["thickness",0],["thickness","height"],[0.013,"height"],
+          [0.013,"height - 0.21"],[0.061,"height - 0.21"],[0.061,"coveBottom"],[0.016,"coveBottom"]],
+        "rings": [{"name":"cove-back","at":[0.061,"lightZ"]}]
+      },
+      "placement": {"position": ["radius", "-radius", 0], "rotation": [0,0,90]},
+      "slots": {"side":"shell","end":"shell"}
+    },
+    {
+      "id": "acoustic-face",
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": 90, "segments": "segments", "uvMapping": "surface-meters",
+        "section": [[0,0.09],[0.017,0.09],[0.017,"fabricTop"],[0.007,"fabricTop"],
+          [0,"fabricTop - 0.019"]],
+        "bevel": "0.0025 * renderDetail", "bevelSegments": 2,
+        "rings": [{"name":"banquette-back-datum","at":[0,0.82]}]
+      },
+      "placement": {"position": ["radius", "-radius", 0], "rotation": [0,0,90]},
+      "slots": {"side":"felt","end":"felt"}
+    },
+    {
+      "id": "toe-band",
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": 90, "segments": "segments", "uvMapping": "surface-meters",
+        "section": [[-0.01,0],[0.017,0],[0.017,0.083],[0.003,0.083],[-0.01,0.075]],
+        "bevel": "0.002 * renderDetail", "bevelSegments": 2
+      },
+      "placement": {"position": ["radius", "-radius", 0], "rotation": [0,0,90]},
+      "slots": {"side":"toe","end":"toe"}
+    },
+    {
+      "id": "recess-tray-and-shield",
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": 90, "segments": "segments", "uvMapping": "surface-meters",
+        "section": [[-0.067,"coveBottom"],[0.064,"coveBottom"],[0.064,"coveBottom + 0.022"],
+          [-0.047,"coveBottom + 0.022"],[-0.047,"coveTop"],[-0.067,"coveTop"]],
+        "bevel": "0.0028 * renderDetail", "bevelSegments": 2
+      },
+      "placement": {"position": ["radius", "-radius", 0], "rotation": [0,0,90]},
+      "slots": {"side":"shield","end":"shield"}
+    },
+    {
+      "id": "polished-reveal-nose",
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": 90, "segments": "segments", "uvMapping": "surface-meters",
+        "section": [[-0.071,"coveBottom + 0.006"],[-0.065,"coveBottom + 0.006"],
+          [-0.065,"coveBottom + 0.025"],[-0.069,"coveBottom + 0.023"]],
+        "bevel": "0.0012 * renderDetail", "bevelSegments": 2
+      },
+      "placement": {"position": ["radius", "-radius", 0], "rotation": [0,0,90]},
+      "slots": {"side":"nose","end":"nose"}
+    },
+    {
+      "id": "concealed-lamp-extrusion",
+      "when": "coveLight",
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": 90, "segments": "segments", "uvMapping": "surface-meters",
+        "section": [[-0.032,"lightZ - 0.024"],[0.065,"lightZ - 0.024"],
+          [0.065,"lightZ - 0.014"],[0.006,"lightZ - 0.014"],
+          [0.006,"lightZ - 0.007"],[-0.032,"lightZ - 0.007"]]
+      },
+      "placement": {"position": ["radius", "-radius", 0], "rotation": [0,0,90]},
+      "slots": {"side":"shield","end":"shield"}
+    },
+    {
+      "id": "hidden-violet-opal",
+      "when": "coveLight",
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": 90, "segments": "segments", "uvMapping": "surface-meters",
+        "section": [[-0.028,"lightZ - 0.01"],[0,"lightZ - 0.01"],[0,"lightZ"],[-0.028,"lightZ"]],
+        "bevel": "0.0015 * renderDetail", "bevelSegments": 2
+      },
+      "placement": {"position": ["radius", "-radius", 0], "rotation": [0,0,90]},
+      "slots": {"side":"opal","end":"opal"}
+    }
+  ],
+  "slots": {
+    "shell":{"entry":"@standard/window/frame.material.ts","parameters":{"tint":[0.052,0.043,0.078],"roughness":0.65,"metalness":0.05,"brushDepth":0}},
+    "felt":{"entry":"@standard/tokyo-y2k/media-lounge/acoustic-felt.material.ts","mapping":"uv","parameters":{"tint":{"parameter":"feltTint"}}},
+    "toe":{"entry":"@standard/window/frame.material.ts","parameters":{"tint":[0.04,0.04,0.062],"roughness":0.55,"metalness":0.12,"brushDepth":0}},
+    "shield":{"entry":"@standard/window/frame.material.ts","parameters":{"tint":[0.078,0.062,0.117],"roughness":0.58,"metalness":0.12,"brushDepth":0}},
+    "nose":{"entry":"@standard/window/frame.material.ts","mapping":"uv","parameters":{"tint":[0.21,0.20,0.25],"roughness":0.29,"metalness":0.73,"brushDepth":0}},
+    "opal":{"entry":"@standard/tokyo-y2k/media-lounge/opal-guide.material.ts","parameters":{"tint":[0.13,0.15,0.51],"output":0.59}}
+  },
+  "attachments": [
+    {"name":"start","position":[0,0,0],"direction":[-1,0,0]},
+    {"name":"end","position":["radius","-radius",0],"direction":[0,-1,0]},
+    {"name":"circle-center","position":[0,"-radius",0],"direction":[0,0,1]},
+    {"name":"cove-source-center","position":["(radius - 0.014) * 0.7071067812","-radius + (radius - 0.014) * 0.7071067812","lightZ"],"direction":[0,0,1]}
+  ],
+  "handles": [
+    {"id":"radius","parameter":"radius","at":["radius","-radius",0.83],"axis":[1,0,0]},
+    {"id":"height","parameter":"height","at":[0,0,"height"],"axis":[0,0,1]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0, "segments": 24}}
+  ]
+}

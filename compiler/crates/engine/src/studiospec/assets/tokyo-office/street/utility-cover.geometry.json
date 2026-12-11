@@ -1,0 +1,127 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-utility-cover",
+  "bakedLighting": "surface",
+  "parameters": {
+    "ironTint": {"type": "color", "role": "finish", "default": [0.124, 0.109, 0.093]},
+    "lidMainFace": {
+      "type": "points",
+      "default": [
+        [0.1702823, -0.2548454], [0.1944415, -0.2369277], [0.2167282, -0.2167282], [0.2369277, -0.1944415],
+        [0.2548454, -0.1702823], [0.2703089, -0.1444831], [0.2831691, -0.1172925], [0.2933022, -0.0889723],
+        [0.3006107, -0.0597952], [0.3050241, -0.0300423], [0.3065, 0], [0.3050241, 0.0300423],
+        [0.3006107, 0.0597952], [0.2933022, 0.0889723], [0.2831691, 0.1172925], [0.2703089, 0.1444831],
+        [0.2548454, 0.1702823], [0.2369277, 0.1944415], [0.2167282, 0.2167282], [0.1944415, 0.2369277],
+        [0.1702823, 0.2548454], [0.1444831, 0.2703089], [0.1172925, 0.2831691], [0.0889723, 0.2933022],
+        [0.0597952, 0.3006107], [0.0300423, 0.3050241], [0, 0.3065], [-0.0300423, 0.3050241],
+        [-0.0597952, 0.3006107], [-0.0889723, 0.2933022], [-0.1172925, 0.2831691], [-0.1444831, 0.2703089],
+        [-0.1702823, 0.2548454], [-0.1944415, 0.2369277], [-0.2167282, 0.2167282], [-0.2369277, 0.1944415],
+        [-0.2548454, 0.1702823], [-0.2703089, 0.1444831], [-0.2831691, 0.1172925], [-0.2933022, 0.0889723],
+        [-0.3006107, 0.0597952], [-0.3050241, 0.0300423], [-0.3065, 0], [-0.3050241, -0.0300423],
+        [-0.3006107, -0.0597952], [-0.2933022, -0.0889723], [-0.2831691, -0.1172925], [-0.2703089, -0.1444831],
+        [-0.2548454, -0.1702823], [-0.2369277, -0.1944415], [-0.2167282, -0.2167282], [-0.1944415, -0.2369277],
+        [-0.1702823, -0.2548454], [-0.022, -0.2548454], [-0.022, -0.24], [0.022, -0.24],
+        [0.022, -0.2548454]
+      ]
+    },
+    "lidKeyEdgeFace": {
+      "type": "points",
+      "default": [
+        [-0.1702823, -0.2548454], [-0.1444831, -0.2703089], [-0.1172925, -0.2831691], [-0.0889723, -0.2933022],
+        [-0.0597952, -0.3006107], [-0.0300423, -0.3050241], [0, -0.3065], [0.0300423, -0.3050241],
+        [0.0597952, -0.3006107], [0.0889723, -0.2933022], [0.1172925, -0.2831691], [0.1444831, -0.2703089],
+        [0.1702823, -0.2548454], [0.022, -0.2548454], [0.022, -0.267], [-0.022, -0.267],
+        [-0.022, -0.2548454]
+      ]
+    },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "cast-frame-and-lid-bearing",
+      "repeat": [{"name": "half", "count": 2}],
+      "generator": {
+        "kind": "arc",
+        "radius": 0.32,
+        "turn": 180,
+        "segments": "select(renderDetail, 32, 16)",
+        "section": [
+          [-0.02, -0.11], [0.09, -0.11], [0.09, -0.099],
+          [0.009, -0.073], [-0.0005, -0.018], [-0.0005, -0.0015],
+          [-0.002, 0], [-0.009, 0], [-0.011, -0.002],
+          [-0.011, -0.028], [-0.017, -0.028], [-0.02, -0.031]
+        ]
+      },
+      "placement": {"position": [0, "-0.32 + half * 0.64", 0], "rotation": [0, 0, "half * 180"]},
+      "slots": {"side": "frame-iron"}
+    },
+    {
+      "id": "cast-lid-edge",
+      "repeat": [{"name": "half", "count": 2}],
+      "generator": {
+        "kind": "arc", "radius": 0.3065, "turn": 180, "segments": "select(renderDetail, 32, 16)", "closed": false,
+        "section": [[-0.003, -0.029], [0, -0.0255], [0, -0.0025]]
+      },
+      "placement": {"position": [0, "-0.3065 + half * 0.613", 0], "rotation": [0, 0, "half * 180"]},
+      "slots": {"side": "frame-iron"}
+    },
+    {
+      "id": "main-cast-lid-face",
+      "generator": {"kind": "prism", "footprint": {"points": "lidMainFace"}, "height": 0.01},
+      "placement": {"position": [0, 0, -0.0125]},
+      "slots": {"top": "embossed-lid"}
+    },
+    {
+      "id": "perimeter-cast-lid-face",
+      "generator": {"kind": "prism", "footprint": {"points": "lidKeyEdgeFace"}, "height": 0.01},
+      "placement": {"position": [0, 0, -0.0125]},
+      "slots": {"top": "embossed-lid"}
+    },
+    {
+      "id": "key-pocket-end-walls",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.044, 0.0135, 0.008]},
+      "placement": {"position": ["-0.022 + side * 0.044", "-0.267 + side * 0.027", -0.016], "rotation": [90, 0, "side * 180"]},
+      "slots": {"bottom": "frame-iron"}
+    },
+    {
+      "id": "key-pocket-side-walls",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.027, 0.0135, 0.008]},
+      "placement": {"position": ["0.022 - side * 0.044", "-0.267 + side * 0.027", -0.016], "rotation": [90, 0, "90 + side * 180"]},
+      "slots": {"bottom": "frame-iron"}
+    },
+    {
+      "id": "closed-pocket-bed",
+      "generator": {"kind": "box", "size": [0.044, 0.027, 0.006]},
+      "placement": {"position": [-0.022, -0.267, -0.022]},
+      "slots": {"top": "frame-iron"}
+    }
+  ],
+  "slots": {
+    "frame-iron": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "object",
+      "parameters": {
+        "tint": {"parameter": "ironTint"},
+        "roughness": 0.64,
+        "metalness": 0.52,
+        "brushDepth": 0,
+        "edgeSpecular": 0.64,
+        "edgeBounce": 0.2
+      }
+    },
+    "embossed-lid": {
+      "entry": "@standard/tokyo-office/utility-cover-iron.material.ts",
+      "mapping": "uv",
+      "parameters": {"tint": {"parameter": "ironTint"}}
+    }
+  },
+  "densities": {"embossed-lid": 384, "frame-iron": 124},
+  "attachments": [{"name": "grade", "position": [0, 0, 0], "direction": [0, 0, 1]}],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

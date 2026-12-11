@@ -1,0 +1,18 @@
+{
+  "format": "itemspec", "version": 2, "id": "kowloon-passage-stencil",
+  "parameters": {
+    "width": { "type": "number", "unit": "m", "min": 0.2, "max": 4, "default": 1.5 },
+    "height": { "type": "number", "unit": "m", "min": 0.08, "max": 2, "default": 0.5625 }
+  },
+  "parts": [{
+    "id": "pigment",
+    "generator": { "kind": "native", "name": "kowloon/passage-stencil", "parameters": {
+      "width": { "parameter": "width" }, "height": { "parameter": "height" }
+    } }
+  }],
+  "slots": {
+    "pigment": { "entry": "builtin:passage-stencil-right" }
+  },
+  "attachments": [{ "name": "wall", "position": [0, 0, 0], "direction": [0, -1, 0] }],
+  "collision": "none"
+}

@@ -1,0 +1,98 @@
+# Tokyo façade generator review
+
+The current three-building block still submits its repeatable upper windows and mullions one piece at a time. Rebuilding the archived AML removed 127 mesh placements overall. The stored frame, mullion and glass-sheet groups have identical counts in both publications. Both contain zero glTF instance batches. [Packed inventory](../../generated/tokyo-facade-review/current-packed/inventory.json) · [Archived performance report](tokyo-three-building-block.md)
+
+## Matched replay
+
+The archived and rebuilt AML have the same SHA-256. The rebuild used the current native compiler, a Preview material bake with the same recorded lighting quality settings, and the archived Studio viewer, cameras and route. Both replays used an 800 × 476 drawing buffer, one finest mesh level skipped where an alternate exists, a 25% linear texture-density ceiling, the same LOD biases, a 1024² sun shadow, and disabled fixture shadow maps. The lighting bake made one lightmap page on the current compiler and six in the archive. The captures compare published scenes across compiler versions. They do not isolate an individual change or establish a visual match. [Bake receipt](../../generated/tokyo-facade-review/current-bake.json) · [Stage and replay scripts](../../generated/tokyo-facade-review/)
+
+| View | Backend | Scene draws, archive → current | Triangles, archive → current | Median CPU / GPU ms, archive → current |
+| --- | --- | ---: | ---: | --- |
+| Overview | WebGL | 1,943 → 1,802 | 33,310 → 32,358 | 21.5 / 17.18 → 19.8 / 14.48 |
+| Overview | WebGPU | 2,167 → 2,026 | 35,427 → 34,475 | 36.9 / 2.62 → 32.3 / 1.70 |
+| Lobby entry | WebGL | 441 → 303 | 11,592 → 10,700 | 4.2 / 2.10 → 2.6 / 1.11 |
+| Lobby entry | WebGPU | 463 → 325 | 12,713 → 11,821 | 7.3 / 0.66 → 6.2 / 0.66 |
+| Lobby interior | WebGL | 80 → 66 | 7,326 → 7,250 | 0.8 / 0.20 → 0.7 / 0.20 |
+| Lobby interior | WebGPU | 78 → 64 | 8,351 → 8,275 | 1.0 / 0.26 → 0.8 / 0.26 |
+
+For 147 moving intervals per backend, mean draws fell from 1,363 to 1,230 on WebGL and from 1,544 to 1,410 on WebGPU. Movement p95 was 34.7 → 35.2 ms on WebGL and 36.1 → 36.6 ms on WebGPU. This replay shows a lower draw count without a demonstrated route frame-time improvement. The current pack declares 814 materials and 2,867 images, down from 897 and 3,139. Its entry GLB grew from 18.91 MB to 20.25 MB. Entry bytes exclude deferred pages and lighting companions. [Current WebGL route](../../generated/tokyo-facade-review/webgl-route.json) · [Current WebGPU route](../../generated/tokyo-facade-review/webgpu-route.json)
+
+[Overview](../../generated/tokyo-facade-review/webgpu-three-buildings-clean.png) · [Lobby entry](../../generated/tokyo-facade-review/webgpu-lobby-entry-clean.png) · [Lobby interior](../../generated/tokyo-facade-review/webgpu-lobby-interior-clean.png)
+
+## Generator changes to test
+
+1. **Instance the six stock Framed Window mullions in each street course.** The current overview submits 36 identical LOD1 mullion sides with one geometry and material. Each row uses a 1.39 m pitch, no dedicated lightmap UVs, and a shared baked finish that keeps its live edge treatment. One opaque instance batch per course would turn those 36 draws into six at this camera. Use the existing façade batch path with the original placement poses and world-space probe shading. Keep the row bounds and selected rendition local. Check picking against the original course and mullion positions. [Street course generator](../../plugins/buildings/framed-window.ts) · [Façade batch lowering](../../crates/engine/src/construction/build/items/catalog.rs#L321) · [Overview diagnostics](../../generated/tokyo-facade-review/webgpu-three-buildings.json)
+2. **Give the Framed Window upper street course a coarser visual alternative.** Each stock course has one continuous perimeter frame, seven panes and six mullions. The frame emits separate front, back, edge and reveal receivers. Each pane emits front, back and edge groups. On the six visible stock courses that is 126 street pane groups, plus 78 groups from the 26 side panes. An exterior-only street rendition can use one recessed face per pane in shared opaque geometry by finish. Preserve the starter and fitted tail, visible frame lips, mullion spacing and glass normal direction. Keep the side apertures and their returns as a separate pilot. Apply the alternate through the existing assembly LOD ownership so the close fits, authored hybrid floor, entrance, collision and route stay independent. [Glazing item](../../crates/engine/src/studiospec/assets/tokyo-office/framed-kit/glazing-pane.geometry.json) · [Frame item](../../crates/engine/src/studiospec/assets/tokyo-office/framed-kit/window-frame.geometry.json) · [Assembly LOD lowering](../../crates/engine/src/architecture/assembly_lod.rs)
+3. **Share finish bindings before combining the Dark Ribbon sash.** Dark Ribbon already places one ItemSpec per street or rear course. Its repeated profiles inside that item still emit separate draws. In the current street course, seven mullions reuse only three baked material indices. On the Framed Window perimeter, the four receiver groups deliberately bake separate edge data despite naming the same finish. A coarser sash could share a metric finish and carry the edge data in its own chart or vertex stream. Compare the bevel and normal response before using an atlas. The existing façade coalescer combines compatible opaque surfaces after material resolution. Delivery batching currently excludes live shader materials or transform-bearing nodes in the relevant branches. Renaming these finishes or composing them into one larger ItemSpec alone leaves the draw boundaries in place. [Dark Ribbon course](../../crates/engine/src/studiospec/assets/tokyo-office/dark-ribbon-kit/ribbon-storey.geometry.json) · [Façade coalescer](../../crates/engine/src/construction/build/items/catalog/facade_batches.rs#L134) · [Delivery batching](../../tools/delivery/static-draws.mjs#L111)
+
+All 204 Framed Window glass-sheet groups in the packed scene declare opaque materials. The linked WebGPU path separately promotes an opacity output to blending, even for the zero-transmission upper finish. Coordinate the opaque upper-pane pilot with the renderer owner's blend-path correction. Keep true blended lobby glazing independently sorted, with its own materials, reflections and lighting. [Curtain wall finish](../../crates/engine/src/materialspec/assets/tokyo-office/curtain-wall.material.ts) · [WebGPU opacity binding](../../adapters/three/src/webgpu/materialProgram.ts#L185)
+
+Use the same current receiver and lighting settings for the candidate and its control. Recheck the three saved views, the approach through the LOD transition and a rotated or widened building. Check canonical collision and the sample route independently. Compare settled draws and triangles alongside multiple moving route samples. Inspect the upper glazing at grazing angles and the lobby from both sides. Check that per-placement probe sampling survives the opaque batch and that the distant rendition does not select over the authored hybrid entrance.
+
+## Matched WebGPU High pilot
+
+The combined Framed Window candidate used the same AML, bake settings, compiler, material encoder and collision geometry as its fresh control. Both completed the canonical 960-pose street-to-lobby route at native 1920 × 1080 with zero renderer or fetch errors. One pair measured 28.29 → 31.56 FPS and 67.2 → 63.2 ms submission p95 on the RTX 5060 Ti. The overview saved 30 draws with the original glazing active. Six in-view instance draws replaced 36 mullion draws. At 120 m and 38° FOV, the six course replacements and mullion batches together reduced total draws from 1,984 to 1,708. The published High package grew by 121,300 bytes. [Matched receipts, replays and images](../../generated/tokyo-facade-review/performance-handoff.md#framed-window-pilot-comparison)
+
+The lobby and storefront kept their close representations. The hybrid ground angle drew 50 additional upper-pane surfaces and 18 fewer mullions, adding 32 draws overall. Keep the pilot opt-in while those draws are attributed and the timed pair is repeated. The saved Klali Stoa trailer is the shared benchmark for published Stoa building changes. This Tokyo scene provides an isolated repeated-façade check. [Stoa benchmark](y2k-rooms-and-stoa.md#klali-trailer-baseline)
+
+## Whole-building draw grouping
+
+The full-material export census partitions far primitives by BuildingSpec placement. It verifies each GLB hash and reproduces the catalog's near and far totals before attributing them to parts. Matching geometry and material bindings here require the same attributes, index accessor, material slot, and primitive mode. The counts are before camera culling, shader passes, and GPU submission. [Catalog baseline](catalog-lods.md#itemspec-and-buildingspec) · [Owner inventory](../../generated/tokyo-facade-review/whole-building-draw-owners.json) · [Census script](../../generated/tokyo-facade-review/audit-whole-building-owners.mjs)
+
+| Building | What remains at the coarsest level | Exterior grouping candidate |
+| --- | --- | --- |
+| Teal Tower, 39 storeys | 1,222 primitives. The podium accounts for 666, the two ranks of front and rear channel ledges for 216, and the already-instanced curved curtain wall for 295. | Batch the upper ledges within each orientation in bounded vertical bands. Each rank has 108 primitives with only three exact geometry and material bindings. Six ledges per band would change 216 static primitives to 36 before culling and render passes. |
+| Framed Window, three storeys | 958 primitives. The entry slot drain accounts for 180, lobby fittings for 168, and the glazed frontage includes 72 fixed glazing and 53 pivot-leaf primitives. | The drain is a separate distant-geometry candidate. Its 180 primitives have 180 materials, so identical-mesh instancing by itself has no direct saving there. Retain the inset slot, exposed grate edge and threshold line in a distant substitute. |
+| Dark Ribbon, five storeys | 734 primitives. The entry frontage and exterior metalwork account for 299. The four ranks of regular upper corner covers account for 120. | Start with the repeated upper corner covers. Within each side, 30 primitives use six exact geometry and material bindings. Keep the crown, entrance metalwork and operable glazing independent. |
+
+The Teal ledges use opaque, metric-mapped metal, probes and no collision. Grouping can use the existing BuildingSpec instance path while retaining an ID for each ledge placement. Compare the front and rear independently on both the 39-storey reference and the rotated, wider 25-storey variant. Check culling at the edge of the camera, the plating and highlights at a grazing angle, and probe lighting at the top and bottom of a band. Use the authored lobby threshold and the clear curved glazing from both sides as the close-view reference. Keep the podium, openings and the analytic curtain guide under their existing owners. [Ledge item](../../crates/engine/src/studiospec/assets/tokyo-office/teal-kit/channel-ledge.geometry.json) · [Variant fixture](../../crates/engine/src/studiospec/fixtures/teal/variants.aml) · [Lobby entry](../../generated/teal-tower/hybrid-final-entry.png) · [Lobby interior](../../generated/teal-tower/hybrid-final-interior.png)
+
+Track full-building active draws, submitted triangles, visited LOD bounds, submission p95 and delivered bundle bytes. The catalog run's editable trailer reduced aerial submissions while increasing LOD processing work before the bounds fix. That distinction matters when extending the Tokyo findings to a published Stoa change on the saved trailer route. [Stoa trailer comparison](catalog-lods.md#klali-stoa-trailer)
+
+## Tokyo terminal elevations
+
+The Tokyo catalog now has generated distant shells for Framed Window, Dark Ribbon and Teal Tower. Each shell follows the fitted building dimensions. Framed Window keeps its recessed window rows, entry opening and roof well. Dark Ribbon keeps the horizontal bands, service recess and roof crown. Teal Tower keeps its two curved wings, open center channel, stepped podium and roof equipment silhouette. Each simplifies pane divisions and small fittings into the larger elevation shapes. Hybrid buildings and explicit part swaps keep independently owned ground levels and fittings outside the replacement.
+
+The shells use the existing assembly LOD ownership. The catalog thresholds are 150 metres for Framed Window, 160 for Dark Ribbon and 700 for Teal Tower. `terminal-lod-distance` overrides the threshold per placement. A value of zero disables the alternate. Both the published viewer and the editable packet require camera selection before substituting the shell, regardless of the graphics preset's minimum leaf level. The shared ItemSpec finish path can emit constant opaque PBR values without rasterizing receiver maps. Compatible shell surfaces then coalesce by finish in the building's local frame. [AML building options](../AML.md#procedural-buildings)
+
+| Stock fixture | Near primitives / triangles | Far leaves primitives / triangles | Terminal primitives / triangles | Terminal finishes |
+| --- | ---: | ---: | ---: | ---: |
+| Framed Window, 3 office floors | 958 / 15,066 | 958 / 8,270 | 9 / 452 | 7 |
+| Dark Ribbon, 7 office floors | 997 / 11,648 | 822 / 7,472 | 7 / 998 | 7 |
+| Teal Tower, 39 office floors | 1,315 / 956,566 | 1,222 / 148,670 | 5 / 1,000 | 5 |
+
+The flat-shell controls bind zero texture maps. The canonical collision binary geometry matched the separate export with the terminal disabled in each fixture. These inventories count exported geometry before camera clipping and lighting passes. [Framed Window inventory](../../generated/tokyo-terminal-review/framed/inventory.json) · [Dark Ribbon inventory](../../generated/tokyo-terminal-review/ribbon/inventory.json) · [Flat Teal Tower inventory](../../generated/tokyo-terminal-review/teal/inventory.json)
+
+The published Studio viewer compared each shell with the same building's independent leaves on WebGPU High at a 1440 × 951 output size. The controls use the same geometry buffers, materials, daylight and starting street camera. The initial street images were pixel-identical for every building. Each approach restored live leaf selection. These fixed-pose counts measure color submissions. Route FPS and shadow-refresh cost require a timed replay.
+
+| Fixture | Distant color draws, leaves → shell | Submitted color triangles, leaves → shell | Transition crop |
+| --- | ---: | ---: | --- |
+| Framed Window | 1,069 → 10 | 10,684 → 2,436 | [Comparison](../../generated/tokyo-terminal-review/framed/switch-comparison.png) |
+| Dark Ribbon | 867 → 8 | 9,880 → 2,982 | [Comparison](../../generated/tokyo-terminal-review/ribbon/switch-comparison.png) |
+| Teal Tower | 124 → 6 | 124,232 → 2,984 | [Comparison](../../generated/tokyo-terminal-review/teal/switch-comparison.png) |
+
+The switch crops preserve the main recesses, corners and roof shapes. Small fittings, mullions and variations in glass reflections simplify at the transition. Teal Tower's 300 m trial entered the flat façade while the building was nearly 500 pixels tall. At the 700 m catalog setting the window grid remains visible until the tower is roughly 215 pixels tall in this camera. The retuned fixture changes only the selection threshold in the verified geometry payload. The 700 m control is also far enough for the renderer to omit some leaf-level glazing. [First Teal trial](../../generated/tokyo-terminal-review/teal/initial-300m/switch-comparison.png) · [Build and fixture checksums](../../generated/tokyo-terminal-review/build-receipt.json)
+
+The Teal terminal leaves a few dotted shadows near the channel. Toggling shadows at the same fallback-viewer pose isolates those marks to the canonical shadow pass. The shell itself has plain PBR factors. [Shadows on](../../generated/tokyo-terminal-review/teal/software-webgl-700m-shadows.png) · [Shadows off](../../generated/tokyo-terminal-review/teal/software-webgl-700m.png)
+
+The Studio draw inspector also replayed the saved distant poses on WebGL Medium using SwiftShader. These counts cover the submitted viewport materials and maps, including background draws. They supplement the WebGPU draw measurement. Across the three controls the inspector classified 9, 9 and 13 repeated-submission pairs by a differing base-color map. No repeated pair in a terminal view split on a map.
+
+| Fixture | Submitted material objects, leaves → shell | Base-color maps, leaves → shell | Binding receipt |
+| --- | ---: | ---: | --- |
+| Framed Window | 689 → 9 | 430 → 0 | [Profile](../../generated/tokyo-terminal-review/framed/fallback-binding-profile.json) |
+| Dark Ribbon | 308 → 9 | 263 → 0 | [Profile](../../generated/tokyo-terminal-review/ribbon/fallback-binding-profile.json) |
+| Teal Tower | 50 → 7 | 40 → 0 | [Profile](../../generated/tokyo-terminal-review/teal/fallback-binding-profile.json) |
+
+### Teal Tower glazing bake
+
+The textured terminal shell uses a 74 × 90 base-color tile, covering four 1.53 m bays and two 3.72 m courses. The curved side UVs follow the wing perimeter and height in metres. Both wings share the 4,892-byte PNG. A wider, shorter envelope exported identical tile bytes. The window rhythm and sill bands stay in the color texture while roughness and metalness are scalar factors. [Baked window tile](../../generated/tokyo-terminal-atlas/window-atlas.png)
+
+The native whole-building export retains five terminal primitives, 1,000 triangles, five material bindings and the existing 700 m cutoff. The canonical collision binary geometry has the same hash as the flat-shell export. [Atlas inventory](../../generated/tokyo-terminal-atlas/inventory.json) · [LOD Golf inventories](../../generated/tokyo-terminal-atlas/lod-golf-inventory.json)
+
+The matched WebGPU High capture shows the detailed façade, flat shell and textured shell in that order. The baked mullions and sill bands recover the façade rhythm at the transition. Mean RGB error against the detailed scene over the building crop fell from 11.78 to 7.61 on the 0–255 scale. Both shells recorded seven total scene draws in the captured frame, and the street images matched pixel for pixel. Canonical shadows still account for the small dotted marks near the channel. [Transition comparison](../../generated/tokyo-terminal-atlas/teal-comparison.png) · [Capture receipt](../../generated/tokyo-terminal-atlas/capture.json) · [Image measurements](../../generated/tokyo-terminal-atlas/lod-golf-images.json)
+
+## StudioSpec prefab cutover
+
+The stock External Stair and its three-storey upper shell retained identical geometry, instance-transform and image streams. The wider five-storey Teal upper shell also matched those streams. In the four-storey solid Teal case, every near primitive matched. The five terminal-shell primitives traverse their podium polygons in a different order. They retain the same vertices to 1 mm, material maps and placements. At the 700 m transition in an 800 × 600 Chromium WebGL viewport, three views differed in 5, 10 and 23 pixels. Mean absolute channel differences across the projected building were 0.009, 0.014 and 0.033 respectively on a 0–255 scale.
+
+The stock, wider and upper Teal terminal shells each stay within 50 meshes and 1,200 triangles, with a recessed entrance in each solid podium wing. [Terminal geometry and navigation checks](../../crates/engine/tests/teal_game_objects.rs) · [External stair collision and instancing checks](../../crates/engine/tests/external_stair_game_objects.rs)

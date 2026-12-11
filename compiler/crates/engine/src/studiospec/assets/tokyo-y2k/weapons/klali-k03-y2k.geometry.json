@@ -1,0 +1,259 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "klali-k03-y2k",
+  "parameters": {
+    "frameColor": {
+      "type": "color",
+      "role": "finish",
+      "default": "#3a3c40"
+    },
+    "bladeColor": {
+      "type": "color",
+      "role": "finish",
+      "default": "#ecebe6"
+    },
+    "brushDepth": {
+      "type": "number",
+      "role": "finish",
+      "default": 0.000035,
+      "min": 0,
+      "max": 0.00025,
+      "unit": "m"
+    }
+  },
+  "slots": {
+    "material/0": {
+      "entry": "@standard/industrial/weapons/klali-k03/k03-finish.material.ts",
+      "seed": 2017,
+      "parameters": {
+        "tint": {
+          "parameter": "frameColor"
+        },
+        "roughness": 0.62,
+        "stipple": 0.22,
+        "relief": {
+          "parameter": "brushDepth"
+        }
+      }
+    },
+    "material/1": {
+      "entry": "@standard/industrial/weapons/klali-k03/k03-finish.material.ts",
+      "seed": 2531,
+      "parameters": {
+        "tint": [
+          0.022,
+          0.023,
+          0.026
+        ],
+        "roughness": 0.74,
+        "stipple": 0.4,
+        "dots": 1,
+        "relief": {
+          "parameter": "brushDepth"
+        }
+      }
+    },
+    "material/2": {
+      "entry": "@standard/industrial/weapons/klali-k03/k03-finish.material.ts",
+      "seed": 3049,
+      "parameters": {
+        "tint": {
+          "parameter": "bladeColor"
+        },
+        "roughness": 0.12,
+        "metalness": 0,
+        "edgePolish": 0.4,
+        "stipple": 0,
+        "relief": {
+          "parameter": "brushDepth"
+        }
+      }
+    },
+    "material/3": {
+      "entry": "@standard/industrial/weapons/klali-k03/k03-finish.material.ts",
+      "seed": 3559,
+      "parameters": {
+        "tint": [
+          0.028,
+          0.03,
+          0.034
+        ],
+        "roughness": 0.48,
+        "metalness": 0.7,
+        "edgePolish": 0.28,
+        "relief": {
+          "parameter": "brushDepth"
+        }
+      }
+    },
+    "material/4": {
+      "entry": "@standard/industrial/weapons/klali-k03/k03-finish.material.ts",
+      "seed": 4073,
+      "parameters": {
+        "tint": [
+          0.085,
+          0.088,
+          0.094
+        ],
+        "roughness": 0.42,
+        "metalness": 0.85,
+        "edgePolish": 0.45,
+        "relief": {
+          "parameter": "brushDepth"
+        }
+      }
+    },
+    "material/5": {
+      "entry": "@standard/industrial/weapons/klali-k03/k03-finish.material.ts",
+      "seed": 4583,
+      "parameters": {
+        "tint": [
+          0.12,
+          0.122,
+          0.128
+        ],
+        "roughness": 0.62,
+        "metalness": 0.5,
+        "relief": 0
+      }
+    },
+    "material/6": {
+      "entry": "@standard/industrial/weapons/klali-k03/k03-finish.material.ts",
+      "seed": 5099,
+      "parameters": {
+        "tint": [
+          0.88,
+          0.875,
+          0.85
+        ],
+        "roughness": 0.12,
+        "metalness": 0,
+        "edgePolish": 0.5,
+        "relief": {
+          "parameter": "brushDepth"
+        }
+      }
+    },
+    "material/7": {
+      "entry": "@standard/industrial/weapons/klali-k03/k03-finish.material.ts",
+      "seed": 5623,
+      "parameters": {
+        "tint": [
+          0.012,
+          0.012,
+          0.013
+        ],
+        "roughness": 0.82,
+        "relief": 0
+      }
+    },
+    "material/8": {
+      "entry": "@standard/industrial/weapons/klali-k03/k03-finish.material.ts",
+      "seed": 6133,
+      "parameters": {
+        "tint": [
+          0.12,
+          0.122,
+          0.13
+        ],
+        "roughness": 0.45,
+        "metalness": 0.8,
+        "edgePolish": 0.3,
+        "relief": {
+          "parameter": "brushDepth"
+        }
+      }
+    },
+    "material/9": {
+      "entry": "@standard/industrial/weapons/klali-k03/k03-finish.material.ts",
+      "seed": 6653,
+      "parameters": {
+        "tint": [
+          0.075,
+          0.077,
+          0.082
+        ],
+        "roughness": 0.6,
+        "relief": 0
+      }
+    }
+  },
+  "attachments": [
+    {
+      "name": "grip",
+      "position": [
+        -0.05,
+        0,
+        0
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "name": "tip",
+      "position": [
+        0.18483,
+        0,
+        0.004557
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "guard",
+      "position": [
+        0.01,
+        0,
+        0.0202
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "ring",
+      "position": [
+        0.0094,
+        0,
+        0.035
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "lanyard",
+      "position": [
+        -0.108,
+        0,
+        -0.0114
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "collision": "none",
+  "parts": [
+    {
+      "id": "model",
+      "generator": {
+        "kind": "glb",
+        "asset": "./k03-y2k.glb"
+      }
+    }
+  ]
+}

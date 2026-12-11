@@ -1,0 +1,50 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "reception",
+    "children": [
+      {
+        "id": "partition",
+        "components": [
+          {
+            "id": "mesh", "type": "render.boxes",
+            "config": { "boxes": [
+              { "center": [-4.86, 0.6, 1.5], "size": [3.76, 0.15, 3], "color": "#d4cec0" },
+              { "center": [1.5, 0.6, 1.5], "size": [6.96, 0.15, 3], "color": "#d4cec0" },
+              { "center": [-2.48, 0.6, 2.6], "size": [1, 0.15, 0.8], "color": "#d4cec0" }
+            ] }
+          },
+          {
+            "id": "solid", "type": "collision.boxes",
+            "config": { "boxes": [
+              { "center": [-4.86, 0.6, 1.5], "size": [3.76, 0.15, 3] },
+              { "center": [1.5, 0.6, 1.5], "size": [6.96, 0.15, 3] },
+              { "center": [-2.48, 0.6, 2.6], "size": [1, 0.15, 0.8] }
+            ] }
+          }
+        ]
+      },
+      {
+        "id": "desk",
+        "transform": { "position": [2, -1.6, 0] },
+        "components": [
+          {
+            "id": "mesh", "type": "render.boxes",
+            "config": { "boxes": [
+              { "center": [0, 0, 0.5], "size": [2.2, 0.62, 1], "color": "#867160" },
+              { "center": [0, 0, 1.025], "size": [2.3, 0.72, 0.05], "color": "#484b4b" }
+            ] }
+          },
+          {
+            "id": "solid", "type": "collision.boxes",
+            "config": { "boxes": [
+              { "center": [0, 0, 0.5], "size": [2.2, 0.62, 1] },
+              { "center": [0, 0, 1.025], "size": [2.3, 0.72, 0.05] }
+            ] }
+          }
+        ]
+      }
+    ]
+  }
+}

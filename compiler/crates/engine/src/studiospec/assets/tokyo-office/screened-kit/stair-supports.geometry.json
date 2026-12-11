@@ -1,0 +1,62 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-screened-stair-supports",
+  "bakedLighting": "probes",
+  "parameters": {
+    "extraFloors": {"type": "integer", "role": "geometry", "default": 0, "min": 0, "max": 3},
+    "upperOnly": {"type": "boolean", "role": "geometry", "default": false},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "rise": "extraFloors * 3.6",
+    "frontStart": "select(upperOnly, 3.6, .18)",
+    "shoeStart": "select(upperOnly, 3.6, 0)"
+  },
+  "attachments": [
+    {"name": "floor-bearing", "position": [4.83, -5.38, "frontStart"], "direction": [0, 0, -1]},
+    {"name": "turn-column-shoe", "position": [2.515, -0.51, "shoeStart"], "direction": [0, 0, -1]}
+  ],
+  "parts": [
+    {
+      "id": "stair-turn-end-supports",
+      "repeat": [{"name": "post", "count": 2}],
+      "generator": {"kind": "box", "size": [0.13, 0.14, "23.884 + rise - (shoeStart + .022)"]},
+      "placement": {"position": ["2.45 + post * 2.23", -0.58, "shoeStart + .022"]},
+      "slots": {"side": "service-steel", "top": "service-steel"}
+    },
+    {
+      "id": "stair-opening-jamb",
+      "generator": {"kind": "box", "size": [0.12, 0.19, "25.95 + rise - (frontStart)"]},
+      "placement": {"position": [2.4, -5.4, "frontStart"]},
+      "slots": {"side": "service-steel", "top": "service-steel", "bottom": "service-steel"}
+    },
+    {
+      "id": "stair-outer-post",
+      "generator": {"kind": "box", "size": [0.14, 0.16, "25.95 + rise - (frontStart)"]},
+      "placement": {"position": [4.75, -5.46, "frontStart"]},
+      "slots": {"side": "service-steel", "top": "service-steel", "bottom": "service-steel"}
+    },
+    {
+      "id": "stair-turn-column-base-shoes",
+      "repeat": [{"name": "post", "count": 2}],
+      "generator": {"kind": "box", "size": [0.23, 0.22, 0.022], "bevel": "0.005 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": ["2.4 + post * 2.23", -0.62, "shoeStart"]},
+      "slots": {"side": "service-steel", "top": "service-steel", "bottom": "service-steel"}
+    },
+    {
+      "id": "stair-turn-shoe-anchor-heads",
+      "repeat": [{"name": "post", "count": 2}, {"name": "anchor", "count": 2}],
+      "generator": {"kind": "pipe", "radius": 0.009, "length": 0.011, "wallThickness": 0, "segments": 6, "capped": true},
+      "placement": {"position": ["2.422 + post * 2.23 + anchor * .186", -0.598, "shoeStart + .022"]},
+      "slots": {"surface": "service-steel"}
+    }
+  ],
+  "slots": {
+    "service-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.49, 0.525, 0.52], "roughness": 0.53, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-screened-lower-screen",
+  "bakedLighting": "probes",
+  "parameters": {
+    "extraFloors": {"type": "integer", "role": "geometry", "default": 0, "min": 0, "max": 3},
+    "upperOnly": {"type": "boolean", "role": "geometry", "default": false},
+    "serviceDetail": {"type": "boolean", "role": "geometry", "default": true}
+  },
+  "derived": {
+    "rise": "extraFloors * 3.6"
+  },
+  "attachments": [
+    {"name": "upper-screen-transition", "position": [-0.65, -5.29, "14.96 + rise"], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "lower-structural-screen-cassettes",
+      "generator": {"kind": "panel", "width": 2.872, "height": 2.36, "thickness": 0.024},
+      "placement": {"position": [-0.664, -5.292, "3.005 + course * 2.39"]},
+      "slots": {"front": "bronze-mesh"},
+      "repeat": [{"name": "course", "count": 5}],
+      "when": "(1 - upperOnly) + (course > 0)"
+    },
+    {
+      "id": "podium-cut-screen-cassette",
+      "generator": {"kind": "panel", "width": 2.872, "height": 1.724, "thickness": 0.024},
+      "placement": {"position": [-0.664, -5.292, 3.641]},
+      "slots": {"front": "bronze-mesh"},
+      "when": "upperOnly"
+    },
+    {
+      "id": "extension-screen-cassettes",
+      "generator": {"kind": "panel", "width": 2.872, "height": 1.765, "thickness": 0.024},
+      "placement": {"position": [-0.664, -5.292, "14.955 + course * 1.8"]},
+      "slots": {"front": "bronze-mesh"},
+      "repeat": [{"name": "course", "count": "extraFloors * 2"}]
+    },
+    {
+      "id": "lower-screen-uprights",
+      "repeat": [{"name": "upright", "count": 4}],
+      "generator": {"kind": "box", "size": [0.071, 0.12, "14.96 + rise - select(upperOnly, 3.6, 2.96)"]},
+      "placement": {"position": ["-.72 + upright * .95", -5.38, "select(upperOnly, 3.6, 2.96)"]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "lower-screen-girts",
+      "repeat": [{"name": "girt", "count": 6}],
+      "generator": {"kind": "box", "size": [2.96, 0.12, 0.065]},
+      "placement": {"position": [-0.72, -5.4, "2.96 + girt * 2.39"]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"},
+      "when": "(1 - upperOnly) + (girt > 0)"
+    },
+    {
+      "id": "screen-to-office-wall-reveal",
+      "generator": {"kind": "box", "size": [0.43, 0.38, "15.26 + rise - select(upperOnly, 3.6, .23)"]},
+      "placement": {"position": [-1.059, -5.18, "select(upperOnly, 3.6, .23)"]},
+      "slots": {"side": "pale-cladding", "top": "pale-cladding", "bottom": "pale-cladding"}
+    },
+    {
+      "id": "extension-screen-girts",
+      "repeat": [{"name": "girt", "count": "extraFloors * 2"}],
+      "generator": {"kind": "box", "size": [2.96, 0.12, 0.065]},
+      "placement": {"position": [-0.72, -5.4, "16.71 + girt * 1.8"]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "podium-screen-base-rail",
+      "generator": {"kind": "box", "size": [2.96, 0.12, 0.065]},
+      "placement": {"position": [-0.72, -5.4, 3.6]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"},
+      "when": "upperOnly"
+    },
+    {
+      "id": "lower-screen-pressure-plates",
+      "generator": {"kind": "box", "size": [0.099, 0.012, 0.078]},
+      "placement": {"position": ["-.737 + post * 0.95", -5.412, "2.96 + course * 2.39 - .008"]},
+      "slots": {"side": "screen-fixings", "top": "screen-fixings", "bottom": "screen-fixings"},
+      "repeat": [{"name": "post", "count": 4}, {"name": "course", "count": 6}],
+      "when": "serviceDetail * ((1 - upperOnly) + (course > 0))"
+    },
+    {
+      "id": "lower-screen-bolt-heads",
+      "generator": {"kind": "pipe", "length": 0.01, "radius": 0.01, "wallThickness": 0, "segments": 6, "capped": true},
+      "placement": {"position": ["-.737 + .051 + post * 0.95", -5.411, "2.96 + course * 2.39 + .034"], "rotation": [90, 0, 0]},
+      "slots": {"surface": "screen-fixings"},
+      "repeat": [{"name": "post", "count": 4}, {"name": "course", "count": 6}],
+      "when": "serviceDetail * ((1 - upperOnly) + (course > 0))"
+    },
+    {
+      "id": "extension-screen-pressure-plates",
+      "generator": {"kind": "box", "size": [0.099, 0.012, 0.078]},
+      "placement": {"position": ["-.737 + post * 0.95", -5.412, "16.71 + course * 1.8 - .008"]},
+      "slots": {"side": "screen-fixings", "top": "screen-fixings", "bottom": "screen-fixings"},
+      "repeat": [{"name": "post", "count": 4}, {"name": "course", "count": "extraFloors * 2"}],
+      "when": "serviceDetail"
+    },
+    {
+      "id": "extension-screen-bolt-heads",
+      "generator": {"kind": "pipe", "length": 0.01, "radius": 0.01, "wallThickness": 0, "segments": 6, "capped": true},
+      "placement": {"position": ["-.737 + .051 + post * 0.95", -5.411, "16.71 + course * 1.8 + .034"], "rotation": [90, 0, 0]},
+      "slots": {"surface": "screen-fixings"},
+      "repeat": [{"name": "post", "count": 4}, {"name": "course", "count": "extraFloors * 2"}],
+      "when": "serviceDetail"
+    },
+    {
+      "id": "lower-screen-middle-wall-ties",
+      "generator": {"kind": "box", "size": [0.052, 0.49, 0.058]},
+      "placement": {"position": [0.23, -5.283, "5.35 + line * 4.78 + .015"]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"},
+      "repeat": [{"name": "line", "count": 3}]
+    },
+    {
+      "id": "lower-screen-middle-wall-plates",
+      "generator": {"kind": "box", "size": [0.098, 0.034, 0.118]},
+      "placement": {"position": [0.20700000000000002, -4.826, "5.35 + line * 4.78 - .02"]},
+      "slots": {"side": "screen-fixings", "top": "screen-fixings", "bottom": "screen-fixings"},
+      "repeat": [{"name": "line", "count": 3}]
+    },
+    {
+      "id": "lower-screen-east-wall-ties",
+      "generator": {"kind": "box", "size": [0.052, 1.045, 0.058]},
+      "placement": {"position": [2.114, -5.283, "5.35 + line * 4.78 + .015"]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"},
+      "repeat": [{"name": "line", "count": 3}]
+    },
+    {
+      "id": "lower-screen-east-wall-plates",
+      "generator": {"kind": "box", "size": [0.104, 0.034, 0.135]},
+      "placement": {"position": [2.0909999999999997, -4.268, "5.35 + line * 4.78 - .02"]},
+      "slots": {"side": "screen-fixings", "top": "screen-fixings", "bottom": "screen-fixings"},
+      "repeat": [{"name": "line", "count": 3}]
+    },
+    {
+      "id": "extension-screen-middle-wall-ties",
+      "generator": {"kind": "box", "size": [0.052, 0.49, 0.058]},
+      "placement": {"position": [0.23, -5.283, "16.71 + line * 3.6 + .015"]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"},
+      "repeat": [{"name": "line", "count": "extraFloors"}]
+    },
+    {
+      "id": "extension-screen-middle-wall-plates",
+      "generator": {"kind": "box", "size": [0.098, 0.034, 0.118]},
+      "placement": {"position": [0.20700000000000002, -4.826, "16.71 + line * 3.6 - .02"]},
+      "slots": {"side": "screen-fixings", "top": "screen-fixings", "bottom": "screen-fixings"},
+      "repeat": [{"name": "line", "count": "extraFloors"}]
+    },
+    {
+      "id": "extension-screen-east-wall-ties",
+      "generator": {"kind": "box", "size": [0.052, 1.045, 0.058]},
+      "placement": {"position": [2.114, -5.283, "16.71 + line * 3.6 + .015"]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"},
+      "repeat": [{"name": "line", "count": "extraFloors"}]
+    },
+    {
+      "id": "extension-screen-east-wall-plates",
+      "generator": {"kind": "box", "size": [0.104, 0.034, 0.135]},
+      "placement": {"position": [2.0909999999999997, -4.268, "16.71 + line * 3.6 - .02"]},
+      "slots": {"side": "screen-fixings", "top": "screen-fixings", "bottom": "screen-fixings"},
+      "repeat": [{"name": "line", "count": "extraFloors"}]
+    },
+    {
+      "id": "screened-lower-service-riser-covers",
+      "generator": {"kind": "box", "size": [0.44, 0.115, 1.18]},
+      "placement": {"position": [0.16, -4.925, "max(3.79, 3.07 + cover * 3.13)"]},
+      "slots": {"side": "cage-equipment", "top": "cage-equipment", "bottom": "cage-equipment"},
+      "repeat": [{"name": "cover", "count": 4}],
+      "when": "(1 - upperOnly) + (cover > 0)"
+    },
+    {
+      "id": "screened-extension-service-riser-covers",
+      "generator": {"kind": "box", "size": [0.44, 0.115, 1.18]},
+      "placement": {"position": [0.16, -4.925, "16.06 + cover * 3.6"]},
+      "slots": {"side": "cage-equipment", "top": "cage-equipment", "bottom": "cage-equipment"},
+      "repeat": [{"name": "cover", "count": "extraFloors"}]
+    }
+  ],
+  "slots": {
+    "pale-cladding": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.66, 0.66, 0.635], "panelWidth": 1.38, "panelHeight": 1.17, "jointWidth": 0.016, "roughness": 0.58, "contrast": 0.37}},
+    "bronze-mesh": {"entry": "@standard/tokyo-office/screen.material.ts", "mapping": "metric", "parameters": {"tint": [0.249, 0.234, 0.205], "meshPitch": 0.128, "wireWidth": 0.02, "roughness": 0.58, "transparency": 0.78}},
+    "screen-frame": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.242, 0.216, 0.179], "roughness": 0.68, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "screen-fixings": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.365, 0.383, 0.376], "roughness": 0.56, "polish": 0.53, "edgeWidth": 0.004, "glint": 1.38, "edgeScreenWidth": 2, "edgeReflectance": 1.09, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "cage-equipment": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.212, 0.239, 0.247], "roughness": 0.72, "polish": 0.45, "edgeWidth": 0.005, "glint": 1.25, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "densities": {
+    "bronze-mesh": 96
+  },
+  "collision": "none",
+  "lods": [
+    {"distance": 100, "parameters": {"serviceDetail": false}}
+  ]
+}

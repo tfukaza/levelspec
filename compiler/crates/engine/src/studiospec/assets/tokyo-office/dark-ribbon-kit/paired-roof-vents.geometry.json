@@ -1,0 +1,38 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-dark-ribbon-paired-roof-vents",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "probes",
+  "features": [
+    {"name": "roof-vent-curb-contact", "part": "roof-vent-curb-flashing-{vent}", "face": "top", "repeat": {"name": "vent", "count": 2}, "points": [["(1.278 + vent * 1.66) - (1.209)", 0.049, 0.045], ["(1.529 + vent * 1.66) - (1.209)", 0.049, 0.045], ["(1.61 + vent * 1.66) - (1.209)", 0.069, 0.045], ["(1.612 + vent * 1.66) - (1.209)", 0.186, 0.045]], "normal": [0, 0, 1], "width": 0.003}
+  ],
+  "layers": {
+    "roof-vent-flashing": [{"entry": "@standard/layers/grime/contact-deposit.material.ts", "follow": {"contact": "roof-vent-curb-contact"}, "parameters": {"amount": 0.6, "near": 0.009, "far": 0.065, "patchScale": 0.13, "color": [0.095, 0.082, 0.066], "roughness": 0.9}}]
+  },
+  "densities": {
+    "roof-vent-zinc": 144,
+    "roof-vent-flashing": 168,
+    "roof-vent-plenum": 128
+  },
+  "attachments": [
+    {"name": "curb-bearing", "position": [0, 0, 0], "direction": [0, 0, -1]}
+  ],
+  "parts": [
+    {"id": "roof-vent-curb-flashing", "repeat": [{"name": "vent", "count": 2}], "generator": {"kind": "box", "size": [0.442, 0.44, 0.047], "bevel": "0.008 * renderDetail"}, "placement": {"position": ["(1.209 + vent * 1.66) - (1.209)", 0, -0.002]}, "slots": {"side": "roof-vent-zinc", "top": "roof-vent-flashing", "bottom": "roof-vent-zinc"}},
+    {"id": "roof-vent-housings", "repeat": [{"name": "vent", "count": 2}], "generator": {"kind": "panel", "width": 0.36, "height": 0.504, "thickness": 0.338, "bevel": "0.007 * renderDetail", "openings": [{"id": "recessed-discharge", "mode": "recess", "depth": 0.205, "width": 0.248, "height": 0.168, "u": {"from": "start", "offset": 0.056}, "v": {"from": "start", "offset": 0.315}, "seat": true}]}, "placement": {"position": ["(1.25 + vent * 1.66) - (1.209)", 0.053, 0.032]}, "slots": {"front": "roof-vent-zinc", "back": "roof-vent-zinc", "edge": "roof-vent-zinc", "reveal": "roof-vent-plenum"}},
+    {"id": "roof-vent-weather-hoods", "repeat": [{"name": "vent", "count": 2}], "generator": {"kind": "box", "size": [0.384, 0.388, 0.05], "bevel": "0.01 * renderDetail", "bevelAxis": "x"}, "placement": {"position": ["(1.238 + vent * 1.66) - (1.209)", 0.02, 0.53]}, "slots": {"side": "roof-vent-zinc", "top": "roof-vent-zinc", "bottom": "roof-vent-zinc"}},
+    {"id": "roof-vent-discharge-louver-blades", "repeat": [{"name": "vent", "count": 2}, {"name": "blade", "count": 3}], "generator": {"kind": "box", "size": [0.256, 0.116, 0.007], "bevel": "0.001 * renderDetail", "bevelAxis": "x"}, "placement": {"position": ["(1.302 + vent * 1.66) - (1.209)", 0.086, "(28.202 + blade * 0.045) - (27.83)"], "rotation": [12, 0, 0]}, "slots": {"side": "roof-vent-zinc", "top": "roof-vent-zinc", "bottom": "roof-vent-zinc"}}
+  ],
+  "slots": {
+    "roof-vent-zinc": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.389, 0.413, 0.413], "roughness": 0.66, "polish": 0.58, "edgeWidth": 0.008, "glint": 1.1, "edgeScreenWidth": 2, "edgeReflectance": 1, "edgeRoughness": 0.27, "coarseAtDistance": true}},
+    "roof-vent-flashing": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.389, 0.413, 0.413], "roughness": 0.66, "polish": 0.58, "edgeWidth": 0.008, "glint": 1.1, "edgeScreenWidth": 2, "edgeReflectance": 1, "edgeRoughness": 0.27, "coarseAtDistance": true}},
+    "roof-vent-plenum": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.045, 0.051, 0.048], "jointWidth": 0, "roughness": 0.89, "edgeSheen": 0.15}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

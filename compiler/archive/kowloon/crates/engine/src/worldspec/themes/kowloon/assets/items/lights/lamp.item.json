@@ -1,0 +1,67 @@
+{
+  "format": "itemspec",
+  "version": 2,
+  "id": "kowloon-lamp",
+  "parameters": {
+    "banner": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "parts": [
+    {
+      "id": "lamp",
+      "generator": {
+        "kind": "native",
+        "name": "kowloon/street-lamp",
+        "parameters": {
+          "height": 6,
+          "reach": 0.9,
+          "banner": {
+            "parameter": "banner"
+          }
+        }
+      }
+    }
+  ],
+  "collision": "none",
+  "features": [
+    {
+      "name": "foot",
+      "part": "lamp",
+      "points": [
+        [
+          -0.05,
+          0,
+          0.02
+        ],
+        [
+          0.05,
+          0,
+          0.02
+        ]
+      ]
+    }
+  ],
+  "layers": {
+    "metal": [
+      {
+        "entry": "@kowloon/layers/wear/foot.material.ts",
+        "parameters": {
+          "reach": 0.6,
+          "strength": 0.95,
+          "chips": 0.3,
+          "color": [
+            0.2,
+            0.13,
+            0.08
+          ]
+        },
+        "seed": 33,
+        "follow": {
+          "foot": "foot"
+        }
+      }
+    ]
+  }
+}

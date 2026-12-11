@@ -1,0 +1,203 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-cubby-corner-return",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type":"number","default":1.8,"min":1.35,"max":1.8,"unit":"m"},
+    "height": {"type":"number","default":2.4,"min":1.52,"max":2.4,"unit":"m"},
+    "rows": {"type":"integer","default":5,"min":3,"max":5},
+    "columns": {"type":"integer","default":3,"min":2,"max":3},
+    "accentDoors": {"type":"boolean","default":true},
+    "shelfLighting": {"type":"boolean","default":true},
+    "fascia": {"type":"boolean","default":true},
+    "flushPlinth": {"type":"boolean","default":false},
+    "ceilingHeight": {"type":"number","default":2.7,"min":2.52,"max":3.6,"unit":"m"},
+    "shellTint": {"type":"color","role":"finish","default":"#eeece5"},
+    "doorTint": {"type":"color","role":"finish","default":"#8b1f34"},
+    "jointSection": {"type":"points","default":[[0,0.062],[0.415,0.062],[0.415,0],[0.461,0],[0.461,0.37],[0.415,0.37],[0.415,0.09],[0,0.09]]},
+    "toeSection": {"type":"points","default":[[0,0.078],[0.429,0.078],[0.429,0.031],[0.461,0.031],[0.461,0.342],[0.429,0.342],[0.429,0.091],[0,0.091]]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1},
+    "geometryMode": {"type": "choice", "default": "detailed", "choices": ["detailed", "distant"]}
+  },
+  "derived": {
+    "terminal": "geometryMode",
+    "base": "0.056",
+    "depth": "0.37",
+    "outer": "0.037",
+    "divider": "0.025",
+    "cornerX": "0.415",
+    "blindSetback": "0.062",
+    "postEnd": "0.461",
+    "bayWidth": "(width - postEnd - outer - (columns - 1) * divider) / columns",
+    "bayHeight": "(height - base - 2 * outer - (rows - 1) * divider) / rows",
+    "shelfPitch": "bayHeight + divider",
+    "middleRow": "floor(rows / 2)",
+    "doorGap": "0.004",
+    "shelfSeat": "0.0015",
+    "capFrontSetback": "0.00025",
+    "scribeSetback": "0.002",
+    "gableBase": "base * (1 - flushPlinth)",
+    "overallHeight": "select(fascia, ceilingHeight, height)"
+  },
+  "parts": [
+    {
+      "id":"corner-jamb-and-front-post",
+      "generator":{"kind":"prism","footprint":{"points":"jointSection"},"height":"height - gableBase"},
+      "placement":{"position":[0,0,"gableBase"]},
+      "slots":{"side":"shell","top":"shell","bottom":"shell"}
+    },
+    {
+      "id":"recessed-corner-toe",
+      "when":"1 - flushPlinth",
+      "generator":{"kind":"prism","footprint":{"points":"toeSection"},"height":"base","bevel":"0.0015 * renderDetail","bevelSegments":2},
+      "slots":{"side":"plinth","top":"plinth","bottom":"plinth"}
+    },
+    {
+      "id":"recessed-return-toe",
+      "when":"1 - flushPlinth",
+      "generator":{"kind":"box","size":["width - postEnd - 0.029",0.311,"base"],"bevel":"0.002 * renderDetail","bevelAxis":"x","bevelSegments":2},
+      "placement":{"position":["postEnd",0.031,0]},
+      "slots":{"side":"plinth","top":"plinth","bottom":"plinth"}
+    },
+    {
+      "id":"ivory-floor-scribe",
+      "when":"flushPlinth",
+      "generator":{"kind":"box","size":["width - postEnd - outer","depth - 0.016 - capFrontSetback - scribeSetback","base"],"bevel":"0.0006 * renderDetail","bevelAxis":"x","bevelSegments":2},
+      "placement":{"position":["postEnd","capFrontSetback + scribeSetback",0]},
+      "slots":{"side":"shell","top":"shell","bottom":"shell"}
+    },
+    {
+      "id":"end-gable",
+      "generator":{"kind":"box","size":["outer","depth","overallHeight - gableBase"],"bevel":"0.0017 * (1 - fascia)","bevelAxis":"z","bevelSegments":2},
+      "placement":{"position":["width - outer",0,"gableBase"]},
+      "slots":{"side":"shell","top":"shell","bottom":"shell"}
+    },
+    {
+      "id":"cabinet-back-liner",
+      "when":"1 - terminal",
+      "generator":{"kind":"box","size":["width - postEnd - outer",0.017,"height - base"]},
+      "placement":{"position":["postEnd","depth - 0.017","base"]},
+      "slots":{"side":"back","top":"back","bottom":"back"}
+    },
+    {
+      "id":"cap-and-sill",
+      "when":"1 - terminal",
+      "repeat":[{"name":"edge","count":2}],
+      "generator":{"kind":"box","size":["width - postEnd - outer + 2 * shelfSeat","depth - 0.016 - capFrontSetback","outer"]},
+      "placement":{"position":["postEnd - shelfSeat","capFrontSetback","base + edge * (height - base - outer)"]},
+      "slots":{"side":"shell","top":"shell","bottom":"shell"}
+    },
+    {
+      "id":"intermediate-upright",
+      "when":"1 - terminal",
+      "repeat":[{"name":"post","count":"columns - 1"}],
+      "generator":{"kind":"box","size":["divider","depth - 0.022","height - base - 2 * outer"],"bevel":"0.0011 * renderDetail","bevelAxis":"z","bevelSegments":2},
+      "placement":{"position":["postEnd + bayWidth + post * (bayWidth + divider)",0.003,"base + outer"]},
+      "slots":{"side":"shell","top":"shell","bottom":"shell"}
+    },
+    {
+      "id":"fitted-shelf",
+      "when":"1 - terminal",
+      "repeat":[{"name":"column","count":"columns"},{"name":"shelf","count":"rows - 1"}],
+      "generator":{"kind":"box","size":["bayWidth + 2 * shelfSeat","depth - 0.018","divider"],"bevel":"0.001 * renderDetail","bevelAxis":"x","bevelSegments":2},
+      "placement":{"position":["postEnd + column * (bayWidth + divider) - shelfSeat",0.003,"base + outer + bayHeight + shelf * shelfPitch"]},
+      "slots":{"side":"shell","top":"shell","bottom":"shell"}
+    },
+    {
+      "id":"burgundy-inset-door",
+      "when":"accentDoors",
+      "repeat":[{"name":"door","count":2}],
+      "generator":{"kind":"panel","width":"bayWidth - 2 * doorGap","height":"bayHeight - 2 * doorGap","thickness":0.018,"bevel":"0.0026 * renderDetail","bevelSegments":2,
+        "openings":[{"id":"pull-seat","mode":"recess","when":"1 - terminal","depth":0.0165,"width":0.069,"height":0.039,
+          "u":{"from":"center","offset":0},"v":{"from":"start","offset":"bayHeight - 0.078"}}]},
+      "placement":{"position":["postEnd + door * (columns - 1) * (bayWidth + divider) + doorGap",0.017,"base + outer + door * middleRow * shelfPitch + doorGap"]},
+      "slots":{"front":"ruby","edge":"ruby","back":"ruby","reveal":"ruby"}
+    },
+    {
+      "id":"flush-nickel-door-pull",
+      "when":"accentDoors * (1 - terminal)",
+      "repeat":[{"name":"door","count":2}],
+      "generator":{"kind":"geometry","entry":"@standard/tokyo-y2k/furniture/flush-cubby-pull.geometry.json", "parameters": {"renderDetail":{"parameter":"renderDetail"}}},
+      "placement":{"position":["postEnd + door * (columns - 1) * (bayWidth + divider) + (bayWidth - 0.065) / 2",0.018,"base + outer + door * middleRow * shelfPitch + bayHeight - 0.072"]}
+    },
+    {
+      "id":"cubby-downlight",
+      "when":"shelfLighting * (1 - terminal) * (1 - accentDoors * ((column == 0) * (row == 0) + (column == columns - 1) * (row == middleRow)))",
+      "repeat":[{"name":"column","count":"columns"},{"name":"row","count":"rows"}],
+      "generator":{"kind":"geometry","entry":"@standard/tokyo-y2k/graphic-pop/cubby-downlight.geometry.json", "parameters": {"renderDetail":{"parameter":"renderDetail"}}},
+      "placement":{"position":["postEnd + bayWidth / 2 + column * (bayWidth + divider)",0.098,"base + outer + bayHeight + row * shelfPitch - 0.0075"]}
+    },
+    {
+      "id":"closed-front-downlight",
+      "when":"shelfLighting * accentDoors * (1 - terminal)",
+      "repeat":[{"name":"door","count":2}],
+      "generator":{"kind":"geometry","entry":"@standard/tokyo-y2k/graphic-pop/cubby-downlight.geometry.json","parameters":{"radius":0.0085, "renderDetail": {"parameter":"renderDetail"}}},
+      "placement":{"position":["postEnd + bayWidth / 2 + door * (columns - 1) * (bayWidth + divider)",0.009,"base + outer + bayHeight + door * middleRow * shelfPitch - 0.0075"]}
+    },
+    {
+      "id":"distant-return-cubby-carcass",
+      "when":"terminal",
+      "generator":{"kind":"panel","width":"width - postEnd - outer","height":"height - base","thickness":"depth - capFrontSetback",
+        "openings":[{"id":"cubby-recess","mode":"recess","seat":true,"depth":"depth - 0.017 - capFrontSetback",
+          "repeat":{"name":"cubby","count":"columns * rows"},
+          "width":"bayWidth - 0.006","height":"bayHeight",
+          "u":{"from":"start","offset":"0.003 + (cubby % columns) * (bayWidth + divider)"},
+          "v":{"from":"start","offset":"outer + floor(cubby / columns) * shelfPitch"}}]},
+      "placement":{"position":["postEnd","capFrontSetback","base"]},
+      "slots":{"front":"distance-shell","reveal":"distance-shell","edge":"distance-shell","back":"distance-shell"}
+    },
+    {
+      "id":"concealed-corner-header-return",
+      "when":"fascia",
+      "generator":{"kind":"box","size":["cornerX","depth - blindSetback","ceilingHeight - height"]},
+      "placement":{"position":[0,"blindSetback","height"]},
+      "slots":{"side":"fascia","top":"fascia","bottom":"fascia"}
+    },
+    {
+      "id":"continuous-return-header",
+      "when":"fascia",
+      "generator":{"kind":"box","size":["width - cornerX - outer","depth","ceilingHeight - height"]},
+      "placement":{"position":["cornerX",0,"height"]},
+      "slots":{"side":"fascia","top":"fascia","bottom":"fascia"}
+    }
+  ],
+  "densities": {"distance-shell": 16},
+  "slots": {
+    "distance-shell": {"entry":"@standard/tokyo-y2k/furniture/distance-furniture.material.ts","parameters":{"tint":{"parameter":"shellTint"},"roughness":0.48}},
+    "shell":{"parameter":"geometryMode","cases":{
+      "detailed":{"entry":"@standard/tokyo-y2k/furniture/molded-polymer.material.ts","parameters":{"tint":{"parameter":"shellTint"},"roughness":0.43}},
+      "distant":{"entry":"@standard/tokyo-y2k/furniture/distance-furniture.material.ts","parameters":{"tint":{"parameter":"shellTint"},"roughness":0.48}}
+    }},
+    "back":{"entry":"@standard/tokyo-y2k/furniture/molded-polymer.material.ts","parameters":{"tint":{"parameter":"shellTint"},"roughness":0.58}},
+    "plinth":{"parameter":"geometryMode","cases":{
+      "detailed":{"entry":"@standard/tokyo-y2k/furniture/grip-rubber.material.ts","parameters":{"tint":[0.06,0.063,0.072]}},
+      "distant":{"entry":"@standard/tokyo-y2k/furniture/distance-furniture.material.ts","parameters":{"tint":[0.06,0.063,0.072],"roughness":0.74,"brightness":0}}
+    }},
+    "ruby":{"parameter":"geometryMode","cases":{
+      "detailed":{"entry":"@standard/tokyo-y2k/graphic-pop/lacquer.material.ts","parameters":{"tint":{"parameter":"doorTint"},"roughness":0.29}},
+      "distant":{"entry":"@standard/tokyo-y2k/furniture/distance-furniture.material.ts","parameters":{"tint":{"parameter":"doorTint"},"roughness":0.29,"brightness":0.72}}
+    }},
+    "fascia":{"parameter":"geometryMode","cases":{
+      "detailed":{"entry":"@standard/tokyo-y2k/graphic-pop/lacquer.material.ts","parameters":{"tint":[0.855,0.815,0.775],"roughness":0.61}},
+      "distant":{"entry":"@standard/tokyo-y2k/furniture/distance-furniture.material.ts","parameters":{"tint":[0.855,0.83,0.78],"roughness":0.54}}
+    }}
+  },
+  "attachments": [
+    {"name":"perpendicular-rack-end","position":[0,0,0],"direction":[0,-1,0]},
+    {"name":"blind-fascia-start","position":[0,"blindSetback","base"],"direction":[0,-1,0]},
+    {"name":"first-cubby","position":["postEnd + bayWidth / 2",0,"base + outer"],"direction":[0,-1,0]},
+    {"name":"return-end","position":["width",0,0],"direction":[1,0,0]},
+    {"name":"cubby-top","position":["width / 2",0,"height"],"direction":[0,0,1]},
+    {"name":"top","position":["width / 2",0,"overallHeight"],"direction":[0,0,1]}
+  ],
+  "handles": [
+    {"id":"width","parameter":"width","at":["width",0,"height / 2"],"axis":[1,0,0]},
+    {"id":"height","parameter":"height","at":["width",0,"height"],"axis":[0,0,1]}
+  ],
+  "collision":"mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}},
+    {"parameters": {"renderDetail": 0, "geometryMode": "distant"}}
+  ]
+}

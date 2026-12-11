@@ -1,0 +1,36 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-roof-coping",
+  "bakedLighting": "surface",
+  "parameters": {
+    "length": {"type":"number","default":14.45,"min":9.35,"max":23,"unit":"m"},
+    "facadeTint": {"type":"color","role":"finish","default":"#d6d3cc"}
+  },
+  "parts": [
+    {
+      "id": "mitred-coping",
+      "generator": {"kind":"box","size":["length",0.26,0.9],"bevel":0.012,"bevelAxis":"x","miters":[1,1]},
+      "slots": {"side":"enamel","top":"enamel"}
+    }
+  ],
+  "slots": {
+    "enamel": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": {"parameter":"facadeTint"},
+        "panelWidth": 1.22,
+        "panelHeight": 3.36,
+        "jointWidth": 0.025,
+        "roughness": 0.58,
+        "contrast": 0.29
+      }
+    }
+  },
+  "attachments": [
+    {"name":"start","position":[0,0,0],"direction":[-1,0,0]},
+    {"name":"end","position":["length",0,0],"direction":[1,0,0]}
+  ],
+  "collision": "none"
+}

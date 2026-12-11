@@ -1,8 +1,42 @@
 [workspace]
-members = ["crates/aml", "tests/engine"]
+members = [
+    "crates/aml",
+    "tests/engine",
+    "compiler/crates/aml",
+    "compiler/crates/catalog",
+    "compiler/crates/cli",
+    "compiler/crates/engine",
+    "compiler/crates/interchange",
+    "compiler/crates/profiles",
+    "compiler/crates/wasm",
+    "compiler/crates/export-tests",
+    "compiler/tests/rust-kernels",
+]
+exclude = ["node_modules/superspec", "node_modules/superspec/*", "node_modules/superspec/crates/*", "node_modules/superspec/third_party/*"]
 resolver = "3"
 
 [profile.release]
 lto = "thin"
 codegen-units = 1
 
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+
+[workspace.dependencies]
+base64 = "=0.22.1"
+roxmltree = "0.21.2"
+serde = { version = "1.0", features = ["derive", "rc"] }
+serde_json = { version = "1.0", features = ["float_roundtrip"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+# Line tables keep file and line in panics and backtraces. Full debug info made each engine
+# test binary take seconds to link (see docs/TESTING.md); set CARGO_PROFILE_DEV_DEBUG=true
+# for a build a debugger can inspect.
+[profile.dev]
+debug = "line-tables-only"

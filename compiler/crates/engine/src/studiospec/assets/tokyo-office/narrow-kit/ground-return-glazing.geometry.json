@@ -1,0 +1,98 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-narrow-ground-return-glazing",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "attachments": [
+    {"name": "wall-seat-start", "position": [6.7, -4.72, 0.46], "direction": [0, -1, 0]},
+    {"name": "wall-seat-end", "position": [6.7, 4.54, 0.46], "direction": [0, 1, 0]}
+  ],
+  "parts": [
+    {
+      "id": "turned-glazing-return-1",
+      "generator": {"kind": "panel", "width": 1.569, "height": 2.63, "thickness": 0.022},
+      "placement": {"position": [6.41, -4.7, 0.47], "rotation": [0, 0, 90]},
+      "slots": {"front": "entry-glass"}
+    },
+    {
+      "id": "turned-glazing-return-2",
+      "generator": {"kind": "panel", "width": 1.514, "height": 2.63, "thickness": 0.022},
+      "placement": {"position": [6.41, -3.125, 0.47], "rotation": [0, 0, 90]},
+      "slots": {"front": "entry-glass"}
+    },
+    {
+      "id": "turned-glazing-return-3",
+      "generator": {"kind": "panel", "width": 1.514, "height": 2.63, "thickness": 0.022},
+      "placement": {"position": [6.41, -1.605, 0.47], "rotation": [0, 0, 90]},
+      "slots": {"front": "entry-glass"}
+    },
+    {
+      "id": "turned-glazing-return-4",
+      "generator": {"kind": "panel", "width": 1.514, "height": 2.63, "thickness": 0.022},
+      "placement": {"position": [6.41, -0.085, 0.47], "rotation": [0, 0, 90]},
+      "slots": {"front": "entry-glass"}
+    },
+    {
+      "id": "turned-glazing-return-5",
+      "generator": {"kind": "panel", "width": 1.514, "height": 2.63, "thickness": 0.022},
+      "placement": {"position": [6.41, 1.435, 0.47], "rotation": [0, 0, 90]},
+      "slots": {"front": "entry-glass"}
+    },
+    {
+      "id": "turned-glazing-return-6",
+      "generator": {"kind": "panel", "width": 1.575, "height": 2.63, "thickness": 0.022},
+      "placement": {"position": [6.41, 2.955, 0.47], "rotation": [0, 0, 90]},
+      "slots": {"front": "entry-glass"}
+    },
+    {
+      "id": "return-angled-sill-flashing",
+      "generator": {"kind": "box", "size": [9.24, 0.085, 0.086], "bevel": "0.012 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [6.46, -4.71, 0.471], "rotation": [0, 0, 90]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "return-angle-transom",
+      "generator": {"kind": "box", "size": [9.24, 0.085, 0.07], "bevel": "0.012 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [6.49, -4.71, 2.805], "rotation": [0, 0, 90]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "return-glass-head-capture-channel",
+      "generator": {"kind": "box", "size": [0.413, 9.279, 0.07], "bevel": "0.01 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": [6.293, -4.728, 3.064]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "return-window-pressure-caps",
+      "repeat": [{"name": "mullion", "count": 7}],
+      "generator": {"kind": "box", "size": [0.117, 0.064, 2.57], "bevel": "0.011 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [6.38, "-4.68 + mullion * 1.52", 0.5]},
+      "slots": {"side": "entry-metal", "top": "entry-metal"}
+    }
+  ],
+  "slots": {
+    "entry-glass": {"entry": "@standard/tokyo-office/storefront-glass.material.ts", "mapping": "object", "parameters": {"tint": [0.16, 0.23, 0.24], "clarity": 0.864, "residue": 0.009, "waviness": 0, "cleanRoughness": 0.11, "probeBrightness": 0.82, "probeFilterStrength": 0.89}},
+    "entry-metal": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.185, 0.198, 0.199], "roughness": 0.48, "metalness": 0.5, "brushDepth": 0.000016, "brushFrequency": [44, 44, 8]}}
+  },
+  "collision": "none",
+  "decals": [
+    {"id": "glass-safety-turned-glazing-return-1-1", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "turned-glazing-return-1"}, "u": {"from": "start", "offset": 0.298}, "v": {"from": "start", "offset": 0.918}},
+    {"id": "glass-safety-turned-glazing-return-1-2", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "turned-glazing-return-1"}, "u": {"from": "start", "offset": 0.298}, "v": {"from": "start", "offset": 1.478}},
+    {"id": "glass-safety-turned-glazing-return-2-1", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "turned-glazing-return-2"}, "u": {"from": "start", "offset": 0.243}, "v": {"from": "start", "offset": 0.918}},
+    {"id": "glass-safety-turned-glazing-return-2-2", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "turned-glazing-return-2"}, "u": {"from": "start", "offset": 0.243}, "v": {"from": "start", "offset": 1.478}},
+    {"id": "glass-safety-turned-glazing-return-3-1", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "turned-glazing-return-3"}, "u": {"from": "start", "offset": 0.243}, "v": {"from": "start", "offset": 0.918}},
+    {"id": "glass-safety-turned-glazing-return-3-2", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "turned-glazing-return-3"}, "u": {"from": "start", "offset": 0.243}, "v": {"from": "start", "offset": 1.478}},
+    {"id": "glass-safety-turned-glazing-return-4-1", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "turned-glazing-return-4"}, "u": {"from": "start", "offset": 0.243}, "v": {"from": "start", "offset": 0.918}},
+    {"id": "glass-safety-turned-glazing-return-4-2", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "turned-glazing-return-4"}, "u": {"from": "start", "offset": 0.243}, "v": {"from": "start", "offset": 1.478}},
+    {"id": "glass-safety-turned-glazing-return-5-1", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "turned-glazing-return-5"}, "u": {"from": "start", "offset": 0.243}, "v": {"from": "start", "offset": 0.918}},
+    {"id": "glass-safety-turned-glazing-return-5-2", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "turned-glazing-return-5"}, "u": {"from": "start", "offset": 0.243}, "v": {"from": "start", "offset": 1.478}},
+    {"id": "glass-safety-turned-glazing-return-6-1", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "turned-glazing-return-6"}, "u": {"from": "start", "offset": 0.243}, "v": {"from": "start", "offset": 0.918}},
+    {"id": "glass-safety-turned-glazing-return-6-2", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "turned-glazing-return-6"}, "u": {"from": "start", "offset": 0.243}, "v": {"from": "start", "offset": 1.478}}
+  ],
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

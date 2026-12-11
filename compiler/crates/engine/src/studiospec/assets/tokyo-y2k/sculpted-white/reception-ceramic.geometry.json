@@ -1,0 +1,26 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-reception-ceramic",
+  "bakedLighting": "probes",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1},
+    "glazeTint": {"type": "color", "role": "finish", "default": "#527c70"}
+  },
+  "parts": [
+    {
+      "id": "turned-body-and-foot-ring",
+      "generator": {"kind": "glb", "asset": "./reception-ceramic-body.glb", "scene": "1 - renderDetail"},
+      "slots": {"material/0": "glaze", "material/1": "stoneware"}
+    }
+  ],
+  "slots": {
+    "glaze": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "glazeTint"}, "roughness": 0.20}},
+    "stoneware": {"entry": "@standard/tokyo-y2k/sculpted-white/chalk-plaster.material.ts", "parameters": {"tint": [0.227, 0.209, 0.150]}}
+  },
+  "attachments": [{"name": "shelf", "position": [0, 0, 0], "direction": [0, 0, -1]}],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

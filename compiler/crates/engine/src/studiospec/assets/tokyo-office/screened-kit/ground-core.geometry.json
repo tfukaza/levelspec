@@ -1,0 +1,60 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-screened-ground-core",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "attachments": [
+    {"name": "main-block-bearing", "position": [-4.9, -4.81, 3.76], "direction": [0, 0, 1]},
+    {"name": "entry", "position": [0.11, -5.7, 0], "direction": [0, -1, 0]}
+  ],
+  "parts": [
+    {
+      "id": "ground-vestibule-backing",
+      "generator": {"kind": "box", "size": [7.3, 8.45, 3.76]},
+      "placement": {"position": [-4.9, -3.28, 0]},
+      "slots": {"side": "vestibule-stone", "top": "vestibule-stone"}
+    },
+    {
+      "id": "ground-east-return",
+      "generator": {"kind": "box", "size": [1.4, 1.55, 3.76]},
+      "placement": {"position": [1, -4.83, 0]},
+      "slots": {"side": "warm-concrete", "top": "warm-concrete"}
+    },
+    {
+      "id": "ground-west-return",
+      "generator": {"kind": "box", "size": [0.36, 1.58, 3.76]},
+      "placement": {"position": [-4.9, -4.86, 0]},
+      "slots": {"side": "warm-concrete", "top": "warm-concrete"}
+    },
+    {
+      "id": "office-entry-partition",
+      "generator": {"kind": "box", "size": [0.34, 1.68, 3.76]},
+      "placement": {"position": [-1.04, -4.96, 0]},
+      "slots": {"side": "vestibule-stone", "top": "vestibule-stone"}
+    },
+    {
+      "id": "west-base-skirting",
+      "generator": {"kind": "box", "size": [4.29, 0.55, 0.18], "bevel": "0.014 * renderDetail"},
+      "placement": {"position": [-5, -5.38, 0]},
+      "slots": {"side": "base-stone", "top": "base-stone"}
+    },
+    {
+      "id": "service-base-skirting",
+      "generator": {"kind": "box", "size": [1.38, 0.55, 0.18], "bevel": "0.014 * renderDetail"},
+      "placement": {"position": [0.99, -5.38, 0]},
+      "slots": {"side": "base-stone", "top": "base-stone"}
+    }
+  ],
+  "slots": {
+    "base-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.205, 0.222, 0.222], "panelWidth": 1.08, "panelHeight": 0.59, "jointWidth": 0.019, "roughness": 0.75, "contrast": 0.37}},
+    "vestibule-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.43, 0.409, 0.373], "panelWidth": 0.61, "panelHeight": 0.41, "jointWidth": 0.014, "roughness": 0.73, "contrast": 0.37}},
+    "warm-concrete": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.5, 0.49, 0.45], "roughness": 0.76, "chipCoverage": 0.018, "baseContrastReduction": 0.82, "edgeShine": 0.9, "edgeWidth": 0.024, "edgeRoughness": 0.31, "edgeSpecular": 2.6, "edgeDiffuse": 0.18, "edgeBounce": 1.55, "edgeScreenWidth": 1.95, "edgeWidthVariation": 0, "hueAmount": 0.085, "grainPigment": 0.017, "weatherColorVariation": 0.13, "middlePigmentContrast": 0.033, "farPigmentContrast": 0.023, "stainStrength": 0.045}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

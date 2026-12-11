@@ -1,0 +1,11 @@
+<architecture version="1" id="industrial-typologies" name="Industrial campus buildings"
+              theme="modern-industrial" validation="premap" units="meters">
+  <building id="design-wing" subtheme="office-ribbon" width="46" depth="12"
+            floors="4" height="14.4" seed="12"/>
+  <building id="research-court" subtheme="office-glass" position="61 0 0" seed="19"
+            footprint="0 0; 32 0; 32 16; 22 16; 22 24; 0 24" floors="5" height="18">
+    <hole points="6 7; 6 17; 16 17; 16 7"/>
+  </building>
+  <building id="assembly-hall" subtheme="production-hall" position="113 0 0"
+            width="34" depth="17" height="8.8" seed="8"/>
+</architecture>

@@ -1,0 +1,56 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-screened-roof-deck",
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "stair-bridge", "position": [1.26, -5.11, 0], "direction": [1, 0, 0]},
+    {"name": "roof-housing-assembly", "position": [-4.18, -3.66, 0], "direction": [0, 0, 1]},
+    {"name": "roof-rainwater-outlet", "position": [-4.72, -2.84, 0.34], "direction": [-1, 0, 0]}
+  ],
+  "parts": [
+    {
+      "id": "alcove-roof-closure",
+      "generator": {"kind": "box", "size": [1.3, 0.55, 0.19]},
+      "placement": {"position": [1.1, -4.81, -0.19]},
+      "slots": {"side": "warm-concrete", "top": "roof-deck", "bottom": "warm-concrete"}
+    },
+    {
+      "id": "east-parapet",
+      "generator": {"kind": "box", "size": [0.21, 9.46, 0.69]},
+      "placement": {"position": [2.19, -4.29, 0]},
+      "slots": {"side": "pale-cladding", "top": "pale-cladding", "bottom": "pale-cladding"}
+    },
+    {
+      "id": "west-parapet",
+      "generator": {"kind": "box", "size": [0.2, 10.02, 0.78]},
+      "placement": {"position": [-4.88, -4.85, 0]},
+      "slots": {"side": "pale-cladding", "top": "pale-cladding", "bottom": "pale-cladding"}
+    },
+    {
+      "id": "rear-parapet",
+      "generator": {"kind": "box", "size": [7.09, 0.22, 0.69]},
+      "placement": {"position": [-4.69, 4.94, 0]},
+      "slots": {"side": "pale-cladding", "top": "pale-cladding", "bottom": "pale-cladding"}
+    },
+    {
+      "id": "front-coping",
+      "generator": {"kind": "box", "size": [7.45, 0.45, 0.19], "bevel": 0.021},
+      "placement": {"position": [-5, -5.44, -0.49]},
+      "slots": {"side": "pale-cladding", "top": "pale-cladding", "bottom": "pale-cladding"}
+    },
+    {
+      "id": "roof-front-eave-infill",
+      "generator": {"kind": "box", "size": [6.16, 0.34, 0.3]},
+      "placement": {"position": [-4.9, -5.15, -0.3]},
+      "slots": {"side": "roof-zinc", "top": "roof-deck", "bottom": "roof-zinc"}
+    }
+  ],
+  "slots": {
+    "warm-concrete": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.5, 0.49, 0.45], "roughness": 0.76, "chipCoverage": 0.018, "baseContrastReduction": 0.82, "edgeShine": 0.9, "edgeWidth": 0.024, "edgeRoughness": 0.31, "edgeSpecular": 2.6, "edgeDiffuse": 0.18, "edgeBounce": 1.55, "edgeScreenWidth": 1.95, "edgeWidthVariation": 0, "hueAmount": 0.085, "grainPigment": 0.017, "weatherColorVariation": 0.13, "middlePigmentContrast": 0.033, "farPigmentContrast": 0.023, "stainStrength": 0.045}},
+    "pale-cladding": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.66, 0.66, 0.635], "panelWidth": 1.38, "panelHeight": 1.17, "jointWidth": 0.016, "roughness": 0.58, "contrast": 0.37}},
+    "roof-deck": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.235, 0.255, 0.245], "panelWidth": 2.55, "panelHeight": 2.86, "jointWidth": 0.025, "roughness": 0.75, "contrast": 0.37}},
+    "roof-zinc": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.253, 0.292, 0.319], "panelWidth": 0.55, "panelHeight": 2.38, "jointWidth": 0.015, "roughness": 0.55, "contrast": 0.37}}
+  },
+  "collision": "none"
+}

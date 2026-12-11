@@ -1,0 +1,16 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "tokyo-framed-terminal-shell",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/tokyo-office/framed-kit/terminal-shell.geometry.json"
+        }
+      }
+    ]
+  }
+}

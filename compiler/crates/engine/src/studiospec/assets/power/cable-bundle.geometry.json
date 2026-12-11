@@ -1,0 +1,33 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-power-cable-bundle",
+  "collision": "none",
+  "parts": [
+    {
+      "id": "model",
+      "generator": {
+        "kind": "glb",
+        "asset": "@standard/power/cable-bundle.glb",
+        "scene": {
+          "parameter": "modelScene"
+        }
+      }
+    }
+  ],
+  "parameters": {
+    "modelScene": {
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "max": 1
+    }
+  },
+  "lods": [
+    {
+      "parameters": {
+        "modelScene": 1
+      }
+    }
+  ]
+}

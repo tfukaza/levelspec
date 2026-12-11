@@ -1,0 +1,14 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "boxwood",
+    "components": [
+      {
+        "id": "plant",
+        "type": "treespec.plant",
+        "config": { "src": "@standard/trees/painterly/boxwood-mound.tree.json" }
+      }
+    ]
+  }
+}

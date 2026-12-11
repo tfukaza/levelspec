@@ -1,0 +1,50 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "plaza-dock-bollard",
+  "parameters": {
+    "detail": {"type":"integer","default":1,"min":0,"max":1}
+  },
+  "parts": [
+    {
+      "id": "anchor-plate",
+      "generator": {"kind":"pipe","radius":0.16,"length":0.022,"segments":"8 + 8 * detail","capped":true},
+      "placement": {"position":[0,0,0]},
+      "slots": {"surface":"steel"}
+    },
+    {
+      "id": "steel-guard",
+      "generator": {"kind":"pipe","radius":0.105,"length":0.773,"segments":"8 + 8 * detail","capped":true},
+      "placement": {"position":[0,0,0.021]},
+      "slots": {"surface":"enamel"}
+    },
+    {
+      "id": "reflective-collar",
+      "generator": {"kind":"pipe","radius":0.106,"length":0.064,"segments":"8 + 8 * detail","capped":true},
+      "placement": {"position":[0,0,0.794]},
+      "slots": {"surface":"band"}
+    },
+    {
+      "id": "cap",
+      "generator": {"kind":"pipe","radius":0.105,"length":0.052,"segments":"8 + 8 * detail","capped":true},
+      "placement": {"position":[0,0,0.858]},
+      "slots": {"surface":"enamel"}
+    },
+    {
+      "id": "anchor-bolt",
+      "when": "detail",
+      "repeat": [{"name":"col","count":2},{"name":"row","count":2}],
+      "generator": {"kind":"pipe","radius":0.016,"length":0.018,"segments":6,"capped":true},
+      "placement": {"position":["-0.095 + col * 0.19","-0.095 + row * 0.19",0.022]},
+      "slots": {"surface":"steel"}
+    }
+  ],
+  "slots": {
+    "steel": {"entry":"builtin:drain-dark-iron"},
+    "band": {"entry":"@standard/window/frame.material.ts","parameters":{"tint":[0.65,0.64,0.57],"roughness":0.27,"metalness":0.46}},
+    "enamel": {"entry":"@standard/window/frame.material.ts","parameters":{"tint":[0.73,0.32,0.034],"roughness":0.51,"metalness":0.24}}
+  },
+  "attachments": [{"name":"floor","position":[0,0,0],"direction":[0,0,-1]}],
+  "lods": [{"distance":14,"parameters":{"detail":0}}],
+  "collision": "none"
+}

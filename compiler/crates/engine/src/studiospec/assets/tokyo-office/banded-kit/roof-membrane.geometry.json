@@ -1,0 +1,130 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-banded-roof-membrane",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": {
+      "type": "number",
+      "unit": "m",
+      "default": 32,
+      "min": 32,
+      "max": 40.16
+    },
+    "depth": {
+      "type": "number",
+      "unit": "m",
+      "default": 24,
+      "min": 24,
+      "max": 32.16
+    }
+  },
+  "features": [
+    {
+      "name": "roof-penthouse-foot-sediment",
+      "part": "roof-surface",
+      "face": "top",
+      "points": [
+        [21.02, 15.28, 0],
+        [20.96, 16.12, 0],
+        [20.96, 17.05, 0]
+      ],
+      "normal": [0, 0, 1],
+      "width": 0.004
+    },
+    {
+      "name": "roof-fan-foot-sediment",
+      "part": "roof-surface",
+      "face": "top",
+      "points": [
+        [8.46, 17.15, 0],
+        [9.33, 17.15, 0],
+        [9.67, 17.06, 0]
+      ],
+      "normal": [0, 0, 1],
+      "width": 0.004
+    },
+    {
+      "name": "roof-second-fan-foot-sediment",
+      "part": "roof-surface",
+      "face": "top",
+      "points": [
+        [12.91, 17.15, 0],
+        [13.78, 17.15, 0],
+        [14.12, 17.06, 0]
+      ],
+      "normal": [0, 0, 1],
+      "width": 0.004
+    }
+  ],
+  "layers": {
+    "weathered-main-roof-membrane": [
+      {
+        "entry": "@standard/layers/grime/feature.material.ts",
+        "follow": {
+          "follow": ["roof-penthouse-foot-sediment", "roof-fan-foot-sediment", "roof-second-fan-foot-sediment"]
+        },
+        "parameters": {
+          "amount": 0.22,
+          "near": 0.045,
+          "far": 0.57,
+          "color": [0.048, 0.054, 0.049],
+          "roughness": 0.91
+        }
+      }
+    ]
+  },
+  "densities": {
+    "weathered-main-roof-membrane": 64
+  },
+  "attachments": [
+    {
+      "name": "roof-surface",
+      "position": [0.26, 0.26, 0],
+      "direction": [0, 0, 1]
+    }
+  ],
+  "parts": [
+    {
+      "id": "roof-surface",
+      "generator": {
+        "kind": "box",
+        "size": ["width - .52", "depth - .52", 0.25]
+      },
+      "placement": {
+        "position": [0.26, 0.26, -0.25]
+      },
+      "slots": {
+        "side": "roof",
+        "top": "weathered-main-roof-membrane"
+      }
+    }
+  ],
+  "slots": {
+    "roof": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.12, 0.15, 0.16],
+        "panelWidth": 2.18,
+        "panelHeight": 1.8,
+        "jointWidth": 0.043,
+        "roughness": 0.83,
+        "contrast": 0.23
+      }
+    },
+    "weathered-main-roof-membrane": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.12, 0.15, 0.16],
+        "panelWidth": 2.18,
+        "panelHeight": 1.8,
+        "jointWidth": 0.043,
+        "roughness": 0.83,
+        "contrast": 0.23
+      }
+    }
+  },
+  "collision": "none"
+}

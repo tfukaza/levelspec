@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "types": [
+      "node"
+    ],
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "esModuleInterop": true,
+    "paths": {
+      "@superspec/render": ["./adapters/three/src/index.ts"]
+    }
+  },
+  "include": [
+    "editor/**/*.ts",
+    "demos/industrial-courtyard/benchmark/**/*.ts",
+    "browser/**/*.ts",
+    "crates/lightingspec/sdk/**/*.d.ts",
+    "crates/engine/src/lighting/assets/**/*.lighting.ts",
+    "tests/browser/rust*.ts",
+    "tests/browser/bake-graph*.ts",
+    "vite.rust.config.ts"
+  ]
+}

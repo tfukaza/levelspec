@@ -1,0 +1,35 @@
+{
+  "format": "treespec",
+  "version": 1,
+  "kind": "tree",
+  "id": "painted-boxwood-mound",
+  "meta": { "label": "Painted boxwood mound", "tags": ["painterly", "shrub", "gaussian"], "starter": true },
+  "seed": 113,
+  "wind": { "azimuth": 30, "angle": 7, "scale": 2.4, "speed": 1, "flutter": 1.5 },
+  "trunk": { "count": 6, "spread": 48, "height": 0.48, "radius": 0.017, "tip": 0.29, "segments": 5, "wobble": 6 },
+  "levels": [
+    { "count": 6, "start": 0.19, "end": 0.96, "angle": [78, 43], "length": [0.86, 0.38], "radius": 0.53, "tip": 0.35, "segments": 3, "gravity": -17, "wobble": 8, "jitter": 0.55, "reach": 0.20 },
+    { "count": 2, "start": 0.34, "end": 1, "angle": [56, 34], "length": [0.66, 0.45], "radius": 0.47, "tip": 0.36, "segments": 3, "gravity": -8, "wobble": 6, "jitter": 0.50, "reach": 0.18 }
+  ],
+  "envelope": { "kind": "ellipsoid", "center": [0.015, 0, 0.37], "radii": [0.60, 0.53, 0.31] },
+  "leaves": { "level": 1, "spacing": 0.032, "start": 0.40, "size": [0.030, 0.052], "aspect": 0.70, "cards": 3, "spread": 110, "angle": 51, "lift": 0.16, "shape": "leaf", "thin": 0.16 },
+  "mass": { "radius": 0.105, "dense": 8, "clump": 5, "cell": 0.092, "sprig": 4, "group": 1, "twig": 0.45, "tips": 1.0, "dab": 0.088, "blend": 0.8, "sparkles": 0, "layers": 1 },
+  "lods": [
+    { "radialSegments": 5, "ringStep": 2, "maxLevel": 2, "leafKeep": 1, "leafCards": 2, "distance": 0, "hull": "none" },
+    { "radialSegments": 4, "ringStep": 3, "maxLevel": 1, "leafKeep": 0.66, "leafCards": 2, "distance": 5, "hull": "none" },
+    { "radialSegments": 3, "ringStep": 4, "maxLevel": 0, "leafKeep": 0.19, "leafCards": 1, "distance": 16, "hull": "backing" }
+  ],
+  "appearance": {
+    "representation": "gaussian",
+    "gaussianLook": { "flatLeaves": true, "densityShade": 0.60, "interiorOpacity": 0.35, "interiorKeep": 0.72, "interiorTint": "#688457" },
+    "bark": { "id": "boxwood-stems", "color": "#635848", "roughness": 0.94 },
+    "leaves": {
+      "id": "boxwood-leaf-strokes", "color": "#e3ebcf", "roughness": 0.96, "foliageAngleFade": [62, 84],
+      "foliageLighting": { "shade": "#213d39", "mid": "#54764b", "sun": "#9ba664", "strength": 0.9 }
+    },
+    "hull": {
+      "id": "boxwood-crown-shell", "color": "#566745", "roughness": 0.98, "repeat": 2.5, "outline": false,
+      "foliageLighting": { "shade": "#213d39", "mid": "#54764b", "sun": "#9ba664", "strength": 0.9 }
+    }
+  }
+}

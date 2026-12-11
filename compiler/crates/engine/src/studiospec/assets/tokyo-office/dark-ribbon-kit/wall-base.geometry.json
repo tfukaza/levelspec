@@ -1,0 +1,28 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-dark-ribbon-wall-base",
+  "bakedLighting": "probes",
+  "parameters": {
+    "side": {"type": "choice", "default": "East", "choices": ["East", "Rear", "West"]},
+    "span": {"type": "number", "default": 13.66, "min": 13.66, "max": 22.21, "unit": "m"}
+  },
+  "attachments": [
+    {"name": "start", "position": [0, 0, 0], "direction": [-1, 0, 0]},
+    {"name": "end", "position": ["span", 0, 0], "direction": [1, 0, 0]}
+  ],
+  "parts": [
+    {"id": "east-base", "when": "side == 0", "generator": {"kind": "panel", "width": "span", "height": 3.074, "thickness": 0.41}, "slots": {"front": "rear-cladding", "back": "rear-cladding", "edge": "rear-cladding", "reveal": "rear-cladding"}, "placement": {"position": [0, 0, -0.01]}},
+    {"id": "rear-loading-wall", "generator": {"kind": "panel", "width": "span - 0.04", "height": 3.074, "thickness": 0.43, "openings": [{"id": "rear-service", "width": 3.24, "height": 2.54, "u": {"from": "start", "offset": 1.17}, "v": {"from": "start", "offset": 0.2}, "frame": {"border": 0.082, "depth": 0.16}, "glazing": {"thickness": 0.04}}, {"id": "rear-office", "width": 5.91, "height": 2.48, "u": {"from": "start", "offset": 5.07}, "v": {"from": "start", "offset": 0.25}, "frame": {"border": 0.084, "depth": 0.15}, "glazing": {"thickness": 0.04}}, {"id": "rear-electrical-meter-pocket", "width": 0.98, "height": 1.05, "u": {"from": "start", "offset": 11.44}, "v": {"from": "start", "offset": 0.555}}]}, "placement": {"position": [0.02, 0.02, -0.01]}, "slots": {"front": "dark-base", "edge": "dark-base", "reveal": "dark-base", "glazing": "rear-ribbon-glass", "frame": "dark-sash"}, "when": "side == 1"},
+    {"id": "west-utility-base", "when": "side == 2", "generator": {"kind": "panel", "width": "span", "height": 3.074, "thickness": 0.41, "openings": [{"id": "utility", "width": 0.95, "height": 2.18, "u": {"from": "start", "offset": 4.06}, "v": {"from": "start", "offset": 0.32}, "frame": {"border": 0.056, "depth": 0.15}, "glazing": {"thickness": 0.04}}]}, "slots": {"front": "graphite-panel", "back": "graphite-panel", "edge": "graphite-panel", "reveal": "graphite-panel", "glazing": "side-glass", "frame": "dark-sash"}, "placement": {"position": [0, 0, -0.01]}}
+  ],
+  "slots": {
+    "dark-base": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.074, 0.076, 0.074], "panelWidth": 1.43, "panelHeight": 3.08, "jointWidth": 0.023, "roughness": 0.65, "contrast": 0.42}},
+    "dark-sash": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.157, 0.171, 0.173], "roughness": 0.59, "polish": 0.64, "edgeWidth": 0.008, "glint": 1.56, "edgeScreenWidth": 2, "edgeReflectance": 1, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "rear-cladding": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.131, 0.145, 0.148], "panelWidth": 1.19, "panelHeight": 1.08, "jointWidth": 0.014, "roughness": 0.66, "contrast": 0.29}},
+    "rear-ribbon-glass": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": [0.124, 0.158, 0.167], "bayWidth": 1.74, "floorHeight": 3.3, "mullionWidth": 0, "transomWidth": 0, "roughness": 0.29, "contrast": 0.52}},
+    "graphite-panel": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.081, 0.098, 0.109], "panelWidth": 2.17, "panelHeight": 1.08, "jointWidth": 0.017, "roughness": 0.64, "contrast": 0.32}},
+    "side-glass": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": [0.086, 0.1, 0.11], "bayWidth": 0.97, "floorHeight": 3.3, "mullionWidth": 0.042, "transomWidth": 0, "roughness": 0.29, "contrast": 0.31}}
+  },
+  "collision": "none"
+}

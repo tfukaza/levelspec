@@ -1,0 +1,127 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-factory-column",
+  "parameters": {
+    "length": {"type": "number", "default": 4.4, "min": 0.65, "max": 12, "unit": "m"},
+    "plateWidth": {"type": "number", "default": 0.30, "min": 0.29, "max": 0.52, "unit": "m"},
+    "plateDepth": {"type": "number", "default": 0.28, "min": 0.27, "max": 0.50, "unit": "m"},
+    "headPlate": {"type": "boolean", "default": true},
+    "steelTint": {"type": "color", "role": "finish", "default": "#303236"},
+    "fastenerTint": {"type": "color", "role": "finish", "default": "#9e998b"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "baseThickness": "0.024",
+    "headThickness": "0.016",
+    "shaftLength": "length - baseThickness - headPlate * headThickness",
+    "headFace": "length - headThickness",
+    "boltX": "plateWidth / 2 - 0.032",
+    "boltY": "plateDepth / 2 - 0.032"
+  },
+  "parts": [
+    {
+      "id": "bedding-grout",
+      "generator": {"kind": "box", "size": ["plateWidth - 0.008", "plateDepth - 0.008", 0.008], "bevel": "0.0015 * renderDetail"},
+      "placement": {"position": ["-plateWidth / 2 + 0.004", "-plateDepth / 2 + 0.004", 0]},
+      "slots": {"side": "grout", "top": "grout", "bottom": "grout"}
+    },
+    {
+      "id": "base-plate",
+      "generator": {"kind": "box", "size": ["plateWidth", "plateDepth", 0.016], "bevel": "0.0015 * renderDetail"},
+      "placement": {"position": ["-plateWidth / 2", "-plateDepth / 2", 0.008]},
+      "slots": {"side": "steel", "top": "steel", "bottom": "steel"}
+    },
+    {
+      "id": "rolled-column",
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/steel-member.geometry.json",
+        "parameters": {"length": {"derived": "shaftLength"}}},
+      "placement": {"position": [0, 0, "baseThickness"]},
+      "slots": {"steel": "steel"}
+    },
+    {
+      "id": "anchor-washer",
+      "repeat": [{"name": "column", "count": 2}, {"name": "row", "count": 2}],
+      "generator": {"kind": "pipe", "radius": 0.018, "length": 0.0035, "segments": "select(renderDetail, 16, 8)", "capped": true},
+      "placement": {"position": ["(2 * column - 1) * boltX", "(2 * row - 1) * boltY", "baseThickness"]},
+      "slots": {"surface": "fasteners"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "anchor-nut",
+      "repeat": [{"name": "column", "count": 2}, {"name": "row", "count": 2}],
+      "generator": {"kind": "pipe", "radius": 0.015, "length": 0.013, "segments": 6, "capped": true},
+      "placement": {"position": ["(2 * column - 1) * boltX", "(2 * row - 1) * boltY", "baseThickness + 0.0035"],
+        "rotation": [0, 0, "15 + 30 * (column + row)"]},
+      "slots": {"surface": "fasteners"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "anchor-thread",
+      "repeat": [{"name": "column", "count": 2}, {"name": "row", "count": 2}],
+      "generator": {"kind": "pipe", "radius": 0.009, "length": 0.005, "segments": "select(renderDetail, 12, 8)", "capped": true},
+      "placement": {"position": ["(2 * column - 1) * boltX", "(2 * row - 1) * boltY", "baseThickness + 0.0165"]},
+      "slots": {"surface": "fasteners"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "head-bearing-plate",
+      "when": "headPlate",
+      "generator": {"kind": "box", "size": ["plateWidth", "plateDepth", "headThickness"], "bevel": "0.0015 * renderDetail"},
+      "placement": {"position": ["-plateWidth / 2", "-plateDepth / 2", "headFace"]},
+      "slots": {"side": "steel", "top": "steel", "bottom": "steel"}
+    },
+    {
+      "id": "head-web-stiffener",
+      "when": "headPlate",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.053, 0.011, 0.088], "bevel": "0.0015 * renderDetail"},
+      "placement": {"position": ["-0.063 + side * 0.073", -0.0055, "headFace - 0.088"]},
+      "slots": {"side": "steel", "top": "steel", "bottom": "steel"}
+    },
+    {
+      "id": "head-washer",
+      "when": "(headPlate) * renderDetail",
+      "repeat": [{"name": "column", "count": 2}, {"name": "row", "count": 2}],
+      "generator": {"kind": "pipe", "radius": 0.016, "length": 0.003, "segments": "select(renderDetail, 16, 8)", "capped": true},
+      "placement": {"position": ["(2 * column - 1) * boltX", "(2 * row - 1) * boltY", "headFace - 0.003"]},
+      "slots": {"surface": "fasteners"}
+    },
+    {
+      "id": "head-bolt",
+      "when": "(headPlate) * renderDetail",
+      "repeat": [{"name": "column", "count": 2}, {"name": "row", "count": 2}],
+      "generator": {"kind": "pipe", "radius": 0.013, "length": 0.011, "segments": 6, "capped": true},
+      "placement": {"position": ["(2 * column - 1) * boltX", "(2 * row - 1) * boltY", "headFace - 0.014"],
+        "rotation": [0, 0, "15 + 30 * (column + row)"]},
+      "slots": {"surface": "fasteners"}
+    }
+  ],
+  "slots": {
+    "steel": {"entry": "@standard/metal/brushed.material.ts", "mapping": "uv", "seed": 7, "parameters": {
+      "tint": {"parameter": "steelTint"}, "brushed": false, "roughness": 0.64, "metalness": 0.66,
+      "edgeWidth": 0.0056, "edgeRoughness": 0.29, "edgeReflectance": 1.35, "glint": 1.65,
+      "reflection": 0.35, "probeBrightness": 0.55, "probeFilterStrength": 2, "probeVerticalScale": 1.45
+    }},
+    "fasteners": {"entry": "@standard/metal/painterly.material.ts", "mapping": "uv", "parameters": {
+      "tint": {"parameter": "fastenerTint"}, "roughness": 0.43, "width": 0.006,
+      "strength": 0.00005, "polish": 0.58, "glint": 0.95
+    }},
+    "grout": {"entry": "@standard/concrete/painterly.material.ts", "parameters": {
+      "tint": [0.30, 0.29, 0.27], "roughness": 0.82, "weathering": 0.04
+    }}
+  },
+  "attachments": [
+    {"name": "base", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "tip", "position": [0, 0, "length"], "direction": [0, 0, 1]}
+  ],
+  "handles": [
+    {"id": "length", "parameter": "length", "at": [0, 0, "length"], "axis": [0, 0, 1]},
+    {"id": "plateWidth", "parameter": "plateWidth", "at": ["plateWidth / 2", 0, 0], "axis": [1, 0, 0], "scale": 2},
+    {"id": "plateDepth", "parameter": "plateDepth", "at": [0, "plateDepth / 2", 0], "axis": [0, 1, 0], "scale": 2}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

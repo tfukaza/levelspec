@@ -1,0 +1,24 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-tactile-paving-tile",
+  "bakedLighting": "surface",
+  "parameters": {
+    "pattern": {"type": "choice", "default": "warning", "choices": ["warning", "directional"]},
+    "coarse": {"type": "boolean", "default": false},
+    "tileTint": {"type": "color", "role": "finish", "default": "#dbad36"}
+  },
+  "parts": [
+    {
+      "id": "cast-relief-tile",
+      "generator": {"kind": "glb", "asset": "@standard/tokyo-office/frontage/tactile-paving.glb", "scene": "pattern + 2 * coarse"},
+      "slots": {"material/0": "ceramic"}
+    }
+  ],
+  "slots": {
+    "ceramic": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric",
+      "parameters": {"tint": {"parameter": "tileTint"}, "panelWidth": 0.3, "panelHeight": 0.3, "jointWidth": 0, "roughness": 0.74, "contrast": 0.24, "edgeSheen": 0.12, "edgeBounce": 0, "closeGrain": 0.036}}
+  },
+  "lods": [{"distance": 12, "parameters": {"coarse": true}}],
+  "collision": "none"
+}

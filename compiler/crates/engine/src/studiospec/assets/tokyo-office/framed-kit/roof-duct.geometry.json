@@ -1,0 +1,31 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-roof-duct",
+  "parameters": {"route":{"type":"grid","default":[[0,0,0],[0.89,0,0],[0.89,1.93,0],[-1.31,1.93,0],[-1.31,3.14,0]]}},
+  "parts": [
+    {
+      "id": "roof-duct-run",
+      "generator": {
+        "kind": "route",
+        "section": {"kind":"rect","width":0.48,"height":0.46},
+        "points": {"parameter":"route"},
+        "bendRadius": 0.44,
+        "segments": 8,
+        "bendSegments": 4,
+        "up": [0,0,1],
+        "capped": true
+      },
+      "slots": {"body":"anodized","end":"anodized"}
+    }
+  ],
+  "slots": {
+    "anodized": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {"tint":[0.251,0.283,0.288],"roughness":0.48,"metalness":0.5,"brushDepth":0.000023,"brushFrequency":[60,60,8]}
+    }
+  },
+  "attachments": [{"name":"connection","position":[0,0,0],"direction":[0,-1,0]}],
+  "collision": "none"
+}

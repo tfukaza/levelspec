@@ -1,0 +1,49 @@
+{
+  "format": "treespec",
+  "version": 1,
+  "kind": "tree",
+  "id": "columnar-aspen",
+  "meta": { "label": "Columnar aspen", "description": "An upright tree with a narrow crown, cool olive paint and pale bark.", "tags": ["aspen", "painterly", "gaussian"], "starter": true },
+  "seed": 91,
+  "wind": { "azimuth": 30, "angle": 15, "scale": 3.7, "speed": 1.1, "flutter": 5 },
+  "trunk": { "height": 4.51, "radius": 0.081, "tip": 0.11, "segments": 13, "wobble": 1.9, "lean": 2.5 },
+  "growth": {
+    "heading": 105,
+    "flare": 0.23,
+    "crown": { "profile": [[0.88, 0.26], [1.55, 0.73], [2.46, 0.94], [3.43, 0.83], [4.24, 0.49], [4.93, 0.09]] },
+    "rules": {
+      "limb": {
+        "parent": "trunk",
+        "shape": { "count": 19, "start": 0.25, "end": 0.99, "angle": [38, 19], "length": [0.27, 0.11], "radius": 0.44, "tip": 0.23, "segments": 6, "gravity": -24, "wobble": 3, "jitter": 0.56, "reach": 0.32 }
+      },
+      "shoot": {
+        "parent": "limb",
+        "shape": { "count": 6, "start": 0.19, "end": 0.98, "angle": [41, 27], "length": [0.48, 0.31], "radius": 0.46, "tip": 0.28, "segments": 4, "gravity": -8, "wobble": 6, "jitter": 0.51, "reach": 0.45 }
+      }
+    },
+    "foliage": { "rules": ["limb", "shoot"], "density": 0.95, "end": 1, "angleJitter": 17 }
+  },
+  "leaves": { "level": 1, "spacing": 0.036, "start": 0.25, "size": [0.057, 0.097], "aspect": 0.57, "cards": 3, "spread": 121, "angle": 43, "lift": 0.14, "shape": "leaf", "thin": 0.53 },
+  "mass": { "radius": 0.16, "dense": 6, "clump": 5, "cell": 0.14, "sprig": 4, "group": 1, "twig": 0.28, "tips": 1, "dab": 0.145, "blend": 0.8, "sparkles": 0, "layers": 1 },
+  "lods": [
+    { "radialSegments": 8, "ringStep": 1, "maxLevel": 2, "leafKeep": 1, "leafCards": 3, "distance": 0, "hull": "none" },
+    { "radialSegments": 7, "ringStep": 2, "maxLevel": 1, "leafKeep": 0.7, "leafCards": 3, "distance": 8, "hull": "none" },
+    { "radialSegments": 5, "ringStep": 3, "maxLevel": 1, "leafKeep": 0.43, "leafCards": 2, "distance": 22, "hull": "backing" },
+    { "radialSegments": 4, "ringStep": 4, "maxLevel": 0, "leafKeep": 0.14, "leafCards": 1, "distance": 45, "hull": "backing" },
+    {"radialSegments": 3, "ringStep": 8, "maxLevel": 0, "leafKeep": 0.03, "leafCards": 1, "distance": 82, "hull": "silhouette"}
+  ],
+  "appearance": {
+    "billboardDistance": 125,
+    "representation": "gaussian",
+    "gaussianLook": { "flatLeaves": true, "densityShade": 0.51, "interiorOpacity": 0.68, "interiorTint": "#869b66" },
+    "bark": { "id": "aspen-bark", "color": "#b5aca0", "roughness": 0.95, "outline": false },
+    "leaves": {
+      "id": "aspen-brush-leaves", "color": "#e8f5cd", "roughness": 0.95, "foliageAngleFade": [62, 84],
+      "foliageLighting": { "shade": "#293f47", "mid": "#5c8057", "sun": "#a8ab6c", "strength": 0.87 }
+    },
+    "hull": {
+      "id": "aspen-crown", "color": "#59764f", "roughness": 0.98, "repeat": 3, "outline": false,
+      "foliageLighting": { "shade": "#293f47", "mid": "#5c8057", "sun": "#a8ab6c", "strength": 0.87 }
+    }
+  }
+}

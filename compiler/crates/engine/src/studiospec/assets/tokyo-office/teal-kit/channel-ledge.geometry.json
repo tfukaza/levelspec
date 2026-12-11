@@ -1,0 +1,21 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-teal-channel-ledge",
+  "bakedLighting": "probes",
+  "parts": [
+    {
+      "id": "folded-slab-edge",
+      "generator": {"kind": "box", "size": [4.0, 2.5, 0.23], "bevel": 0.017, "bevelAxis": "x"},
+      "slots": {"side": "folded-metal", "top": "folded-metal", "bottom": "folded-metal"}
+    }
+  ],
+  "slots": {
+    "folded-metal": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {"tint": [0.19, 0.25, 0.254], "roughness": 0.55, "metalness": 0.44, "brushDepth": 0.000014, "brushFrequency": [8, 58, 58]}
+    }
+  },
+  "collision": "none"
+}

@@ -1,0 +1,33 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-screened-roof-housings",
+  "bakedLighting": "probes",
+  "parameters": {
+    "housingSection": {"type": "points", "default": [[0, 0], [7.48, 0], [7.48, 1.27], [6.28, 2.08], [1.71, 2.08], [0, 1.2]]}
+  },
+  "attachments": [
+    {"name": "deck-seat", "position": [-4.18, -3.66, 0], "direction": [0, 0, -1]},
+    {"name": "west-unit-seat", "position": [-4.18, -3.66, 0.43], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "roof-support-upstands",
+      "repeat": [{"name": "unit", "count": 2}],
+      "generator": {"kind": "box", "size": [2.18, 7.42, 0.43]},
+      "placement": {"position": ["-4.18 + unit * 2.68", -3.66, 0]},
+      "slots": {"side": "rear-cladding", "top": "rear-cladding", "bottom": "rear-cladding"}
+    },
+    {
+      "id": "eastern-folded-roof-housing",
+      "generator": {"kind": "prism", "footprint": {"points": "housingSection"}, "height": 2.21},
+      "placement": {"position": [-1.54, -3.7, 0.43], "rotation": [90, 0, 90]},
+      "slots": {"side": "roof-housing", "top": "roof-housing", "bottom": "roof-housing"}
+    }
+  ],
+  "slots": {
+    "rear-cladding": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.48, 0.485, 0.47], "panelWidth": 1.52, "panelHeight": 1.25, "jointWidth": 0.019, "roughness": 0.67, "contrast": 0.37}},
+    "roof-housing": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.51, 0.545, 0.535], "panelWidth": 0.5, "panelHeight": 2.32, "jointWidth": 0.017, "roughness": 0.51, "contrast": 0.37}}
+  },
+  "collision": "none"
+}

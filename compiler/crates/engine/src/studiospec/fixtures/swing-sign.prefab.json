@@ -1,0 +1,23 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "stand",
+    "components": [
+      {"id": "post", "type": "render.boxes", "config": {"boxes": [
+        {"center": [0,0,0.6], "size": [0.08,0.08,1.2], "color": "#536060"}
+      ]}}
+    ],
+    "children": [{
+      "id": "leaf",
+      "components": [
+        {"id": "hinge", "type": "garden.hinge", "writes": ["transform"], "config": {"travelDegrees": 90, "travelSeconds": 0.35}},
+        {"id": "solid", "type": "collision.boxes", "config": {"boxes": [{"center": [0.74,0,0.7], "size": [1.5,0.06,0.58]}]}}
+      ],
+      "children": [{
+        "id": "panel", "transform": {"position": [0.74,0,0.7], "rotation": [0,0,90], "scale": [1,1.45,2.1]},
+        "components": [{"id":"face","type":"render.model","config":{"src":"@standard/signs/critical-power-01.glb"}}]
+      }]
+    }]
+  }
+}

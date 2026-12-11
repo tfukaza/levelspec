@@ -1,0 +1,11 @@
+<architecture version="1" id="tree-growth" name="Procedural Street Tree Test"
+              units="meters" validation="premap" theme="standard-photographic"
+              lighting-profile="@standard/photographic-day.lighting.ts">
+  <material id="neutral-ground" color="#9a9790" roughness="0.91"/>
+  <profile id="ground-plan" points="-9 -5; 9 -5; 9 5; -9 5"/>
+  <slab id="ground" profile="ground-plan" thickness="0.16" material="neutral-ground" playable="false"/>
+  <coordinate-frame id="catalog-origin" position="3.4 0 0"/>
+  <coordinate-frame id="theme-origin" position="-3.4 0 0"/>
+  <foliage id="catalog-tree" frame="catalog-origin" src="@standard/trees/street.tree.json"/>
+  <foliage id="theme-tree" frame="theme-origin" role="courtyard-tree" scale="0.75 0.75 0.86" rotation="0 0 35"/>
+</architecture>

@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "style": "@kowloon/illustration",
+  "sky": {
+    "kind": "gradient",
+    "zenith": [
+      0.087179,
+      0.174359,
+      0.148718
+    ],
+    "horizon": [
+      1,
+      0.866667,
+      0.676923
+    ],
+    "ground": [
+      0.92,
+      0.797333,
+      0.622769
+    ],
+    "intensity": 6.126106,
+    "rotation": 0
+  },
+  "exposure": 1.18,
+  "toneMapping": "aces",
+  "environment": {
+    "source": "studio",
+    "intensity": 0.16,
+    "rotation": 0
+  },
+  "ambient": {
+    "sky": [
+      0.9,
+      0.98,
+      0.97
+    ],
+    "ground": [
+      0.49,
+      0.51,
+      0.47
+    ],
+    "intensity": 0.4
+  },
+  "lights": [
+    {
+      "id": "sun",
+      "role": "sun",
+      "kind": "directional",
+      "direction": [
+        0.374,
+        -0.62,
+        0.69
+      ],
+      "color": [
+        1,
+        0.95,
+        0.88
+      ],
+      "intensity": 2.65,
+      "castsShadow": true
+    }
+  ]
+}

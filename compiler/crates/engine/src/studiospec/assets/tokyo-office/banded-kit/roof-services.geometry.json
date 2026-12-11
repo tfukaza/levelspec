@@ -1,0 +1,179 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-banded-roof-services",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "probes",
+  "parts": [
+    {
+      "id": "lightning-masts",
+      "repeat": [
+        {
+          "name": "mast",
+          "count": 2
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": [0.09, 0.09, 4.1],
+        "bevel": "0.012 * renderDetail",
+        "bevelAxis": "z"
+      },
+      "placement": {
+        "position": ["-10.25 + mast * 11.5", 6.85, 0]
+      },
+      "slots": {
+        "side": "frame",
+        "top": "frame"
+      }
+    },
+    {
+      "id": "mast-bases",
+      "repeat": [
+        {
+          "name": "mast",
+          "count": 2
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": [0.48, 0.48, 0.23]
+      },
+      "placement": {
+        "position": ["-10.45 + mast * 11.5", 6.65, 0]
+      },
+      "slots": {
+        "side": "plinth",
+        "top": "plinth"
+      }
+    },
+    {
+      "id": "roof-utility-run",
+      "generator": {
+        "kind": "route",
+        "section": {
+          "kind": "round",
+          "radius": 0.095
+        },
+        "points": [
+          [-12, 5.4, 0.2],
+          [-8, 5.4, 0.2],
+          [-8, 1.95, 0.2],
+          [10.9, 1.95, 0.2],
+          [10.9, 2.86, 0.2]
+        ],
+        "bendRadius": 0.24,
+        "segments": 8,
+        "bendSegments": 4,
+        "up": [0, 0, 1],
+        "capped": true,
+        "fittings": [
+          {
+            "kind": "flange",
+            "id": "penthouse-sleeve",
+            "at": {
+              "from": "end",
+              "offset": 0.061
+            },
+            "radius": 0.139,
+            "thickness": 0.032,
+            "bolts": 4
+          }
+        ]
+      },
+      "placement": {
+        "position": [0, 0, 0]
+      },
+      "slots": {
+        "body": "frame",
+        "end": "frame",
+        "fitting": "frame"
+      }
+    },
+    {
+      "id": "utility-run-bearing",
+      "generator": {
+        "kind": "box",
+        "size": [0.23, 0.28, 0.108],
+        "bevel": "0.009 * renderDetail",
+        "bevelAxis": "z"
+      },
+      "placement": {
+        "position": ["-6.615 + shoe * 2.56", 1.81, 0]
+      },
+      "slots": {
+        "side": "frame",
+        "top": "frame"
+      },
+      "repeat": [
+        {
+          "name": "shoe",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "west-leader-bearing",
+      "generator": {
+        "kind": "box",
+        "size": [0.23, 0.28, 0.108],
+        "bevel": "0.009 * renderDetail",
+        "bevelAxis": "z"
+      },
+      "placement": {
+        "position": [-10.415, 5.26, 0]
+      },
+      "slots": {
+        "side": "frame",
+        "top": "frame"
+      }
+    },
+    {
+      "id": "turned-leader-bearing",
+      "generator": {
+        "kind": "box",
+        "size": [0.28, 0.23, 0.108],
+        "bevel": "0.009 * renderDetail",
+        "bevelAxis": "z"
+      },
+      "placement": {
+        "position": [-8.14, 3.485, 0]
+      },
+      "slots": {
+        "side": "frame",
+        "top": "frame"
+      }
+    }
+  ],
+  "slots": {
+    "frame": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.23, 0.27, 0.28],
+        "roughness": 0.5,
+        "metalness": 0.5,
+        "brushDepth": 2.3e-05,
+        "brushFrequency": [60, 60, 8]
+      }
+    },
+    "plinth": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.46, 0.455, 0.422],
+        "panelWidth": 1.02,
+        "panelHeight": 0.76,
+        "jointWidth": 0.017,
+        "roughness": 0.81,
+        "contrast": 0.32
+      }
+    }
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

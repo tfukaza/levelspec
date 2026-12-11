@@ -1,0 +1,43 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-lava-lamp",
+  "bakedLighting": "probes",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1},
+    "palette": {
+      "type": "choice",
+      "default": "violet",
+      "choices": [
+        "amber", "violet", "ice",
+        "ruby", "tangerine", "gold", "lemon", "chartreuse", "leaf", "jade", "mint",
+        "teal", "cyan", "azure", "indigo", "orchid", "magenta", "fuchsia", "peach"
+      ],
+      "spawnChoices": [
+        "ruby", "tangerine", "gold", "lemon", "chartreuse", "leaf", "jade", "mint",
+        "teal", "cyan", "azure", "indigo", "orchid", "magenta", "fuchsia", "peach"
+      ]
+    },
+    "motion": {"type":"choice", "default":"drift", "choices":["drift","pulse","twin"], "spawnChoices":["drift","pulse","twin"]},
+    "phase": {"type":"choice", "default":"start", "choices":["start","quarter","half","three-quarters"], "spawnChoices":["start","quarter","half","three-quarters"]}
+  },
+  "parts": [
+    {
+      "id": "spun-lamp-and-wax",
+      "when": "renderDetail",
+      "generator": {"kind": "glb", "asset": "./lava-lamp-body.glb", "scene": "palette + 19 * (motion + 3 * phase)"}
+    },
+    {
+      "id": "spun-lamp-and-wax-distance",
+      "when": "renderDetail == 0",
+      "generator": {"kind": "glb", "asset": "./lava-lamp-distance.glb", "scene": "palette + 19 * (motion + 3 * phase)"}
+    }
+  ],
+  "attachments": [
+    {"name": "shelf", "position": [0, 0, 0], "direction": [0, 0, -1]}
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

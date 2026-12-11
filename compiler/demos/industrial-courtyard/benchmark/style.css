@@ -1,0 +1,16 @@
+@import "../../../editor/ui.css";
+
+header { padding: 8px var(--ui-gutter); border-bottom: 1px solid var(--ui-line); }
+h1 { font-size: 15px; font-weight: 650; margin: 0; }
+p { color: var(--ui-muted); margin: 4px 0 8px; }
+form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap); }
+input[type="number"] { width: 5rem; }
+.fields { display: flex; flex-wrap: wrap; gap: var(--ui-gap); padding: 4px 0; }
+summary { width: fit-content; padding: 3px 6px; }
+output { display: block; margin-top: 6px; font-variant-numeric: tabular-nums; }
+main { display: grid; place-items: center; background: var(--ui-canvas); }
+canvas { display: block; max-width: 100%; height: auto !important; }
+@media (max-width: 640px), (max-width: 1024px) and (pointer: coarse) {
+  header { padding-block: 5px; }
+  #settings > label, #settings > details, #settings > span:has(#mode) { display: none; }
+}

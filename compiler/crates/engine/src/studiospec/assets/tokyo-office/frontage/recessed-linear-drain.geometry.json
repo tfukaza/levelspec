@@ -1,0 +1,65 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-recessed-linear-drain",
+  "parameters": {"width": {"type": "number", "min": 1.5, "max": 10, "default": 6},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}},
+  "derived": {
+    "grate_span": "width - 0.04",
+    "module_count": "ceil(grate_span / 0.74)",
+    "module_pitch": "grate_span / module_count",
+    "module_width": "module_pitch - 0.003",
+    "slot_pitch": "(module_width - 0.034) / 8"
+  },
+  "parts": [
+    {
+      "id": "channel-bed",
+      "generator": {"kind": "box", "size": ["width - 0.002", 0.142, 0.012]},
+      "placement": {"position": [0.001, 0.001, -0.064]},
+      "slots": {"top": "channel"}
+    },
+    {
+      "id": "side-frames",
+      "repeat": [{"name": "edge", "count": 2}],
+      "generator": {"kind": "box", "size": ["width - 0.002", 0.020, 0.053], "bevel": "0.002 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [0.001, "0.001 + edge * 0.122", -0.054]},
+      "slots": {"side": "frame", "top": "frame"}
+    },
+    {
+      "id": "end-frames",
+      "repeat": [{"name": "edge", "count": 2}],
+      "generator": {"kind": "box", "size": [0.019, 0.102, 0.051]},
+      "placement": {"position": ["0.001 + edge * (width - 0.021)", 0.021, -0.053]},
+      "slots": {"side": "frame", "top": "frame"}
+    },
+    {
+      "id": "grate-bearing-flanges",
+      "repeat": [{"name": "edge", "count": 2}],
+      "generator": {"kind": "box", "size": ["width - 0.04", 0.011, 0.008]},
+      "placement": {"position": [0.020, "0.019 + edge * 0.095", -0.020]},
+      "slots": {"side": "frame", "top": "frame"}
+    },
+    {
+      "id": "perforated-grate-cassettes",
+      "repeat": [{"name": "module", "count": "module_count"}],
+      "generator": {"kind": "panel", "width": "module_width", "height": 0.102, "thickness": 0.013, "openings": [
+        {"id": "slot", "width": "slot_pitch - 0.022", "height": 0.058, "u": {"from": "start", "offset": "0.028 + slot * slot_pitch"}, "v": {"from": "start", "offset": 0.022}, "repeat": {"name": "slot", "count": 8}}
+      ]},
+      "placement": {"position": ["0.0215 + module * module_pitch", 0.021, -0.001], "rotation": [-90, 0, 0]},
+      "slots": {"front": "grate", "reveal": "frame"}
+    }
+  ],
+  "slots": {
+    "channel": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric",
+      "parameters": {"tint": [0.042, 0.052, 0.053], "panelWidth": 1.6, "panelHeight": 0.24, "jointWidth": 0, "roughness": 0.88, "contrast": 0.29}},
+    "frame": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "object",
+      "parameters": {"tint": [0.14, 0.151, 0.145], "roughness": 0.51, "metalness": 0.58, "brushDepth": 0}},
+    "grate": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric",
+      "parameters": {"tint": [0.22, 0.242, 0.23], "roughness": 0.43, "metalness": 0.58, "brushDepth": 0.000014, "brushFrequency": [48, 55, 7]}}
+  },
+  "densities": {"grate": 64},
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "office-glazed-entry-frame",
+  "parameters": {
+    "captureDetail": {"type": "boolean", "default": false, "captureDefault": true},
+    "width": {"type": "number", "default": 2.08, "min": 0.8, "unit": "m"},
+    "height": {"type": "number", "default": 2.31, "min": 2, "unit": "m"},
+    "detailed": {"type": "boolean", "default": true}
+  },
+  "derived": {
+    "split": "width / 2",
+    "stile": "0.066",
+    "head": "0.068",
+    "bottom": "0.098",
+    "gap": "0.006"
+  },
+  "parts": [
+    {
+      "id": "pivot-cover",
+      "when": "captureDetail * detailed",
+      "repeat": [{"name": "end", "count": 2},{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.038,0.01,0.073], "bevel": 0.002},
+      "placement": {"position": ["0.014 + side * (width - 0.066)",-0.052, "0.13 + end * (height - 0.36)"]},
+      "slots": {"top": "hardware", "side": "hardware", "bottom": "hardware"}
+    },
+    {
+      "id": "outer-jamb",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": ["stile", 0.087, "height - head"], "bevel": "detailed * 0.0035", "bevelAxis": "z"},
+      "placement": {"position": ["side * (width - stile)", -0.042, 0]},
+      "slots": {"top": "frame", "bottom": "frame", "side": "frame"}
+    },
+    {
+      "id": "meeting-stile",
+      "repeat": [{"name": "leaf", "count": 2}],
+      "generator": {"kind": "box", "size": ["stile", 0.083, "height - head"], "bevel": "detailed * 0.0035", "bevelAxis": "z"},
+      "placement": {"position": ["split - gap / 2 - stile + leaf * (gap + stile)", -0.041, 0]},
+      "slots": {"top": "frame", "bottom": "frame", "side": "frame"}
+    },
+    {
+      "id": "header",
+      "generator": {"kind": "box", "size": ["width", 0.092, "head"], "bevel": "detailed * 0.003", "bevelAxis": "x"},
+      "placement": {"position": [0, -0.044, "height - head"]},
+      "slots": {"top": "frame", "bottom": "frame", "side": "frame"}
+    },
+    {
+      "id": "bottom-rail",
+      "repeat": [{"name": "leaf", "count": 2}],
+      "generator": {"kind": "box", "size": ["split - 2 * stile - gap / 2", 0.08, "bottom"], "bevel": "detailed * 0.003", "bevelAxis": "x"},
+      "placement": {"position": ["stile + leaf * (split + gap / 2)", -0.041, 0.015]},
+      "slots": {"top": "frame", "bottom": "frame", "side": "frame"}
+    },
+    {
+      "id": "saddle",
+      "when": "detailed",
+      "generator": {"kind": "box", "size": ["width", 0.153, 0.014], "bevelAxis": "x", "bevel": 0.004},
+      "placement": {"position": [0, -0.083, 0]},
+      "slots": {"top": "hardware", "bottom": "hardware", "side": "hardware"}
+    },
+    {
+      "id": "meeting-seal",
+      "when": "detailed",
+      "generator": {"kind": "box", "size": ["gap", 0.012, "height - head"]},
+      "placement": {"position": ["split - gap / 2", -0.024, 0]},
+      "slots": {"top": "seal", "bottom": "seal", "side": "seal"}
+    },
+    {
+      "id": "pull",
+      "when": "detailed",
+      "repeat": [{"name": "leaf", "count": 2}, {"name": "side", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.015},
+        "points": [[0, 0, 0], [0, -0.071, 0], [0, -0.071, 0.70], [0, 0, 0.70]],
+        "up": [1, 0, 0], "bendRadius": 0.026, "bendSegments": "3 + 2 * captureDetail", "segments": "10 + 6 * captureDetail", "capped": true},
+      "placement": {"position": ["split + (2 * leaf - 1) * (stile + gap) / 2", "-0.039 + side * 0.079", 0.79], "rotation": [0, 0, "side * 180"]},
+      "slots": {"body": "hardware", "end": "hardware"}
+    }
+  ],
+  "slots": {
+    "frame": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.19, 0.17, 0.145], "metalness": 0.68, "roughness": 0.36}},
+    "hardware": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.60, 0.57, 0.52], "metalness": 0.78, "roughness": 0.27}},
+    "seal": {"entry": "@standard/window/seal.material.ts"}
+  },
+  "lods": [{"distance": 20, "parameters": {"detailed": false}}],
+  "collision": "none"
+}

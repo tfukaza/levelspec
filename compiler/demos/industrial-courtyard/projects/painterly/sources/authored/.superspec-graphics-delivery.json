@@ -1,0 +1,171 @@
+{
+  "version": 2,
+  "tiers": {
+    "medium": {
+      "fidelity": {
+        "textures": "low"
+      },
+      "texelDensity": 0.25
+    },
+    "low": {
+      "lighting": {
+        "texelsPerMeter": 3,
+        "maxSamples": 256,
+        "targetError": 0.045,
+        "bounces": 3,
+        "probeSpacing": 3,
+        "probeSamples": 48,
+        "reflections": "off"
+      },
+      "textureMaxEdge": 96,
+      "maxDeliveryBytes": 10485760,
+      "fidelity": {
+        "textures": "very-low"
+      },
+      "texelDensity": 0.125
+    },
+    "very-low": {
+      "fidelity": {
+        "geometry": "positions"
+      },
+      "lightmapPageSize": 512,
+      "lighting": {
+        "texelsPerMeter": 1.5,
+        "maxSamples": 128,
+        "targetError": 0.045,
+        "bounces": 3,
+        "probeSpacing": 4,
+        "probeSamples": 32,
+        "reflections": "off"
+      },
+      "textureMaxEdge": 32,
+      "maxDeliveryBytes": 2000000
+    }
+  },
+  "profiles": {
+    "default": {
+      "medium": {
+        "surface": "authored"
+      },
+      "low": {
+        "surface": "base-color"
+      },
+      "very-low": {
+        "surface": "base-color"
+      }
+    },
+    "tree": {
+      "low": {
+        "geometryLevels": [
+          2
+        ],
+        "surface": "authored"
+      },
+      "very-low": {
+        "geometryLevels": [
+          3
+        ],
+        "surface": "base-color",
+        "surfaceParts": ["*/bark/*", "*/hull/*"]
+      }
+    },
+    "lawn": {
+      "low": {
+        "geometryLevels": [
+          2
+        ],
+        "omitParts": [
+          "*/soft/*"
+        ]
+      },
+      "very-low": {
+        "geometryLevels": [
+          2
+        ],
+        "omitParts": [
+          "*/soft/*",
+          "*/tall/*"
+        ],
+        "surface": "flat",
+        "triangleFraction": 0.1,
+        "simplifyErrorMeters": 0.09
+      }
+    },
+    "window": {
+      "high": {
+        "surface": "flat",
+        "surfaceParts": [
+          "*/interior-jamb-plug-*/*",
+          "*/weep-cover-*/*",
+          "*/exterior-gasket/*",
+          "*/glazing-spacer/*"
+        ],
+        "batchStatic": true
+      },
+      "medium": {
+        "omitParts": [
+          "*/interior-jamb-plug-slot-*/*"
+        ],
+        "surface": "flat",
+        "surfaceParts": [
+          "*/interior-jamb-plug-*/*",
+          "*/weep-cover-*/*",
+          "*/bead-upright-*/*",
+          "*/bead-rail-*/*",
+          "*/exterior-gasket/*",
+          "*/glazing-spacer/*"
+        ],
+        "batchStatic": true,
+        "simplifyErrorMeters": 0.001
+      },
+      "low": {
+        "surface": "flat",
+        "batchStatic": true
+      },
+      "very-low": {
+        "surface": "flat",
+        "batchStatic": true,
+        "keepParts": [
+          "*/left-jamb/*",
+          "*/right-jamb/*",
+          "*/sill-rail-*/*",
+          "*/head-rail-*/*",
+          "*/shared-mullion-*/*",
+          "*/glazing/glazing/*",
+          "*/sloped-sill-nose-*/*"
+        ],
+        "batchTransparent": true
+      }
+    },
+    "connector": {
+      "low": {
+        "surface": "flat",
+        "batchStatic": true,
+        "simplifyErrorMeters": 0.004
+      },
+      "very-low": {
+        "surface": "flat",
+        "batchStatic": true,
+        "simplifyErrorMeters": 0.025,
+        "triangleFraction": 0.1
+      }
+    },
+    "cable": {
+      "very-low": {
+        "surface": "flat",
+        "simplifyErrorMeters": 0.027,
+        "triangleFraction": 0.18
+      }
+    }
+  },
+  "entities": {
+    "tree-a": "tree",
+    "tree-b": "tree",
+    "grass": "lawn",
+    "*-window": "window",
+    "*-window-extension": "window",
+    "*-power-socket": "connector",
+    "*-power-plug": "connector",
+    "*-power-lead": "cable"
+  }
+}

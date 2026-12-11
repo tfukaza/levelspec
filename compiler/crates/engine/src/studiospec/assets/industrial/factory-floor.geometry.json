@@ -1,0 +1,96 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-factory-floor",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 4, "min": 1.2, "max": 6, "unit": "m"},
+    "depth": {"type": "number", "default": 4, "min": 1.2, "max": 6, "unit": "m"},
+    "joint": {"type": "boolean", "default": true},
+    "concreteTint": {"type": "color", "role": "finish", "default": "#9c9b94"},
+    "finish": {"type": "choice", "role": "finish", "default": "steel-troweled", "choices": ["steel-troweled", "service-yard"]},
+    "marking": {"type": "choice", "default": "none", "choices": ["none", "aisle-edges"]},
+    "markingTint": {"type": "color", "role": "finish", "default": "#cda94d"}
+  },
+  "derived": {
+    "jointWidth": "0.012",
+    "stripeWidth": "0.064",
+    "stripeInset": "0.22"
+  },
+  "parts": [
+    {
+      "id": "slab",
+      "generator": {
+        "kind": "panel",
+        "width": "width",
+        "height": "depth",
+        "thickness": 0.18,
+        "openings": [{
+          "id": "saw-cut",
+          "when": "joint",
+          "mode": "recess",
+          "seat": true,
+          "depth": 0.014,
+          "width": "width - 0.01",
+          "height": "jointWidth",
+          "u": {"from": "start", "offset": 0.005},
+          "v": {"from": "center", "offset": 0}
+        }, {
+          "id": "paint-seat",
+          "when": "marking == 1",
+          "repeat": {"name": "side", "count": 2},
+          "mode": "recess",
+          "seat": true,
+          "depth": 0.003,
+          "width": "width - 0.01",
+          "height": "stripeWidth",
+          "u": {"from": "start", "offset": 0.005},
+          "v": {"from": "start", "offset": "stripeInset + side * (depth - 2 * stripeInset - stripeWidth)"}
+        }]
+      },
+      "placement": {"rotation": [-90, 0, 0]},
+      "slots": {"front": "slab", "back": "slab", "edge": "slab", "reveal": "slab"}
+    },
+    {
+      "id": "recessed-joint-sealant",
+      "when": "joint",
+      "generator": {"kind": "panel", "width": "width - 0.01", "height": "jointWidth", "thickness": 0.004},
+      "placement": {"position": [0.005, "(depth - jointWidth) / 2", -0.004], "rotation": [-90, 0, 0]},
+      "slots": {"front": "sealant"}
+    },
+    {
+      "id": "aisle-line",
+      "when": "marking == 1",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "panel", "width": "width - 0.01", "height": "stripeWidth", "thickness": 0.002},
+      "placement": {"position": [0.005, "stripeInset + side * (depth - 2 * stripeInset - stripeWidth)", 0], "rotation": [-90, 0, 0]},
+      "slots": {"front": "line-paint"}
+    }
+  ],
+  "slots": {
+    "slab": {"parameter": "finish", "cases": {
+      "steel-troweled": {"entry": "@standard/concrete/photographic.material.ts", "parameters": {
+        "tint": {"parameter": "concreteTint"}, "roughness": 0.46, "weathering": 0.035, "pores": 0.000075,
+        "hueAmount": 0.08, "baseContrastReduction": 0.66
+      }},
+      "service-yard": {"entry": "@standard/concrete/photographic.material.ts", "parameters": {
+        "tint": {"parameter": "concreteTint"}, "roughness": 0.82, "weathering": 0.085, "hueAmount": 0.12
+      }}
+    }},
+    "sealant": {"entry": "@standard/window/seal.material.ts"},
+    "line-paint": {"entry": "@standard/window/frame.material.ts", "parameters": {
+      "tint": {"parameter": "markingTint"}, "roughness": 0.65, "metalness": 0, "brushDepth": 0.000005, "brushFrequency": [8, 76, 76], "probeBrightness": 0
+    }}
+  },
+  "attachments": [
+    {"name": "left", "position": [0, "depth / 2", 0], "direction": [-1, 0, 0]},
+    {"name": "right", "position": ["width", "depth / 2", 0], "direction": [1, 0, 0]},
+    {"name": "front", "position": ["width / 2", 0, 0], "direction": [0, -1, 0]},
+    {"name": "back", "position": ["width / 2", "depth", 0], "direction": [0, 1, 0]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", "depth / 2", 0], "axis": [1, 0, 0]},
+    {"id": "depth", "parameter": "depth", "at": ["width / 2", "depth", 0], "axis": [0, 1, 0]}
+  ],
+  "collision": "bounds"
+}

@@ -1,0 +1,213 @@
+// Historical assertions from integration suites for the retired Kowloon theme.
+// The active suites use only supported catalogs and local fixture modules.
+
+#[test]
+fn procedural_wall_delivers_the_catalog_and_leaves_the_wall_center_clean() {
+    let request = Request {
+        kind: "item".into(),
+        entry: "procedural-wall.item.json".into(),
+        source: PROCEDURAL_WALL.into(),
+        parameters: BTreeMap::from([
+            ("width".into(), json!(7.)),
+            ("depth".into(), json!(0.5)),
+            ("height".into(), json!(3.3)),
+        ]),
+        ..Default::default()
+    };
+    let mut session = Session::default();
+    let images = session.library_assets(&request);
+    for name in ["concrete-shared-normal.png", "posters-atlas.jpg"] {
+        assert!(images.contains(&format!("superspec-material:{name}")));
+    }
+    let assets = |name: &str| {
+        if images.iter().any(|image| image == name) {
+            Ok(notice())
+        } else {
+            Err(format!("Unexpected image {name}"))
+        }
+    };
+    let build = |session: &mut Session, request: &Request, revision| {
+        session
+            .build(request, revision, &assets, &|| false)
+            .unwrap_or_else(|errors| panic!("{}", messages(errors)))
+    };
+    let output = build(&mut session, &request, 1);
+    assert_eq!(
+        output
+            .model
+            .materials
+            .keys()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        [
+            "builtin:concrete",
+            "builtin:metal",
+            "builtin:wall-cable",
+            "builtin:wall-posters"
+        ]
+    );
+    for material in output.model.materials.values() {
+        for name in material.companions() {
+            assert!(output.model.images.contains_key(name));
+        }
+    }
+    let slab = output
+        .model
+        .instances
+        .iter()
+        .find(|i| i.material.as_deref() == Some("builtin:concrete"))
+        .unwrap();
+    let concrete = &output.model.meshes[&slab.mesh];
+    for i in &output.model.instances {
+        assert!(!i.collidable);
+        let mesh = &output.model.meshes[&i.mesh];
+        for [x, y, z] in &mesh.positions {
+            let x = x + i.transform[12];
+            let z = z + i.transform[14];
+            assert!((0. ..=7.).contains(&x) && (0. ..=3.3).contains(&z), "{i:?}");
+            if i.id != slab.id {
+                assert!(*y < 1e-10, "dressing must sit on the front face");
+            }
+        }
+    }
+    let dark_at = |z: f64| {
+        concrete
+            .positions
+            .iter()
+            .zip(&concrete.normals)
+            .zip(&concrete.colors)
+            .filter(|((position, normal), _)| (position[2] - z).abs() < 1e-9 && normal[1] < -0.99)
+            .any(|(_, color)| color[0] < 0.84)
+    };
+    assert!(dark_at(0.) && dark_at(3.3));
+    assert!(
+        concrete
+            .positions
+            .iter()
+            .zip(&concrete.colors)
+            .filter(|(p, _)| p[2] >= 0.62 && p[2] <= 3.3 - 0.85)
+            .all(|(_, color)| *color == [1.; 3])
+    );
+
+    let mut bare = request;
+    bare.parameters.insert("dressing".into(), json!(false));
+    let output = build(&mut session, &bare, 2);
+    assert_eq!(output.model.instances.len(), 1);
+    assert_eq!(output.model.materials.len(), 1);
+    assert_eq!(
+        output.model.meshes.values().next().unwrap().colors,
+        concrete.colors
+    );
+}
+
+#[test]
+fn weed_variants_share_pigment_and_normals_across_placements_and_seed_edits() {
+    let mut project = washroom();
+    project.modules.insert(
+        "weed.item.json".into(),
+        include_str!("../src/worldspec/themes/kowloon/assets/items/plants/weed.item.json").into(),
+    );
+    project.models = vec![
+        item("seam", "weed.item.json", &[], [0.; 3]),
+        item("wall", "weed.item.json", &[], [1., 0., 0.]),
+    ];
+    project.models[0]
+        .parameters
+        .insert("variant".into(), json!("seam"));
+    let mut session = Session::default();
+    for revision in 1..=2 {
+        project.models[0]
+            .parameters
+            .insert("seed".into(), json!(revision));
+        let output = session
+            .build_project(
+                &project,
+                revision,
+                &|name| match name {
+                    "superspec-material:foliage-undergrowth.pigment.png" => Ok(Arc::from(
+                        include_bytes!(
+                            "../src/materialspec/assets/images/foliage-undergrowth.pigment.png"
+                        )
+                        .as_slice(),
+                    )),
+                    "superspec-material:foliage-undergrowth.normal.png" => Ok(Arc::from(
+                        include_bytes!(
+                            "../src/materialspec/assets/images/foliage-undergrowth.normal.png"
+                        )
+                        .as_slice(),
+                    )),
+                    _ => asset(name),
+                },
+                &|| false,
+            )
+            .unwrap();
+        let scene = output.scene(revision as u32).unwrap();
+        let paint: Vec<_> = scene
+            .manifest
+            .meshes
+            .iter()
+            .filter(|m| m.id.contains("/underpainting/"))
+            .collect();
+        assert_eq!(paint.len(), 2);
+        let seam = paint.iter().find(|m| m.id.starts_with("seam/")).unwrap();
+        let mound = paint.iter().find(|m| m.id.starts_with("wall/")).unwrap();
+        assert!(seam.bounds[1][2] < 0.55 * mound.bounds[1][2]);
+        assert_eq!(paint[0].material, paint[1].material);
+        let material = scene
+            .manifest
+            .materials
+            .iter()
+            .find(|m| Some(&m.id) == paint[0].material.as_ref())
+            .unwrap();
+        for texture in [&material.texture, &material.normal_texture] {
+            assert!(
+                scene
+                    .manifest
+                    .assets
+                    .iter()
+                    .any(|a| Some(&a.id) == texture.as_ref())
+            );
+        }
+        assert_ne!(material.texture, material.normal_texture);
+        assert_eq!(material.normal_scale, Some(0.56));
+        assert_eq!(scene.manifest.assets.len(), 2);
+        for mesh in paint {
+            assert_eq!(
+                scene.manifest.mesh_tangents[&mesh.id].len(),
+                mesh.vertex_count
+            );
+        }
+    }
+}
+
+#[test]
+fn kowloon_static_tree_keeps_its_established_tier_and_exposes_the_authored_far_tier() {
+    let source = include_str!("../src/worldspec/themes/kowloon/assets/items/street/tree.item.json");
+    let value: Value = serde_json::from_str(source).unwrap();
+    let output = Session::default()
+        .build(&request(&value), 1, &absent, &|| false)
+        .unwrap();
+    assert_eq!(output.model.geometry_lods[0].levels[1].distance, 45.);
+    let generated = definition::parse("tree.item.json", source).unwrap();
+    assert_eq!(generated.parameters["level"].default, json!(1));
+    let counts: Vec<_> = output.model.geometry_lods[0]
+        .levels
+        .iter()
+        .map(|level| {
+            level
+                .meshes
+                .iter()
+                .map(|id| {
+                    let instance = output
+                        .model
+                        .instances
+                        .iter()
+                        .find(|instance| &instance.id == id)
+                        .unwrap();
+                    output.model.meshes[&instance.mesh].indices.len()
+                })
+                .sum::<usize>()
+        })
+        .collect();
+    assert!(counts[1] < counts[0], "{counts:?}");
+}

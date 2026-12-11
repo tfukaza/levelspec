@@ -1,0 +1,323 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-media-lounge-ceiling",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": { "type": "number", "default": 3, "min": 1.2, "max": 6, "unit": "m" },
+    "depth": { "type": "number", "default": 3, "min": 1.2, "max": 6, "unit": "m" },
+    "thickness": { "type": "number", "default": 0.13, "min": 0.065, "max": 0.32, "unit": "m" },
+    "acousticDisks": { "type": "boolean", "default": true },
+    "downlights": { "type": "boolean", "default": true },
+    "diskPlan": {
+      "type": "points",
+      "default": [
+        [0.34, 0],
+        [0.328415, 0.087998],
+        [0.294449, 0.17],
+        [0.240416, 0.240416],
+        [0.17, 0.294449],
+        [0.087998, 0.328415],
+        [0, 0.34],
+        [-0.087998, 0.328415],
+        [-0.17, 0.294449],
+        [-0.240416, 0.240416],
+        [-0.294449, 0.17],
+        [-0.328415, 0.087998],
+        [-0.34, 0],
+        [-0.328415, -0.087998],
+        [-0.294449, -0.17],
+        [-0.240416, -0.240416],
+        [-0.17, -0.294449],
+        [-0.087998, -0.328415],
+        [0, -0.34],
+        [0.087998, -0.328415],
+        [0.17, -0.294449],
+        [0.240416, -0.240416],
+        [0.294449, -0.17],
+        [0.328415, -0.087998]
+      ]
+    },
+    "lampRight": {
+      "type": "points",
+      "default": [
+        [0, -0.074],
+        [0.019153, -0.071479],
+        [0.037, -0.064086],
+        [0.052326, -0.052326],
+        [0.064086, -0.037],
+        [0.071479, -0.019153],
+        [0.074, 0],
+        [0.071479, 0.019153],
+        [0.064086, 0.037],
+        [0.052326, 0.052326],
+        [0.037, 0.064086],
+        [0.019153, 0.071479],
+        [0, 0.074],
+        [0, 0.052],
+        [0.013459, 0.050228],
+        [0.026, 0.045033],
+        [0.03677, 0.03677],
+        [0.045033, 0.026],
+        [0.050228, 0.013459],
+        [0.052, 0],
+        [0.050228, -0.013459],
+        [0.045033, -0.026],
+        [0.03677, -0.03677],
+        [0.026, -0.045033],
+        [0.013459, -0.050228],
+        [0, -0.052]
+      ]
+    },
+    "lampLeft": {
+      "type": "points",
+      "default": [
+        [0, 0.074],
+        [-0.019153, 0.071479],
+        [-0.037, 0.064086],
+        [-0.052326, 0.052326],
+        [-0.064086, 0.037],
+        [-0.071479, 0.019153],
+        [-0.074, 0],
+        [-0.071479, -0.019153],
+        [-0.064086, -0.037],
+        [-0.052326, -0.052326],
+        [-0.037, -0.064086],
+        [-0.019153, -0.071479],
+        [0, -0.074],
+        [0, -0.052],
+        [-0.013459, -0.050228],
+        [-0.026, -0.045033],
+        [-0.03677, -0.03677],
+        [-0.045033, -0.026],
+        [-0.050228, -0.013459],
+        [-0.052, 0],
+        [-0.050228, 0.013459],
+        [-0.045033, 0.026],
+        [-0.03677, 0.03677],
+        [-0.026, 0.045033],
+        [-0.013459, 0.050228],
+        [0, 0.052]
+      ]
+    },
+    "lampLens": {
+      "type": "points",
+      "default": [
+        [0.05, 0],
+        [0.048296, 0.012941],
+        [0.043301, 0.025],
+        [0.035355, 0.035355],
+        [0.025, 0.043301],
+        [0.012941, 0.048296],
+        [0, 0.05],
+        [-0.012941, 0.048296],
+        [-0.025, 0.043301],
+        [-0.035355, 0.035355],
+        [-0.043301, 0.025],
+        [-0.048296, 0.012941],
+        [-0.05, 0],
+        [-0.048296, -0.012941],
+        [-0.043301, -0.025],
+        [-0.035355, -0.035355],
+        [-0.025, -0.043301],
+        [-0.012941, -0.048296],
+        [0, -0.05],
+        [0.012941, -0.048296],
+        [0.025, -0.043301],
+        [0.035355, -0.035355],
+        [0.043301, -0.025],
+        [0.048296, -0.012941]
+      ]
+    },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": { "columns": "ceil(width / 1.55)", "rows": "ceil(depth / 1.55)", "lightRows": "select(rows == 1, 2, rows - 1)" },
+  "parts": [
+    {
+      "id": "suspended-soffit",
+      "generator": {
+        "kind": "box",
+        "size": ["width", "depth", "thickness"]
+      },
+      "slots": { "bottom": "felt", "top": "shell", "side": "shell" }
+    },
+    {
+      "id": "acoustic-disk",
+      "when": "acousticDisks",
+      "repeat": [
+        {
+          "name": "column",
+          "count": "columns"
+        },
+        {
+          "name": "row",
+          "count": "rows"
+        }
+      ],
+      "generator": {
+        "kind": "prism",
+        "footprint": { "points": "diskPlan", "holes": null },
+        "height": 0.036,
+        "bevel": "0.007 * renderDetail",
+        "bevelSegments": 2
+      },
+      "placement": {
+        "position": ["(column + 0.5) * width / columns", "(row + 0.5) * depth / rows", -0.036]
+      },
+      "slots": { "top": "disk", "side": "disk", "bottom": "disk" }
+    },
+    {
+      "id": "downlight-bezel-right",
+      "when": "downlights",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        },
+        {
+          "name": "row",
+          "count": "lightRows"
+        }
+      ],
+      "generator": {
+        "kind": "prism",
+        "footprint": { "points": "lampRight" },
+        "height": 0.018
+      },
+      "placement": {
+        "position": ["0.18 + side * (width - 0.36)", "select(rows == 1, 0.145 + row * (depth - 0.29), (row + 1) * depth / rows)", -0.018]
+      },
+      "slots": { "top": "metal", "side": "metal", "bottom": "metal" }
+    },
+    {
+      "id": "downlight-bezel-left",
+      "when": "downlights",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        },
+        {
+          "name": "row",
+          "count": "lightRows"
+        }
+      ],
+      "generator": {
+        "kind": "prism",
+        "footprint": { "points": "lampLeft" },
+        "height": 0.018
+      },
+      "placement": {
+        "position": ["0.18 + side * (width - 0.36)", "select(rows == 1, 0.145 + row * (depth - 0.29), (row + 1) * depth / rows)", -0.018]
+      },
+      "slots": { "top": "metal", "side": "metal", "bottom": "metal" }
+    },
+    {
+      "id": "downlight-lens",
+      "when": "downlights",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        },
+        {
+          "name": "row",
+          "count": "lightRows"
+        }
+      ],
+      "generator": {
+        "kind": "prism",
+        "footprint": { "points": "lampLens" },
+        "height": 0.006
+      },
+      "placement": {
+        "position": ["0.18 + side * (width - 0.36)", "select(rows == 1, 0.145 + row * (depth - 0.29), (row + 1) * depth / rows)", -0.012]
+      },
+      "slots": { "top": "lens", "side": "lens", "bottom": "lens" }
+    }
+  ],
+  "slots": {
+    "shell": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.037, 0.046, 0.067],
+        "roughness": 0.51,
+        "metalness": 0.13,
+        "brushDepth": 0.000011
+      }
+    },
+    "metal": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.35, 0.38, 0.43],
+        "roughness": 0.37,
+        "metalness": 0.67,
+        "brushDepth": 0.000011
+      }
+    },
+    "felt": {
+      "entry": "@standard/tokyo-y2k/media-lounge/acoustic-felt.material.ts",
+      "parameters": {
+        "tint": [0.061, 0.055, 0.079]
+      }
+    },
+    "disk": {
+      "entry": "@standard/tokyo-y2k/media-lounge/acoustic-felt.material.ts",
+      "parameters": {
+        "tint": [0.089, 0.082, 0.128]
+      }
+    },
+    "lens": {
+      "entry": "@standard/tokyo-y2k/media-lounge/opal-guide.material.ts",
+      "parameters": {
+        "tint": [0.81, 0.74, 0.79],
+        "output": 0.93
+      }
+    }
+  },
+  "attachments": [
+    {
+      "name": "left",
+      "position": [0, "depth / 2", 0],
+      "direction": [-1, 0, 0]
+    },
+    {
+      "name": "right",
+      "position": ["width", "depth / 2", 0],
+      "direction": [1, 0, 0]
+    },
+    {
+      "name": "front",
+      "position": ["width / 2", 0, 0],
+      "direction": [0, -1, 0]
+    },
+    {
+      "name": "back",
+      "position": ["width / 2", "depth", 0],
+      "direction": [0, 1, 0]
+    },
+    {
+      "name": "finished-soffit",
+      "position": ["width / 2", "depth / 2", 0],
+      "direction": [0, 0, -1]
+    }
+  ],
+  "handles": [
+    {
+      "id": "width",
+      "parameter": "width",
+      "at": ["width", "depth / 2", 0],
+      "axis": [1, 0, 0]
+    },
+    {
+      "id": "depth",
+      "parameter": "depth",
+      "at": ["width / 2", "depth", 0],
+      "axis": [0, 1, 0]
+    }
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

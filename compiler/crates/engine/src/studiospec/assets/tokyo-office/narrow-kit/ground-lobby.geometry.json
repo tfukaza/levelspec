@@ -1,0 +1,174 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-narrow-ground-lobby",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "derived": {
+    "entry_mat_seat_depth": "0.018",
+    "entry_mat_width": "2.29",
+    "entry_mat_gap": "0.003",
+    "entry_mat_depth": "0.82",
+    "entry_mat_x": "1.43",
+    "entry_mat_y": "entry_lobby_front + 0.05",
+    "entry_lobby_front": "-5.116",
+    "entry_lobby_floor_top": "0.49"
+  },
+  "attachments": [
+    {"name": "front-lobby-threshold", "position": [2.535, -5.116, 0.49], "direction": [0, -1, 0]},
+    {"name": "reception-back-wall", "position": [-1.8, -3.12, 0.49], "direction": [0, -1, 0]}
+  ],
+  "parts": [
+    {
+      "id": "continuity-plate-lobby-and-return-soffit",
+      "generator": {"kind": "box", "size": [10.05, 9.41, 0.097], "bevel": "0.012 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-3.55, -5.01, 3.086]},
+      "slots": {"side": "steel-soffit", "top": "steel-soffit", "bottom": "steel-soffit"}
+    },
+    {
+      "id": "lobby-raised-concrete-floor",
+      "generator": {"kind": "panel", "width": 8.68, "height": 2.16, "thickness": 0.28, "bevel": "0.007 * renderDetail", "openings": [{"id": "entrance-mat-seat", "mode": "recess", "seat": true, "depth": "entry_mat_seat_depth", "width": "entry_mat_width + 2 * entry_mat_gap", "height": "entry_mat_depth + 2 * entry_mat_gap", "u": {"from": "start", "offset": "entry_mat_x + 3.57 - entry_mat_gap"}, "v": {"from": "start", "offset": "entry_mat_y - entry_lobby_front - entry_mat_gap"}}]},
+      "placement": {"position": [-3.57, "entry_lobby_front", "entry_lobby_floor_top"], "rotation": [-90, 0, 0]},
+      "slots": {"front": "threshold-stone", "edge": "threshold-stone", "reveal": "threshold-stone", "back": "threshold-stone"}
+    },
+    {
+      "id": "recessed-entry-matting",
+      "generator": {"kind": "box", "size": ["entry_mat_width", "entry_mat_depth", "entry_mat_seat_depth + 0.001"], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": ["entry_mat_x", "entry_mat_y", "entry_lobby_floor_top - entry_mat_seat_depth"]},
+      "slots": {"side": "entry-mat", "top": "entry-mat"}
+    },
+    {
+      "id": "recessed-lobby-back",
+      "generator": {"kind": "box", "size": [9, 0.18, 2.86]},
+      "placement": {"position": [-3.56, -3.12, 0.47]},
+      "slots": {"side": "vestibule", "top": "vestibule"}
+    },
+    {
+      "id": "rear-return-recurring-baffle",
+      "generator": {"kind": "box", "size": [0.19, 7.52, 2.66]},
+      "placement": {"position": [5.03, -2.99, 0.47]},
+      "slots": {"side": "vestibule", "top": "vestibule"}
+    },
+    {
+      "id": "upper-reception-back-drop",
+      "generator": {"kind": "box", "size": [3.9, 0.14, 2.85], "bevel": 0.027, "bevelAxis": "z"},
+      "placement": {"position": [-2.88, -3.3, 0.49]},
+      "slots": {"side": "wood-trim", "top": "wood-trim"}
+    },
+    {
+      "id": "reception-desk-body",
+      "generator": {"kind": "box", "size": [2.22, 0.61, 0.9], "bevel": 0.025, "bevelAxis": "z"},
+      "placement": {"position": [-2.43, -4.21, 0.561]},
+      "slots": {"side": "wood-trim", "top": "wood-trim"}
+    },
+    {
+      "id": "reception-desk-stone-top",
+      "generator": {"kind": "box", "size": [2.27, 0.66, 0.052], "bevel": "0.013 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.455, -4.235, 1.46]},
+      "slots": {"side": "threshold-stone", "top": "threshold-stone"}
+    },
+    {
+      "id": "lobby-return-finished-floor",
+      "generator": {"kind": "box", "size": [1.46, 9.701, 0.28], "bevel": 0},
+      "placement": {"position": [5.11, "entry_lobby_front", 0.21]},
+      "slots": {"side": "threshold-stone", "top": "threshold-stone", "bottom": "threshold-stone"}
+    },
+    {
+      "id": "lobby-return-closed-back-wall",
+      "generator": {"kind": "box", "size": [1.49, 0.174, 2.6]},
+      "placement": {"position": [5.11, 4.49, 0.478]},
+      "slots": {"side": "vestibule", "top": "vestibule", "bottom": "vestibule"}
+    },
+    {
+      "id": "lobby-return-wall-baseboard",
+      "generator": {"kind": "box", "size": [0.044, 7.48, 0.095], "bevel": "0.005 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": [5.202, -2.99, 0.488]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "lobby-return-waiting-seat",
+      "generator": {"kind": "box", "size": [0.47, 1.57, 0.093], "bevel": "0.016 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": [5.246, -2.49, 0.935]},
+      "slots": {"side": "wood-trim", "top": "wood-trim", "bottom": "wood-trim"}
+    },
+    {
+      "id": "lobby-return-waiting-seat-supports",
+      "repeat": [{"name": "support", "count": 2}],
+      "generator": {"kind": "box", "size": [0.38, 0.11, 0.465], "bevel": "0.008 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [5.273, "-2.39 + support * 1.21", 0.489]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "reception-ceiling-diffuser-channel",
+      "generator": {"kind": "box", "size": [2.14, 0.128, 0.041], "bevel": "0.008 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.07, -4.224, 3.063]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "reception-ceiling-opal-diffuser",
+      "generator": {"kind": "box", "size": [2.1, 0.105, 0.017], "bevel": "0.005 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.05, -4.212, 3.052]},
+      "slots": {"side": "soffit-light", "top": "soffit-light", "bottom": "soffit-light"}
+    },
+    {
+      "id": "lobby-return-recessed-light-diffusers",
+      "repeat": [{"name": "light", "count": 3}],
+      "generator": {"kind": "box", "size": [0.112, 1.31, 0.035], "bevel": "0.007 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": [5.638, "-3.31 + light * 2.58", 3.056]},
+      "slots": {"side": "soffit-light", "top": "soffit-light", "bottom": "soffit-light"}
+    },
+    {
+      "id": "lobby-reception-backing-skirting",
+      "generator": {"kind": "box", "size": [8.71, 0.045, 0.096], "bevel": "0.008 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-3.42, -3.144, 0.489]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "reception-counter-recessed-toe-kick",
+      "generator": {"kind": "box", "size": [2.08, 0.05, 0.087], "bevel": "0.004 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.36, -4.218, 0.49]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "reception-mounted-monitor-stand",
+      "generator": {"kind": "box", "size": [0.14, 0.16, 0.175], "bevel": "0.007 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-1.51, -3.785, 1.506]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "reception-mounted-monitor",
+      "generator": {"kind": "box", "size": [0.443, 0.042, 0.257], "bevel": "0.013 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-1.663, -3.722, 1.635]},
+      "slots": {"side": "gasket", "top": "gasket", "bottom": "gasket"}
+    },
+    {
+      "id": "lobby-waiting-seat-base",
+      "generator": {"kind": "box", "size": [1.18, 0.356, 0.434], "bevel": 0.025, "bevelAxis": "x"},
+      "placement": {"position": [3.869, -4.223, 0.489]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "lobby-waiting-seat-cap",
+      "generator": {"kind": "box", "size": [1.262, 0.418, 0.09], "bevel": 0.021, "bevelAxis": "x"},
+      "placement": {"position": [3.828, -4.254, 0.895]},
+      "slots": {"side": "wood-trim", "top": "wood-trim", "bottom": "wood-trim"}
+    }
+  ],
+  "slots": {
+    "entry-metal": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.185, 0.198, 0.199], "roughness": 0.48, "metalness": 0.5, "brushDepth": 0.000016, "brushFrequency": [44, 44, 8]}},
+    "gasket": {"entry": "@standard/window/seal.material.ts", "parameters": {"coarseAtDistance": true}},
+    "threshold-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.31, 0.335, 0.337], "panelWidth": 1.05, "panelHeight": 0.66, "jointWidth": 0.014, "roughness": 0.76, "contrast": 0.32}},
+    "vestibule": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.389, 0.357, 0.305], "panelWidth": 1.46, "panelHeight": 2.7, "jointWidth": 0.012, "roughness": 0.78, "contrast": 0.32}},
+    "wood-trim": {"entry": "@standard/wood/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.39, 0.262, 0.152], "finish": 0.63, "fiberLength": 0.21, "width": 0.018, "fiberContrast": 0.087, "coarseAtDistance": true}},
+    "soffit-light": {"entry": "builtin:batten-opal-glass"},
+    "steel-soffit": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.33, 0.337, 0.331], "roughness": 0.58, "metalness": 0.42, "brushDepth": 0.000016, "brushFrequency": [44, 44, 8]}},
+    "entry-mat": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.064, 0.064, 0.057], "panelWidth": 2.5, "panelHeight": 0.15, "jointWidth": 0.004, "roughness": 0.83, "contrast": 0.32}}
+  },
+  "collision": "none",
+  "densities": {"threshold-stone": 76},
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

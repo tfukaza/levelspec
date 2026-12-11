@@ -1,0 +1,97 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-west-wall",
+  "bakedLighting": "surface",
+  "parameters": {
+    "depth": {"type":"number","default":10.4,"min":9.3,"max":18,"unit":"m"},
+    "officeFloors": {"type":"integer","default":4,"min":2,"max":9},
+    "course": {"type":"choice","default":"Whole","choices":["Whole","Ground"]}
+  },
+  "derived": {
+    "height":"select(course == 0, 19.86 + (officeFloors - 4) * 3.36, 3.36)",
+    "windowCount":"select(course == 0, officeFloors, 0)"
+  },
+  "features": [
+    {
+      "name": "access-threshold-runoff",
+      "part": "west-grey-side",
+      "points": [[1.615,0,0.057],[2.97,0,0.057]],
+      "normal": [0,-1,0],
+      "width": 0.006
+    }
+  ],
+  "layers": {
+    "side-enamel": [
+      {
+        "entry": "@standard/layers/grime/contact-deposit.material.ts",
+        "follow": {"contact":"access-threshold-runoff"},
+        "parameters": {"amount":0.43,"near":0.026,"far":0.31,"patchScale":0.45,"color":[0.111,0.103,0.085],"roughness":0.86}
+      }
+    ]
+  },
+  "parts": [
+    {
+      "id": "west-grey-side",
+      "generator": {
+        "kind": "panel",
+        "width": "depth",
+        "height": "height",
+        "thickness": 0.46,
+        "openings": [
+          {
+            "id": "side-window-left",
+            "width": 0.88,
+            "height": 1.25,
+            "u": {"from":"start","offset":2.18},
+            "v": {"from":"start","offset":"4.95 + floor * 3.36"},
+            "repeat": {"name":"floor","count":"windowCount"}
+          },
+          {
+            "id": "side-window-right",
+            "width": 0.88,
+            "height": 1.25,
+            "u": {"from":"start","offset":4.2},
+            "v": {"from":"start","offset":"4.95 + floor * 3.36"},
+            "repeat": {"name":"floor","count":"windowCount"}
+          },
+          {
+            "id": "service-access",
+            "width": 1.06,
+            "height": 2.27,
+            "u": {"from":"start","offset":2.05},
+            "v": {"from":"start","offset":0.14},
+            "frame": {"border":0.071,"depth":0.17}
+          }
+        ],
+        "miters": [0.8043478260869564,2.260869565217391]
+      },
+      "slots": {"front":"side-enamel","reveal":"side-enamel","frame":"anodized"}
+    }
+  ],
+  "slots": {
+    "side-enamel": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.36,0.403,0.433],
+        "panelWidth": 1.34,
+        "panelHeight": 3.36,
+        "jointWidth": 0.019,
+        "roughness": 0.65,
+        "contrast": 0.16
+      }
+    },
+    "anodized": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {"tint":[0.251,0.283,0.288],"roughness":0.48,"metalness":0.5,"brushDepth":0.000023,"brushFrequency":[60,60,8]}
+    }
+  },
+  "attachments": [
+    {"name":"start","position":[0,0,0],"direction":[-1,0,0]},
+    {"name":"end","position":["depth",0,0],"direction":[1,0,0]},
+    {"name":"roof-bearing","position":[0,0,"height"],"direction":[0,0,1]}
+  ],
+  "collision": "none"
+}

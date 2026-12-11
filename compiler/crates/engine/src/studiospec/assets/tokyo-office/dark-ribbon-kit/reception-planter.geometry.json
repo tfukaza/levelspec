@@ -1,0 +1,22 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-dark-ribbon-reception-planter",
+  "parameters": {"leafBands": {"type": "integer", "default": 8, "min": 4, "max": 8}},
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "paving-bearing", "position": [0, 0, 0], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {"id": "reception-planter", "generator": {"kind": "panel", "width": 0.61, "height": 0.55, "thickness": 0.674, "openings": [{"id": "planting-basin", "mode": "recess", "depth": 0.245, "width": 0.52, "height": 0.46, "u": {"from": "start", "offset": 0.045}, "v": {"from": "start", "offset": 0.045}}]}, "placement": {"position": [0, 0, 0.674], "rotation": [-90, 0, 0]}, "slots": {"front": "door-kick", "back": "door-kick", "edge": "door-kick", "reveal": "door-kick"}},
+    {"id": "reception-planter-soil", "generator": {"kind": "box", "size": [0.518, 0.458, 0.041]}, "placement": {"position": [0.046, 0.046, 0.6]}, "slots": {"side": "threshold-stone", "top": "threshold-stone", "bottom": "threshold-stone"}},
+    {"id": "reception-planter-foliage", "repeat": [{"name": "shoot", "count": 3}], "generator": {"kind": "sphere", "radius": 0.218, "segments": ["leafBands + 2", "leafBands"]}, "placement": {"position": [".19 + shoot * .112", ".26 + shoot * .05", ".825 + shoot * .058"]}, "slots": {"surface": "lobby-foliage"}}
+  ],
+  "slots": {
+    "door-kick": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.116, 0.125, 0.123], "panelWidth": 1.25, "panelHeight": 1.05, "jointWidth": 0, "roughness": 0.58, "contrast": 0.37}},
+    "threshold-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.403, 0.385, 0.353], "panelWidth": 0.67, "panelHeight": 0.48, "jointWidth": 0.012, "roughness": 0.74, "contrast": 0.37}},
+    "lobby-foliage": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.169, 0.25, 0.091], "panelWidth": 1.25, "panelHeight": 1.05, "jointWidth": 0, "roughness": 0.69, "contrast": 0.68}}
+  },
+  "collision": "none",
+  "lods": [{"parameters": {"leafBands": 4}}]
+}

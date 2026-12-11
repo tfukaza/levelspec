@@ -1,0 +1,38 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-fascia",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type":"number","default":9.69,"min":6.91,"max":18.03,"unit":"m"},
+    "depth": {"type":"number","default":0.23,"min":0.18,"max":0.29,"unit":"m"},
+    "height": {"type":"number","default":0.74,"min":0.3,"max":0.85,"unit":"m"},
+    "arris": {"type":"number","default":0.027,"min":0,"max":0.032,"unit":"m"}
+  },
+  "parts": [
+    {
+      "id": "charcoal-storey-fascias",
+      "generator": {"kind":"box","size":["width","depth","height"],"bevel":"arris","bevelAxis":"x"},
+      "slots": {"side":"fascia","top":"fascia","bottom":"fascia"}
+    }
+  ],
+  "slots": {
+    "fascia": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.136,0.157,0.162],
+        "panelWidth": 3.24,
+        "panelHeight": 1.68,
+        "jointWidth": 0.016,
+        "roughness": 0.62,
+        "contrast": 0.23
+      }
+    }
+  },
+  "attachments": [
+    {"name":"start","position":[0,0,0],"direction":[-1,0,0]},
+    {"name":"end","position":["width",0,0],"direction":[1,0,0]}
+  ],
+  "collision": "none"
+}

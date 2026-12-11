@@ -1,0 +1,6 @@
+<architecture version="1" id="washroom" name="Standard concrete corner">
+  <material id="concrete" color="#aaa9a9"/>
+  <box id="slab" position="-0.55 -2.45 -0.2" width="3" depth="2.85" height="0.2" material="concrete"/>
+  <box id="wall-tall" position="-0.4 0 0" width="2.7" depth="0.25" height="2.6" material="concrete"/>
+  <box id="wall-low" position="-0.4 -2.3 0" width="0.4" depth="2.3" height="1.2" material="concrete"/>
+</architecture>

@@ -1,0 +1,425 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-banded-upper-corner",
+  "bakedLighting": "probes",
+  "parameters": {
+    "section": {
+      "type": "choice",
+      "default": "Ribbon",
+      "choices": ["Transition", "Ribbon", "Crown"]
+    },
+    "facadeTint": {
+      "type": "color",
+      "role": "finish",
+      "default": "#bfc7c9"
+    },
+    "transitionPlan": {
+      "type": "points",
+      "default": [
+        [0.62, 0],
+        [0.62, 0.5],
+        [0.5, 0.5],
+        [0.5, 0.62],
+        [0, 0.62],
+        [0.0, 0.18],
+        [0.0034586, 0.1448837],
+        [0.0137017, 0.111117],
+        [0.0303355, 0.0799974],
+        [0.0527208, 0.0527208],
+        [0.0799974, 0.0303355],
+        [0.111117, 0.0137017],
+        [0.1448837, 0.0034586],
+        [0.18, 0.0]
+      ]
+    },
+    "spandrelPlan": {
+      "type": "points",
+      "default": [
+        [0.62, 0.045],
+        [0.62, 0.5],
+        [0.5, 0.5],
+        [0.5, 0.62],
+        [0.045, 0.62],
+        [0.045, 0.225],
+        [0.0484586, 0.1898837],
+        [0.0587017, 0.156117],
+        [0.0753355, 0.1249974],
+        [0.0977208, 0.0977208],
+        [0.1249974, 0.0753355],
+        [0.156117, 0.0587017],
+        [0.1898837, 0.0484586],
+        [0.225, 0.045]
+      ]
+    },
+    "backingPlan": {
+      "type": "points",
+      "default": [
+        [0.62, 0.185],
+        [0.62, 0.52],
+        [0.52, 0.52],
+        [0.52, 0.62],
+        [0.185, 0.62],
+        [0.185, 0.185]
+      ]
+    },
+    "registerPlan": {
+      "type": "points",
+      "default": [
+        [0.62, 0],
+        [0.62, 0.25],
+        [0.25, 0.25],
+        [0.25, 0.62],
+        [0, 0.62],
+        [0.0, 0.18],
+        [0.0034586, 0.1448837],
+        [0.0137017, 0.111117],
+        [0.0303355, 0.0799974],
+        [0.0527208, 0.0527208],
+        [0.0799974, 0.0303355],
+        [0.111117, 0.0137017],
+        [0.1448837, 0.0034586],
+        [0.18, 0.0]
+      ]
+    },
+    "copingPlan": {
+      "type": "points",
+      "default": [
+        [0.62, 0],
+        [0.62, 0.28],
+        [0.28, 0.28],
+        [0.28, 0.62],
+        [0, 0.62],
+        [0.0, 0.18],
+        [0.0034586, 0.1448837],
+        [0.0137017, 0.111117],
+        [0.0303355, 0.0799974],
+        [0.0527208, 0.0527208],
+        [0.0799974, 0.0303355],
+        [0.111117, 0.0137017],
+        [0.1448837, 0.0034586],
+        [0.18, 0.0]
+      ]
+    },
+    "visionPlan": {
+      "type": "points",
+      "default": [
+        [0.62, 0.48],
+        [0.62, 0.563],
+        [0.563, 0.563],
+        [0.563, 0.62],
+        [0.48, 0.62],
+        [0.48, 0.48]
+      ]
+    }
+  },
+  "attachments": [
+    {
+      "name": "previous-run-end",
+      "position": [0, 0.62, 0],
+      "direction": [0, 1, 0]
+    },
+    {
+      "name": "next-run-start",
+      "position": [0.62, 0, 0],
+      "direction": [1, 0, 0]
+    }
+  ],
+  "parts": [
+    {
+      "id": "transition-wrap",
+      "generator": {
+        "kind": "prism",
+        "footprint": {
+          "points": "transitionPlan"
+        },
+        "height": 0.6
+      },
+      "slots": {
+        "side": "corner-enamel",
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 0"
+    },
+    {
+      "id": "ribbon-spandrel-wrap",
+      "generator": {
+        "kind": "prism",
+        "footprint": {
+          "points": "spandrelPlan"
+        },
+        "height": 2.14
+      },
+      "placement": {
+        "position": [0, 0, 1.06]
+      },
+      "slots": {
+        "side": "corner-enamel",
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 1"
+    },
+    {
+      "id": "register-backing-wrap",
+      "generator": {
+        "kind": "prism",
+        "footprint": {
+          "points": "backingPlan"
+        },
+        "height": 15.31
+      },
+      "slots": {
+        "side": "reveal"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "fine-register-1-wrap",
+      "generator": {
+        "kind": "prism",
+        "footprint": {
+          "points": "registerPlan"
+        },
+        "height": 1.24
+      },
+      "slots": {
+        "side": "corner-enamel",
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "fine-register-2-wrap",
+      "generator": {
+        "kind": "prism",
+        "footprint": {
+          "points": "registerPlan"
+        },
+        "height": 1.24
+      },
+      "placement": {
+        "position": [0, 0, 1.35]
+      },
+      "slots": {
+        "side": "corner-enamel",
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "fine-register-3-wrap",
+      "generator": {
+        "kind": "prism",
+        "footprint": {
+          "points": "registerPlan"
+        },
+        "height": 1.24
+      },
+      "placement": {
+        "position": [0, 0, 2.7]
+      },
+      "slots": {
+        "side": "corner-enamel",
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "fine-register-4-wrap",
+      "generator": {
+        "kind": "prism",
+        "footprint": {
+          "points": "registerPlan"
+        },
+        "height": 1.24
+      },
+      "placement": {
+        "position": [0, 0, 4.05]
+      },
+      "slots": {
+        "side": "corner-enamel",
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "fine-register-5-wrap",
+      "generator": {
+        "kind": "prism",
+        "footprint": {
+          "points": "registerPlan"
+        },
+        "height": 1.24
+      },
+      "placement": {
+        "position": [0, 0, 5.4]
+      },
+      "slots": {
+        "side": "corner-enamel",
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "middle-register-wrap",
+      "generator": {
+        "kind": "prism",
+        "footprint": {
+          "points": "registerPlan"
+        },
+        "height": 2.12
+      },
+      "placement": {
+        "position": [0, 0, 6.75]
+      },
+      "slots": {
+        "side": "corner-enamel",
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "high-register-wrap",
+      "generator": {
+        "kind": "prism",
+        "footprint": {
+          "points": "registerPlan"
+        },
+        "height": 2.67
+      },
+      "placement": {
+        "position": [0, 0, 8.98]
+      },
+      "slots": {
+        "side": "corner-enamel",
+        "top": "ledge",
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "cornice-wrap",
+      "generator": {
+        "kind": "prism",
+        "footprint": {
+          "points": "registerPlan"
+        },
+        "height": 3.55
+      },
+      "placement": {
+        "position": [0, 0, 11.76]
+      },
+      "slots": {
+        "side": "corner-enamel",
+        "bottom": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "coping-wrap",
+      "generator": {
+        "kind": "prism",
+        "footprint": {
+          "points": "copingPlan"
+        },
+        "height": 0.62
+      },
+      "placement": {
+        "position": [0, 0, 15.31]
+      },
+      "slots": {
+        "side": "corner-enamel",
+        "top": "ledge"
+      },
+      "when": "section == 2"
+    },
+    {
+      "id": "vision-angle",
+      "generator": {
+        "kind": "prism",
+        "footprint": {
+          "points": "visionPlan"
+        },
+        "height": 1.06
+      },
+      "slots": {
+        "side": "glazing"
+      },
+      "when": "section == 1"
+    }
+  ],
+  "slots": {
+    "corner-enamel": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": {
+          "parameter": "facadeTint"
+        },
+        "panelWidth": 1.36,
+        "panelHeight": 0.68,
+        "jointWidth": 0.012,
+        "roughness": 0.54,
+        "contrast": 0.22,
+        "edgeSheen": 0.6,
+        "edgeDirectionality": 0.67,
+        "edgeBounce": 0.35
+      }
+    },
+    "ledge": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": {
+          "parameter": "facadeTint"
+        },
+        "panelWidth": 1.36,
+        "panelHeight": 0.68,
+        "jointWidth": 0,
+        "roughness": 0.58,
+        "contrast": 0.22,
+        "edgeSheen": 0.61,
+        "edgeDirectionality": 0.69,
+        "edgeBounce": 0.33
+      }
+    },
+    "glazing": {
+      "entry": "@standard/tokyo-office/curtain-wall.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.06, 0.103, 0.13],
+        "bayWidth": 1.36,
+        "floorHeight": 3.2,
+        "mullionWidth": 0,
+        "transomWidth": 0,
+        "roughness": 0.34,
+        "contrast": 0.38,
+        "roomDetail": 0.2,
+        "waviness": 0.0012
+      }
+    },
+    "reveal": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.29, 0.33, 0.34],
+        "panelWidth": 2.3,
+        "panelHeight": 2.9,
+        "jointWidth": 0,
+        "roughness": 0.69,
+        "contrast": 0.15,
+        "edgeSheen": 0.25,
+        "edgeBounce": 0.14
+      }
+    }
+  },
+  "collision": "none"
+}

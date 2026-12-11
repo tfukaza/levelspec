@@ -1,0 +1,55 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-office-window-profile",
+  "parameters": {
+    "detail": {"type": "integer", "default": 2, "captureDefault": 3, "min": 0, "max": 3},
+    "width": {"type": "number", "default": 2.4, "min": 0.8, "max": 4.2, "unit": "m"},
+    "height": {"type": "number", "default": 2.4, "min": 2.15, "max": 5, "unit": "m"},
+    "frameFinish": {
+      "type": "choice",
+      "role": "finish",
+      "default": "metal-painterly",
+      "choices": ["metal-painterly", "metal-photographic", "timber-painterly", "timber-photographic"]
+    }
+  },
+  "derived": {
+    "bayCount": "1 + (width >= 2.4)",
+    "bayWidth": "width / bayCount"
+  },
+  "parts": [
+    {
+      "id": "frame",
+      "generator": {"kind": "geometry", "entry": "@standard/window/frame.geometry.json", "parameters": {
+        "detail": {"parameter": "detail"}, "width": {"derived": "bayWidth"}, "height": {"parameter": "height"}, "bayCount": {"derived": "bayCount"}
+      }},
+      "placement": {"position": [0, -0.058, 0]},
+      "slots": {"frame": "frame", "gasket": "gasket", "hardware": "hardware"}
+    },
+    {
+      "id": "spandrel",
+      "generator": {"kind": "panel", "width": "width - 0.13", "height": "height - 0.13", "thickness": 0.006},
+      "placement": {"position": [0.065, -0.076, 0.065]},
+      "slots": {"front": "glass"}
+    }
+  ],
+  "slots": {
+    "gasket": {"entry": "@standard/window/seal.material.ts"},
+    "hardware": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.28, 0.29, 0.30], "metalness": 0.62, "roughness": 0.34}},
+    "frame": {"parameter": "frameFinish", "cases": {
+      "metal-painterly": {"entry": "@standard/metal/painterly.material.ts", "parameters": {
+        "tint": [0.059, 0.060, 0.058], "roughness": 0.64, "strength": 0.00007, "polish": 0.23, "glint": 0.62
+      }},
+      "metal-photographic": {"entry": "@standard/metal/photographic.material.ts", "parameters": {
+        "tint": [0.060, 0.062, 0.064], "roughness": 0.61
+      }},
+      "timber-painterly": {"entry": "@standard/wood/painterly.material.ts", "parameters": {"tint": [0.38, 0.232, 0.123], "finish": 0.64}},
+      "timber-photographic": {"entry": "@standard/wood/photographic.material.ts"}
+    }},
+    "glass": {"entry": "@standard/window/glass.material.ts", "parameters": {
+      "clarity": 0, "tint": [0.039, 0.057, 0.067], "cleanRoughness": 0.22, "probeBrightness": 0.77
+    }}
+  },
+  "lods": [{"distance": 14, "parameters": {"detail": 1}}, {"distance": 38, "parameters": {"detail": 0}}],
+  "collision": "none"
+}

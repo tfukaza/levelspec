@@ -1,0 +1,44 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-entry-threshold",
+  "bakedLighting": "surface",
+  "parameters": {
+    "settingSillSection": {"type":"points","default":[[0,0],[9.536,0],[9.536,0.016],[6.274,0.016],[6.274,0.028],[4.09,0.028],[4.09,0.016],[0,0.016]]},
+    "entryOuterSaddleRamp": {"type":"points","default":[[0,0],[0.149,0],[0.149,0.048],[0,0.011]]},
+    "entryInnerSaddleRamp": {"type":"points","default":[[0,-0.012],[0.118,-0.012],[0.118,0],[0.015,0.028],[0,0.028]]}
+  },
+  "densities": {
+    "cast-entry-stone": 124,
+    "threshold-stone": 64
+  },
+  "attachments": [
+    {"name":"setting-sill","position":[0,0.131,0],"direction":[0,0,1]},
+    {"name":"door-centerline","position":[5.182,0.061,0.028],"direction":[0,-1,0]}
+  ],
+  "parts": [
+    {
+      "id": "continuous-glazed-entry-setting-sill",
+      "generator": {"kind":"prism","footprint":{"points":"settingSillSection"},"height":0.154},
+      "placement": {"position":[0,0.131,0],"rotation":[90,0,0]},
+      "slots": {"side":"cast-entry-stone","top":"cast-entry-stone","bottom":"cast-entry-stone"}
+    },
+    {
+      "id": "entry-outer-threshold-ramp",
+      "generator": {"kind":"prism","footprint":{"points":"entryOuterSaddleRamp"},"height":2.18},
+      "placement": {"position":[4.092,-0.168,-0.01],"rotation":[90,0,90]},
+      "slots": {"side":"threshold-saddle","top":"threshold-saddle","bottom":"threshold-saddle"}
+    },
+    {
+      "id": "entry-inner-threshold-ramp",
+      "generator": {"kind":"prism","footprint":{"points":"entryInnerSaddleRamp"},"height":2.18},
+      "placement": {"position":[4.092,0.11,0.013],"rotation":[90,0,90]},
+      "slots": {"side":"threshold-saddle","top":"threshold-saddle","bottom":"threshold-saddle"}
+    }
+  ],
+  "slots": {
+    "cast-entry-stone": {"entry":"@standard/tokyo-office/facade-panels.material.ts","mapping":"metric","parameters":{"tint":[0.425,0.4,0.347],"panelWidth":9.74,"panelHeight":1.089,"jointWidth":0,"roughness":0.76,"contrast":0.29,"edgeSheen":0.56,"edgeDirectionality":0.51,"edgeBounce":0.26}},
+    "threshold-saddle": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.235,0.224,0.194],"roughness":0.52,"metalness":0.62,"brushDepth":0,"edgeSpecular":1.25,"edgeBounce":0.16,"probeBrightness":0.57}}
+  },
+  "collision": "none"
+}

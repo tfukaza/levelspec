@@ -1,0 +1,41 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-pipe-fence-upright",
+  "parameters": {
+    "height": {"type": "number", "default": 1.008, "min": 0.6, "max": 1.8, "unit": "m"},
+    "detail": {"type": "integer", "default": 2, "min": 0, "max": 2},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "footplate",
+      "generator": {"kind": "box", "size": [0.12, 0.12, 0.012], "bevel": "select(detail > 0, 0.0018, 0)"},
+      "placement": {"position": [-0.06, -0.06, -0.003]},
+      "slots": {"side": "enamel", "top": "enamel", "bottom": "enamel"}
+    },
+    {
+      "id": "tube",
+      "generator": {"kind": "pipe", "length": "height - 0.007", "radius": "0.16 / 6.283185307179586", "segments": "8 + 8 * detail", "capped": true},
+      "placement": {"position": [0, 0, 0.007]},
+      "slots": {"surface": "enamel"}
+    },
+    {
+      "id": "anchor",
+      "when": "detail == 2",
+      "repeat": [{"name": "bolt", "count": 4}],
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/factory-hex-fixing.geometry.json", "parameters": {"diameter": 0.017, "renderDetail": {"parameter":"renderDetail"}}},
+      "placement": {"position": ["(2 * (bolt % 2) - 1) * 0.041", "(2 * floor(bolt / 2) - 1) * 0.041", 0.0089]},
+      "slots": {"zinc": "fixing"}
+    }
+  ],
+  "slots": {
+    "enamel": {"entry": "@standard/metal/pipe-enamel.material.ts", "mapping": "uv"}
+  },
+  "densities": {"enamel": 768},
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"detail": 1}},
+    {"parameters": {"renderDetail": 0, "detail": 0}}
+  ]
+}

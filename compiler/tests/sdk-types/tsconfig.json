@@ -1,0 +1,22 @@
+{
+  "extends": "../../generated/material-sdk/tsconfig.json",
+  "compilerOptions": {
+    "paths": { "@superspec/material/v1": ["../../generated/material-sdk/index.d.ts"],
+      "@standard/*": ["../../crates/engine/src/materialspec/assets/*"] }
+  },
+  "include": ["../../crates/engine/src/materialspec/assets/builtin/*.material.ts"],
+  "files": [
+    "../../generated/material-sdk/index.d.ts",
+    "negative.material.ts",
+    "../../crates/engine/src/materialspec/assets/modules/common.material.ts",
+    "../../crates/engine/src/materialspec/assets/concrete/chipped.material.ts",
+    "../../crates/engine/src/materialspec/assets/concrete/photographic.material.ts",
+    "../../crates/engine/src/materialspec/assets/concrete/painterly.material.ts",
+    "../../crates/engine/src/materialspec/assets/concrete/gallery-painterly.material.ts",
+    "../../crates/engine/src/materialspec/assets/metal/painted.material.ts",
+    "../../crates/engine/src/materialspec/assets/tile/courtyard.material.ts",
+    "../../crates/engine/src/materialspec/assets/modules/noise.material.ts",
+    "../../crates/engine/src/materialspec/assets/concrete/weathered.material.ts",
+    "../../crates/engine/src/materialspec/assets/metal/rusted-steel.material.ts"
+  ]
+}

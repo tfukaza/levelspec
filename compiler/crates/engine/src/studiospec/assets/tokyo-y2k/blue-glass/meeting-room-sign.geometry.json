@@ -1,0 +1,48 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-blue-glass-meeting-room-sign",
+  "bakedLighting": "probes",
+  "parameters": {
+    "roomNumber": {"type": "integer", "default": 5, "min": 1, "max": 9},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "satin-anodized-backer",
+      "generator": {
+        "kind": "panel", "width": 0.36, "height": 0.14, "thickness": 0.006,
+        "bevel": "0.0015 * renderDetail", "bevelSegments": 2
+      },
+      "placement": {"position": [-0.18, -0.006, -0.07]},
+      "slots": {"front": "satin-metal", "back": "satin-metal", "edge": "satin-metal"}
+    },
+    {
+      "id": "ivory-enamel-face",
+      "generator": {"kind": "panel", "width": 0.3452, "height": 0.1252, "thickness": 0.003, "bevel": "0.0005 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [-0.1726, -0.009, -0.0626]},
+      "slots": {"front": "ivory-enamel", "back": "ivory-enamel", "edge": "ivory-enamel"}
+    },
+    {
+      "id": "screenprinted-room-number",
+      "generator": {"kind": "glb", "asset": "./meeting-room-sign-numbers.glb", "scene": "roomNumber - 1"}
+    }
+  ],
+  "decals": [
+    {"id": "screenprinted-kanji", "image": "./meeting-room-sign-kanji.png", "size": [0.272, 0.078],
+     "on": {"part": "ivory-enamel-face", "face": "front"},
+     "u": {"from": "center", "offset": 0}, "v": {"from": "center", "offset": 0}}
+  ],
+  "slots": {
+    "satin-metal": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"tint": [0.52, 0.57, 0.63], "grainFrequency": [16, 220, 230]}},
+    "ivory-enamel": {"entry": "@standard/tokyo-y2k/blue-glass/enamel.material.ts", "parameters": {"tint": [0.84, 0.87, 0.89], "roughness": 0.48}}
+  },
+  "attachments": [
+    {"name": "wall-mount", "position": [0, 0, 0], "direction": [0, 1, 0]},
+    {"name": "legend-face", "position": [0, -0.009, 0], "direction": [0, -1, 0]}
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

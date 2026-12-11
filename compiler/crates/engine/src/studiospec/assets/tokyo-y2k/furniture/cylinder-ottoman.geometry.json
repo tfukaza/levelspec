@@ -1,0 +1,39 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-cylinder-ottoman",
+  "parameters": {
+    "plinthHeight": {"type": "number", "role": "geometry", "default": 0.037, "min": 0.022, "max": 0.064, "unit": "m"},
+    "meshScene": {"type": "integer", "role": "geometry", "default": 0, "min": 0, "max": 1},
+    "shellTint": {"type": "color", "role": "finish", "default": "#3b435e"},
+    "upholsteryTint": {"type": "color", "role": "finish", "default": "#536997"},
+    "weltTint": {"type": "color", "role": "finish", "default": "#343748"},
+    "plinthTint": {"type": "color", "role": "finish", "default": "#2d3038"}
+  },
+  "parts": [
+    {
+      "id": "cylindrical-tub-and-fitted-pad",
+      "generator": {"kind": "glb", "asset": "./cylinder-ottoman-shell.glb", "scene": "meshScene"},
+      "placement": {"position": [0, 0, "plinthHeight"]},
+      "slots": {"material/0": "shell", "material/1": "upholstery", "material/3": "welt"}
+    },
+    {
+      "id": "recessed-load-bearing-plinth",
+      "generator": {"kind": "pipe", "radius": 0.246, "length": "plinthHeight + 0.011", "segments": "32 - 16 * meshScene", "capped": true},
+      "slots": {"surface": "plinth"}
+    }
+  ],
+  "slots": {
+    "shell": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "shellTint"}, "roughness": 0.48}},
+    "upholstery": {"entry": "@standard/tokyo-y2k/furniture/woven-upholstery.material.ts", "parameters": {"tint": {"parameter": "upholsteryTint"}}},
+    "welt": {"entry": "@standard/tokyo-y2k/furniture/woven-upholstery.material.ts", "parameters": {"tint": {"parameter": "weltTint"}}},
+    "plinth": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts", "parameters": {"tint": {"parameter": "plinthTint"}}}
+  },
+  "lods": [{"distance": 11, "parameters": {"meshScene": 1}}],
+  "attachments": [
+    {"name": "floor", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "seat", "position": [0, 0, "0.378 + plinthHeight"], "direction": [0, 0, 1]}
+  ],
+  "handles": [{"id": "plinth-height", "parameter": "plinthHeight", "at": [0.27, 0, "plinthHeight"], "axis": [0, 0, 1]}],
+  "collision": "mesh"
+}

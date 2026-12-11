@@ -1,0 +1,23 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "architecture",
+    "components": [
+      {
+        "type": "construction.generate",
+        "id": "construction",
+        "config": {
+          "settings": {
+            "input": "architecture",
+            "generator": "compose",
+            "subAssets": {
+              "floor": "./plaza.prefab.json",
+              "building": "./building.prefab.json"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-factory-duct-system",
+  "bakedLighting": "surface",
+  "parameters": {
+    "length": {"type": "number", "default": 3.6, "min": 2.4, "max": 12, "unit": "m"},
+    "depth": {"type": "number", "default": 0.38, "min": 0.2, "max": 0.65, "unit": "m"},
+    "height": {"type": "number", "default": 0.36, "min": 0.18, "max": 0.7, "unit": "m"},
+    "standoff": {"type": "number", "default": 0.075, "min": 0.05, "max": 0.3, "unit": "m"},
+    "layout": {"type": "choice", "default": "Straight", "choices": ["Straight", "Rise", "Drop"]},
+    "jogHeight": {"type": "number", "default": 0.42, "min": 0.18, "max": 0.65, "unit": "m"},
+    "seamSpacing": {"type": "number", "default": 1.25, "min": 0.75, "max": 2, "unit": "m"},
+    "wallMounts": {"type": "boolean", "default": true},
+    "supportSpacing": {"type": "number", "default": 1.4, "min": 0.85, "max": 1.6, "unit": "m"},
+    "ductTint": {"type": "color", "role": "finish", "default": "#a6afb2"},
+    "supportTint": {"type": "color", "role": "finish", "default": "#303236"},
+    "ductRoughness": {"type": "number", "role": "finish", "default": 0.53, "min": 0.3, "max": 0.73},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "axis": "standoff + depth / 2",
+    "front": "standoff + depth",
+    "rise": "select(layout == 1, jogHeight, select(layout == 2, -jogHeight, 0))",
+    "transitionLength": "max(0.7, 1.3 * jogHeight)",
+    "jogStart": "length * 0.54 - transitionLength / 2",
+    "jogEnd": "jogStart + transitionLength",
+    "cornerRadius": "max(depth, height) / 2 + 0.055",
+    "firstLength": "select(layout == 0, length, jogStart)",
+    "firstCount": "ceil(firstLength / supportSpacing)",
+    "lastCount": "select(layout == 0, 0, ceil((length - jogEnd) / supportSpacing))",
+    "firstPitch": "firstLength / firstCount",
+    "lastPitch": "(length - jogEnd) / max(1, lastCount)",
+    "supportCount": "firstCount + lastCount"
+  },
+  "parts": [
+    {
+      "id": "duct",
+      "generator": {
+        "kind": "route", "section": {"kind": "rect", "width": "depth", "height": "height"},
+        "points": [[0, "axis", 0], ["jogStart", "axis", 0], ["jogEnd", "axis", "rise"], ["length", "axis", "rise"]],
+        "wallThickness": 0.003, "bendRadius": "cornerRadius", "bendSegments": "select(renderDetail, 10, 5)", "up": [0, 0, 1],
+        "capped": true, "omitUnfittableRepeats": true,
+        "fittings": [
+          {"kind": "flange", "id": "inlet-flange", "at": {"from": "start", "offset": 0.02}, "overhang": 0.026, "thickness": 0.024, "bolts": 8},
+          {"kind": "flange", "id": "section-flange", "at": {"every": "seamSpacing", "inset": 0.57}, "overhang": 0.026, "thickness": 0.024, "bolts": 8},
+          {"kind": "flange", "id": "outlet-flange", "at": {"from": "end", "offset": 0.02}, "overhang": 0.026, "thickness": 0.024, "bolts": 8}
+        ]
+      },
+      "slots": {"body": "galvanized", "end": "galvanized", "fitting": "flanges", "bolt": "fasteners"}
+    },
+    {
+      "id": "folded-longitudinal-lock",
+      "generator": {
+        "kind": "route", "section": {"kind": "rect", "width": 0.006, "height": 0.011},
+        "points": [[0.048, "front + 0.001", "-height * 0.28"], ["jogStart", "front + 0.001", "-height * 0.28"],
+          ["jogEnd", "front + 0.001", "rise - height * 0.28"], ["length - 0.048", "front + 0.001", "rise - height * 0.28"]],
+        "bendRadius": "cornerRadius", "bendSegments": "select(renderDetail, 10, 5)", "up": [0, 0, 1], "capped": true
+      },
+      "slots": {"body": "galvanized", "end": "galvanized"}
+    },
+    {
+      "id": "support-band", "repeat": [{"name": "i", "count": "supportCount"}], "when": "wallMounts",
+      "generator": {
+        "kind": "route", "section": {"kind": "rect", "width": "depth + 0.024", "height": "height + 0.024"},
+        "points": [[-0.023, "axis", 0], [0.023, "axis", 0]], "wallThickness": 0.011, "up": [0, 0, 1], "capped": true
+      },
+      "placement": {"position": ["select(i < firstCount, (i + 0.37) * firstPitch, jogEnd + (i - firstCount + 0.57) * lastPitch)", 0, "select(i < firstCount, 0, rise)"]},
+      "slots": {"body": "supports", "end": "supports"}
+    },
+    {
+      "id": "support-arm", "repeat": [{"name": "i", "count": "supportCount"}], "when": "wallMounts",
+      "generator": {"kind": "box", "size": [0.064, "front + 0.005", 0.036], "bevel": "0.002 * renderDetail"},
+      "placement": {"position": ["select(i < firstCount, (i + 0.37) * firstPitch, jogEnd + (i - firstCount + 0.57) * lastPitch) - 0.032", 0.012, "select(i < firstCount, 0, rise) - height / 2 - 0.048"]},
+      "slots": {"side": "supports", "top": "supports", "bottom": "supports"}
+    },
+    {
+      "id": "support-brace", "repeat": [{"name": "i", "count": "supportCount"}], "when": "wallMounts",
+      "generator": {
+        "kind": "route", "section": {"kind": "rect", "width": 0.028, "height": 0.04},
+        "points": [[0, 0.014, "-height / 2 - 0.194"], [0, "front * 0.79", "-height / 2 - 0.042"]],
+        "up": [1, 0, 0], "capped": true
+      },
+      "placement": {"position": ["select(i < firstCount, (i + 0.37) * firstPitch, jogEnd + (i - firstCount + 0.57) * lastPitch)", 0, "select(i < firstCount, 0, rise)"]},
+      "slots": {"body": "supports", "end": "supports"}
+    },
+    {
+      "id": "wall-plate", "repeat": [{"name": "i", "count": "supportCount"}], "when": "wallMounts",
+      "generator": {"kind": "box", "size": [0.11, 0.014, 0.252], "bevel": "0.003 * renderDetail"},
+      "placement": {"position": ["select(i < firstCount, (i + 0.37) * firstPitch, jogEnd + (i - firstCount + 0.57) * lastPitch) - 0.055", 0, "select(i < firstCount, 0, rise) - height / 2 - 0.217"]},
+      "slots": {"side": "supports", "top": "supports", "bottom": "supports"}
+    },
+    {
+      "id": "wall-fixing", "repeat": [{"name": "i", "count": "supportCount"}, {"name": "anchor", "count": 2}], "when": "wallMounts",
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/factory-hex-fixing.geometry.json", "parameters": {"diameter": 0.023, "renderDetail": {"parameter":"renderDetail"}}},
+      "placement": {
+        "position": ["select(i < firstCount, (i + 0.37) * firstPitch, jogEnd + (i - firstCount + 0.57) * lastPitch) + (2 * anchor - 1) * 0.037", 0.014,
+          "select(i < firstCount, 0, rise) - height / 2 - 0.202 + anchor * 0.22"],
+        "rotation": [-90, 0, 0]
+      },
+      "slots": {"zinc": "fasteners"}
+    }
+  ],
+  "slots": {
+    "galvanized": {"entry": "@standard/window/frame.material.ts", "mapping": "object", "seed": 7, "parameters": {
+      "tint": {"parameter": "ductTint"}, "roughness": {"parameter": "ductRoughness"}, "metalness": 0.67,
+      "brushDepth": 0.000012, "brushFrequency": [125, 125, 125], "probeBrightness": 0.74
+    }},
+    "flanges": {"entry": "@standard/metal/brushed.material.ts", "mapping": "uv", "seed": 7, "parameters": {
+      "tint": {"parameter": "ductTint"}, "brushed": false, "roughness": 0.46, "metalness": 0.71,
+      "edgeWidth": 0.0026, "edgeRoughness": 0.30, "edgeReflectance": 1.24, "glint": 1.2,
+      "reflection": 0.28, "probeBrightness": 0.63
+    }},
+    "supports": {"entry": "@standard/metal/brushed.material.ts", "mapping": "uv", "seed": 7, "parameters": {
+      "tint": {"parameter": "supportTint"}, "brushed": false, "roughness": 0.64, "metalness": 0.66,
+      "edgeWidth": 0.0056, "edgeRoughness": 0.29, "edgeReflectance": 1.35, "glint": 1.65,
+      "reflection": 0.35, "probeBrightness": 0.55, "probeFilterStrength": 2, "probeVerticalScale": 1.45
+    }},
+    "fasteners": {"entry": "@standard/window/frame.material.ts", "seed": 7, "parameters": {
+      "tint": [0.31, 0.32, 0.32], "roughness": 0.44, "metalness": 0.76, "brushDepth": 0
+    }}
+  },
+  "attachments": [
+    {"name": "wall-mount", "position": [0, 0, 0], "direction": [0, -1, 0]},
+    {"name": "inlet", "position": [0, "axis", 0], "direction": [-1, 0, 0]},
+    {"name": "outlet", "position": ["length", "axis", "rise"], "direction": [1, 0, 0]}
+  ],
+  "handles": [
+    {"id": "length", "parameter": "length", "at": ["length", "axis", "rise"], "axis": [1, 0, 0]},
+    {"id": "height", "parameter": "height", "at": ["length", "axis", "rise + height / 2"], "axis": [0, 0, 1], "scale": 2},
+    {"id": "depth", "parameter": "depth", "at": ["length", "front", "rise"], "axis": [0, 1, 0]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

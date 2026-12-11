@@ -1,0 +1,91 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-entry-wearing-course",
+  "bakedLighting": "surface",
+  "parameters": {
+    "landingStoneSection": {"type":"points","default":[[0,0],[0.438,0.028],[0.684,0.028],[0.684,0.053],[0.438,0.053],[0,0.025]]},
+    "landingBedSection": {"type":"points","default":[[0,0],[0.684,0],[0.684,0.0405],[0.438,0.0405],[0,0.0125]]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "stair_stone_span": "9.74",
+    "stair_stone_joint": "0.006",
+    "joint_phase": "-stair_stone_joint / 2",
+    "lower_stone_pitch": "(stair_stone_span + stair_stone_joint) / 8",
+    "landing_stone_pitch": "(stair_stone_span + stair_stone_joint) / 9"
+  },
+  "features": [
+    {"name":"storefront-drain-silt-west","part":"upper-landing-front-nosing","face":"side","points":[[0.09,0.318,0.199],[0.168,0.321,0.199],[0.524,0.321,0.199]],"normal":[0,0,1],"width":0.004},
+    {"name":"storefront-drain-silt-east","part":"upper-landing-rear-stone","face":"side","points":[[9.642,0.478,0.1994],[9.547,0.477,0.1993],[9.303,0.477,0.1993]],"normal":[0,-0.064,0.998],"width":0.004}
+  ],
+  "layers": {
+    "entry-wearing-stone": [{"entry":"@standard/layers/grime/contact-deposit.material.ts","follow":{"contact":["storefront-drain-silt-west","storefront-drain-silt-east"]},"parameters":{"amount":0.47,"near":0.012,"far":0.115,"patchScale":0.23,"color":[0.13,0.113,0.09],"roughness":0.88}}]
+  },
+  "surfaceSeams": [
+    {"id":"lower-tread-joints","target":{"part":"lower-step-cut-stone-nosing","face":"top"},"u":[1,0,0],"v":[0,1,0],"width":"stair_stone_joint","pattern":{"kind":"stripes","pitch":"lower_stone_pitch","phase":"joint_phase"},"color":[0.31,0.295,0.266],"roughness":0.89,"relief":0.0015},
+    {"id":"lower-nosing-joints","target":{"part":"lower-step-cut-stone-nosing","face":"side"},"u":[1,0,0],"v":[0,0,1],"width":"stair_stone_joint","pattern":{"kind":"stripes","pitch":"lower_stone_pitch","phase":"joint_phase"},"color":[0.31,0.295,0.266],"roughness":0.89,"relief":0.0015},
+    {"id":"drain-nosing-top-joints","target":{"part":"upper-landing-front-nosing","face":"top"},"u":[1,0,0],"v":[0,1,0],"width":"stair_stone_joint","pattern":{"kind":"stripes","pitch":"landing_stone_pitch","phase":"joint_phase"},"color":[0.31,0.295,0.266],"roughness":0.89,"relief":0.0015},
+    {"id":"drain-nosing-face-joints","target":{"part":"upper-landing-front-nosing","face":"side"},"u":[1,0,0],"v":[0,0,1],"width":"stair_stone_joint","pattern":{"kind":"stripes","pitch":"landing_stone_pitch","phase":"joint_phase"},"color":[0.31,0.295,0.266],"roughness":0.89,"relief":0.0015},
+    {"id":"landing-joints","target":{"part":"upper-landing-rear-stone","face":"side"},"u":[1,0,0],"v":[0,1,0],"width":"stair_stone_joint","pattern":{"kind":"stripes","pitch":"landing_stone_pitch","phase":"joint_phase"},"color":[0.31,0.295,0.266],"roughness":0.89,"relief":0.0015}
+  ],
+  "densities": {
+    "entry-wearing-stone": 512
+  },
+  "attachments": [
+    {"name":"lower-stone-setting-bed","position":[0,0,0],"direction":[0,0,1]},
+    {"name":"drain-finish-level","position":[0.078,0.324,0.199],"direction":[0,0,1]}
+  ],
+  "parts": [
+    {
+      "id": "lower-tread-setting-bed",
+      "generator": {"kind":"box","size":["stair_stone_span",0.281,0.009]},
+      "slots": {"side":"entry-setting-mortar","top":"entry-setting-mortar","bottom":"entry-setting-mortar"}
+    },
+    {
+      "id": "lower-step-cut-stone-nosing",
+      "generator": {"kind":"box","size":["stair_stone_span",0.284,0.025],"bevel":"0.003 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0,-0.004,0.008]},
+      "slots": {"side":"entry-wearing-stone","top":"entry-wearing-stone","bottom":"entry-wearing-stone"}
+    },
+    {
+      "id": "leading-drain-nosing-bedding",
+      "generator": {"kind":"box","size":["stair_stone_span",0.039,0.01]},
+      "placement": {"position":[0,0.285,0.165]},
+      "slots": {"side":"entry-setting-mortar","top":"entry-setting-mortar","bottom":"entry-setting-mortar"}
+    },
+    {
+      "id": "upper-landing-front-nosing",
+      "generator": {"kind":"box","size":["stair_stone_span",0.045,0.025],"bevel":"0.003 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0,0.279,0.174]},
+      "slots": {"side":"entry-wearing-stone","top":"entry-wearing-stone","bottom":"entry-wearing-stone"}
+    },
+    {
+      "id": "sloped-landing-setting-bed",
+      "generator": {"kind":"prism","footprint":{"points":"landingBedSection"},"height":"stair_stone_span"},
+      "placement": {"position":[0,0.472,0.162],"rotation":[90,0,90]},
+      "slots": {"side":"entry-setting-mortar","top":"entry-setting-mortar","bottom":"entry-setting-mortar"}
+    },
+    {
+      "id": "upper-landing-rear-stone",
+      "generator": {"kind":"prism","footprint":{"points":"landingStoneSection"},"height":"stair_stone_span"},
+      "placement": {"position":[0,0.472,0.174],"rotation":[90,0,90]},
+      "slots": {"side":"entry-wearing-stone","top":"entry-wearing-stone","bottom":"entry-wearing-stone"}
+    },
+    {
+      "id": "trench-end-dressed-stone",
+      "repeat": [{"name":"end","count":2}],
+      "generator": {"kind":"box","size":["0.078 + end * 0.02",0.148,0.034]},
+      "placement": {"position":["0 + end * 9.642",0.324,0.165]},
+      "slots": {"side":"entry-wearing-stone","top":"entry-wearing-stone","bottom":"entry-wearing-stone"}
+    }
+  ],
+  "slots": {
+    "entry-setting-mortar": {"entry":"@standard/tokyo-office/facade-panels.material.ts","mapping":"metric","parameters":{"tint":[0.31,0.295,0.266],"panelWidth":1.21,"panelHeight":0.683,"jointWidth":0,"roughness":0.9,"contrast":0.18,"edgeSheen":0}},
+    "entry-wearing-stone": {"entry":"@standard/tokyo-office/facade-panels.material.ts","mapping":"metric","parameters":{"tint":[0.445,0.414,0.363],"panelWidth":1.21,"panelHeight":0.683,"jointWidth":0,"roughness":0.78,"contrast":0.23,"edgeSheen":0.47,"edgeDirectionality":0.46,"edgeBounce":0.21,"edgeWidth":0.009}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

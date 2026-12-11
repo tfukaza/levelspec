@@ -1,0 +1,43 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-upper-envelope-course",
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "lower-course", "position": [-7.85, 6.4, 0], "direction": [0, 0, -1]},
+    {"name": "upper-course", "position": [-7.85, 6.4, 4.25], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "stair-block-core",
+      "generator": {"kind": "box", "size": [15.14, 10.99, 4.25], "bevel": 0.042, "bevelAxis": "z"},
+      "placement": {"position": [-7.57, -4.83, 0]},
+      "slots": {"side": "concrete-shell"}
+    },
+    {
+      "id": "side-office-west",
+      "generator": {"kind": "panel", "width": 12.67, "height": 4.25, "thickness": 0.27, "openings": [{"id": "ribbon", "width": 4.64, "height": 1.18, "u": {"from": "start", "offset": 5.75}, "v": {"from": "start", "offset": 2.68}, "frame": {"border": 0.082, "depth": 0.13}, "glazing": {"thickness": 0.04}}], "miters": [1, 0]},
+      "placement": {"position": [-7.85, 6.4, 0], "rotation": [0, 0, -90]},
+      "slots": {"front": "fibre-cement", "edge": "fibre-cement", "reveal": "fibre-cement", "glazing": "office-glass", "frame": "dark-sash"}
+    },
+    {
+      "id": "side-office-east",
+      "generator": {"kind": "panel", "width": 12.67, "height": 4.25, "thickness": 0.27, "openings": [{"id": "ribbon", "width": 3.8, "height": 1.18, "u": {"from": "start", "offset": 2.26}, "v": {"from": "start", "offset": 2.68}, "frame": {"border": 0.071, "depth": 0.13}, "glazing": {"thickness": 0.04}}], "miters": [0, 1]},
+      "placement": {"position": [7.85, -6.27, 0], "rotation": [0, 0, 90]},
+      "slots": {"front": "concrete-shell", "edge": "concrete-shell", "reveal": "concrete-shell", "glazing": "office-glass", "frame": "dark-sash"}
+    },
+    {
+      "id": "rear-office-facade",
+      "generator": {"kind": "panel", "width": 15.7, "height": 4.25, "thickness": 0.27, "openings": [{"id": "rear-window", "width": 1.76, "height": 1.22, "u": {"from": "start", "offset": 1.06}, "v": {"from": "start", "offset": 2.99}, "frame": {"border": 0.067, "depth": 0.13}, "glazing": {"thickness": 0.04}}], "miters": [1, 1]},
+      "placement": {"position": [7.85, 6.4, 0], "rotation": [0, 0, 180]},
+      "slots": {"front": "fibre-cement", "edge": "fibre-cement", "reveal": "fibre-cement", "glazing": "office-glass", "frame": "dark-sash"}
+    }
+  ],
+  "slots": {
+    "concrete-shell": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.5, 0.527, 0.525], "roughness": 0.76, "chipCoverage": 0.018, "baseContrastReduction": 0.82, "edgeShine": 0.9, "edgeWidth": 0.024, "edgeRoughness": 0.31, "edgeSpecular": 2.6, "edgeDiffuse": 0.18, "edgeBounce": 1.55, "edgeScreenWidth": 1.95, "edgeWidthVariation": 0, "hueAmount": 0.085, "grainPigment": 0.017, "weatherColorVariation": 0.13, "middlePigmentContrast": 0.033, "farPigmentContrast": 0.023, "stainStrength": 0.045}},
+    "fibre-cement": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.525, 0.57, 0.574], "panelWidth": 1.53, "panelHeight": 1.31, "jointWidth": 0.021, "roughness": 0.63, "contrast": 0.37}},
+    "office-glass": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": [0.095, 0.128, 0.137], "bayWidth": 1.22, "floorHeight": 3.3, "mullionWidth": 0.07, "transomWidth": 0, "roughness": 0.29, "contrast": 0.36, "reflectionTint": [0.36, 0.44, 0.47]}},
+    "dark-sash": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.204, 0.238, 0.241], "roughness": 0.49, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "collision": "none"
+}

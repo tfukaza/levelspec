@@ -1,0 +1,1575 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:annotation><xs:documentation>AML version 1 structural vocabulary. Source-linked semantic and geometry checks are performed by parseAml and compile. Units are meters, right-handed Z-up.</xs:documentation></xs:annotation>
+  <xs:complexType name="coordinate-frameType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="datumType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="elevation" type="xs:double"/>
+    <xs:attribute name="datum" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="pathType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element ref="line"/>
+      <xs:element ref="quadratic"/>
+      <xs:element ref="cubic"/>
+      <xs:element ref="bezier"/>
+      <xs:element ref="arc"/>
+    </xs:choice>
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="points" type="xs:string"/>
+    <xs:attribute name="paths" type="xs:string"/>
+    <xs:attribute name="closed" type="xs:boolean"/>
+    <xs:attribute name="elevation" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="lineType">
+    <xs:attribute name="to" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="quadraticType">
+    <xs:attribute name="to" type="xs:string" use="required"/>
+    <xs:attribute name="controls" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="cubicType">
+    <xs:attribute name="to" type="xs:string" use="required"/>
+    <xs:attribute name="controls" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="bezierType">
+    <xs:attribute name="to" type="xs:string" use="required"/>
+    <xs:attribute name="controls" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="arcType">
+    <xs:attribute name="center" type="xs:string" use="required"/>
+    <xs:attribute name="radii" type="xs:string" use="required"/>
+    <xs:attribute name="start" type="xs:double"/>
+    <xs:attribute name="sweep" type="xs:double" use="required"/>
+    <xs:attribute name="rotation" type="xs:double"/>
+  </xs:complexType>
+  <xs:complexType name="profileType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element ref="hole"/>
+      <xs:element ref="breakline"/>
+    </xs:choice>
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="points" type="xs:string"/>
+    <xs:attribute name="paths" type="xs:string"/>
+    <xs:attribute name="dimensions" type="xs:string"/>
+    <xs:attribute name="interior" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="holeType">
+    <xs:attribute name="points" type="xs:string"/>
+    <xs:attribute name="paths" type="xs:string"/>
+    <xs:attribute name="dimensions" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="breaklineType">
+    <xs:attribute name="points" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="materialType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="color" type="xs:string"/>
+    <xs:attribute name="repeat" type="xs:double"/>
+    <xs:attribute name="roughness" type="xs:double"/>
+    <xs:attribute name="metalness" type="xs:double"/>
+    <xs:attribute name="emissive" type="xs:string"/>
+    <xs:attribute name="emissive-strength" type="xs:double"/>
+    <xs:attribute name="texture" type="xs:string"/>
+    <xs:attribute name="normal-texture" type="xs:string"/>
+    <xs:attribute name="normal-scale" type="xs:double"/>
+    <xs:attribute name="metallic-roughness-texture" type="xs:string"/>
+    <xs:attribute name="height-texture" type="xs:string"/>
+    <xs:attribute name="height-scale" type="xs:double"/>
+    <xs:attribute name="height-offset" type="xs:double"/>
+    <xs:attribute name="opacity" type="xs:double"/>
+    <xs:attribute name="alpha-cutoff" type="xs:double"/>
+    <xs:attribute name="role" type="xs:string"/>
+    <xs:attribute name="recipe" type="xs:string"/>
+    <xs:attribute name="recipe-parameters" type="xs:string"/>
+    <xs:attribute name="recipe-mapping" type="xs:string"/>
+    <xs:attribute name="recipe-preview-resolution" type="xs:positiveInteger"/>
+    <xs:attribute name="recipe-texel-density" type="xs:double"/>
+  </xs:complexType>
+  <xs:complexType name="face-materialType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="host" type="xs:string" use="required"/>
+    <xs:attribute name="material" type="xs:string" use="required"/>
+    <xs:attribute name="face"><xs:simpleType><xs:restriction base="xs:string">
+      <xs:enumeration value="all"/><xs:enumeration value="top"/><xs:enumeration value="bottom"/>
+      <xs:enumeration value="front"/><xs:enumeration value="back"/><xs:enumeration value="left"/>
+      <xs:enumeration value="right"/><xs:enumeration value="side"/><xs:enumeration value="reveal"/>
+    </xs:restriction></xs:simpleType></xs:attribute>
+    <xs:attribute name="profile" type="xs:string"/>
+    <xs:attribute name="projection"><xs:simpleType><xs:restriction base="xs:string">
+      <xs:enumeration value="xy"/><xs:enumeration value="xz"/><xs:enumeration value="yz"/>
+    </xs:restriction></xs:simpleType></xs:attribute>
+  </xs:complexType>
+  <xs:element name="face-material" type="face-materialType"/>
+  <xs:complexType name="wallType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="path" type="xs:string" use="required"/>
+    <xs:attribute name="thickness" type="xs:double"/>
+    <xs:attribute name="height" type="xs:double"/>
+    <xs:attribute name="alignment" type="xs:string"/>
+    <xs:attribute name="base" type="xs:string"/>
+    <xs:attribute name="top" type="xs:string"/>
+    <xs:attribute name="base-floor" type="xs:string"/>
+    <xs:attribute name="contact-floor" type="xs:string"/>
+    <xs:attribute name="fit-floor" type="xs:string"/>
+    <xs:attribute name="top-floor" type="xs:string"/>
+    <xs:attribute name="span-floors" type="xs:boolean"/>
+    <xs:attribute name="join" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="slabType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="profile" type="xs:string" use="required"/>
+    <xs:attribute name="elevation" type="xs:double"/>
+    <xs:attribute name="datum" type="xs:string"/>
+    <xs:attribute name="offset" type="xs:double"/>
+    <xs:attribute name="thickness" type="xs:double"/>
+    <xs:attribute name="ceiling" type="xs:double"/>
+    <xs:attribute name="area" type="xs:string"/>
+    <xs:attribute name="flat" type="xs:boolean"/>
+    <xs:attribute name="playable" type="xs:boolean"/>
+  </xs:complexType>
+  <xs:complexType name="openingType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="host" type="xs:string" use="required"/>
+    <xs:attribute name="shape" type="xs:string"/>
+    <xs:attribute name="mode" type="xs:string"/>
+    <xs:attribute name="center" type="xs:string"/>
+    <xs:attribute name="width" type="xs:double"/>
+    <xs:attribute name="height" type="xs:double"/>
+    <xs:attribute name="radius" type="xs:double"/>
+    <xs:attribute name="radii" type="xs:string"/>
+    <xs:attribute name="profile" type="xs:string"/>
+    <xs:attribute name="depth" type="xs:double"/>
+    <xs:attribute name="offset" type="xs:double"/>
+    <xs:attribute name="reveal-material" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="panelType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="opening" type="xs:string" use="required"/>
+    <xs:attribute name="depth" type="xs:double"/>
+    <xs:attribute name="offset" type="xs:double"/>
+    <xs:attribute name="border" type="xs:double"/>
+  </xs:complexType>
+  <xs:complexType name="boxType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="width" type="xs:double"/>
+    <xs:attribute name="depth" type="xs:double"/>
+    <xs:attribute name="height" type="xs:double"/>
+    <xs:attribute name="radius" type="xs:double"/>
+    <xs:attribute name="top-radius" type="xs:double"/>
+    <xs:attribute name="segments" type="xs:positiveInteger"/>
+    <xs:attribute name="anchor" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="fixtureBoxType">
+    <xs:complexContent>
+      <xs:extension base="boxType">
+        <xs:attribute name="lighting-fixture" type="xs:string"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="extrusionType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="profile" type="xs:string" use="required"/>
+    <xs:attribute name="distance" type="xs:double" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="sweepType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="profile" type="xs:string" use="required"/>
+    <xs:attribute name="path" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="stairsType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="path" type="xs:string"/>
+    <xs:attribute name="width" type="xs:double"/>
+    <xs:attribute name="width-profile" type="xs:string"/>
+    <xs:attribute name="left" type="xs:string"/>
+    <xs:attribute name="right" type="xs:string"/>
+    <xs:attribute name="count" type="xs:positiveInteger"/>
+    <xs:attribute name="maximum-riser" type="xs:double"/>
+    <xs:attribute name="thickness" type="xs:double"/>
+    <xs:attribute name="underside" type="xs:string"/>
+    <xs:attribute name="underside-profile" type="xs:string"/>
+    <xs:attribute name="area" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="styledStairsType">
+    <xs:complexContent>
+      <xs:extension base="stairsType">
+        <xs:attribute name="src" type="xs:string"/>
+        <xs:attribute name="parameters" type="xs:string"/>
+        <xs:attribute name="layout" type="xs:string"/>
+        <xs:attribute name="end-width" type="xs:double"/>
+        <xs:attribute name="end-thickness" type="xs:double"/>
+        <xs:attribute name="inner-radius" type="xs:double"/>
+        <xs:attribute name="outer-radius" type="xs:double"/>
+        <xs:attribute name="start-angle" type="xs:double"/>
+        <xs:attribute name="sweep-angle" type="xs:double"/>
+        <xs:attribute name="rise" type="xs:double"/>
+        <xs:attribute name="tread-profile" type="xs:string"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="enclosureType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="rail"><xs:complexType><xs:attribute name="profile" type="xs:string" use="required"/><xs:attribute name="top-offset" type="xs:double"/></xs:complexType></xs:element>
+      <xs:element name="posts"><xs:complexType><xs:attribute name="profile" type="xs:string" use="required"/><xs:attribute name="maximum-spacing" type="xs:double" use="required"/></xs:complexType></xs:element>
+    </xs:choice>
+    <xs:attribute name="loop" type="xs:integer"/>
+    <xs:attribute name="edge" type="xs:integer"/>
+    <xs:attribute name="start-return" type="xs:double"/>
+    <xs:attribute name="end-return" type="xs:double"/>
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="host" type="xs:string" use="required"/>
+    <xs:attribute name="side" type="xs:string"/>
+    <xs:attribute name="construction" type="xs:string"/>
+    <xs:attribute name="start" type="xs:double"/>
+    <xs:attribute name="end" type="xs:double"/>
+    <xs:attribute name="offset" type="xs:double"/>
+    <xs:attribute name="thickness" type="xs:double"/>
+    <xs:attribute name="height" type="xs:double"/>
+    <xs:attribute name="top" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="retaining-wallType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="lower" type="xs:string" use="required"/>
+    <xs:attribute name="upper" type="xs:string" use="required"/>
+    <xs:attribute name="lower-floor" type="xs:string"/>
+    <xs:attribute name="upper-floor" type="xs:string"/>
+    <xs:attribute name="thickness" type="xs:double"/>
+    <xs:attribute name="height" type="xs:double"/>
+    <xs:attribute name="mode" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="instanceType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="ref" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:attributeGroup name="placed-lightmap">
+    <xs:attribute name="baked-lighting">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="surface"/>
+          <xs:enumeration value="probes"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="dedicated-lightmap" type="xs:boolean"/>
+    <xs:attribute name="lightmap-texels-per-meter" type="xs:double"/>
+  </xs:attributeGroup>
+  <xs:complexType name="visual-meshType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="src" type="xs:string" use="required"/>
+    <xs:attributeGroup ref="placed-lightmap"/>
+  </xs:complexType>
+  <xs:complexType name="visual-itemType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="src" type="xs:string" use="required"/>
+    <xs:attribute name="parameters" type="xs:string"/>
+    <xs:attribute name="path" type="xs:string"/>
+    <xs:attribute name="host" type="xs:string"/>
+    <xs:attribute name="face" type="xs:string"/>
+    <xs:attribute name="facade-path" type="xs:string"/>
+    <xs:attribute name="offset" type="xs:double"/>
+    <xs:attributeGroup ref="placed-lightmap"/>
+  </xs:complexType>
+  <xs:complexType name="foliageType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="src" type="xs:string"/>
+    <xs:attribute name="role" type="xs:string"/>
+    <xs:attribute name="width" type="xs:double"/>
+    <xs:attribute name="depth" type="xs:double"/>
+  </xs:complexType>
+  <xs:complexType name="faceted-solidType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="points" type="xs:string" use="required"/>
+    <xs:attribute name="triangles" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="sharedEdgeType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="from" type="xs:string" use="required"/>
+    <xs:attribute name="to" type="xs:string" use="required"/>
+    <xs:attribute name="path" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:element name="shared-edge" type="sharedEdgeType"/>
+  <xs:complexType name="gradeType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="host" type="xs:string" use="required"/>
+    <xs:attribute name="path" type="xs:string" use="required"/>
+    <xs:attribute name="width" type="xs:double"/>
+    <xs:attribute name="width-profile" type="xs:string"/>
+    <xs:attribute name="cross-slope" type="xs:double"/>
+    <xs:attribute name="transition" type="xs:double"/>
+    <xs:attribute name="start-transition" type="xs:double"/>
+    <xs:attribute name="end-transition" type="xs:double"/>
+    <xs:attribute name="order" type="xs:integer"/>
+  </xs:complexType>
+  <xs:element name="grade" type="gradeType"/>
+  <xs:complexType name="terrainType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="tile-size" type="xs:positiveInteger"/>
+    <xs:attribute name="heightmap" type="xs:string"/>
+    <xs:attribute name="min-height" type="xs:double"/>
+    <xs:attribute name="max-height" type="xs:double"/>
+    <xs:attribute name="flip-y" type="xs:boolean"/>
+    <xs:attribute name="profile" type="xs:string"/>
+    <xs:attribute name="points" type="xs:string"/>
+    <xs:attribute name="triangles" type="xs:string"/>
+    <xs:attribute name="columns" type="xs:positiveInteger"/>
+    <xs:attribute name="rows" type="xs:positiveInteger"/>
+    <xs:attribute name="heights" type="xs:string"/>
+    <xs:attribute name="cell-size" type="xs:string"/>
+    <xs:attribute name="base" type="xs:double"/>
+    <xs:attribute name="orientation" type="xs:string"/>
+    <xs:attribute name="playable" type="xs:boolean"/>
+  </xs:complexType>
+  <xs:complexType name="waterType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="profile" type="xs:string" use="required"/>
+    <xs:attribute name="elevation" type="xs:double"/>
+    <xs:attribute name="datum" type="xs:string"/>
+    <xs:attribute name="offset" type="xs:double"/>
+  </xs:complexType>
+  <xs:complexType name="roomType">
+    <xs:sequence><xs:element name="property" minOccurs="0" maxOccurs="unbounded"><xs:complexType><xs:attribute name="name" type="xs:string" use="required"/><xs:attribute name="value" type="xs:string" use="required"/></xs:complexType></xs:element></xs:sequence>
+    <xs:attribute name="movement" type="xs:string"/>
+    <xs:attribute name="require-support" type="xs:boolean"/>
+
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="profile" type="xs:string" use="required"/>
+    <xs:attribute name="elevation" type="xs:double"/>
+    <xs:attribute name="datum" type="xs:string"/>
+    <xs:attribute name="offset" type="xs:double"/>
+    <xs:attribute name="height" type="xs:double"/>
+    <xs:attribute name="role" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="playerType">
+    <xs:attribute name="radius" type="xs:double"/>
+    <xs:attribute name="height" type="xs:double"/>
+    <xs:attribute name="step" type="xs:double"/>
+    <xs:attribute name="slope" type="xs:double"/>
+    <xs:attribute name="crouch" type="xs:double"/>
+    <xs:attribute name="vault" type="xs:double"/>
+    <xs:attribute name="rappel" type="xs:boolean"/>
+    <xs:attribute name="ladder" type="xs:boolean"/>
+  </xs:complexType>
+  <xs:complexType name="boatType">
+    <xs:attribute name="radius" type="xs:double"/>
+    <xs:attribute name="height" type="xs:double"/>
+    <xs:attribute name="draft" type="xs:double"/>
+  </xs:complexType>
+  <xs:complexType name="markerType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="element" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string" use="required"/>
+    <xs:attribute name="kind" type="xs:string" use="required"/>
+    <xs:attribute name="team" type="xs:string"/>
+    <xs:attribute name="movement" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="routeType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="from" type="xs:string" use="required"/>
+    <xs:attribute name="to" type="xs:string" use="required"/>
+    <xs:attribute name="min-routes" type="xs:positiveInteger"/>
+    <xs:attribute name="min-distance" type="xs:double"/>
+    <xs:attribute name="max-distance" type="xs:double"/>
+    <xs:attribute name="movement" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="linkType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="from" type="xs:string" use="required"/>
+    <xs:attribute name="to" type="xs:string" use="required"/>
+    <xs:attribute name="kind" type="xs:string"/>
+    <xs:attribute name="bidirectional" type="xs:boolean"/>
+    <xs:attribute name="ability" type="xs:string"/>
+    <xs:attribute name="from-area" type="xs:string"/>
+    <xs:attribute name="to-area" type="xs:string"/>
+    <xs:attribute name="movement" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="connectionType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="from" type="xs:string" use="required"/>
+    <xs:attribute name="to" type="xs:string" use="required"/>
+    <xs:attribute name="path" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="lightType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="kind" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string" use="required"/>
+    <xs:attribute name="target" type="xs:string"/>
+    <xs:attribute name="color" type="xs:string"/>
+    <xs:attribute name="intensity" type="xs:double"/>
+    <xs:attribute name="angle" type="xs:double"/>
+  </xs:complexType>
+  <xs:complexType name="skyType">
+    <xs:attribute name="color" type="xs:string"/>
+    <xs:attribute name="intensity" type="xs:double"/>
+  </xs:complexType>
+  <xs:complexType name="review-suppressionType">
+    <xs:attribute name="suggestion" type="xs:string" use="required"/>
+    <xs:attribute name="fingerprint" type="xs:string" use="required"/>
+    <xs:attribute name="reason" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="no-spawn-losType">
+    <xs:attribute name="markers" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="referenceType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element ref="landmark"/>
+      <xs:element ref="mask"/>
+    </xs:choice>
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="image" type="xs:string" use="required"/>
+    <xs:attribute name="width" type="xs:positiveInteger" use="required"/>
+    <xs:attribute name="height" type="xs:positiveInteger" use="required"/>
+    <xs:attribute name="position" type="xs:string" use="required"/>
+    <xs:attribute name="target" type="xs:string" use="required"/>
+    <xs:attribute name="up" type="xs:string"/>
+    <xs:attribute name="fov" type="xs:double"/>
+    <xs:attribute name="near" type="xs:double"/>
+    <xs:attribute name="far" type="xs:double"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="scale-note" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="landmarkType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string" use="required"/>
+    <xs:attribute name="image" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="maskType">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="points" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="assemblyType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element ref="building"/>
+      <xs:element ref="floor"/>
+      <xs:element ref="face-material"/>
+      <xs:element ref="wall"/>
+      <xs:element ref="slab"/>
+      <xs:element ref="landing"/>
+      <xs:element ref="roof"/>
+      <xs:element ref="canopy"/>
+      <xs:element ref="opening"/>
+      <xs:element ref="panel"/>
+      <xs:element ref="glazing"/>
+      <xs:element ref="window"/>
+      <xs:element ref="infill"/>
+      <xs:element ref="frame"/>
+      <xs:element ref="box"/>
+      <xs:element ref="wedge"/>
+      <xs:element ref="cylinder"/>
+      <xs:element ref="cone"/>
+      <xs:element ref="sphere"/>
+      <xs:element ref="extrusion"/>
+      <xs:element ref="sweep"/>
+      <xs:element ref="beam"/>
+      <xs:element ref="column"/>
+      <xs:element ref="stairs"/>
+      <xs:element ref="ramp"/>
+      <xs:element ref="enclosure"/>
+      <xs:element ref="retaining-wall"/>
+      <xs:element ref="instance"/>
+      <xs:element ref="visual-mesh"/>
+      <xs:element ref="object"/>
+      <xs:element ref="visual-item"/>
+      <xs:element ref="foliage"/>
+      <xs:element ref="faceted-solid"/>
+      <xs:element ref="collision-surface"/>
+      <xs:element ref="terrain"/>
+      <xs:element ref="grade"/>
+      <xs:element ref="shared-edge"/>
+      <xs:element ref="water"/>
+      <xs:element ref="room"/>
+      <xs:element ref="zone"/>
+      <xs:element ref="volume"/>
+      <xs:element ref="clearance"/>
+      <xs:element ref="assembly"/>
+      <xs:element ref="group"/>
+      <xs:element ref="union"/>
+      <xs:element ref="subtract"/>
+      <xs:element ref="intersect"/>
+      <xs:element ref="collision"/>
+    </xs:choice>
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="material-owner" type="xs:string"/>
+    <xs:attribute name="coincident-material"><xs:simpleType><xs:restriction base="xs:string">
+      <xs:enumeration value="error"/><xs:enumeration value="retained-face"/>
+    </xs:restriction></xs:simpleType></xs:attribute>
+  </xs:complexType>
+  <xs:complexType name="groupType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element ref="building"/>
+      <xs:element ref="floor"/>
+      <xs:element ref="face-material"/>
+      <xs:element ref="wall"/>
+      <xs:element ref="slab"/>
+      <xs:element ref="landing"/>
+      <xs:element ref="roof"/>
+      <xs:element ref="canopy"/>
+      <xs:element ref="opening"/>
+      <xs:element ref="panel"/>
+      <xs:element ref="glazing"/>
+      <xs:element ref="window"/>
+      <xs:element ref="infill"/>
+      <xs:element ref="frame"/>
+      <xs:element ref="box"/>
+      <xs:element ref="wedge"/>
+      <xs:element ref="cylinder"/>
+      <xs:element ref="cone"/>
+      <xs:element ref="sphere"/>
+      <xs:element ref="extrusion"/>
+      <xs:element ref="sweep"/>
+      <xs:element ref="beam"/>
+      <xs:element ref="column"/>
+      <xs:element ref="stairs"/>
+      <xs:element ref="ramp"/>
+      <xs:element ref="enclosure"/>
+      <xs:element ref="retaining-wall"/>
+      <xs:element ref="instance"/>
+      <xs:element ref="visual-mesh"/>
+      <xs:element ref="object"/>
+      <xs:element ref="visual-item"/>
+      <xs:element ref="foliage"/>
+      <xs:element ref="faceted-solid"/>
+      <xs:element ref="collision-surface"/>
+      <xs:element ref="terrain"/>
+      <xs:element ref="grade"/>
+      <xs:element ref="shared-edge"/>
+      <xs:element ref="water"/>
+      <xs:element ref="room"/>
+      <xs:element ref="zone"/>
+      <xs:element ref="volume"/>
+      <xs:element ref="clearance"/>
+      <xs:element ref="assembly"/>
+      <xs:element ref="group"/>
+      <xs:element ref="union"/>
+      <xs:element ref="subtract"/>
+      <xs:element ref="intersect"/>
+      <xs:element ref="collision"/>
+    </xs:choice>
+    <xs:attribute name="subtheme" type="xs:string"/>
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="material-owner" type="xs:string"/>
+    <xs:attribute name="coincident-material"><xs:simpleType><xs:restriction base="xs:string">
+      <xs:enumeration value="error"/><xs:enumeration value="retained-face"/>
+    </xs:restriction></xs:simpleType></xs:attribute>
+  </xs:complexType>
+  <xs:complexType name="unionType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element ref="face-material"/>
+      <xs:element ref="wall"/>
+      <xs:element ref="slab"/>
+      <xs:element ref="landing"/>
+      <xs:element ref="roof"/>
+      <xs:element ref="canopy"/>
+      <xs:element ref="opening"/>
+      <xs:element ref="panel"/>
+      <xs:element ref="glazing"/>
+      <xs:element ref="window"/>
+      <xs:element ref="infill"/>
+      <xs:element ref="frame"/>
+      <xs:element ref="box"/>
+      <xs:element ref="wedge"/>
+      <xs:element ref="cylinder"/>
+      <xs:element ref="cone"/>
+      <xs:element ref="sphere"/>
+      <xs:element ref="extrusion"/>
+      <xs:element ref="sweep"/>
+      <xs:element ref="beam"/>
+      <xs:element ref="column"/>
+      <xs:element ref="stairs"/>
+      <xs:element ref="ramp"/>
+      <xs:element ref="enclosure"/>
+      <xs:element ref="retaining-wall"/>
+      <xs:element ref="instance"/>
+      <xs:element ref="visual-mesh"/>
+      <xs:element ref="object"/>
+      <xs:element ref="visual-item"/>
+      <xs:element ref="foliage"/>
+      <xs:element ref="faceted-solid"/>
+      <xs:element ref="collision-surface"/>
+      <xs:element ref="terrain"/>
+      <xs:element ref="grade"/>
+      <xs:element ref="shared-edge"/>
+      <xs:element ref="water"/>
+      <xs:element ref="room"/>
+      <xs:element ref="zone"/>
+      <xs:element ref="volume"/>
+      <xs:element ref="clearance"/>
+      <xs:element ref="assembly"/>
+      <xs:element ref="group"/>
+      <xs:element ref="union"/>
+      <xs:element ref="subtract"/>
+      <xs:element ref="intersect"/>
+      <xs:element ref="collision"/>
+    </xs:choice>
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="material-owner" type="xs:string"/>
+    <xs:attribute name="coincident-material"><xs:simpleType><xs:restriction base="xs:string">
+      <xs:enumeration value="error"/><xs:enumeration value="retained-face"/>
+    </xs:restriction></xs:simpleType></xs:attribute>
+  </xs:complexType>
+  <xs:complexType name="subtractType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element ref="face-material"/>
+      <xs:element ref="wall"/>
+      <xs:element ref="slab"/>
+      <xs:element ref="landing"/>
+      <xs:element ref="roof"/>
+      <xs:element ref="canopy"/>
+      <xs:element ref="opening"/>
+      <xs:element ref="panel"/>
+      <xs:element ref="glazing"/>
+      <xs:element ref="window"/>
+      <xs:element ref="infill"/>
+      <xs:element ref="frame"/>
+      <xs:element ref="box"/>
+      <xs:element ref="wedge"/>
+      <xs:element ref="cylinder"/>
+      <xs:element ref="cone"/>
+      <xs:element ref="sphere"/>
+      <xs:element ref="extrusion"/>
+      <xs:element ref="sweep"/>
+      <xs:element ref="beam"/>
+      <xs:element ref="column"/>
+      <xs:element ref="stairs"/>
+      <xs:element ref="ramp"/>
+      <xs:element ref="enclosure"/>
+      <xs:element ref="retaining-wall"/>
+      <xs:element ref="instance"/>
+      <xs:element ref="visual-mesh"/>
+      <xs:element ref="object"/>
+      <xs:element ref="visual-item"/>
+      <xs:element ref="foliage"/>
+      <xs:element ref="faceted-solid"/>
+      <xs:element ref="collision-surface"/>
+      <xs:element ref="terrain"/>
+      <xs:element ref="grade"/>
+      <xs:element ref="shared-edge"/>
+      <xs:element ref="water"/>
+      <xs:element ref="room"/>
+      <xs:element ref="zone"/>
+      <xs:element ref="volume"/>
+      <xs:element ref="clearance"/>
+      <xs:element ref="assembly"/>
+      <xs:element ref="group"/>
+      <xs:element ref="union"/>
+      <xs:element ref="subtract"/>
+      <xs:element ref="intersect"/>
+      <xs:element ref="collision"/>
+    </xs:choice>
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="material-owner" type="xs:string"/>
+    <xs:attribute name="coincident-material"><xs:simpleType><xs:restriction base="xs:string">
+      <xs:enumeration value="error"/><xs:enumeration value="retained-face"/>
+    </xs:restriction></xs:simpleType></xs:attribute>
+  </xs:complexType>
+  <xs:complexType name="intersectType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element ref="face-material"/>
+      <xs:element ref="wall"/>
+      <xs:element ref="slab"/>
+      <xs:element ref="landing"/>
+      <xs:element ref="roof"/>
+      <xs:element ref="canopy"/>
+      <xs:element ref="opening"/>
+      <xs:element ref="panel"/>
+      <xs:element ref="glazing"/>
+      <xs:element ref="window"/>
+      <xs:element ref="infill"/>
+      <xs:element ref="frame"/>
+      <xs:element ref="box"/>
+      <xs:element ref="wedge"/>
+      <xs:element ref="cylinder"/>
+      <xs:element ref="cone"/>
+      <xs:element ref="sphere"/>
+      <xs:element ref="extrusion"/>
+      <xs:element ref="sweep"/>
+      <xs:element ref="beam"/>
+      <xs:element ref="column"/>
+      <xs:element ref="stairs"/>
+      <xs:element ref="ramp"/>
+      <xs:element ref="enclosure"/>
+      <xs:element ref="retaining-wall"/>
+      <xs:element ref="instance"/>
+      <xs:element ref="visual-mesh"/>
+      <xs:element ref="object"/>
+      <xs:element ref="visual-item"/>
+      <xs:element ref="foliage"/>
+      <xs:element ref="faceted-solid"/>
+      <xs:element ref="collision-surface"/>
+      <xs:element ref="terrain"/>
+      <xs:element ref="grade"/>
+      <xs:element ref="shared-edge"/>
+      <xs:element ref="water"/>
+      <xs:element ref="room"/>
+      <xs:element ref="zone"/>
+      <xs:element ref="volume"/>
+      <xs:element ref="clearance"/>
+      <xs:element ref="assembly"/>
+      <xs:element ref="group"/>
+      <xs:element ref="union"/>
+      <xs:element ref="subtract"/>
+      <xs:element ref="intersect"/>
+      <xs:element ref="collision"/>
+    </xs:choice>
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="material-owner" type="xs:string"/>
+    <xs:attribute name="coincident-material"><xs:simpleType><xs:restriction base="xs:string">
+      <xs:enumeration value="error"/><xs:enumeration value="retained-face"/>
+    </xs:restriction></xs:simpleType></xs:attribute>
+  </xs:complexType>
+  <xs:complexType name="collisionType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element ref="face-material"/>
+      <xs:element ref="wall"/>
+      <xs:element ref="slab"/>
+      <xs:element ref="landing"/>
+      <xs:element ref="roof"/>
+      <xs:element ref="canopy"/>
+      <xs:element ref="opening"/>
+      <xs:element ref="panel"/>
+      <xs:element ref="glazing"/>
+      <xs:element ref="window"/>
+      <xs:element ref="infill"/>
+      <xs:element ref="frame"/>
+      <xs:element ref="box"/>
+      <xs:element ref="wedge"/>
+      <xs:element ref="cylinder"/>
+      <xs:element ref="cone"/>
+      <xs:element ref="sphere"/>
+      <xs:element ref="extrusion"/>
+      <xs:element ref="sweep"/>
+      <xs:element ref="beam"/>
+      <xs:element ref="column"/>
+      <xs:element ref="stairs"/>
+      <xs:element ref="ramp"/>
+      <xs:element ref="enclosure"/>
+      <xs:element ref="retaining-wall"/>
+      <xs:element ref="instance"/>
+      <xs:element ref="visual-mesh"/>
+      <xs:element ref="object"/>
+      <xs:element ref="visual-item"/>
+      <xs:element ref="foliage"/>
+      <xs:element ref="faceted-solid"/>
+      <xs:element ref="collision-surface"/>
+      <xs:element ref="terrain"/>
+      <xs:element ref="grade"/>
+      <xs:element ref="shared-edge"/>
+      <xs:element ref="water"/>
+      <xs:element ref="room"/>
+      <xs:element ref="zone"/>
+      <xs:element ref="volume"/>
+      <xs:element ref="clearance"/>
+      <xs:element ref="assembly"/>
+      <xs:element ref="group"/>
+      <xs:element ref="union"/>
+      <xs:element ref="subtract"/>
+      <xs:element ref="intersect"/>
+      <xs:element ref="collision"/>
+    </xs:choice>
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+    <xs:attribute name="frame" type="xs:string"/>
+    <xs:attribute name="position" type="xs:string"/>
+    <xs:attribute name="rotation" type="xs:string"/>
+    <xs:attribute name="scale" type="xs:string"/>
+    <xs:attribute name="material" type="xs:string"/>
+    <xs:attribute name="group" type="xs:string"/>
+    <xs:attribute name="visible" type="xs:boolean"/>
+    <xs:attribute name="collidable" type="xs:boolean"/>
+    <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    <xs:attribute name="material-owner" type="xs:string"/>
+    <xs:attribute name="coincident-material"><xs:simpleType><xs:restriction base="xs:string">
+      <xs:enumeration value="error"/><xs:enumeration value="retained-face"/>
+    </xs:restriction></xs:simpleType></xs:attribute>
+  </xs:complexType>
+  <xs:complexType name="definitionType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element ref="face-material"/>
+      <xs:element ref="wall"/>
+      <xs:element ref="slab"/>
+      <xs:element ref="landing"/>
+      <xs:element ref="roof"/>
+      <xs:element ref="canopy"/>
+      <xs:element ref="opening"/>
+      <xs:element ref="panel"/>
+      <xs:element ref="glazing"/>
+      <xs:element ref="window"/>
+      <xs:element ref="infill"/>
+      <xs:element ref="frame"/>
+      <xs:element ref="box"/>
+      <xs:element ref="wedge"/>
+      <xs:element ref="cylinder"/>
+      <xs:element ref="cone"/>
+      <xs:element ref="sphere"/>
+      <xs:element ref="extrusion"/>
+      <xs:element ref="sweep"/>
+      <xs:element ref="beam"/>
+      <xs:element ref="column"/>
+      <xs:element ref="stairs"/>
+      <xs:element ref="ramp"/>
+      <xs:element ref="enclosure"/>
+      <xs:element ref="retaining-wall"/>
+      <xs:element ref="instance"/>
+      <xs:element ref="visual-mesh"/>
+      <xs:element ref="object"/>
+      <xs:element ref="visual-item"/>
+      <xs:element ref="foliage"/>
+      <xs:element ref="faceted-solid"/>
+      <xs:element ref="collision-surface"/>
+      <xs:element ref="terrain"/>
+      <xs:element ref="grade"/>
+      <xs:element ref="shared-edge"/>
+      <xs:element ref="water"/>
+      <xs:element ref="room"/>
+      <xs:element ref="zone"/>
+      <xs:element ref="volume"/>
+      <xs:element ref="clearance"/>
+      <xs:element ref="assembly"/>
+      <xs:element ref="group"/>
+      <xs:element ref="union"/>
+      <xs:element ref="subtract"/>
+      <xs:element ref="intersect"/>
+      <xs:element ref="collision"/>
+    </xs:choice>
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="label" type="xs:string"/>
+  </xs:complexType>
+  <xs:element name="coordinate-frame" type="coordinate-frameType"/>
+  <xs:element name="datum" type="datumType"/>
+  <xs:element name="path" type="pathType"/>
+  <xs:element name="line" type="lineType"/>
+  <xs:element name="quadratic" type="quadraticType"/>
+  <xs:element name="cubic" type="cubicType"/>
+  <xs:element name="bezier" type="bezierType"/>
+  <xs:element name="arc" type="arcType"/>
+  <xs:element name="profile" type="profileType"/>
+  <xs:element name="hole" type="holeType"/>
+  <xs:element name="breakline" type="breaklineType"/>
+  <xs:element name="material" type="materialType"/>
+  <xs:element name="wall" type="wallType"/>
+  <xs:element name="slab" type="slabType"/>
+  <xs:element name="opening" type="openingType"/>
+  <xs:element name="panel" type="panelType"/>
+  <xs:element name="box" type="fixtureBoxType"/>
+  <xs:element name="extrusion" type="extrusionType"/>
+  <xs:element name="sweep" type="sweepType"/>
+  <xs:element name="stairs" type="styledStairsType"/>
+  <xs:element name="enclosure" type="enclosureType"/>
+  <xs:element name="retaining-wall" type="retaining-wallType"/>
+  <xs:element name="instance" type="instanceType"/>
+  <xs:element name="visual-mesh" type="visual-meshType"/>
+  <xs:element name="object">
+    <xs:complexType>
+      <xs:attribute name="baked-lighting" type="xs:string"/>
+      <xs:attribute name="dedicated-lightmap" type="xs:boolean"/>
+      <xs:attribute name="lightmap-texels-per-meter" type="xs:double"/>
+      <xs:attribute name="prefab" type="xs:string"/>
+      <xs:attribute name="build" type="xs:string"/>
+      <xs:attribute name="overrides" type="xs:string"/>
+      <xs:attribute name="id" type="xs:string" use="required"/>
+      <xs:attribute name="label" type="xs:string"/>
+      <xs:attribute name="frame" type="xs:string"/>
+      <xs:attribute name="position" type="xs:string"/>
+      <xs:attribute name="rotation" type="xs:string"/>
+      <xs:attribute name="scale" type="xs:string"/>
+      <xs:attribute name="src" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="visual-item" type="visual-itemType"/>
+  <xs:element name="foliage" type="foliageType"/>
+  <xs:element name="faceted-solid" type="faceted-solidType"/>
+  <xs:element name="terrain" type="terrainType"/>
+  <xs:element name="water" type="waterType"/>
+  <xs:element name="room" type="roomType"/>
+  <xs:element name="player" type="playerType"/>
+  <xs:element name="boat" type="boatType"/>
+  <xs:element name="marker" type="markerType"/>
+  <xs:element name="route" type="routeType"/>
+  <xs:element name="link" type="linkType"/>
+  <xs:element name="connection" type="connectionType"/>
+  <xs:element name="light" type="lightType"/>
+  <xs:element name="sky" type="skyType"/>
+  <xs:element name="review-suppression" type="review-suppressionType"/>
+  <xs:element name="no-spawn-los" type="no-spawn-losType"/>
+  <xs:element name="reference" type="referenceType"/>
+  <xs:element name="landmark" type="landmarkType"/>
+  <xs:element name="mask" type="maskType"/>
+  <xs:element name="assembly" type="assemblyType"/>
+  <xs:element name="group" type="groupType"/>
+  <xs:element name="union" type="unionType"/>
+  <xs:element name="subtract" type="subtractType"/>
+  <xs:element name="intersect" type="intersectType"/>
+  <xs:element name="collision" type="collisionType"/>
+  <xs:element name="definition" type="definitionType"/>
+  <xs:element name="landing" type="slabType"/>
+  <xs:element name="roof" type="slabType"/>
+  <xs:element name="canopy" type="slabType"/>
+  <xs:element name="glazing" type="panelType"/>
+  <xs:element name="window">
+    <xs:complexType>
+      <xs:attribute name="id" type="xs:string" use="required"/>
+      <xs:attribute name="opening" type="xs:string" use="required"/>
+      <xs:attribute name="open" type="xs:boolean" default="false"/>
+      <xs:attribute name="label" type="xs:string"/>
+      <xs:attribute name="group" type="xs:string"/>
+      <xs:attribute name="visible" type="xs:boolean"/>
+      <xs:attribute name="collidable" type="xs:boolean"/>
+      <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="infill" type="panelType"/>
+  <xs:element name="frame" type="panelType"/>
+  <xs:element name="wedge" type="boxType"/>
+  <xs:element name="cylinder" type="boxType"/>
+  <xs:element name="cone" type="boxType"/>
+  <xs:element name="sphere" type="boxType"/>
+  <xs:element name="beam" type="sweepType"/>
+  <xs:element name="column" type="sweepType"/>
+  <xs:element name="ramp" type="stairsType"/>
+  <xs:element name="collision-surface" type="faceted-solidType"/>
+  <xs:element name="zone" type="roomType"/>
+  <xs:element name="volume" type="roomType"/>
+  <xs:element name="clearance" type="roomType"/>
+  <xs:element name="floor">
+    <xs:complexType>
+      <xs:attribute name="id" type="xs:string" use="required"/>
+      <xs:attribute name="label" type="xs:string"/>
+      <xs:attribute name="src" type="xs:string"/>
+      <xs:attribute name="profile" type="xs:string"/>
+      <xs:attribute name="points" type="xs:string"/>
+      <xs:attribute name="elevation" type="xs:double"/>
+      <xs:attribute name="thickness" type="xs:double"/>
+      <xs:attribute name="material" type="xs:string"/>
+      <xs:attribute name="frame" type="xs:string"/>
+      <xs:attribute name="position" type="xs:string"/>
+      <xs:attribute name="rotation" type="xs:string"/>
+      <xs:attribute name="scale" type="xs:string"/>
+      <xs:attribute name="group" type="xs:string"/>
+      <xs:attribute name="visible" type="xs:boolean"/>
+      <xs:attribute name="collidable" type="xs:boolean"/>
+      <xs:attribute name="dynamic" type="xs:boolean"/>
+    <xs:attribute name="batch" type="BatchHint"/>
+    <xs:attribute name="batch-group" type="xs:string"/>
+      <xs:attribute name="seed" type="xs:unsignedInt"/>
+      <xs:attribute name="use">
+        <xs:simpleType><xs:restriction base="xs:string">
+          <xs:enumeration value="indoor"/><xs:enumeration value="pedestrian"/>
+          <xs:enumeration value="road"/><xs:enumeration value="plaza"/>
+        </xs:restriction></xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="sidewalk-left" type="xs:double"/>
+      <xs:attribute name="sidewalk-right" type="xs:double"/>
+      <xs:attribute name="curb-height" type="xs:double"/>
+      <xs:attribute name="crossings" type="xs:string"/>
+      <xs:attribute name="bollards" type="xs:boolean"/>
+      <xs:attribute name="program">
+        <xs:simpleType><xs:restriction base="xs:string">
+          <xs:enumeration value="industrial"/><xs:enumeration value="garden"/>
+        </xs:restriction></xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="circulation">
+        <xs:simpleType><xs:restriction base="xs:string">
+          <xs:enumeration value="open"/><xs:enumeration value="crossing"/>
+        </xs:restriction></xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="density">
+        <xs:simpleType><xs:restriction base="xs:string">
+          <xs:enumeration value="none"/><xs:enumeration value="sparse"/>
+          <xs:enumeration value="standard"/><xs:enumeration value="dense"/>
+        </xs:restriction></xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="gates" type="xs:string"/>
+      <xs:attribute name="centerline" type="xs:string"/>
+      <xs:attribute name="keep-clear" type="xs:string"/>
+      <xs:attribute name="walk-gates" type="xs:string"/>
+      <xs:attribute name="path-width" type="xs:double"/>
+      <xs:attribute name="paving">
+        <xs:simpleType><xs:restriction base="xs:string">
+          <xs:enumeration value="site"/><xs:enumeration value="quay-stripe"/>
+        </xs:restriction></xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="paving-origin" type="xs:string"/>
+      <xs:attribute name="paving-angle" type="xs:double"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="building-membership">
+    <xs:complexType>
+      <xs:attribute name="id" type="xs:string" use="required"/>
+      <xs:attribute name="label" type="xs:string"/>
+      <xs:attribute name="members" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="assembly-lod">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="lod" minOccurs="1" maxOccurs="8">
+          <xs:complexType>
+            <xs:attribute name="distance" type="xs:double"/>
+            <xs:attribute name="screen-coverage" type="xs:double"/>
+            <xs:attribute name="parts" type="xs:string"/>
+            <xs:attribute name="member-level">
+              <xs:simpleType><xs:restriction base="xs:nonNegativeInteger">
+                <xs:maxInclusive value="8"/>
+              </xs:restriction></xs:simpleType>
+            </xs:attribute>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="id" type="xs:string" use="required"/>
+      <xs:attribute name="label" type="xs:string"/>
+      <xs:attribute name="host" type="xs:string" use="required"/>
+      <xs:attribute name="covers" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:attributeGroup name="interiorConnectionSides">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="from" type="xs:string" use="required"/>
+    <xs:attribute name="to" type="xs:string" use="required"/>
+  </xs:attributeGroup>
+  <xs:attributeGroup name="interiorOpeningPlacement">
+    <xs:attributeGroup ref="interiorConnectionSides"/>
+    <xs:attribute name="at" type="xs:string"/>
+    <xs:attribute name="width" type="xs:double"/>
+    <xs:attribute name="height" type="xs:double"/>
+    <xs:attribute name="slot" type="xs:string"/>
+  </xs:attributeGroup>
+  <xs:complexType name="buildingInteriorType">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="room">
+        <xs:complexType>
+          <xs:attribute name="id" type="xs:string" use="required"/>
+          <xs:attribute name="role" use="required">
+            <xs:simpleType><xs:restriction base="xs:string">
+              <xs:enumeration value="lobby"/><xs:enumeration value="commons"/>
+            </xs:restriction></xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="footprint" type="xs:string" use="required"/>
+          <xs:attribute name="ceiling-height" type="xs:double"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="join">
+        <xs:complexType><xs:attributeGroup ref="interiorConnectionSides"/></xs:complexType>
+      </xs:element>
+      <xs:element name="door">
+        <xs:complexType>
+          <xs:attributeGroup ref="interiorOpeningPlacement"/>
+          <xs:attribute name="open" type="xs:boolean"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="window">
+        <xs:complexType>
+          <xs:attributeGroup ref="interiorOpeningPlacement"/>
+          <xs:attribute name="sill" type="xs:double"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:choice>
+    <xs:attribute name="storey" type="xs:string" use="required" fixed="ground"/>
+    <xs:attribute name="theme" use="required">
+      <xs:simpleType><xs:restriction base="xs:string">
+        <xs:enumeration value="graphic-pop"/>
+        <xs:enumeration value="sculpted-white"/>
+        <xs:enumeration value="blue-glass"/>
+      </xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+  <xs:group name="buildingShellMembers">
+    <xs:choice>
+        <xs:element name="hole">
+          <xs:complexType><xs:attribute name="points" type="xs:string" use="required"/></xs:complexType>
+        </xs:element>
+        <xs:element name="collision-box">
+          <xs:complexType>
+            <xs:attribute name="id" type="xs:string" use="required"/>
+            <xs:attribute name="width" type="xs:double" use="required"/>
+            <xs:attribute name="depth" type="xs:double" use="required"/>
+            <xs:attribute name="height" type="xs:double" use="required"/>
+            <xs:attribute name="position" type="xs:string"/>
+            <xs:attribute name="rotation" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="part">
+          <xs:complexType>
+            <xs:attribute name="slot" type="xs:string" use="required"/>
+            <xs:attribute name="src" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+    </xs:choice>
+  </xs:group>
+  <xs:element name="building">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:group ref="buildingShellMembers" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:sequence minOccurs="0">
+          <xs:element name="interior" type="buildingInteriorType"/>
+          <xs:group ref="buildingShellMembers" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+      </xs:sequence>
+      <xs:attribute name="id" type="xs:string" use="required"/>
+      <xs:attribute name="label" type="xs:string"/>
+      <xs:attribute name="subtheme" type="xs:string"/>
+      <xs:attribute name="src" type="xs:string"/>
+      <xs:attribute name="frame" type="xs:string"/>
+      <xs:attribute name="position" type="xs:string"/>
+      <xs:attribute name="rotation" type="xs:string"/>
+      <xs:attribute name="scale" type="xs:string"/>
+      <xs:attribute name="material" type="xs:string"/>
+      <xs:attribute name="width" type="xs:double"/>
+      <xs:attribute name="depth" type="xs:double"/>
+      <xs:attribute name="height" type="xs:double"/>
+      <xs:attribute name="footprint" type="xs:string"/>
+      <xs:attribute name="floors" type="xs:positiveInteger"/>
+      <xs:attribute name="collidable" type="xs:boolean" default="true"/>
+      <xs:attribute name="entrance" type="xs:boolean" default="true"/>
+      <xs:attribute name="shell" default="solid">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="solid"/>
+            <xs:enumeration value="ground-access"/>
+            <xs:enumeration value="upper-storeys"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="massing" default="auto">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="auto"/>
+            <xs:enumeration value="stepped"/>
+            <xs:enumeration value="split"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="front-edge" type="xs:unsignedInt"/>
+      <xs:attribute name="seed" type="xs:unsignedInt"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="industrial-building">
+    <xs:complexType>
+      <xs:attribute name="id" type="xs:string" use="required"/>
+      <xs:attribute name="label" type="xs:string"/>
+      <xs:attribute name="kit" type="xs:string"/>
+      <xs:attribute name="frame" type="xs:string"/>
+      <xs:attribute name="position" type="xs:string"/>
+      <xs:attribute name="rotation" type="xs:string"/>
+      <xs:attribute name="material" type="xs:string"/>
+      <xs:attribute name="width" type="xs:double" use="required"/>
+      <xs:attribute name="depth" type="xs:double" use="required"/>
+      <xs:attribute name="height" type="xs:double"/>
+      <xs:attribute name="storeys" type="xs:positiveInteger"/>
+      <xs:attribute name="clerestory" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="architecture">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="building-membership"/>
+        <xs:element ref="assembly-lod"/>
+        <xs:element ref="building"/>
+        <xs:element ref="floor"/>
+        <xs:element ref="industrial-building"/>
+        <xs:element ref="coordinate-frame"/>
+        <xs:element ref="datum"/>
+        <xs:element ref="path"/>
+        <xs:element ref="profile"/>
+        <xs:element ref="definition"/>
+        <xs:element ref="material"/>
+        <xs:element ref="player"/>
+        <xs:element ref="boat"/>
+        <xs:element ref="marker"/>
+        <xs:element ref="route"/>
+        <xs:element ref="link"/>
+        <xs:element ref="connection"/>
+        <xs:element ref="light"/>
+        <xs:element ref="sky"/>
+        <xs:element ref="reference"/>
+        <xs:element ref="review-suppression"/>
+        <xs:element ref="no-spawn-los"/>
+        <xs:element ref="face-material"/>
+      <xs:element ref="wall"/>
+        <xs:element ref="slab"/>
+        <xs:element ref="landing"/>
+        <xs:element ref="roof"/>
+        <xs:element ref="canopy"/>
+        <xs:element ref="opening"/>
+        <xs:element ref="panel"/>
+        <xs:element ref="glazing"/>
+        <xs:element ref="window"/>
+        <xs:element ref="infill"/>
+        <xs:element ref="frame"/>
+        <xs:element ref="box"/>
+        <xs:element ref="wedge"/>
+        <xs:element ref="cylinder"/>
+        <xs:element ref="cone"/>
+        <xs:element ref="sphere"/>
+        <xs:element ref="extrusion"/>
+        <xs:element ref="sweep"/>
+        <xs:element ref="beam"/>
+        <xs:element ref="column"/>
+        <xs:element ref="stairs"/>
+        <xs:element ref="ramp"/>
+        <xs:element ref="enclosure"/>
+        <xs:element ref="retaining-wall"/>
+        <xs:element ref="instance"/>
+        <xs:element ref="visual-mesh"/>
+        <xs:element ref="object"/>
+      <xs:element ref="visual-item"/>
+        <xs:element ref="foliage"/>
+        <xs:element ref="faceted-solid"/>
+        <xs:element ref="collision-surface"/>
+        <xs:element ref="terrain"/>
+      <xs:element ref="grade"/>
+      <xs:element ref="shared-edge"/>
+        <xs:element ref="water"/>
+        <xs:element ref="room"/>
+        <xs:element ref="zone"/>
+        <xs:element ref="volume"/>
+        <xs:element ref="clearance"/>
+        <xs:element ref="assembly"/>
+        <xs:element ref="group"/>
+        <xs:element ref="union"/>
+        <xs:element ref="subtract"/>
+        <xs:element ref="intersect"/>
+        <xs:element ref="collision"/>
+      </xs:choice>
+      <xs:attribute name="version" use="required" fixed="1"/>
+      <xs:attribute name="units" fixed="meters"/>
+      <xs:attribute name="id" type="xs:string" use="required"/>
+      <xs:attribute name="label" type="xs:string"/>
+      <xs:attribute name="name" type="xs:string"/>
+      <xs:attribute name="description" type="xs:string"/>
+      <xs:attribute name="validation" type="xs:string"/>
+      <xs:attribute name="curve-tolerance" type="xs:double"/>
+      <xs:attribute name="theme" type="xs:string"/>
+      <xs:attribute name="construction-profile" type="xs:string"/>
+      <xs:attribute name="lighting-profile" type="xs:string"/>
+      <xs:attribute name="lighting-effects" type="xs:string"/>
+      <xs:attribute name="lighting-fixtures" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:simpleType name="BatchHint"><xs:restriction base="xs:string">
+    <xs:enumeration value="auto"/><xs:enumeration value="merge"/><xs:enumeration value="instance"/><xs:enumeration value="separate"/>
+  </xs:restriction></xs:simpleType>
+</xs:schema>

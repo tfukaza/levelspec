@@ -1,0 +1,48 @@
+{
+  "format": "treespec",
+  "version": 1,
+  "kind": "tree",
+  "id": "painted-kurume-azalea",
+  "meta": {"label": "Kurume azalea in spring", "tags": ["tokyo", "painterly", "flowering", "shrub"], "starter": true},
+  "seed": 187,
+  "wind": {"azimuth": 34, "angle": 5, "scale": 2.6, "speed": 0.85, "flutter": 1.8},
+  "trunk": {"count": 8, "spread": 56, "height": 0.43, "radius": 0.012, "tip": 0.26, "segments": 6, "wobble": 7},
+  "growth": {
+    "heading": 23,
+    "rules": {
+      "limb": {
+        "parent": "trunk",
+        "shape": {"count": 5, "start": 0.23, "end": 0.97, "angle": [69, 43], "length": [0.8, 0.55], "radius": 0.51, "tip": 0.32, "segments": 4, "gravity": -13, "wobble": 7, "jitter": 0.46}
+      },
+      "sprig": {
+        "parent": "limb",
+        "shape": {"count": 3, "start": 0.36, "end": 0.98, "angle": [57, 36], "length": [0.72, 0.57], "radius": 0.48, "tip": 0.31, "segments": 3, "gravity": -19, "wobble": 8, "jitter": 0.49}
+      }
+    },
+    "foliage": {"rules": ["sprig"], "density": 0.92, "angleJitter": 21, "end": 0.95}
+  },
+  "envelope": {"kind": "ellipsoid", "center": [0.02, -0.015, 0.36], "radii": [0.55, 0.50, 0.34]},
+  "leaves": {"level": 2, "spacing": 0.038, "start": 0.25, "size": [0.107, 0.152], "aspect": 0.82, "cards": 1, "spread": 0, "angle": 44, "lift": 0.18, "shape": "quad", "thin": 0.16},
+  "lods": [
+    {"radialSegments": 6, "ringStep": 1, "maxLevel": 2, "leafKeep": 1, "leafCards": 1, "distance": 0},
+    {"radialSegments": 5, "ringStep": 2, "maxLevel": 2, "leafKeep": 0.69, "leafCards": 1, "distance": 6},
+    {"radialSegments": 4, "ringStep": 3, "maxLevel": 1, "leafKeep": 0.43, "leafCards": 1, "distance": 16, "hull": "backing"},
+    {"radialSegments": 3, "ringStep": 8, "maxLevel": 0, "leafKeep": 0.06, "leafCards": 1, "distance": 40, "hull": "backing"}
+  ],
+  "appearance": {
+    "billboardDistance": 60,
+    "representation": "cards",
+    "bark": {"id": "azalea-woody-stems", "color": "#594b3d", "roughness": 0.91},
+    "leaves": {
+      "id": "azalea-flowering-sprigs",
+      "color": "#ffffff",
+      "texture": "@standard/trees/painterly/kurume-azalea-sprig.png",
+      "alphaMode": "MASK",
+      "alphaCutoff": 0.48,
+      "doubleSided": true,
+      "roughness": 0.74,
+      "outline": false
+    },
+    "hull": {"id": "azalea-crown-interior", "color": "#43583a", "roughness": 0.89, "outline": false}
+  }
+}

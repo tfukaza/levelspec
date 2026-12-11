@@ -1,0 +1,117 @@
+{"format":"studiospec-geometry","version":1,"id":"tokyo-framed-window-lobby-fittings",
+  "parameters": {"renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}},"bakedLighting":"surface",
+  "parts": [
+    {
+      "id": "rear-lobby-led-diffusers",
+      "repeat": [{"name": "line", "count": 4}],
+      "generator": {"kind": "box", "size": [1.63, 0.076, 0.031], "bevel": "0.007 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": ["-5.42 + line * 2.12", -1.514, 3.44]},
+      "slots": {"side": "opal", "top": "opal", "bottom": "opal"}
+    },
+    {
+      "id": "west-lobby-bench-plinth",
+      "generator": {"kind": "box", "size": [2.68, 0.61, 0.397], "bevel": "0.019 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-5.51, -1.63, 0.367]},
+      "slots": {"side": "bronze", "top": "bronze", "bottom": "bronze"}
+    },
+    {
+      "id": "west-lobby-bench-oak-seat",
+      "generator": {"kind": "box", "size": [2.78, 0.715, 0.096], "bevel": 0.026, "bevelAxis": "y"},
+      "placement": {"position": [-5.56, -1.68, 0.728]},
+      "slots": {"side": "oak", "top": "oak", "bottom": "oak"}
+    },
+    {
+      "id": "west-lobby-bench-back",
+      "generator": {"kind": "box", "size": [2.695, 0.119, 0.583], "bevel": 0.024, "bevelAxis": "x"},
+      "placement": {"position": [-5.53, -1.009, 0.738]},
+      "slots": {"side": "oak", "top": "oak", "bottom": "oak"}
+    },
+    {
+      "id": "desk-shadow-plinth",
+      "generator": {"kind": "box", "size": [2.23, 0.601, 0.091], "bevel": "0.012 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [0.215, -2.43, 0.369]},
+      "slots": {"side": "bronze", "top": "bronze", "bottom": "bronze"}
+    },
+    {
+      "id": "desk-grooved-veneer",
+      "repeat": [{"name": "flute", "count": 20}],
+      "generator": {"kind": "box", "size": [0.036, 0.041, 0.805], "bevel": "0.008 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": ["0.3 + flute * .104", -2.509, 0.515]},
+      "slots": {"side": "oak", "top": "oak", "bottom": "oak"}
+    },
+    {
+      "id": "desk-monitor-base",
+      "generator": {"kind": "box", "size": [0.414, 0.285, 0.036], "bevel": "0.013 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [1.582, -2.25, 1.379]},
+      "slots": {"side": "bronze", "top": "bronze", "bottom": "bronze"}
+    },
+    {
+      "id": "desk-monitor-stem",
+      "generator": {"kind": "box", "size": [0.086, 0.055, 0.231], "bevel": "0.009 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [1.746, -2.12, 1.411]},
+      "slots": {"side": "bronze", "top": "bronze", "bottom": "bronze"}
+    },
+    {
+      "id": "desk-monitor-enclosure",
+      "generator": {"kind": "box", "size": [0.634, 0.066, 0.436], "bevel": "0.016 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": [1.47, -2.085, 1.577]},
+      "slots": {"side": "bronze", "top": "bronze", "bottom": "bronze"}
+    },
+    {
+      "id": "desk-monitor-glass",
+      "generator": {"kind": "box", "size": [0.576, 0.017, 0.376], "bevel": "0.009 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": [1.499, -2.026, 1.608]},
+      "slots": {"side": "monitor", "top": "monitor", "bottom": "monitor"}
+    },
+    {
+      "id": "walk-off-mat",
+      "generator": {"kind": "box", "size": [2.78, 1.16, 0.025], "bevel": "0.009 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-2.66, -4.394, 0.369]},
+      "slots": {"side": "mat", "top": "mat", "bottom": "mat"}
+    },
+    {
+      "id": "walk-off-mat-aluminum-ribs",
+      "repeat": [{"name": "rib", "count": 16}],
+      "generator": {"kind": "box", "size": [0.028, 1.122, 0.005], "bevel": "0.002 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["-2.596 + rib*.171", -4.376, 0.391]},
+      "slots": {"side": "bright", "top": "bright", "bottom": "bright"}
+    },
+    {
+      "id": "tenant-directory-bronze-case",
+      "generator": {"kind": "box", "size": [1.98, 0.124, 0.81], "bevel": "0.019 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-5.676, -0.552, 1.885]},
+      "slots": {"side": "bronze", "top": "bronze", "bottom": "bronze"}
+    },
+    {
+      "id": "tenant-directory-satin-inlay",
+      "generator": {"kind": "box", "size": [1.862, 0.031, 0.69], "bevel": "0.01 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-5.616, -0.568, 1.949]},
+      "slots": {"side": "bright", "top": "bright", "bottom": "bright"}
+    },
+    {
+      "id": "tenant-directory-engraved-guides",
+      "repeat": [{"name": "row", "count": 5}],
+      "generator": {"kind": "box", "size": [1.663, 0.017, 0.027], "bevel": "0.002 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-5.515, -0.581, "2.027 + row*.121"]},
+      "slots": {"side": "mat", "top": "mat", "bottom": "mat"}
+    },
+    {
+      "id": "automatic-entry-door-head-sensor",
+      "generator": {"kind": "box", "size": [0.72, 0.07, 0.048], "bevel": "0.008 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-1.58, -4.691, 2.704]},
+      "slots": {"side": "bronze", "top": "bronze", "bottom": "bronze"}
+    }
+  ],
+  "slots": {
+    "bronze": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.17, 0.152, 0.111], "roughness": 0.37, "metalness": 0.53, "brushDepth": 0.000015, "brushFrequency": [44, 44, 8]}},
+    "bright": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.52, 0.5, 0.4], "roughness": 0.31, "metalness": 0.53, "brushDepth": 0.000015, "brushFrequency": [44, 44, 8]}},
+    "oak": {"entry": "@standard/wood/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.41,0.26,0.126], "finish": 0.7, "fiberLength": 0.24, "width": 0.016, "fiberContrast": 0.1, "coarseAtDistance": true}},
+    "opal": {"entry": "builtin:batten-opal-glass"},
+    "mat": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.086, 0.089, 0.078], "panelWidth": 1.65, "panelHeight": 2.4, "jointWidth": 0, "roughness": 0.9, "contrast": 0.23}},
+    "monitor": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.063, 0.092, 0.106], "panelWidth": 1.65, "panelHeight": 2.4, "jointWidth": 0, "roughness": 0.35, "contrast": 0.23}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

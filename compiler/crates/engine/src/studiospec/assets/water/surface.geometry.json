@@ -1,0 +1,47 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "water-surface",
+  "bakedLighting": "probes",
+  "parameters": {
+    "outline": {"type": "points", "default": [[-1, -0.7], [1, -0.7], [1, 0.7], [-1, 0.7]]},
+    "holes": {"type": "grid", "default": []},
+    "tint": {"type": "color", "role": "finish", "default": "#45828c"},
+    "deepTint": {"type": "color", "role": "finish", "default": "#245d65"},
+    "clarity": {"type": "number", "role": "finish", "default": 0.72, "min": 0, "max": 1},
+    "roughness": {"type": "number", "role": "finish", "default": 0.11, "min": 0.05, "max": 0.35},
+    "reflectionStrength": {"type": "number", "role": "finish", "default": 1, "min": 0, "max": 2},
+    "rippleScale": {"type": "number", "role": "finish", "default": 0.32, "min": 0.08, "max": 2, "unit": "m"},
+    "rippleStrength": {"type": "number", "role": "finish", "default": 0.25, "min": 0, "max": 1},
+    "rippleSpeed": {"type": "number", "role": "finish", "default": 0.06, "min": 0, "max": 0.6, "unit": "m/s"},
+    "flowSpeed": {"type": "number", "role": "finish", "default": 0, "min": 0, "max": 0.6, "unit": "m/s"},
+    "flowDirection": {"type": "number", "role": "finish", "default": 0, "min": 0, "max": 360, "unit": "°"}
+  },
+  "parts": [
+    {
+      "id": "water",
+      "generator": {"kind": "prism", "footprint": {"points": "outline", "holes": "holes"}, "height": 0.01},
+      "placement": {"position": [0, 0, -0.01]},
+      "slots": {"top": "water"}
+    }
+  ],
+  "slots": {
+    "water": {
+      "entry": "@standard/water/calm.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": {"parameter": "tint"},
+        "deepTint": {"parameter": "deepTint"},
+        "clarity": {"parameter": "clarity"},
+        "roughness": {"parameter": "roughness"},
+        "reflectionStrength": {"parameter": "reflectionStrength"},
+        "rippleScale": {"parameter": "rippleScale"},
+        "rippleStrength": {"parameter": "rippleStrength"},
+        "rippleSpeed": {"parameter": "rippleSpeed"},
+        "flowSpeed": {"parameter": "flowSpeed"},
+        "flowDirection": {"parameter": "flowDirection"}
+      }
+    }
+  },
+  "collision": "none"
+}

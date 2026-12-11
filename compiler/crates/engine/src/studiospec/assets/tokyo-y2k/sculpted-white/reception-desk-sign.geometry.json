@@ -1,0 +1,48 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-reception-desk-sign",
+  "bakedLighting": "probes",
+  "parameters": {
+    "bodyTint": {"type": "color", "role": "finish", "default": "#4b7270"},
+    "legendTint": {"type": "color", "role": "finish", "default": "#e4eae0"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "satin-cast-foot",
+      "generator": {"kind": "box", "size": [0.266, 0.070, 0.011], "bevel": "0.004 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [-0.133, -0.034, 0.001]},
+      "slots": {"side": "foot", "top": "foot", "bottom": "foot"}
+    },
+    {
+      "id": "recessed-felt-pad",
+      "generator": {"kind": "box", "size": [0.250, 0.054, 0.002], "bevel": "0.003 * renderDetail", "bevelSegments": 2, "bevelAxis": "z"},
+      "placement": {"position": [-0.125, -0.026, 0]},
+      "slots": {"side": "felt", "top": "felt", "bottom": "felt"}
+    },
+    {
+      "id": "polished-cast-blade",
+      "generator": {"kind": "box", "size": [0.258, 0.013, 0.104], "bevel": "0.005 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [-0.129, -0.012, 0.007], "rotation": [-12, 0, 0]},
+      "slots": {"side": "blade", "top": "blade", "bottom": "blade"}
+    },
+    {
+      "id": "screenprinted-legend",
+      "generator": {"kind": "glb", "asset": "./reception-desk-sign-lettering.glb"},
+      "placement": {"position": [0, -0.0121, 0.007], "rotation": [-12, 0, 0]},
+      "slots": {"material/0": "legend"}
+    }
+  ],
+  "slots": {
+    "foot": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [12, 190, 200], "tint": [0.54, 0.51, 0.43]}},
+    "felt": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts"},
+    "blade": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "bodyTint"}, "roughness": 0.22}},
+    "legend": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "legendTint"}, "roughness": 0.49}}
+  },
+  "attachments": [{"name": "ledge", "position": [0, 0, 0], "direction": [0, 0, -1]}],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-narrow-upper-header",
+  "bakedLighting": "probes",
+  "parameters": {
+    "facadeTint": {"type": "color", "role": "finish", "default": "#b8c0bf"}
+  },
+  "attachments": [
+    {"name": "upper-course", "position": [-6.7, -5.3, 0], "direction": [0, 0, -1]},
+    {"name": "cornice-seat", "position": [-6.7, -5.3, 1.66], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "street-header",
+      "generator": {"kind": "panel", "width": 13.4, "height": 1.66, "thickness": 0.42, "miters": [0.9523809523809524, 0.8333333333333333]},
+      "placement": {"position": [-6.7, -5.3, 0]},
+      "slots": {"front": "stone"}
+    },
+    {
+      "id": "east-header",
+      "generator": {"kind": "panel", "width": 10.6, "height": 1.66, "thickness": 0.35, "miters": [1.2, 1.142857142857143]},
+      "placement": {"position": [6.7, -5.3, 0], "rotation": [0, 0, 90]},
+      "slots": {"front": "return-spandrel"}
+    },
+    {
+      "id": "back-header",
+      "generator": {"kind": "panel", "width": 13.4, "height": 1.66, "thickness": 0.4, "miters": [0.8749999999999999, 1]},
+      "placement": {"position": [6.7, 5.3, 0], "rotation": [0, 0, 180]},
+      "slots": {"front": "stone"}
+    },
+    {
+      "id": "west-header",
+      "generator": {"kind": "panel", "width": 10.6, "height": 1.66, "thickness": 0.4, "miters": [1, 1.0499999999999998]},
+      "placement": {"position": [-6.7, 5.3, 0], "rotation": [0, 0, 270]},
+      "slots": {"front": "stone"}
+    }
+  ],
+  "slots": {
+    "stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": {"parameter": "facadeTint"}, "panelWidth": 2.18, "panelHeight": 3.2, "jointWidth": 0.025, "roughness": 0.66, "contrast": 0.23, "phase": [0, 0.18]}},
+    "return-spandrel": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.235, 0.325, 0.368], "panelWidth": 1.71, "panelHeight": 3.2, "jointWidth": 0.023, "roughness": 0.52, "contrast": 0.29}}
+  },
+  "collision": "none"
+}

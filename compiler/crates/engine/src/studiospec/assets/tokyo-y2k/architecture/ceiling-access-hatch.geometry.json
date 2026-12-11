@@ -1,0 +1,73 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-ceiling-access-hatch",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": {"type": "number", "default": 0.6, "min": 0.28, "max": 0.9, "unit": "m"},
+    "depth": {"type": "number", "default": 0.6, "min": 0.28, "max": 0.9, "unit": "m"},
+    "latches": {"type": "integer", "default": 2, "min": 1, "max": 2},
+    "trimTint": {"type": "color", "role": "finish", "default": "#dfd9cd"},
+    "panelTint": {"type": "color", "role": "finish", "default": "#e8e1d2"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "edge": "0.021",
+    "gasket": "0.002",
+    "seatWidth": "width - 2 * edge",
+    "seatDepth": "depth - 2 * edge",
+    "leafWidth": "seatWidth - 2 * gasket",
+    "leafDepth": "seatDepth - 2 * gasket"
+  },
+  "parts": [
+    {
+      "id": "continuous-frame-and-gasket-seat",
+      "generator": {
+        "kind": "panel", "width": "width", "height": "depth", "thickness": 0.007,
+        "bevel": "0.00065 * renderDetail", "bevelSegments": 2,
+        "openings": [{
+          "id": "gasketed-service-opening", "mode": "recess", "depth": 0.0058,
+          "width": "seatWidth", "height": "seatDepth",
+          "u": {"fraction": 0.5}, "v": {"fraction": 0.5}
+        }]
+      },
+      "placement": {"position": ["-width / 2", "depth / 2", -0.007], "rotation": [90, 0, 0]},
+      "slots": {"front": "rim", "back": "rim", "edge": "rim", "reveal": "gasket"}
+    },
+    {
+      "id": "flush-paint-grade-leaf",
+      "generator": {"kind": "panel", "width": "leafWidth", "height": "leafDepth", "thickness": 0.0055, "bevel": "0.00065 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["-leafWidth / 2", "leafDepth / 2", -0.0067], "rotation": [90, 0, 0]},
+      "slots": {"front": "panel", "back": "panel", "edge": "panel"}
+    },
+    {
+      "id": "quarter-turn-lock",
+      "repeat": [{"name": "lock", "count": "latches"}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.0063}, "points": [[0, 0, -0.0084], [0, 0, -0.0064]], "up": [1, 0, 0], "segments": "select(renderDetail, 24, 8)", "capped": true},
+      "placement": {"position": ["(2 * lock + 1 - latches) * leafWidth * 0.26", "-leafDepth / 2 + 0.033", 0]},
+      "slots": {"body": "cam", "end": "cam"}
+    },
+    {
+      "id": "quarter-turn-drive",
+      "repeat": [{"name": "lock", "count": "latches"}],
+      "generator": {"kind": "box", "size": [0.006, 0.00115, 0.0005]},
+      "placement": {"position": ["(2 * lock + 1 - latches) * leafWidth * 0.26 - 0.003", "-leafDepth / 2 + 0.032425", -0.0085]},
+      "slots": {"top": "gasket", "bottom": "gasket", "side": "gasket"}
+    }
+  ],
+  "slots": {
+    "rim": {"entry": "@standard/tokyo-y2k/blue-glass/enamel.material.ts", "parameters": {"tint": {"parameter": "trimTint"}, "roughness": 0.71}},
+    "panel": {"entry": "@standard/tokyo-y2k/sculpted-white/chalk-plaster.material.ts", "parameters": {"tint": {"parameter": "panelTint"}, "roughness": 0.74}},
+    "gasket": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts", "parameters": {"tint": [0.1912, 0.1845, 0.1683]}},
+    "cam": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.43, 0.43, 0.40], "roughness": 0.51, "metalness": 0.62, "brushDepth": 0}}
+  },
+  "attachments": [{"name": "finished-ceiling", "position": [0, 0, 0], "direction": [0, 0, 1]}],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width / 2", 0, 0], "axis": [1, 0, 0]},
+    {"id": "depth", "parameter": "depth", "at": [0, "depth / 2", 0], "axis": [0, 1, 0]}
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

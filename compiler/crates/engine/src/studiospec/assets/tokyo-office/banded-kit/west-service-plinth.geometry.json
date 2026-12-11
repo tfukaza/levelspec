@@ -1,0 +1,88 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-banded-west-service-plinth",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "start", "position": [0, 0, 0], "direction": [0, 1, 0]},
+    {"name": "end", "position": [0, -23.16, 0], "direction": [0, -1, 0]},
+    {"name": "door-seat", "position": [0, -20.08, 0], "direction": [-1, 0, 0]}
+  ],
+  "parts": [
+    {
+      "id": "west-service-plinth",
+      "generator": {"kind": "panel", "width": 23.16, "height": 4.65, "thickness": 0.32, "openings": [
+        {"id": "service", "width": 2.1, "height": 2.8, "u": {"from": "start", "offset": 20.08}, "v": {"from": "start", "offset": 0.11}},
+        {"id": "register", "width": 0.72, "height": 0.62, "u": {"from": "start", "offset": "(4.1 + register * 2.3) - 0.32"}, "v": {"from": "start", "offset": 1.48}, "frame": {"border": 0.055, "depth": 0.09}, "glazing": {"thickness": 0.015}, "repeat": {"name": "register", "count": 5}}
+      ]},
+      "placement": {"position": [0, 0, 0], "rotation": [0, 0, 270]},
+      "slots": {"front": "plinth", "reveal": "plinth", "frame": "frame", "glazing": "lobby", "back": "plinth", "edge": "plinth"}
+    },
+    {"id": "service-door", "generator": {"kind": "geometry", "entry": "./west-service-door.geometry.json", "parameters": {"renderDetail":{"parameter":"renderDetail"}}}, "placement": {"position": [0, -20.08, 0]}}
+  ],
+  "slots": {
+    "frame": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.23,
+          0.27,
+          0.28
+        ],
+        "roughness": 0.5,
+        "metalness": 0.5,
+        "brushDepth": 2.3e-05,
+        "brushFrequency": [
+          60,
+          60,
+          8
+        ]
+      }
+    },
+    "lobby": {
+      "entry": "@standard/tokyo-office/curtain-wall.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.077,
+          0.105,
+          0.114
+        ],
+        "bayWidth": 1.1,
+        "floorHeight": 3.0,
+        "mullionWidth": 0.038,
+        "transomWidth": 0,
+        "roughness": 0.37,
+        "contrast": 0.58,
+        "phase": [
+          0.46,
+          0
+        ]
+      }
+    },
+    "plinth": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.46,
+          0.455,
+          0.422
+        ],
+        "panelWidth": 1.02,
+        "panelHeight": 0.76,
+        "jointWidth": 0.017,
+        "roughness": 0.81,
+        "contrast": 0.32
+      }
+    }
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

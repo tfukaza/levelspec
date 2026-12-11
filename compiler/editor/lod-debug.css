@@ -1,0 +1,9 @@
+.lod-debug-control {display:inline-flex;align-items:center;gap:.4em;white-space:nowrap}
+:where(.lod-debug-host) {position:relative}
+.lod-debug-legend {position:absolute;z-index:5;top:12px;left:12px;right:auto;max-width:calc(100% - 24px);
+  display:flex;align-items:center;flex-wrap:wrap;gap:5px 11px;padding:5px 8px;box-sizing:border-box;
+  border:1px solid var(--ui-line);border-radius:var(--ui-radius);background:var(--ui-panel);color:var(--ui-text);
+  font-size:12px;pointer-events:none}
+.lod-debug-legend[hidden] {display:none}
+.lod-debug-legend span {display:inline-flex;align-items:center;gap:4px}
+.lod-debug-legend i {width:.85em;height:.85em;border-radius:2px}

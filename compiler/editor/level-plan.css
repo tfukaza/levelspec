@@ -1,0 +1,132 @@
+.level-builder main { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+.level-builder .source {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--ui-gap) var(--ui-gutter);
+  padding: 5px var(--ui-gutter);
+  overflow: visible;
+  border: 0;
+  border-bottom: 1px solid var(--ui-line);
+}
+.level-builder .source > p, .level-builder .source > label[for="aml"] { display: none; }
+.level-builder .editor-links { margin: 0; }
+.level-plan, .level-plan-tools, .level-plan-options { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.level-plan { gap: 4px 10px; }
+.level-plan .level-plan-options label { font: inherit; }
+.level-plan-options [data-options]:not([hidden]) { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.level-plan-options input[type="number"] { width: 4.2rem; padding-inline: 4px; }
+.level-plan-options :is([aria-label="Saved prop"], [aria-label="Prop asset"], [aria-label="Saved plant"], [aria-label="Plant asset"]) { max-width: min(17rem, 62vw); }
+.level-plan output { position: absolute; left: 12px; top: calc(100% + 26px); margin: 0; font-size: 12px; color: var(--ui-muted); pointer-events: none; }
+.level-builder #status { position: absolute; left: 12px; top: calc(100% + 10px); margin: 0; color: var(--ui-muted); font-size: 11px; pointer-events: none; }
+.level-builder #status[data-state=error] { color: var(--ui-text); font-weight: 650; }
+.level-builder .level-plan-files { position: relative; order: 3; margin-left: auto; }
+.level-builder .level-plan-files[open] { z-index: 4; }
+.level-builder .level-plan-files summary { cursor: pointer; }
+.level-inspector { position: relative; }
+.level-inspector summary { cursor: pointer; }
+.level-inspector form { display: grid; gap: 6px; position: absolute; top: 24px; right: 0; width: 215px; padding: 9px; background: var(--ui-panel); border: 1px solid var(--ui-line); box-shadow: var(--ui-shadow); }
+.level-builder .level-inspector label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: inherit; }
+.level-inspector input { box-sizing: border-box; width: 92px; font: inherit; }
+.level-building-editor summary { cursor: pointer; }
+.level-building-panel {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 6px);
+  right: 12px;
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(70dvh, 620px);
+  overflow: auto;
+  box-sizing: border-box;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+  padding: 12px;
+}
+.level-building-panel, .level-building-panel form { display: grid; gap: 8px; }
+.level-builder .level-building-panel label {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  margin: 0;
+  text-transform: capitalize;
+}
+.level-builder .level-building-panel label[hidden], .level-building-panel form:empty, .level-building-panel p:empty { display: none; }
+.level-building-panel :is(input, select, textarea) { min-width: 0; width: 100%; box-sizing: border-box; font: inherit; }
+.level-building-panel :is(input, textarea) { padding: 4px 6px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius); box-shadow: none; }
+.level-building-panel textarea { resize: vertical; }
+.level-building-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.level-building-panel p { margin: 0; }
+.level-builder .level-plan-file-panel,
+.level-builder textarea, .level-builder #diagnostics {
+  background: var(--ui-panel);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+}
+.level-plan-file-panel { position: absolute; right: 0; top: 25px; width: min(320px, 86vw); padding: 12px; }
+.level-plan-file-panel label, .level-builder .source .level-plan-file-panel label { display: block; font: inherit; margin: 0; }
+.level-plan-file-panel input { display: block; margin: 3px 0 8px; font: inherit; }
+.level-builder #aml { position: absolute; top: 100%; right: 12px; width: min(530px, calc(100vw - 24px)); height: min(60dvh, 480px); resize: vertical; }
+.level-builder textarea[hidden], .level-builder #diagnostics:empty { display: none; }
+.level-builder #diagnostics { position: absolute; top: calc(100% + 42px); left: 12px; max-width: min(520px, calc(100vw - 24px)); padding: 8px; margin: 4px 0; }
+.level-builder #viewport[data-build-tool]:not([data-build-tool="orbit"]) { cursor: crosshair; }
+.level-builder .caption { left: 12px; right: auto; bottom: 12px; max-width: calc(100% - 24px); }
+.level-builder .lighting-inspector { bottom: 120px; }
+.level-plan-coordinates, .level-plan-prop-controls { position: relative; }
+.level-plan-coordinates { z-index: 3; }
+.level-plan-coordinates summary, .level-plan-prop-controls summary { cursor: pointer; }
+.level-plan-coordinates > div, .level-plan-prop-controls > div {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 6px);
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--ui-control-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-panel);
+  white-space: nowrap;
+}
+.level-plan-prop-controls > div { max-height: 65vh; overflow: auto; }
+.level-plan-prop-controls .parameter { display: grid; grid-template-columns: 8rem 1fr auto; gap: 6px; }
+.level-plan-prop-controls .parameter-route > label { grid-column: 1 / -1; }
+.level-plan-prop-controls .parameter-route textarea { width: 100%; resize: vertical; }
+.level-plan-prop-controls .parameter-route textarea:invalid { border-color: var(--ui-selected); }
+.level-plan-prop-profile { display: grid; gap: 4px; }
+.level-plan-prop-profile textarea { min-height: 4.5rem; width: 100%; padding: 4px 6px; resize: vertical; }
+.level-plan-prop-profile textarea:invalid { border-color: var(--ui-selected); }
+.level-plan-road { position: relative; }
+.level-plan-road summary { cursor: pointer; }
+.level-plan-road > div {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  gap: 6px;
+  width: min(22rem, 80vw);
+  padding: 8px;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+}
+.level-plan-road label { display: grid; }
+.level-plan-road-widths { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.level-plan-road-widths label { display: block; }
+.level-plan-road :is(textarea, input[type="text"]) { width: 100%; box-sizing: border-box; font: inherit; }
+
+@media (max-width: 640px), (max-width: 1024px) and (pointer: coarse) {
+  .level-builder .source { gap: 4px var(--ui-gap); }
+  .level-builder .level-plan, .level-builder .level-inspector, .level-builder .level-building-editor { display: none; }
+  .level-builder .level-plan-files { position: static; margin-left: 0; }
+  .level-builder .level-plan-file-panel { top: 100%; right: var(--ui-gutter); max-height: 55dvh; overflow: auto; }
+  .level-builder #status { position: static; flex-basis: 100%; order: 4; }
+  .level-builder #diagnostics { top: 100%; }
+}

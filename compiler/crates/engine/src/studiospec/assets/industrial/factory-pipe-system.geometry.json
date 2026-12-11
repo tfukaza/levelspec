@@ -1,0 +1,162 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-factory-pipe-system",
+  "bakedLighting": "surface",
+  "parameters": {
+    "span": {"type": "number", "default": 4, "min": 1.6, "max": 10, "unit": "m"},
+    "detail": {"type": "integer", "default": 2, "min": 0, "max": 2},
+    "diameter": {"type": "number", "default": 0.16, "min": 0.08, "max": 0.30, "unit": "m"},
+    "wallClearance": {"type": "number", "default": 0.13, "min": 0.085, "max": 0.24, "unit": "m"},
+    "lineCount": {"type": "integer", "default": 1, "min": 1, "max": 2},
+    "termination": {"type": "choice", "default": "straight", "choices": ["straight", "drop", "rise"]},
+    "returnLength": {"type": "number", "default": 0.8, "min": 0.52, "max": 2.4, "unit": "m"},
+    "supportSpacing": {"type": "number", "default": 1.35, "min": 0.85, "max": 1.8, "unit": "m"},
+    "finish": {"type": "choice", "role": "finish", "default": "galvanized", "choices": ["galvanized", "enamel"]},
+    "pipeTint": {"type": "color", "role": "finish", "default": "#979fa1"},
+    "mountTint": {"type": "color", "role": "finish", "default": "#303236"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "radius": "diameter / 2",
+    "skin": "clamp(diameter * 0.05, 0.004, 0.012)",
+    "centerY": "radius + wallClearance",
+    "turned": "termination != 0",
+    "bend": "diameter * 1.1",
+    "flangeOverhang": "max(0.017, radius * 0.27)",
+    "linePitch": "diameter + 2 * flangeOverhang + 0.09",
+    "endZ": "select(termination == 1, -returnLength, returnLength) * turned",
+    "shortLeg": "span - turned * (bend + (lineCount - 1) * linePitch)",
+    "mountStart": "0.24",
+    "mountSpan": "shortLeg - mountStart - 0.21",
+    "mountCount": "ceil(mountSpan / supportSpacing) + 1",
+    "mountPitch": "mountSpan / (mountCount - 1)",
+    "bandWidth": "0.055",
+    "bandWall": "0.014",
+    "roundSegments": "select(detail == 2, 32, 8 + 4 * detail)"
+  },
+  "parts": [
+    {
+      "id": "pipe",
+      "repeat": [{"name": "line", "count": "lineCount"}],
+      "generator": {
+        "kind": "route",
+        "points": [
+          [0, "centerY", 0],
+          ["span - select(termination == 1, line, lineCount - 1 - line) * linePitch * turned - bend * (1 - turned)", "centerY", 0],
+          ["span - select(termination == 1, line, lineCount - 1 - line) * linePitch * turned", "centerY", "endZ"]
+        ],
+        "section": {"kind": "round", "radius": "radius"},
+        "wallThickness": "skin",
+        "bendRadius": "bend",
+        "segments": "roundSegments",
+        "bendSegments": "select(detail == 2, 16, 4 + 4 * detail)",
+        "up": [0, 0, 1],
+        "capped": true,
+        "fittings": [
+          {"id": "inlet-flange", "kind": "flange", "at": {"from": "start", "offset": 0.053},
+            "overhang": "flangeOverhang", "thickness": 0.028, "bolts": "select(detail == 2, 6, 3)"},
+          {"id": "outlet-flange", "kind": "flange", "at": {"from": "end", "offset": 0.053},
+            "overhang": "flangeOverhang", "thickness": 0.028, "bolts": "select(detail == 2, 6, 3)"}
+        ]
+      },
+      "placement": {"position": [0, 0, "-line * linePitch"]},
+      "slots": {"body": "pipe", "end": "pipe", "fitting": "flange", "bolt": "fastener"}
+    },
+    {
+      "id": "wall-plate",
+      "repeat": [{"name": "line", "count": "lineCount"}, {"name": "mount", "count": "mountCount"}],
+      "generator": {"kind": "box", "size": [0.088, 0.014, 0.15], "bevel": "0.002 * renderDetail"},
+      "placement": {"position": ["mountStart + mount * mountPitch - 0.044", 0, "-line * linePitch - 0.075"]},
+      "slots": {"side": "mount", "top": "mount", "bottom": "mount"}
+    },
+    {
+      "id": "wall-standoff",
+      "repeat": [{"name": "line", "count": "lineCount"}, {"name": "mount", "count": "mountCount"}],
+      "generator": {"kind": "box", "size": [0.048, "wallClearance - 0.004", 0.047], "bevel": "0.002 * renderDetail"},
+      "placement": {"position": ["mountStart + mount * mountPitch - 0.024", 0.013, "-line * linePitch - 0.0235"]},
+      "slots": {"side": "mount", "top": "mount", "bottom": "mount"}
+    },
+    {
+      "id": "clamp-band",
+      "repeat": [{"name": "line", "count": "lineCount"}, {"name": "mount", "count": "mountCount"}],
+      "generator": {"kind": "route",
+        "points": [["-bandWidth / 2", 0, 0], ["bandWidth / 2", 0, 0]],
+        "section": {"kind": "round", "radius": "radius + 0.012"},
+        "wallThickness": "bandWall", "segments": "roundSegments", "uvMapping": "surface-meters", "up": [0, 0, 1], "capped": true},
+      "placement": {"position": ["mountStart + mount * mountPitch", "centerY", "-line * linePitch"]},
+      "slots": {"body": "mount", "end": "mount"}
+    },
+    {
+      "id": "clamp-ear",
+      "when": "detail > 0",
+      "repeat": [
+        {"name": "line", "count": "lineCount"},
+        {"name": "mount", "count": "mountCount"},
+        {"name": "half", "count": 2}
+      ],
+      "generator": {"kind": "box", "size": ["bandWidth", 0.033, 0.013], "bevel": "0.0015 * renderDetail"},
+      "placement": {"position": ["mountStart + mount * mountPitch - bandWidth / 2", "centerY + radius + 0.006", "-line * linePitch - 0.014 + 0.015 * half"]},
+      "slots": {"side": "mount", "top": "mount", "bottom": "mount"}
+    },
+    {
+      "id": "wall-anchor",
+      "when": "detail == 2",
+      "repeat": [
+        {"name": "line", "count": "lineCount"},
+        {"name": "mount", "count": "mountCount"},
+        {"name": "bolt", "count": 2}
+      ],
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/factory-hex-fixing.geometry.json", "parameters": {"diameter": 0.022, "renderDetail": {"parameter":"renderDetail"}}},
+      "placement": {"position": ["mountStart + mount * mountPitch", 0.014, "-line * linePitch + (2 * bolt - 1) * 0.05"], "rotation": [-90, 0, 0]},
+      "slots": {"zinc": "fastener"}
+    },
+    {
+      "id": "clamp-screw",
+      "when": "detail == 2",
+      "repeat": [{"name": "line", "count": "lineCount"}, {"name": "mount", "count": "mountCount"}],
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/factory-hex-fixing.geometry.json", "parameters": {"diameter": 0.020, "renderDetail": {"parameter":"renderDetail"}}},
+      "placement": {"position": ["mountStart + mount * mountPitch", "centerY + radius + 0.023", "-line * linePitch + 0.014"]},
+      "slots": {"zinc": "fastener"}
+    }
+  ],
+  "slots": {
+    "pipe": {"parameter": "finish", "cases": {
+      "galvanized": {"entry": "@standard/metal/photographic.material.ts", "mapping": "uv", "seed": 7, "parameters": {
+        "tint": {"parameter": "pipeTint"}, "roughness": 0.46, "width": 0.006, "strength": 0.00002
+      }},
+      "enamel": {"entry": "@standard/metal/brushed.material.ts", "mapping": "uv", "seed": 7, "parameters": {
+        "tint": {"parameter": "pipeTint"}, "brushed": false, "roughness": 0.47, "metalness": 0.24,
+        "edgeWidth": 0.0026, "edgeRoughness": 0.3, "edgeReflectance": 1.12, "glint": 0.85,
+        "reflection": 0.35, "probeBrightness": 0.6
+      }}
+    }},
+    "flange": {"entry": "@standard/window/frame.material.ts", "mapping": "object", "seed": 7, "parameters": {
+      "tint": {"parameter": "pipeTint"}, "roughness": 0.53, "metalness": 0.72,
+      "brushFrequency": [150, 150, 150], "brushDepth": 0.000008
+    }},
+    "mount": {"entry": "@standard/metal/brushed.material.ts", "mapping": "uv", "seed": 7, "parameters": {
+      "tint": {"parameter": "mountTint"}, "brushed": false, "roughness": 0.64, "metalness": 0.66,
+      "edgeWidth": 0.003, "edgeRoughness": 0.29, "edgeReflectance": 1.28, "glint": 1.3,
+      "reflection": 0.35, "probeBrightness": 0.55, "probeFilterStrength": 2, "probeVerticalScale": 1.45
+    }},
+    "fastener": {"entry": "@standard/window/frame.material.ts", "mapping": "object", "seed": 7, "parameters": {
+      "tint": [0.39, 0.40, 0.40], "roughness": 0.43, "metalness": 0.73,
+      "brushFrequency": [150, 150, 150], "brushDepth": 0.000009
+    }}
+  },
+  "attachments": [
+    {"name": "wall-start", "position": [0, 0, 0], "direction": [0, -1, 0]},
+    {"name": "wall-end", "position": ["span", 0, 0], "direction": [0, -1, 0]}
+  ],
+  "handles": [
+    {"id": "span", "parameter": "span", "at": ["span", 0, 0], "axis": [1, 0, 0]},
+    {"id": "diameter", "parameter": "diameter", "at": ["shortLeg / 2", "centerY", "radius"], "axis": [0, 0, 1], "scale": 2},
+    {"id": "wallClearance", "parameter": "wallClearance", "at": ["shortLeg / 2", "centerY", 0], "axis": [0, 1, 0]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"detail": 1}},
+    {"parameters": {"renderDetail": 0, "detail": 0}}
+  ]
+}

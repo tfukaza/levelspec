@@ -1,0 +1,50 @@
+{
+  "format": "treespec",
+  "version": 1,
+  "kind": "tree",
+  "id": "courtyard-street-young",
+  "meta": { "label": "Young courtyard street tree", "tags": ["urban"] },
+  "seed": 37,
+  "trunk": { "height": 2.41, "radius": 0.061, "tip": 0.15, "segments": 10, "wobble": 2.6, "lean": 5 },
+  "growth": {
+    "heading": 83,
+    "flare": 0.24,
+    "crown": { "profile": [[0.77, 0.27], [1.21, 0.64], [1.72, 0.91], [2.26, 0.70], [2.64, 0.32], [2.84, 0.09]] },
+    "rules": {
+      "limb": {
+        "parent": "trunk",
+        "arrangement": { "kind": "alternating" },
+        "shape": { "count": 8, "start": 0.36, "end": 0.98, "angle": [46, 23], "length": [0.46, 0.23], "radius": 0.46, "tip": 0.27, "segments": 6, "gravity": -18, "wobble": 4, "twist": 67, "jitter": 0.25 }
+      },
+      "shoot": {
+        "parent": "limb",
+        "spacing": 0.20,
+        "shape": { "count": 5, "start": 0.23, "end": 0.98, "angle": [57, 33], "length": [0.52, 0.39], "radius": 0.43, "tip": 0.20, "segments": 4, "gravity": -14, "wobble": 5, "jitter": 0.40 }
+      },
+      "twig": {
+        "parent": "shoot",
+        "shape": { "count": 3, "start": 0.32, "end": 0.94, "angle": [54, 31], "length": [0.69, 0.43], "radius": 0.40, "tip": 0.24, "segments": 3, "gravity": -4, "wobble": 7, "jitter": 0.32 }
+      }
+    },
+    "foliage": { "rules": ["shoot", "twig"], "density": 0.86, "end": 0.99, "angleJitter": 16 }
+  },
+  "leaves": { "level": 2, "spacing": 0.075, "start": 0.14, "size": [0.30, 0.53], "aspect": 0.66, "cards": 1, "spread": 0, "angle": 39, "lift": 0.14, "shape": "quad" },
+  "lods": [
+    { "radialSegments": 12, "ringStep": 1, "maxLevel": 3, "leafKeep": 1, "leafCards": 1, "distance": 0 },
+    { "radialSegments": 8, "ringStep": 2, "maxLevel": 2, "leafKeep": 0.58, "leafCards": 1, "distance": 22 },
+    { "radialSegments": 5, "ringStep": 4, "maxLevel": 1, "leafKeep": 0.29, "leafCards": 1, "distance": 45, "hull": "backing" },
+    {"radialSegments": 3, "ringStep": 8, "maxLevel": 0, "leafKeep": 0.03, "leafCards": 1, "distance": 76, "hull": "silhouette"}
+  ],
+  "appearance": {
+    "billboardDistance": 115,
+    "representation": "sprigs",
+    "barkRecipe": { "entry": "@standard/wood/street-bark.material.ts", "tileMeters": [0.46, 1.3], "seed": 22 },
+    "leafTransmission": "@standard/foliage/courtyard-leaf.material.ts",
+    "sprigCardLimit": 1300,
+    "sprigPalette": ["#747750", "#a9a570"],
+    "sprigHull": { "fit": 0.74, "shade": 0.45 },
+    "bark": { "id": "street-bark", "color": "#776957", "roughness": 0.89, "outline": false },
+    "leaves": { "id": "street-sprigs", "color": "#ffffff", "roughness": 1, "outline": false, "foliageAngleFade": [64, 84] },
+    "hull": { "id": "street-crown", "color": "#ffffff", "roughness": 1, "repeat": 3, "outline": false }
+  }
+}

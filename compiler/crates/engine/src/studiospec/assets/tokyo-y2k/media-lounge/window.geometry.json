@@ -1,0 +1,147 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-media-lounge-window",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": { "type": "number", "default": 1.5, "min": 0.65, "max": 3.6, "unit": "m" },
+    "height": { "type": "number", "default": 1.2, "min": 0.5, "max": 2.1, "unit": "m" },
+    "depth": { "type": "number", "default": 0.13, "min": 0.09, "max": 0.23, "unit": "m" },
+    "arch": { "type": "boolean", "default": true },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": { "border": "0.057", "glassHeight": "height - 2 * border", "glassWidth": "select(arch, min(width - 2 * border, (glassHeight - 0.066) * 2), width - 2 * border)" },
+  "parts": [
+    {
+      "id": "smoked-window-cassette",
+      "generator": {
+        "kind": "panel",
+        "width": "width",
+        "height": "height",
+        "thickness": "depth",
+        "bevel": "0.007 * renderDetail",
+        "bevelSegments": 2,
+        "openings": [
+          {
+            "id": "rounded-vision-cutout",
+            "when": "arch",
+            "shape": "arch",
+            "mode": "through",
+            "width": "glassWidth",
+            "height": "glassHeight",
+            "u": { "from": "center", "offset": 0 },
+            "v": { "from": "start", "offset": "border" },
+            "frame": { "border": 0.025, "depth": 0.07 },
+            "glazing": { "thickness": 0.013 }
+          },
+          {
+            "id": "flat-vision-cutout",
+            "when": "1 - arch",
+            "mode": "through",
+            "width": "glassWidth",
+            "height": "glassHeight",
+            "u": { "from": "center", "offset": 0 },
+            "v": { "from": "start", "offset": "border" },
+            "frame": { "border": 0.025, "depth": 0.07 },
+            "glazing": { "thickness": 0.013 }
+          }
+        ]
+      },
+      "slots": { "front": "shell", "back": "shell", "edge": "shell", "reveal": "shell", "frame": "metal", "glazing": "glass" }
+    },
+    {
+      "id": "deep-metal-sill",
+      "generator": {
+        "kind": "box",
+        "size": ["width", "depth + 0.094", 0.023],
+        "bevel": "0.003 * renderDetail",
+        "bevelAxis": "x",
+        "bevelSegments": 2
+      },
+      "placement": {
+        "position": [0, -0.064, 0.023]
+      },
+      "slots": { "top": "metal", "side": "metal", "bottom": "metal" }
+    },
+    {
+      "id": "sill-shadow-line",
+      "generator": {
+        "kind": "box",
+        "size": ["width - 0.05", 0.012, 0.006]
+      },
+      "placement": {
+        "position": [0.025, -0.012, 0.015]
+      },
+      "slots": { "top": "seal", "side": "seal", "bottom": "seal" }
+    }
+  ],
+  "slots": {
+    "shell": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.037, 0.046, 0.067],
+        "roughness": 0.51,
+        "metalness": 0.13,
+        "brushDepth": 0.000011
+      }
+    },
+    "metal": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.35, 0.38, 0.43],
+        "roughness": 0.37,
+        "metalness": 0.67,
+        "brushDepth": 0.000011
+      }
+    },
+    "seal": {
+      "entry": "@standard/window/seal.material.ts",
+      "parameters": {}
+    },
+    "glass": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.104, 0.115, 0.183],
+        "roughness": 0.24,
+        "metalness": 0.31,
+        "brushDepth": 0,
+        "probeBrightness": 0.88
+      }
+    }
+  },
+  "attachments": [
+    {
+      "name": "opening-bottom-left",
+      "position": [0, 0, 0],
+      "direction": [0, -1, 0]
+    },
+    {
+      "name": "opening-top-right",
+      "position": ["width", 0, "height"],
+      "direction": [0, -1, 0]
+    },
+    {
+      "name": "sill",
+      "position": ["width / 2", "depth / 2", 0.046],
+      "direction": [0, 0, 1]
+    }
+  ],
+  "handles": [
+    {
+      "id": "width",
+      "parameter": "width",
+      "at": ["width", 0, "height / 2"],
+      "axis": [1, 0, 0]
+    },
+    {
+      "id": "height",
+      "parameter": "height",
+      "at": ["width / 2", 0, "height"],
+      "axis": [0, 0, 1]
+    }
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

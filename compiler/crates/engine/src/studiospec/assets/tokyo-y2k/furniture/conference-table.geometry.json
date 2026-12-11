@@ -1,0 +1,253 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-conference-table",
+  "parameters": {
+    "width": {"type": "number", "default": 3.65, "min": 1.6, "max": 6.4, "unit": "m"},
+    "depth": {"type": "number", "default": 1.08, "min": 0.84, "max": 1.6, "unit": "m"},
+    "height": {"type": "number", "default": 0.74, "min": 0.69, "max": 0.86, "unit": "m"},
+    "powerPod": {"type": "boolean", "default": true},
+    "detail":{"type":"integer","default":2,"min":0,"max":3},
+    "terminalLevel": {"type": "boolean", "role": "geometry", "default": false},
+    "surfaceTint": {"type": "color", "role": "finish", "default": "#d6e5ea"},
+    "inlayTint": {"type": "color", "role": "finish", "default": "#7598ab"}
+  },
+  "derived": {
+    "skinThickness": "0.033",
+    "rimThickness": "0.014",
+    "deckUnderside": "height - skinThickness - rimThickness",
+    "frameTop": "deckUnderside - 0.023",
+    "trestleCount": "2 + (width > 4.10)",
+    "trestleX": "width / 2 - min(0.71, 0.20 * width)",
+    "trestlePitch": "2 * trestleX / (trestleCount - 1)",
+    "footDepth": "0.6696",
+    "crossheadDepth": "0.7344",
+    "channelLength": "width - 0.58",
+    "channelDepth": "0.158",
+    "servicePitch":"20 + 4 * detail"
+  },
+  "parts": [
+    {
+      "id": "honed-ice-worktop",
+      "when": "1 - terminalLevel",
+      "generator": {
+        "kind": "panel", "width": "width", "height": "depth", "thickness": "skinThickness", "bevel": 0.008, "bevelSegments": 2,
+        "openings": [{
+          "id": "center-track-seat", "mode": "recess", "depth": 0.013,
+          "width": "channelLength", "height": "channelDepth",
+          "u": {"fraction": 0.5}, "v": {"fraction": 0.5}
+        }]
+      },
+      "placement": {"position": ["-width / 2", "-depth / 2", "height"], "rotation": [-90, 0, 0]},
+      "slots": {"front": "ice", "back": "backing", "edge": "ice", "reveal": "recess"}
+    },
+    {
+      "id": "cobalt-laminate-edge",
+      "when": "1 - terminalLevel",
+      "generator": {"kind": "box", "size": ["width - 0.013", "depth - 0.013", "rimThickness"], "bevelAxis": "z", "bevel": 0.008, "bevelSegments": 2},
+      "placement": {"position": ["-width / 2 + 0.0065", "-depth / 2 + 0.0065", "deckUnderside"]},
+      "slots": {"side": "rim", "top": "backing", "bottom": "backing"}
+    },
+    {
+      "id": "backed-blue-inlay",
+      "when": "1 - terminalLevel",
+      "generator": {"kind": "box", "size": ["channelLength - 0.013", "channelDepth - 0.013", 0.009]},
+      "placement": {"position": ["-channelLength / 2 + 0.0065", "-channelDepth / 2 + 0.0065", "height - 0.013"]},
+      "slots": {"side": "inlay", "top": "inlay", "bottom": "inlay"}
+    },
+    {
+      "id": "inlay-end-cap",
+      "when": "1 - terminalLevel",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": [0.047, "channelDepth - 0.014", 0.006], "bevelAxis": "x", "bevel": 0.001},
+      "placement": {"position": ["-channelLength / 2 + 0.007 + end * (channelLength - 0.061)", "-channelDepth / 2 + 0.007", "height - 0.008"]},
+      "slots": {"side": "length-steel", "top": "length-steel", "bottom": "length-steel"}
+    },
+    {
+      "id": "under-deck-service-rail",
+      "when": "1 - terminalLevel",
+      "generator": {"kind": "box", "size": ["2 * trestleX + 0.10", 0.106, 0.056], "bevelAxis": "x", "bevel": 0.004, "bevelSegments": 2},
+      "placement": {"position": ["-trestleX - 0.05", -0.053, "frameTop - 0.065"]},
+      "slots": {"side": "backing", "top": "backing", "bottom": "backing"}
+    },
+    {
+      "id": "broad-steel-foot",
+      "when": "1 - terminalLevel",
+      "repeat": [{"name": "support", "count": "trestleCount"}],
+      "generator": {"kind": "box", "size": [0.202, "footDepth", 0.026], "bevelAxis": "y", "bevel": 0.008, "bevelSegments": 2},
+      "placement": {"position": ["-trestleX + support * trestlePitch - 0.101", "-footDepth / 2", 0.009]},
+      "slots": {"side": "cross-steel", "top": "cross-steel", "bottom": "cross-steel"}
+    },
+    {
+      "id": "leveling-foot",
+      "when": "1 - terminalLevel",
+      "repeat": [{"name": "support", "count": "trestleCount"}, {"name": "side", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.033}, "points": [[0, 0, 0], [0, 0, 0.010]], "segments": 16, "capped": true},
+      "placement": {"position": ["-trestleX + support * trestlePitch", "(2 * side - 1) * 0.2754", 0]},
+      "slots": {"body": "recess", "end": "recess"}
+    },
+    {
+      "id": "paired-satin-columns",
+      "when": "1 - terminalLevel",
+      "repeat": [{"name": "support", "count": "trestleCount"}, {"name": "side", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.0255}, "points": [[0, 0, 0], [0, 0, "frameTop - 0.061"]], "segments": 20, "capped": true},
+      "placement": {"position": ["-trestleX + support * trestlePitch", "(2 * side - 1) * 0.064", 0.034]},
+      "slots": {"body": "vertical-steel", "end": "vertical-steel"}
+    },
+    {
+      "id": "column-collars",
+      "when": "1 - terminalLevel",
+      "repeat": [{"name": "support", "count": "trestleCount"}, {"name": "side", "count": 2}, {"name": "joint", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.036}, "points": [[0, 0, 0], [0, 0, 0.013]], "segments": 20, "capped": true},
+      "placement": {"position": ["-trestleX + support * trestlePitch", "(2 * side - 1) * 0.064", "0.034 + joint * (frameTop - 0.071)"]},
+      "slots": {"body": "vertical-steel", "end": "vertical-steel"}
+    },
+    {
+      "id": "trestle-crosshead",
+      "when": "1 - terminalLevel",
+      "repeat": [{"name": "support", "count": "trestleCount"}],
+      "generator": {"kind": "box", "size": [0.172, "crossheadDepth", 0.028], "bevelAxis": "y", "bevel": 0.006, "bevelSegments": 2},
+      "placement": {"position": ["-trestleX + support * trestlePitch - 0.086", "-crossheadDepth / 2", "frameTop - 0.028"]},
+      "slots": {"side": "cross-steel", "top": "cross-steel", "bottom": "cross-steel"}
+    },
+    {
+      "id": "floating-deck-standoffs",
+      "when": "1 - terminalLevel",
+      "repeat": [{"name": "support", "count": "trestleCount"}, {"name": "side", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.028}, "points": [[0, 0, 0], [0, 0, 0.025]], "segments": 20, "capped": true},
+      "placement": {"position": ["-trestleX + support * trestlePitch", "(2 * side - 1) * 0.2916", "frameTop - 0.001"]},
+      "slots": {"body": "vertical-steel", "end": "vertical-steel"}
+    },
+    {
+      "id":"pod-base-gasket",
+      "when":"powerPod * (1 - terminalLevel)",
+      "generator":{"kind":"box","size":[0.162,0.104,0.007],"bevelAxis":"z","bevel":0.007,"bevelSegments":2},
+      "placement":{"position":[-0.081,-0.052,"height - 0.004"]},
+      "slots":{"side":"recess","top":"recess","bottom":"recess"}
+    },
+    {
+      "id":"service-pod-connector-plates",
+      "repeat":[{"name":"side","count":2}],
+      "when":"powerPod * (1 - terminalLevel)",
+      "generator":{
+        "kind":"panel","width":0.152,"height":0.027,"thickness":0.012,
+        "openings":[
+          {"id":"modular-data-seat","mode":"recess","seat":true,"depth":0.009,"width":0.027,"height":0.011,"u":{"fraction":0.33},"v":{"fraction":0.5}},
+          {"id":"line-out-seat","mode":"recess","seat":true,"depth":0.008,"width":0.013,"height":0.009,"u":{"fraction":0.72},"v":{"fraction":0.5}}
+        ]
+      },
+      "placement":{"position":["(2 * side - 1) * 0.076","(2 * side - 1) * 0.045","height + 0.002"],"rotation":[0,0,"side * 180"]},
+      "slots":{"front":"length-steel","edge":"length-steel","back":"length-steel","reveal":"recess"}
+    },
+    {
+      "id":"opaque-pod-core",
+      "when":"powerPod * (1 - terminalLevel)",
+      "generator":{"kind":"box","size":[0.149,0.069,0.024],"bevelAxis":"z","bevel":0.003},
+      "placement":{"position":[-0.0745,-0.0345,"height + 0.003"]},
+      "slots":{"side":"length-steel","top":"length-steel","bottom":"length-steel"}
+    },
+    {
+      "id":"molded-pod-lid",
+      "when":"powerPod * (1 - terminalLevel)",
+      "generator":{"kind":"box","size":[0.155,0.092,0.008],"bevelAxis":"z","bevel":0.006,"bevelSegments":2},
+      "placement":{"position":[-0.0775,-0.046,"height + 0.027"]},
+      "slots":{"side":"length-steel","top":"length-steel","bottom":"length-steel"}
+    },
+    {
+      "id":"service-lid-fasteners",
+      "repeat":[{"name":"end","count":2}],
+      "when":"powerPod * detail * (1 - terminalLevel)",
+      "generator":{"kind":"route","section":{"kind":"round","radius":0.0042},"points":[[0,0,0],[0,0,0.0015]],"segments":"servicePitch","capped":true},
+      "placement":{"position":["(2 * end - 1) * 0.056",0,"height + 0.034"]},
+      "slots":{"body":"vertical-steel","end":"recess"}
+    },
+    {
+      "id": "terminal-worktop",
+      "when": "terminalLevel",
+      "generator": {
+        "kind": "panel", "width": "width", "height": "depth", "thickness": "skinThickness", "bevel": 0.008,
+        "openings": [{
+          "id": "center-track-seat", "mode": "recess", "depth": 0.010,
+          "width": "channelLength", "height": "channelDepth", "u": {"fraction": 0.5}, "v": {"fraction": 0.5}
+        }]
+      },
+      "placement": {"position": ["-width / 2", "-depth / 2", "height"], "rotation": [-90, 0, 0]},
+      "slots": {"front": "terminal-ice", "back": "terminal-ice", "edge": "terminal-ice", "reveal": "terminal-inlay"}
+    },
+    {
+      "id": "terminal-cobalt-rim",
+      "when": "terminalLevel",
+      "generator": {
+        "kind": "route", "section": {"kind": "rect", "width": 0.016, "height": "rimThickness"},
+        "bendRadius": 0.012, "bendSegments": 2, "up": [0, 0, 1],
+        "points": [[0, "-depth / 2 + 0.015", 0], ["width / 2 - 0.015", "-depth / 2 + 0.015", 0],
+          ["width / 2 - 0.015", "depth / 2 - 0.015", 0], ["-width / 2 + 0.015", "depth / 2 - 0.015", 0],
+          ["-width / 2 + 0.015", "-depth / 2 + 0.015", 0], [0, "-depth / 2 + 0.015", 0]]
+      },
+      "placement": {"position": [0, 0, "deckUnderside + rimThickness / 2"]},
+      "slots": {"body": "terminal-rim"}
+    },
+    {
+      "id": "terminal-steel-foot",
+      "when": "terminalLevel",
+      "repeat": [{"name": "support", "count": "trestleCount"}],
+      "generator": {"kind": "glb", "asset": "./conference-terminal-fittings.glb", "scene": 0},
+      "placement": {"position": ["-trestleX + support * trestlePitch", 0, 0]},
+      "slots": {"material/2": "terminal-steel"}
+    },
+    {
+      "id": "terminal-steel-upright",
+      "when": "terminalLevel",
+      "repeat": [{"name": "support", "count": "trestleCount"}, {"name": "side", "count": 2}],
+      "generator": {"kind": "pipe", "radius": 0.0255, "length": "frameTop - 0.060", "segments": 8, "capped": true},
+      "placement": {"position": ["-trestleX + support * trestlePitch", "(2 * side - 1) * 0.064", 0.033]},
+      "slots": {"surface": "terminal-steel"}
+    },
+    {
+      "id": "terminal-steel-crosshead",
+      "when": "terminalLevel",
+      "repeat": [{"name": "support", "count": "trestleCount"}],
+      "generator": {"kind": "glb", "asset": "./conference-terminal-fittings.glb", "scene": 1},
+      "placement": {"position": ["-trestleX + support * trestlePitch", 0, "frameTop - 0.027"]},
+      "slots": {"material/2": "terminal-steel"}
+    },
+    {
+      "id": "terminal-power-pod",
+      "when": "terminalLevel * powerPod",
+      "generator": {"kind": "glb", "asset": "./conference-terminal-fittings.glb", "scene": 2},
+      "placement": {"position": [0, 0, "height + 0.001"]},
+      "slots": {"material/2": "terminal-steel"}
+    }
+  ],
+  "slots": {
+    "ice": {"entry": "@standard/tokyo-y2k/blue-glass/enamel.material.ts", "parameters": {"tint": {"parameter": "surfaceTint"}, "roughness": 0.35}},
+    "backing": {"entry": "@standard/tokyo-y2k/blue-glass/enamel.material.ts", "parameters": {"tint": [0.26, 0.34, 0.41], "roughness": 0.56}},
+    "rim": {"entry": "@standard/tokyo-y2k/blue-glass/laminated-glass.material.ts", "parameters": {"tint": [0.062, 0.18, 0.24]}},
+    "inlay": {"entry": "@standard/tokyo-y2k/blue-glass/laminated-glass.material.ts", "parameters": {"tint": {"parameter": "inlayTint"}}},
+    "recess": {"entry": "@standard/window/seal.material.ts"},
+    "vertical-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts"},
+    "cross-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [310, 16, 310]}},
+    "length-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [16, 310, 310]}},
+    "terminal-ice": {"entry": "@standard/tokyo-y2k/furniture/distance-furniture.material.ts", "parameters": {"tint": {"parameter": "surfaceTint"}, "roughness": 0.35, "metalness": 0.04, "brightness": 0}},
+    "terminal-rim": {"entry": "@standard/tokyo-y2k/furniture/distance-furniture.material.ts", "parameters": {"tint": [0.057, 0.164, 0.218], "roughness": 0.10, "brightness": 1.14, "filterStrength": 0.62}},
+    "terminal-inlay": {"entry": "@standard/tokyo-y2k/furniture/distance-furniture.material.ts", "parameters": {"tint": {"parameter": "inlayTint"}, "roughness": 0.10, "brightness": 1.14, "filterStrength": 0.62}},
+    "terminal-steel": {"entry": "@standard/tokyo-y2k/furniture/distance-furniture.material.ts", "parameters": {"tint": [0.42, 0.48, 0.54], "roughness": 0.2785, "metalness": 0.82, "brightness": 1.13, "filterStrength": 0.91}}
+  },
+  "densities": {"terminal-ice": 16, "terminal-rim": 16, "terminal-inlay": 16, "terminal-steel": 16},
+  "attachments": [
+    {"name": "floor", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "surface", "position": [0, 0, "height"], "direction": [0, 0, 1]},
+    {"name": "near-edge", "position": [0, "-depth / 2", "height"], "direction": [0, -1, 0]},
+    {"name": "far-edge", "position": [0, "depth / 2", "height"], "direction": [0, 1, 0]},
+    {"name": "left-end", "position": ["-width / 2", 0, "height"], "direction": [-1, 0, 0]},
+    {"name": "right-end", "position": ["width / 2", 0, "height"], "direction": [1, 0, 0]},
+    {"name": "power-feed", "position": [0, 0, "frameTop - 0.065"], "direction": [0, 0, -1]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width / 2", 0, "height"], "axis": [1, 0, 0], "scale": 2},
+    {"id": "depth", "parameter": "depth", "at": [0, "depth / 2", "height"], "axis": [0, 1, 0], "scale": 2},
+    {"id": "height", "parameter": "height", "at": ["width / 2", 0, "height"], "axis": [0, 0, 1]}
+  ],
+  "lods":[{"distance":14,"parameters":{"detail":0}}, {"distance":28,"parameters":{"detail":0,"terminalLevel":true}}],
+  "collision": "mesh"
+}

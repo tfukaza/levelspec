@@ -1,0 +1,96 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-media-jewel-case-display",
+  "bakedLighting": "probes",
+  "parameters": {
+    "caseTint": {"type": "color", "role": "finish", "default": "#4b748b"},
+    "coverTint": {"type": "color", "role": "finish", "default": "#92c8bc"},
+    "foilTint": {"type": "color", "role": "finish", "default": "#d8c8af"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "satin-wedge-tray",
+      "generator": {"kind": "box", "size": [0.311, 0.086, 0.014], "bevel": "0.004 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [-0.1555, -0.041, 0]},
+      "slots": {"side": "foil", "top": "foil", "bottom": "foil"}
+    },
+    {
+      "id": "case-rear-stop",
+      "generator": {"kind": "box", "size": [0.295, 0.010, 0.017], "bevel": "0.0015 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [-0.1475, 0.019, 0.014]},
+      "slots": {"side": "dark", "top": "dark", "bottom": "dark"}
+    },
+    {
+      "id": "case-front-stop",
+      "generator": {"kind": "box", "size": [0.295, 0.008, 0.012], "bevel": "0.0015 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [-0.1475, -0.014, 0.014]},
+      "slots": {"side": "dark", "top": "dark", "bottom": "dark"}
+    },
+    {
+      "id": "opaque-disc-tray",
+      "repeat": [{"name": "copy", "count": 2}],
+      "generator": {"kind": "box", "size": [0.141, 0.008, 0.124], "bevel": "0.0014 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["-0.146 + copy * 0.151", 0.004, 0.014]},
+      "slots": {"side": "case", "top": "case", "bottom": "case"}
+    },
+    {
+      "id": "clear-molded-lid",
+      "repeat": [{"name": "copy", "count": 2}],
+      "generator": {"kind":"panel","width":0.141,"height":0.124,"thickness":0.0024,"bevel":"0.0008 * renderDetail","bevelSegments":2},
+      "placement": {"position":["-0.146 + copy * 0.151",-0.002,0.014]},
+      "slots": {"front":"clear-polystyrene","back":"clear-polystyrene","edge":"lucid-rim","reveal":"lucid-rim"}
+    },
+    {
+      "id": "molded-hinge-spine",
+      "repeat": [{"name": "copy", "count": 2}],
+      "generator": {"kind":"box","size":[0.011,0.0105,0.121],"bevel":"0.0007 * renderDetail","bevelAxis":"z","bevelSegments":2},
+      "placement": {"position":["-0.144 + copy * 0.151",0.0005,0.0155]},
+      "slots": {"side":"dark","top":"case","bottom":"case"}
+    },
+    {
+      "id": "hinge-knuckle",
+      "repeat": [{"name":"copy","count":2},{"name":"end","count":2}],
+      "generator": {"kind":"route","section":{"kind":"round","radius":0.0017},"segments":8,
+        "points":[[0,0,0],[0,0,0.010]],"capped":true},
+      "placement": {"position":["-0.144 + copy * 0.151",0.0025,"0.017 + end * 0.108"]},
+      "slots": {"body":"lucid-rim","end":"lucid-rim"}
+    },
+    {
+      "id": "booklet-keeper",
+      "repeat": [{"name":"copy","count":2},{"name":"end","count":2}],
+      "generator": {"kind":"box","size":[0.010,0.0021,0.0024]},
+      "placement": {"position":["-0.072 + copy * 0.151",0.0003,"0.017 + end * 0.115"]},
+      "slots": {"side":"lucid-rim","top":"lucid-rim","bottom":"lucid-rim"}
+    },
+    {
+      "id":"waveform-paper-booklet",
+      "generator":{"kind":"glb","asset":"./media-jewel-case-booklet.glb"},
+      "placement":{"position":[-0.132,0.002,0.020]},
+      "slots":{"material/0":"waveform-print"}
+    },
+    {
+      "id":"orbital-paper-booklet",
+      "generator":{"kind":"glb","asset":"./media-jewel-case-booklet.glb"},
+      "placement":{"position":[0.019,0.002,0.020]},
+      "slots":{"material/0":"orbital-print"}
+    }
+  ],
+  "slots": {
+    "case": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "caseTint"}, "roughness": 0.25}},
+    "clear-polystyrene": {"entry":"@standard/tokyo-y2k/blue-glass/vision-glass.material.ts","parameters":{"tint":[0.56,0.65,0.68],"clarity":0.945}},
+    "lucid-rim": {"entry":"@standard/tokyo-y2k/blue-glass/vision-glass.material.ts","parameters":{"tint":[0.58,0.68,0.73],"clarity":0.8}},
+    "waveform-print": {"entry":"@standard/tokyo-y2k/furniture/media-booklet-print.material.ts","mapping":"uv","parameters":{"paper":{"parameter":"coverTint"},"alternate":0}},
+    "orbital-print": {"entry":"@standard/tokyo-y2k/furniture/media-booklet-print.material.ts","mapping":"uv","parameters":{"paper":{"parameter":"coverTint"},"alternate":1}},
+    "foil": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"tint": {"parameter": "foilTint"}, "grainFrequency": [12, 230, 260]}},
+    "dark": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts", "parameters": {"tint": [0.037, 0.063, 0.083]}}
+  },
+  "attachments": [
+    {"name": "shelf", "position": [0, 0, 0], "direction": [0, 0, -1]}
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-banded-street-registers",
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "start", "position": [0, 0, 0], "direction": [-1, 0, 0]},
+    {"name": "end", "position": [24.48, 0, 0], "direction": [1, 0, 0]}
+  ],
+  "parts": [
+    {
+      "id": "street-plinth",
+      "generator": {"kind": "panel", "width": 24.48, "height": 4.65, "thickness": 0.32, "openings": [
+        {"id": "register", "width": 0.75, "height": 0.65, "u": {"from": "start", "offset": "5.4 + register * 2.55"}, "v": {"from": "start", "offset": 1.45}, "frame": {"border": 0.055, "depth": 0.09}, "glazing": {"thickness": 0.015}, "repeat": {"name": "register", "count": 8}}
+      ]},
+      "placement": {"position": [0.0, 0.0, 0]},
+      "slots": {"front": "street-plinth", "reveal": "plinth", "frame": "frame", "glazing": "lobby", "back": "plinth", "edge": "plinth"}
+    }
+  ],
+  "slots": {
+    "frame": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.23,
+          0.27,
+          0.28
+        ],
+        "roughness": 0.5,
+        "metalness": 0.5,
+        "brushDepth": 2.3e-05,
+        "brushFrequency": [
+          60,
+          60,
+          8
+        ]
+      }
+    },
+    "lobby": {
+      "entry": "@standard/tokyo-office/curtain-wall.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.077,
+          0.105,
+          0.114
+        ],
+        "bayWidth": 1.1,
+        "floorHeight": 3.0,
+        "mullionWidth": 0.038,
+        "transomWidth": 0,
+        "roughness": 0.37,
+        "contrast": 0.58,
+        "phase": [
+          0.46,
+          0
+        ]
+      }
+    },
+    "plinth": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.46,
+          0.455,
+          0.422
+        ],
+        "panelWidth": 1.02,
+        "panelHeight": 0.76,
+        "jointWidth": 0.017,
+        "roughness": 0.81,
+        "contrast": 0.32
+      }
+    },
+    "street-plinth": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.46,
+          0.455,
+          0.422
+        ],
+        "panelWidth": 1.02,
+        "panelHeight": 0.76,
+        "jointWidth": 0.022,
+        "roughness": 0.81,
+        "contrast": 0.39
+      }
+    }
+  },
+  "decals": [
+    {
+      "id": "weathered-register-sill",
+      "image": "@standard/tokyo-office/sill-runoff.png",
+      "size": [0.96, 0.71],
+      "on": {"part": "street-plinth"},
+      "u": {"from": "start", "offset": 9.95},
+      "v": {"from": "start", "offset": 0.701}
+    }
+  ],
+  "collision": "none"
+}

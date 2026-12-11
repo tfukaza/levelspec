@@ -1,0 +1,72 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-pipe-fence",
+  "bakedLighting": "surface",
+  "parameters": {
+    "nodes": {"type": "route", "default": [[0, 0, 0], [3.3, 0, 0], [3.3, 1.6, 0.12]]},
+    "height": {"type": "number", "default": 1.04, "min": 0.65, "max": 1.8, "unit": "m"},
+    "postSpacing": {"type": "number", "default": 1.45, "min": 0.4, "max": 2.4, "unit": "m"},
+    "bendRadius": {"type": "number", "default": 0.13, "min": 0.04, "max": 0.6, "unit": "m"},
+    "detail": {"type": "integer", "default": 2, "min": 0, "max": 2},
+    "tint": {"type": "color", "role": "finish", "default": "#627478"}
+  },
+  "derived": {
+    "handrailRadius": "0.20 / 6.283185307179586",
+    "infillRadius": "0.12 / 6.283185307179586",
+    "handrailCenter": "height - handrailRadius",
+    "roundSegments": "8 + 8 * detail",
+    "bendSegments": "4 + 3 * detail"
+  },
+  "parts": [
+    {
+      "id": "handrail",
+      "generator": {
+        "kind": "route",
+        "points": {"parameter": "nodes"},
+        "section": {"kind": "round", "radius": "handrailRadius"},
+        "bendRadius": "bendRadius",
+        "segments": "roundSegments",
+        "bendSegments": "bendSegments",
+        "capped": true
+      },
+      "placement": {"position": [0, 0, "handrailCenter"]},
+      "slots": {"body": "enamel", "end": "enamel"}
+    },
+    {
+      "id": "infill-rail",
+      "repeat": [{"name": "tier", "count": 2}],
+      "generator": {
+        "kind": "route",
+        "points": {"parameter": "nodes"},
+        "section": {"kind": "round", "radius": "infillRadius"},
+        "bendRadius": "bendRadius",
+        "segments": "roundSegments",
+        "bendSegments": "bendSegments",
+        "capped": true
+      },
+      "placement": {"position": [0, 0, "height * (0.34 + 0.31 * tier)"]},
+      "slots": {"body": "enamel", "end": "enamel"}
+    },
+    {
+      "id": "upright",
+      "repeat": [{"name": "post", "route": {"part": "handrail", "every": "postSpacing", "inset": 0.045}}],
+      "generator": {
+        "kind": "geometry",
+        "entry": "@standard/industrial/pipe-fence-upright.geometry.json",
+        "parameters": {"height": {"derived": "handrailCenter"}, "detail": {"parameter": "detail"}}
+      },
+      "placement": {"position": ["post_x", "post_y", "post_z - handrailCenter"]},
+      "slots": {"enamel": "enamel", "fixing": "fixing"}
+    }
+  ],
+  "slots": {
+    "enamel": {"entry": "@standard/metal/pipe-enamel.material.ts", "mapping": "uv", "parameters": {"tint": {"parameter": "tint"}}}
+  },
+  "densities": {"enamel": 768},
+  "lods": [
+    {"distance": 18, "parameters": {"detail": 1}},
+    {"distance": 38, "parameters": {"detail": 0}}
+  ],
+  "collision": "mesh"
+}

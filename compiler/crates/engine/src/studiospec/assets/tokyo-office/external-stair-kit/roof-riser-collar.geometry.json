@@ -1,0 +1,69 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-roof-riser-collar",
+  "bakedLighting": "probes",
+  "parameters": {
+    "serviceDetail": {"type": "boolean", "role": "geometry", "default": true}
+  },
+  "lods": [
+    {"distance": 125, "parameters": {"serviceDetail": false}}
+  ],
+  "attachments": [
+    {"name": "lower-coupling", "position": [-0.53, -7.03, 0], "direction": [0, 0, -1]},
+    {"name": "roof-flashing-seat", "position": [-0.53, -3.32, 1.93], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "tall-roof-turn",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.154}, "points": [["-.53 + pipe * .41", -7.03, 0], ["-.53 + pipe * .41", -7.03, "2.37 + pipe * .21"], ["-.53 + pipe * .41", -3.32, "2.37 + pipe * .21"], ["-.53 + pipe * .41", -3.32, 1.88]], "bendRadius": 0.33, "segments": "8 + 8 * serviceDetail", "bendSegments": 6, "capped": true},
+      "slots": {"body": "duct-jacket", "end": "duct-jacket"},
+      "repeat": [{"name": "pipe", "count": 5}]
+    },
+    {
+      "id": "slim-roof-turn",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.081}, "points": [["-.95 + branch * 2.72", -6.96, 0], ["-.95 + branch * 2.72", -6.96, "3.09 - branch * .47"], ["-.95 + branch * 2.72", -3.76, "3.09 - branch * .47"], ["-.95 + branch * 2.72", -3.76, 1.895]], "bendRadius": 0.24, "segments": "8 + 6 * serviceDetail", "bendSegments": 6, "capped": true},
+      "slots": {"body": "duct-jacket", "end": "duct-jacket"},
+      "repeat": [{"name": "branch", "count": 2}]
+    },
+    {
+      "id": "roof-jacket-coupling",
+      "repeat": [{"name": "pipe", "count": 5}],
+      "generator": {"kind": "pipe", "length": 0.11, "radius": 0.176, "wallThickness": 0.021, "segments": 12, "capped": true},
+      "placement": {"position": ["-.53 + pipe * .41", -7.03, -0.055]},
+      "slots": {"surface": "duct-jacket"}
+    },
+    {
+      "id": "roof-slim-coupling",
+      "repeat": [{"name": "branch", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.08, "radius": 0.096, "wallThickness": 0.014, "segments": 10, "capped": true},
+      "placement": {"position": ["-.95 + branch * 2.72", -6.96, -0.04]},
+      "slots": {"surface": "duct-jacket"}
+    },
+    {
+      "id": "riser-stand-off-brackets",
+      "generator": {"kind": "box", "size": [2.39, 0.92, 0.14]},
+      "placement": {"position": [-0.85, -7.01, 0.91]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "roof-riser-flashing-collars",
+      "repeat": [{"name": "pipe", "count": 5}],
+      "generator": {"kind": "pipe", "length": 0.045, "radius": 0.188, "wallThickness": 0.04, "segments": 14, "capped": true},
+      "placement": {"position": ["-.53 + pipe * .41", -3.32, 1.93]},
+      "slots": {"surface": "duct-jacket"}
+    },
+    {
+      "id": "slim-riser-flashing-collars",
+      "repeat": [{"name": "branch", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.04, "radius": 0.105, "wallThickness": 0.027, "segments": 12, "capped": true},
+      "placement": {"position": ["-.95 + branch * 2.72", -3.76, 1.93]},
+      "slots": {"surface": "duct-jacket"}
+    }
+  ],
+  "slots": {
+    "duct-jacket": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.615, 0.659, 0.666], "roughness": 0.41, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "rail-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.354, 0.391, 0.398], "roughness": 0.57, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "collision": "none"
+}

@@ -1,0 +1,28 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-dark-ribbon-corner-cover",
+  "bakedLighting": "probes",
+  "parameters": {
+    "cornerCarrierSection": {"type": "points", "default": [[0.011, 0.011], [0.396, 0.011], [0.396, 0.064], [0.75, 0.064], [0.75, 0.75], [0.064, 0.75], [0.064, 0.396], [0.011, 0.396]]},
+    "cornerCoverSection": {"type": "points", "default": [[0, 0], [0.4, 0], [0.4, 0.06], [0.388, 0.06], [0.388, 0.012], [0.012, 0.012], [0.012, 0.388], [0.06, 0.388], [0.06, 0.4], [0, 0.4]]},
+    "cornerHeadSection": {"type": "points", "default": [[-0.006, -0.006], [0.41, -0.006], [0.41, 0.078], [0.078, 0.078], [0.078, 0.41], [-0.006, 0.41]]},
+    "course": {"type": "choice", "default": "Storey", "choices": ["Ground", "Storey", "Crown"]}
+  },
+  "derived": {
+    "height": "select(course == 0, 3.088, select(course == 1, 3.25, 1.832))"
+  },
+  "attachments": [
+    {"name": "corner-bearing", "position": [0, 0, 0], "direction": [0, 0, -1]}
+  ],
+  "parts": [
+    {"id": "corner-cover-substrates", "generator": {"kind": "prism", "footprint": {"points": "cornerCarrierSection"}, "height": "height - 0.004"}, "placement": {"position": [0, 0, 0]}, "slots": {"side": "graphite-panel", "top": "graphite-panel", "bottom": "graphite-panel"}},
+    {"id": "folded-corner-covers", "generator": {"kind": "prism", "footprint": {"points": "cornerCoverSection"}, "height": "height - 0.004"}, "placement": {"position": [0, 0, 0]}, "slots": {"side": "dark-sash", "top": "dark-sash", "bottom": "dark-sash"}},
+    {"id": "corner-cover-head-flashings", "generator": {"kind": "prism", "footprint": {"points": "cornerHeadSection"}, "height": 0.034}, "placement": {"position": [0, 0, 1.802]}, "slots": {"side": "dark-sash", "top": "dark-sash", "bottom": "dark-sash"}, "when": "course == 2"}
+  ],
+  "slots": {
+    "graphite-panel": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.081, 0.098, 0.109], "panelWidth": 2.17, "panelHeight": 1.08, "jointWidth": 0.017, "roughness": 0.64, "contrast": 0.32}},
+    "dark-sash": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.157, 0.171, 0.173], "roughness": 0.59, "polish": 0.64, "edgeWidth": 0.008, "glint": 1.56, "edgeScreenWidth": 2, "edgeReflectance": 1, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "collision": "none"
+}

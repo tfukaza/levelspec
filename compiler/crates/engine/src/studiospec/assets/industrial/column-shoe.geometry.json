@@ -1,0 +1,39 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "office-column-shoe",
+  "parameters": {
+    "captureDetail": {"type": "boolean", "default": false, "captureDefault": true},
+    "width": {"type": "number", "default": 0.48, "min": 0.15, "unit": "m"},
+    "depth": {"type": "number", "default": 0.55, "min": 0.15, "unit": "m"},
+    "detailed": {"type": "boolean", "default": true}
+  },
+  "parts": [
+    {
+      "id": "splice",
+      "when": "captureDetail * detailed",
+      "generator": {"kind": "box", "size": [0.009,0.003,0.157], "bevel": 0.0008},
+      "placement": {"position": ["width * 0.72",-0.014,0.007]},
+      "slots": {"top": "metal", "side": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "skirting",
+      "generator": {"kind": "box", "size": ["width + 0.024", "depth + 0.024", "0.18 - detailed * 0.009"], "bevelAxis": "z", "bevel": "detailed * 0.009", "bevelSegments": 2},
+      "placement": {"position": [-0.012, -0.012, 0]},
+      "slots": {"top": "metal", "bottom": "metal", "side": "metal"}
+    },
+    {
+      "id": "reveal",
+      "when": "detailed",
+      "generator": {"kind": "box", "size": ["width + 0.004", "depth + 0.004", 0.009], "bevel": 0.003, "bevelAxis": "z"},
+      "placement": {"position": [-0.002, -0.002, 0.171]},
+      "slots": {"top": "seal", "bottom": "seal", "side": "seal"}
+    }
+  ],
+  "slots": {
+    "metal": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.10, 0.095, 0.081], "metalness": 0.49, "roughness": 0.45}},
+    "seal": {"entry": "@standard/window/seal.material.ts"}
+  },
+  "lods": [{"distance": 16, "parameters": {"detailed": false}}],
+  "collision": "none"
+}

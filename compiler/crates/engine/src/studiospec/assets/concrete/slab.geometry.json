@@ -1,0 +1,41 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "concrete-slab",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": { "type": "number", "role": "geometry", "default": 2.4, "min": 0.3, "max": 8, "unit": "m" },
+    "depth": { "type": "number", "role": "geometry", "default": 2.4, "min": 0.3, "max": 8, "unit": "m" },
+    "thickness": { "type": "number", "role": "geometry", "default": 0.16, "min": 0.06, "max": 0.5, "unit": "m" },
+    "finish": { "type": "choice", "role": "finish", "default": "Photographic", "choices": ["Photographic", "Painterly"] },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "slab",
+      "generator": {
+        "kind": "box",
+        "size": [{ "parameter": "width" }, { "parameter": "depth" }, { "parameter": "thickness" }],
+        "bevel": "0.004 * renderDetail"
+      },
+      "placement": { "position": [0, 0, "-thickness"] },
+      "slots": { "side": "concrete", "top": "concrete", "bottom": "concrete" }
+    }
+  ],
+  "slots": {
+    "concrete": {
+      "parameter": "finish",
+      "cases": {
+        "Photographic": { "entry": "@standard/concrete/photographic.material.ts", "mapping": "metric" },
+        "Painterly": { "entry": "@standard/concrete/painterly.material.ts", "mapping": "metric" }
+      }
+    }
+  },
+  "attachments": [
+    { "name": "top-center", "position": ["width / 2", "depth / 2", 0], "direction": [0, 0, 1] }
+  ],
+  "collision": "bounds",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

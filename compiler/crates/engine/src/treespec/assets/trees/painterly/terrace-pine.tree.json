@@ -1,0 +1,51 @@
+{
+  "format": "treespec",
+  "version": 1,
+  "kind": "tree",
+  "id": "terrace-pine",
+  "meta": { "label": "Terrace pine", "description": "A compact evergreen with soft, rounded tiers of blue-green needle sprays.", "tags": ["pine", "painterly", "gaussian"], "starter": true },
+  "seed": 29,
+  "wind": { "azimuth": 30, "angle": 7, "scale": 5.4, "speed": 1, "flutter": 1.6 },
+  "trunk": { "height": 3.65, "radius": 0.102, "tip": 0.09, "segments": 12, "wobble": 4.6, "lean": 6 },
+  "growth": {
+    "heading": 72,
+    "flare": 0.4,
+    "crown": { "profile": [[0.44, 0.42], [0.86, 1.57], [1.44, 1.62], [2.11, 1.27], [2.96, 0.79], [3.42, 0.51], [3.88, 0.12]] },
+    "rules": {
+      "bough": {
+        "parent": "trunk",
+        "arrangement": { "kind": "whorled", "count": 4 },
+        "shape": { "count": 6, "start": 0.24, "end": 1, "angle": [97, 57], "length": [0.38, 0.105], "radius": 0.48, "tip": 0.17, "segments": 6, "gravity": -30, "wobble": 3.9, "twist": 45, "jitter": 0.15, "reach": 0.26 }
+      },
+      "spray": {
+        "parent": "bough",
+        "arrangement": { "kind": "alternating" },
+        "shape": { "count": 9, "start": 0.16, "end": 0.98, "angle": [68, 55], "length": [0.49, 0.35], "radius": 0.5, "tip": 0.22, "segments": 4, "gravity": -19, "wobble": 5, "twist": 16, "jitter": 0.29, "flatten": 0.32 }
+      }
+    },
+    "foliage": { "rules": ["bough", "spray"], "density": 1, "end": 0.99, "angleJitter": 22 }
+  },
+  "leaves": { "level": 1, "spacing": 0.031, "start": 0.31, "size": [0.067, 0.117], "aspect": 0.58, "cards": 4, "spread": 129, "angle": 37, "lift": 0.095, "shape": "leaf", "thin": 0.61 },
+  "mass": { "radius": 0.21, "dense": 7, "clump": 5, "cell": 0.16, "sprig": 4, "group": 1, "twig": 0.28, "tips": 0.76, "dab": 0.144, "blend": 0.63, "sparkles": 0, "layers": 1 },
+  "lods": [
+    { "radialSegments": 8, "ringStep": 1, "maxLevel": 2, "leafKeep": 1, "leafCards": 4, "distance": 0, "hull": "none" },
+    { "radialSegments": 7, "ringStep": 2, "maxLevel": 1, "leafKeep": 0.68, "leafCards": 3, "distance": 7, "hull": "none" },
+    { "radialSegments": 5, "ringStep": 3, "maxLevel": 1, "leafKeep": 0.46, "leafCards": 2, "distance": 20, "hull": "backing" },
+    { "radialSegments": 4, "ringStep": 4, "maxLevel": 0, "leafKeep": 0.17, "leafCards": 1, "distance": 40, "hull": "backing" },
+    {"radialSegments": 3, "ringStep": 8, "maxLevel": 0, "leafKeep": 0.025, "leafCards": 1, "distance": 85, "hull": "backing"}
+  ],
+  "appearance": {
+    "billboardDistance": 130,
+    "representation": "gaussian",
+    "gaussianLook": { "densityShade": 0.4, "flatLeaves": true, "interiorOpacity": 0.72, "interiorTint": "#6b8565", "interiorKeep": 0.88 },
+    "bark": { "id": "pine-bark", "color": "#73594b", "roughness": 0.98, "outline": false },
+    "leaves": {
+      "id": "pine-brush-needles", "color": "#b5dcd3", "roughness": 0.97, "foliageAngleFade": [62, 84],
+      "foliageLighting": { "shade": "#253c48", "mid": "#487362", "sun": "#8a9a68", "strength": 0.95 }
+    },
+    "hull": {
+      "id": "pine-crown", "color": "#496a5d", "roughness": 0.98, "repeat": 3, "outline": false,
+      "foliageLighting": { "shade": "#253c48", "mid": "#487362", "sun": "#8a9a68", "strength": 0.95 }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+.viewport-profiler {
+  position: absolute;
+  z-index: 5;
+  top: 56px;
+  right: 12px;
+  width: min(410px, calc(100% - 24px));
+  box-sizing: border-box;
+  max-height: calc(100% - 68px);
+  overflow: auto;
+  padding: 8px;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  color: var(--ui-text);
+  font: inherit;
+}
+.viewport-profiler[hidden] { display: none; }
+.viewport-profiler-actions { display: flex; gap: 8px; margin-bottom: 8px; }
+.viewport-profiler-actions button { padding: 4px 9px; }
+.viewport-profiler output { display: block; margin: 0; }
+.viewport-profiler p { margin: 8px 0; }
+.viewport-profiler details { border-top: 1px solid var(--ui-line); }
+.viewport-profiler summary { padding: 7px 0; cursor: pointer; font-weight: 600; }
+.viewport-profiler summary:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.viewport-profiler-warnings { padding-left: 18px; color: var(--ui-text); overflow-wrap: anywhere; }
+.viewport-profiler-warnings li + li { margin-top: 5px; }
+.viewport-profiler table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.viewport-profiler td, .viewport-profiler th { padding: 4px; text-align: right; border-bottom: 1px solid var(--ui-line); }
+.viewport-profiler :is(td, th):first-child { text-align: left; }
+.viewport-profiler td:not(:first-child) { white-space: nowrap; }
+.viewport-profiler-note { color: var(--ui-muted); font-size: 12px; }

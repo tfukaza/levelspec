@@ -1,0 +1,65 @@
+{
+  "lightingProfiles": [
+    {
+      "label": "Day",
+      "entry": "@standard/painterly-day.lighting.ts"
+    },
+    {
+      "label": "Night",
+      "entry": "@standard/painterly-night.lighting.ts"
+    }
+  ],
+  "views": [
+    {
+      "id": "courtyard-overview",
+      "position": [
+        0,
+        -9.1,
+        5.1
+      ],
+      "target": [
+        0,
+        1.25,
+        7.55
+      ],
+      "projection": "perspective",
+      "fov": 64,
+      "frameAspect": 1.7777777777777777,
+      "appearance": "full-render"
+    },
+    {
+      "id": "plug-bay-detail",
+      "position": [
+        0,
+        -4.4,
+        7.5
+      ],
+      "target": [
+        0,
+        4.4,
+        10.45
+      ],
+      "projection": "perspective",
+      "fov": 47,
+      "frameAspect": 1.7777777777777777,
+      "appearance": "full-render"
+    },
+    {
+      "id": "layout-inspection",
+      "position": [
+        -20,
+        -24,
+        32
+      ],
+      "target": [
+        0,
+        0,
+        8.1
+      ],
+      "projection": "orthographic",
+      "viewHeight": 31,
+      "frameAspect": 1.7777777777777777,
+      "appearance": "materials"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-dark-ribbon-street-base",
+  "bakedLighting": "probes",
+  "parameters": {
+    "span": {"type": "number", "default": 13.66, "min": 13.66, "max": 22.21, "unit": "m"}
+  },
+  "attachments": [
+    {"name": "start", "position": [0, 0, 0], "direction": [-1, 0, 0]},
+    {"name": "end", "position": ["span", 0, 0], "direction": [1, 0, 0]}
+  ],
+  "parts": [
+    {"id": "lobby-wall", "generator": {"kind": "panel", "width": "span - 0.04", "height": 3.074, "thickness": 0.43, "openings": [{"id": "door-request-backbox-seat", "width": 0.158, "height": 0.259, "u": {"from": "start", "offset": 0.879}, "v": {"from": "start", "offset": 0.848}}, {"id": "entry", "width": 3.34, "height": 2.56, "u": {"from": "start", "offset": 1.06}, "v": {"from": "start", "offset": 0.14}, "frame": {"border": 0.086, "depth": 0.17}}, {"id": "reception", "width": 6.71, "height": 2.52, "u": {"from": "start", "offset": 4.61}, "v": {"from": "start", "offset": 0.16}, "frame": {"border": 0.089, "depth": 0.17}}, {"id": "tenant-plaque-seat", "width": 1.12, "height": 0.785, "u": {"from": "start", "offset": 11.734}, "v": {"from": "start", "offset": 0.93}}]}, "placement": {"position": [0.02, 0.02, -0.01]}, "slots": {"front": "dark-base", "edge": "dark-base", "reveal": "dark-base", "frame": "dark-sash"}}
+  ],
+  "slots": {
+    "dark-base": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.074, 0.076, 0.074], "panelWidth": 1.43, "panelHeight": 3.08, "jointWidth": 0.023, "roughness": 0.65, "contrast": 0.42}},
+    "dark-sash": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.157, 0.171, 0.173], "roughness": 0.59, "polish": 0.64, "edgeWidth": 0.008, "glint": 1.56, "edgeScreenWidth": 2, "edgeReflectance": 1, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "collision": "none",
+  "decals": [
+    {"id": "west-splash", "image": "@standard/tokyo-office/splash-residue.png", "size": [0.63, 0.28], "on": {"part": "lobby-wall"}, "u": {"from": "start", "offset": 0.225}, "v": {"from": "start", "offset": 0.044}},
+    {"id": "east-splash", "image": "@standard/tokyo-office/splash-residue.png", "size": [0.86, 0.35], "on": {"part": "lobby-wall"}, "u": {"from": "start", "offset": 11.69}, "v": {"from": "start", "offset": 0.044}}
+  ]
+}

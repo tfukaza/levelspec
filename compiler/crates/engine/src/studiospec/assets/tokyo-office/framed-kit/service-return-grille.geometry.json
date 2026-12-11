@@ -1,0 +1,21 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-service-return-grille",
+  "parts": [
+    {
+      "id": "rear-return-air-louvre",
+      "generator": {"kind":"box","size":[0.88,0.14,2.38],"bevel":0.017,"bevelAxis":"z"},
+      "slots": {"side":"louvre","top":"louvre"}
+    }
+  ],
+  "slots": {
+    "louvre": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {"tint":[0.148,0.169,0.167],"panelWidth":4,"panelHeight":0.165,"jointWidth":0.026,"roughness":0.67,"contrast":0.51}
+    }
+  },
+  "attachments": [{"name":"recess-seat","position":[0,0,0],"direction":[0,-1,0]}],
+  "collision": "none"
+}

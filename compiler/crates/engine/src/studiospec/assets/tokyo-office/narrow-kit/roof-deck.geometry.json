@@ -1,0 +1,36 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-narrow-roof-deck",
+  "bakedLighting": "probes",
+  "parameters": {
+    "facadeTint": {"type": "color", "role": "finish", "default": "#b8c0bf"},
+    "parapetOutline": {"type": "points", "default": [[0, 0], [13.48, 0], [13.48, 10.68], [0, 10.68]]},
+    "parapetWell": {"type": "grid", "default": [[[0.2, 0.2], [13.28, 0.2], [13.28, 10.48], [0.2, 10.48]]]}
+  },
+  "attachments": [
+    {"name": "finished-deck", "position": [0, 0, 0.22], "direction": [0, 0, 1]},
+    {"name": "lift-block-seat", "position": [-4.12, 0.1, 0.22], "direction": [0, 0, 1]},
+    {"name": "equipment-seat", "position": [1.73, 0.46, 0.22], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "roof-cornice-and-deck",
+      "generator": {"kind": "box", "size": [13.48, 10.68, 0.22], "bevel": 0.042},
+      "placement": {"position": [-6.74, -5.34, 0]},
+      "slots": {"side": "stone", "top": "roof"}
+    },
+    {
+      "id": "folded-continuous-parapet",
+      "generator": {"kind": "prism", "footprint": {"points": "parapetOutline", "holes": "parapetWell"}, "height": 0.53},
+      "placement": {"position": [-6.74, -5.34, 0.22]},
+      "slots": {"side": "aluminum", "top": "aluminum", "bottom": "aluminum"}
+    }
+  ],
+  "slots": {
+    "stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": {"parameter": "facadeTint"}, "panelWidth": 2.18, "panelHeight": 3.2, "jointWidth": 0.025, "roughness": 0.66, "contrast": 0.23, "phase": [0, 0.18]}},
+    "roof": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.36, 0.4, 0.4], "panelWidth": 1.57, "panelHeight": 1.36, "jointWidth": 0.025, "roughness": 0.81, "contrast": 0.21}},
+    "aluminum": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.47, 0.53, 0.56], "roughness": 0.45, "metalness": 0.5, "brushDepth": 0.000023, "brushFrequency": [60, 60, 8]}}
+  },
+  "collision": "none"
+}

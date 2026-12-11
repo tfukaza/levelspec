@@ -1,0 +1,31 @@
+{
+  "format": "itemspec",
+  "version": 1,
+  "id": "stoa-08",
+  "parameters": {
+    "doorPose": { "type": "choice", "default": "boarding", "choices": ["boarding", "travel"] }
+  },
+  "parts": [
+    { "id": "body-and-glazing", "generator": { "kind": "item", "entry": "body.item.json" } },
+    { "id": "running-gear", "generator": { "kind": "item", "entry": "running-gear.item.json" } },
+    { "id": "cab", "generator": { "kind": "item", "entry": "cab.item.json" } },
+    { "id": "saloons", "generator": { "kind": "item", "entry": "saloons.item.json" } },
+    { "id": "stair", "generator": { "kind": "item", "entry": "stair.item.json" } },
+    { "id": "roof-and-electrical", "generator": { "kind": "item", "entry": "roof.item.json" } },
+    { "id": "door-operators", "generator": { "kind": "item", "entry": "door-operators.item.json" } },
+    {
+      "id": "sliding-doors",
+      "generator": {
+        "kind": "item",
+        "entry": ["boarding.item.json", "travel.item.json"],
+        "pick": "doorPose"
+      }
+    }
+  ],
+  "attachments": [
+    { "name": "street-boarding", "position": [-1.4, 0, 0.08], "direction": [-1, 0, 0] },
+    { "name": "terrace-boarding", "position": [-1.4, 0, 3.5], "direction": [-1, 0, 0] },
+    { "name": "collector-contact", "position": [0, -0.105, 6.58], "direction": [0, 0, 1] }
+  ],
+  "collision": "none"
+}

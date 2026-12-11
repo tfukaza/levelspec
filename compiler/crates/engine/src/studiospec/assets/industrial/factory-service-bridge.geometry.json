@@ -1,0 +1,321 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-factory-service-bridge",
+  "bakedLighting": "surface",
+  "parameters": {
+    "span": {"type": "number", "default": 8, "min": 4, "max": 12, "unit": "m"},
+    "clearWidth": {"type": "number", "default": 1.9, "min": 1.4, "max": 2.6, "unit": "m"},
+    "palette": {"type": "choice", "role": "finish", "default": "Painterly", "choices": ["Painterly", "Photographic"]},
+    "steelTint": {"type": "color", "role": "finish", "default": "#303236"},
+    "deckTint": {"type": "color", "role": "finish", "default": [0.28, 0.30, 0.29]},
+    "railTint": {"type": "color", "role": "finish", "default": [0.37, 0.40, 0.39]},
+    "markThresholds": {"type": "boolean", "role": "finish", "default": false},
+    "lowerGussetProfile": {"type": "points", "default": [
+      [-0.24, -0.035], [0.24, -0.035], [0.24, 0.097], [0.18, 0.15],
+      [-0.18, 0.15], [-0.24, 0.097]
+    ]},
+    "upperGussetProfile": {"type": "points", "default": [
+      [-0.18, -0.15], [0.18, -0.15], [0.25, -0.095], [0.25, 0.055],
+      [-0.25, 0.055], [-0.25, -0.095]
+    ]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "deckEdge": "clearWidth / 2 + 0.09",
+    "railCenter": "clearWidth / 2 + 0.035",
+    "girderCenter": "clearWidth / 2 - 0.13",
+    "bayCount": "ceil(span / 2)",
+    "bayLength": "(span - 0.08) / bayCount",
+    "deckPanelCount": "2 * bayCount",
+    "deckPanelLength": "span / deckPanelCount",
+    "gussetOuter": "girderCenter + 0.051",
+    "bracePinRise": "0.56 * 0.141 / (bayLength / 2)"
+  },
+  "parts": [
+    {
+      "id": "deck-backing",
+      "generator": {"kind": "box", "size": ["2 * deckEdge", "span", 0.012]},
+      "placement": {"position": [0, "deckEdge", -0.022], "rotation": [0, 0, -90]},
+      "slots": {"side": "deck", "top": "deck", "bottom": "deck"}
+    },
+    {
+      "id": "tread-panel",
+      "repeat": [{"name": "panel", "count": "deckPanelCount - 2"}],
+      "generator": {"kind": "box", "size": ["2 * deckEdge", "deckPanelLength - 0.004", 0.01], "bevel": "0.001 * renderDetail"},
+      "placement": {"position": ["(panel + 1) * deckPanelLength + 0.002", "deckEdge", -0.01], "rotation": [0, 0, -90]},
+      "slots": {"side": "deck", "top": "tread", "bottom": "deck"}
+    },
+    {
+      "id": "threshold",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": ["2 * deckEdge", "deckPanelLength - 0.002", 0.01],
+        "bevel": "0.001 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["end * span", "(1 - 2 * end) * deckEdge", -0.01], "rotation": [0, 0, "-90 + 180 * end"]},
+      "slots": {"side": "deck", "top": "marked-tread", "bottom": "deck"}
+    },
+    {
+      "id": "deck-edge-channel",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "rect", "width": 0.06, "height": 0.06},
+        "points": [[0, 0, -0.05], ["span", 0, -0.05]], "up": [0, 0, 1], "capped": true},
+      "placement": {"position": [0, "(2 * side - 1) * (deckEdge - 0.031)", 0]},
+      "slots": {"body": "deck", "end": "deck"}
+    },
+    {
+      "id": "deck-stringer",
+      "repeat": [{"name": "beam", "count": 4}],
+      "generator": {"kind": "box", "size": [0.06, "span - 0.044", 0.052]},
+      "placement": {"position": [0.022, "girderCenter * (1 - 2 * beam / 3) + 0.03", -0.072], "rotation": [0, 0, -90]},
+      "slots": {"side": "deck", "top": "deck", "bottom": "deck"}
+    },
+    {
+      "id": "main-girder",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {
+        "kind": "geometry",
+        "entry": "@standard/industrial/steel-member.geometry.json",
+        "parameters": {
+          "length": {"expr": "span - 0.04"},
+          "section": [
+            [-0.16, -0.085], [0.16, -0.085], [0.16, -0.065], [0.009, -0.065],
+            [0.009, 0.065], [0.16, 0.065], [0.16, 0.085], [-0.16, 0.085],
+            [-0.16, 0.065], [-0.009, 0.065], [-0.009, -0.065], [-0.16, -0.065]
+          ]
+        }
+      },
+      "placement": {"position": [0.02, "(2 * side - 1) * girderCenter", -0.23], "rotation": [0, 90, 0]},
+      "slots": {"steel": "steel"}
+    },
+    {
+      "id": "cross-joist",
+      "repeat": [{"name": "bay", "count": "bayCount + 1"}],
+      "generator": {"kind": "route", "section": {"kind": "rect", "width": 0.1, "height": 0.19},
+        "points": [[0, "-girderCenter", -0.116], [0, "girderCenter", -0.116]], "up": [0, 0, 1], "capped": true},
+      "placement": {"position": ["0.07 + bay * (span - 0.14) / bayCount", 0, 0]},
+      "slots": {"body": "steel", "end": "connection"}
+    },
+    {
+      "id": "lower-chord",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "rect", "width": 0.095, "height": 0.085},
+        "points": [[0.02, 0, -0.9375], ["span - 0.02", 0, -0.9375]], "up": [0, 0, 1], "capped": true},
+      "placement": {"position": [0, "(2 * side - 1) * girderCenter", 0]},
+      "slots": {"body": "steel", "end": "connection"}
+    },
+    {
+      "id": "diagonal-brace",
+      "repeat": [{"name": "side", "count": 2}, {"name": "brace", "count": "2 * bayCount"}],
+      "generator": {"kind": "route", "section": {"kind": "rect", "width": 0.075, "height": 0.07},
+        "points": [
+          [0, 0, "select(brace % 2, -0.93, -0.37)"],
+          ["bayLength / 2", 0, "select(brace % 2, -0.37, -0.93)"]
+        ], "up": [0, 0, 1], "capped": true},
+      "placement": {"position": ["0.04 + brace * bayLength / 2", "(2 * side - 1) * girderCenter", 0]},
+      "slots": {"body": "steel", "end": "connection"}
+    },
+    {
+      "id": "lower-cross-tie",
+      "repeat": [{"name": "bay", "count": "bayCount"}],
+      "generator": {"kind": "route", "section": {"kind": "rect", "width": 0.07, "height": 0.07},
+        "points": [[0, "-girderCenter + 0.025", -0.9375], [0, "girderCenter - 0.025", -0.9375]],
+        "up": [0, 0, 1], "capped": true},
+      "placement": {"position": ["0.04 + (bay + 0.5) * bayLength", 0, 0]},
+      "slots": {"body": "steel", "end": "connection"}
+    },
+    {
+      "id": "lower-node-gusset",
+      "repeat": [{"name": "side", "count": 2}, {"name": "bay", "count": "bayCount"}],
+      "generator": {"kind": "prism", "footprint": {"points": "lowerGussetProfile"}, "height": 0.014, "bevel": "0.0012 * renderDetail"},
+      "placement": {"position": ["0.04 + (bay + 0.5) * bayLength", "(2 * side - 1) * gussetOuter + (1 - side) * 0.014", -0.93],
+        "rotation": [90, 0, 0]},
+      "slots": {"side": "connection", "top": "connection", "bottom": "connection"}
+    },
+    {
+      "id": "upper-node-gusset",
+      "repeat": [{"name": "side", "count": 2}, {"name": "bay", "count": "bayCount - 1"}],
+      "generator": {"kind": "prism", "footprint": {"points": "upperGussetProfile"}, "height": 0.014, "bevel": "0.0012 * renderDetail"},
+      "placement": {"position": ["0.04 + (bay + 1) * bayLength", "(2 * side - 1) * gussetOuter + (1 - side) * 0.014", -0.37],
+        "rotation": [90, 0, 0]},
+      "slots": {"side": "connection", "top": "connection", "bottom": "connection"}
+    },
+    {
+      "id": "lower-gusset-washer",
+      "repeat": [{"name": "side", "count": 2}, {"name": "bay", "count": "bayCount"}, {"name": "pin", "count": 4}],
+      "generator": {"kind": "pipe", "radius": 0.0165, "length": 0.0035, "segments": "select(renderDetail, 12, 8)", "capped": true},
+      "placement": {"position": [
+        "0.04 + (bay + 0.5) * bayLength + (2 * (pin % 2) - 1) * select(pin < 2, 0.141, 0.088)",
+        "(2 * side - 1) * (gussetOuter - 0.0005)", "-0.93 + select(pin < 2, bracePinRise, -0.009)"
+      ], "rotation": ["90 - 180 * side", 0, 0]},
+      "slots": {"surface": "hardware"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "lower-gusset-hex",
+      "repeat": [{"name": "side", "count": 2}, {"name": "bay", "count": "bayCount"}, {"name": "pin", "count": 4}],
+      "generator": {"kind": "pipe", "radius": 0.0125, "length": 0.01, "segments": 6, "capped": true},
+      "placement": {"position": [
+        "0.04 + (bay + 0.5) * bayLength + (2 * (pin % 2) - 1) * select(pin < 2, 0.141, 0.088)",
+        "(2 * side - 1) * (gussetOuter + 0.0027)", "-0.93 + select(pin < 2, bracePinRise, -0.009)"
+      ], "rotation": ["90 - 180 * side", "pin * 13", 0]},
+      "slots": {"surface": "hardware"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "upper-gusset-hex",
+      "repeat": [{"name": "side", "count": 2}, {"name": "bay", "count": "bayCount - 1"}, {"name": "pin", "count": 4}],
+      "generator": {"kind": "pipe", "radius": 0.0125, "length": 0.012, "segments": 6, "capped": true},
+      "placement": {"position": [
+        "0.04 + (bay + 1) * bayLength + (2 * (pin % 2) - 1) * select(pin < 2, 0.141, 0.086)",
+        "(2 * side - 1) * (gussetOuter - 0.0005)", "-0.37 + select(pin < 2, -bracePinRise, 0.024)"
+      ], "rotation": ["90 - 180 * side", 0, 0]},
+      "slots": {"surface": "hardware"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "bearing-plate",
+      "repeat": [{"name": "end", "count": 2}, {"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.024, 0.21, 0.91]},
+      "placement": {"position": ["end * (span - 0.024)", "(2 * side - 1) * girderCenter - 0.105", -0.98]},
+      "slots": {"side": "connection", "top": "connection", "bottom": "connection"}
+    },
+    {
+      "id": "bearing-stiffener",
+      "repeat": [{"name": "end", "count": 2}, {"name": "side", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "rect", "width": 0.095, "height": 0.09},
+        "points": [[0, 0, -0.95], [0, 0, -0.12]], "up": [0, 1, 0], "capped": true},
+      "placement": {"position": ["0.065 + end * (span - 0.13)", "(2 * side - 1) * girderCenter", 0]},
+      "slots": {"body": "steel", "end": "connection"}
+    },
+    {
+      "id": "bearing-pin",
+      "repeat": [{"name": "end", "count": 2}, {"name": "side", "count": 2}, {"name": "pin", "count": 4}],
+      "generator": {"kind": "pipe", "radius": 0.0145, "length": 0.013, "segments": 6, "capped": true},
+      "placement": {"position": [
+        "0.0235 + end * (span - 0.047)", "(2 * side - 1) * girderCenter + (2 * (pin % 2) - 1) * 0.073",
+        "-0.87 + 0.58 * floor(pin / 2)"
+      ], "rotation": [0, "90 - 180 * end", 0]},
+      "slots": {"surface": "hardware"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "girder-splice",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.45, 0.013, 0.202], "bevel": "0.0014 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": ["span / 2 - 0.225", "(2 * side - 1) * (girderCenter + 0.0152) - 0.0065", -0.327]},
+      "slots": {"side": "connection", "top": "connection", "bottom": "connection"}
+    },
+    {
+      "id": "girder-splice-pin",
+      "repeat": [{"name": "side", "count": 2}, {"name": "pin", "count": 8}],
+      "generator": {"kind": "pipe", "radius": 0.012, "length": 0.011, "segments": 6, "capped": true},
+      "placement": {"position": [
+        "span / 2 + (2 * (pin % 2) - 1) * (0.066 + 0.091 * (floor(pin / 2) % 2))",
+        "(2 * side - 1) * (girderCenter + 0.0212)", "-0.293 + 0.124 * floor(pin / 4)"
+      ], "rotation": ["90 - 180 * side", 0, 0]},
+      "slots": {"surface": "hardware"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "deck-seam-pin",
+      "repeat": [{"name": "seam", "count": "deckPanelCount - 1"}, {"name": "pin", "count": 4}],
+      "generator": {"kind": "pipe", "radius": 0.0085, "length": 0.003, "segments": 6, "capped": true},
+      "placement": {"position": [
+        "(seam + 1) * deckPanelLength + (2 * (pin % 2) - 1) * 0.029",
+        "(2 * floor(pin / 2) - 1) * (clearWidth / 2 - 0.13)", -0.001
+      ]},
+      "slots": {"surface": "hardware"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "post-footplate",
+      "repeat": [{"name": "side", "count": 2}, {"name": "station", "count": "2 * bayCount + 1"}],
+      "generator": {"kind": "box", "size": [0.076, 0.059, 0.011], "bevel": "0.0012 * renderDetail"},
+      "placement": {"position": [
+        "0.002 + station * bayLength / 2", "(2 * side - 1) * railCenter - 0.0295", -0.001
+      ]},
+      "slots": {"side": "guard", "top": "guard", "bottom": "guard"}
+    },
+    {
+      "id": "post-footplate-pin",
+      "repeat": [{"name": "side", "count": 2}, {"name": "station", "count": "2 * bayCount + 1"}, {"name": "pin", "count": 2}],
+      "generator": {"kind": "pipe", "radius": 0.007, "length": 0.0065, "segments": 6, "capped": true},
+      "placement": {"position": [
+        "0.04 + station * bayLength / 2 + (2 * pin - 1) * 0.029", "(2 * side - 1) * (railCenter - 0.008)", 0.009
+      ]},
+      "slots": {"surface": "hardware"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "guard-post",
+      "repeat": [{"name": "side", "count": 2}, {"name": "station", "count": "2 * bayCount + 1"}],
+      "generator": {"kind": "route", "section": {"kind": "rect", "width": 0.044, "height": 0.044},
+        "points": [[0, 0, -0.012], [0, 0, "select(station > 0, select(station < 2 * bayCount, 1.075, 0.997), 0.997)"]],
+        "up": [0, 1, 0], "capped": true},
+      "placement": {"position": ["0.04 + station * bayLength / 2", "(2 * side - 1) * railCenter", 0]},
+      "slots": {"body": "guard", "end": "guard"}
+    },
+    {
+      "id": "guard-mid-rail",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.02},
+        "points": [[0.04, 0, 0.54], ["span - 0.04", 0, 0.54]],
+        "segments": "select(renderDetail, 12, 8)", "uvMapping": "surface-meters", "capped": true},
+      "placement": {"position": [0, "(2 * side - 1) * railCenter", 0]},
+      "slots": {"body": "guard", "end": "guard"}
+    },
+    {
+      "id": "guard-top-rail",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.026},
+        "points": [[0.04, 0, 0.988], [0.04, 0, 1.074], ["span - 0.04", 0, 1.074], ["span - 0.04", 0, 0.988]],
+        "bendRadius": 0.048, "segments": "select(renderDetail, 16, 8)", "bendSegments": "select(renderDetail, 6, 3)", "capped": true},
+      "placement": {"position": [0, "(2 * side - 1) * railCenter", 0]},
+      "slots": {"body": "guard", "end": "guard"}
+    }
+  ],
+  "slots": {
+    "steel": {"entry": "@standard/metal/brushed.material.ts", "mapping": "uv", "seed": 7, "parameters": {
+      "tint": {"parameter": "steelTint"}, "brushed": false, "roughness": 0.64, "metalness": 0.66,
+      "edgeWidth": 0.0056, "edgeRoughness": 0.29, "edgeReflectance": 1.35, "glint": 1.65,
+      "reflection": 0.35, "probeBrightness": 0.55, "probeFilterStrength": 2, "probeVerticalScale": 1.45
+    }},
+    "connection": {"entry": "@standard/metal/brushed.material.ts", "mapping": "object", "seed": 7, "parameters": {
+      "tint": {"parameter": "steelTint"}, "brushed": false, "roughness": 0.64, "metalness": 0.66,
+      "edgeWidth": 0.0026, "edgeRoughness": 0.35, "edgeReflectance": 1.20, "glint": 1.00,
+      "reflection": 0.35, "probeBrightness": 0.55, "probeFilterStrength": 2, "probeVerticalScale": 1.45
+    }},
+    "deck": {"parameter": "palette", "cases": {
+      "Painterly": {"entry": "@standard/metal/painterly.material.ts", "mapping": "uv", "parameters": {
+        "tint": {"parameter": "deckTint"}, "roughness": 0.62, "width": 0.018, "strength": 0.00010, "polish": 0.24, "glint": 0.60
+      }},
+      "Photographic": {"entry": "@standard/metal/photographic.material.ts", "mapping": "uv", "parameters": {"tint": {"parameter": "deckTint"}, "roughness": 0.62}}
+    }},
+    "tread": {"entry": "@standard/metal/tread-plate.material.ts", "mapping": "uv", "parameters": {"tint": {"parameter": "deckTint"}}},
+    "marked-tread": {"entry": "@standard/metal/tread-plate.material.ts", "mapping": "uv", "parameters": {
+      "tint": {"parameter": "deckTint"}, "marked": {"parameter": "markThresholds"}
+    }},
+    "hardware": {"entry": "builtin:maintenance-hardware"},
+    "guard": {"parameter": "palette", "cases": {
+      "Painterly": {"entry": "@standard/metal/painterly.material.ts", "mapping": "uv", "parameters": {
+        "tint": {"parameter": "railTint"}, "roughness": 0.52, "width": 0.013, "strength": 0.000075, "polish": 0.38, "glint": 0.95
+      }},
+      "Photographic": {"entry": "@standard/metal/photographic.material.ts", "mapping": "uv", "parameters": {"tint": {"parameter": "railTint"}, "roughness": 0.52}}
+    }}
+  },
+  "densities": {"tread": 192, "marked-tread": 192},
+  "attachments": [
+    {"name": "deck-start", "position": [0, 0, 0], "direction": [-1, 0, 0]},
+    {"name": "deck-end", "position": ["span", 0, 0], "direction": [1, 0, 0]},
+    {"name": "bearing-start", "position": [0, 0, -0.98], "direction": [0, 0, -1]},
+    {"name": "bearing-end", "position": ["span", 0, -0.98], "direction": [0, 0, -1]}
+  ],
+  "handles": [
+    {"id": "span", "parameter": "span", "at": ["span", 0, 0], "axis": [1, 0, 0]},
+    {"id": "clearWidth", "parameter": "clearWidth", "at": ["span / 2", "clearWidth / 2", 0], "axis": [0, 1, 0], "scale": 2}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

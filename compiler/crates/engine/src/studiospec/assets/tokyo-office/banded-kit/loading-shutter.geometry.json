@@ -1,0 +1,140 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-banded-loading-shutter",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "opening-seat", "position": [0, 0, 0], "direction": [0, 1, 0]}
+  ],
+  "parts": [
+    {
+      "id": "loading-shutter-rolled-slats",
+      "repeat": [{"name": "slat", "count": 29}],
+      "generator": {"kind": "box", "size": [5.75, 0.15, 0.118], "bevel": "0.015 * renderDetail", "bevelSegments": 2, "bevelAxis": "x"},
+      "placement": {"position": [-5.67, -0.4, "0.05 + slat * 0.119"]},
+      "slots": {"side": "shutter", "top": "shutter", "bottom": "shutter"}
+    },
+    {"id": "loading-apron", "generator": {"kind": "box", "size": [6.1, 0.95, 0.13], "bevel": "0.02 * renderDetail", "bevelAxis": "x"}, "placement": {"position": [-5.85, -0.8, 0]}, "slots": {"side": "plinth", "top": "plinth"}},
+    {
+      "id": "loading-shutter-guide-rails",
+      "repeat": [{"name": "rail", "count": 2}],
+      "generator": {"kind": "box", "size": [0.136, 0.279, 3.38], "bevel": "0.017 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": ["(6.44 + rail * 5.46) - 12.1", -0.29, 0.09]},
+      "slots": {"side": "entry-metal", "top": "entry-metal"}
+    },
+    {
+      "id": "loading-shutter-rolled-head",
+      "generator": {"kind": "box", "size": [5.62, 0.27, 0.31], "bevel": 0.033, "bevelAxis": "x"},
+      "placement": {"position": [-5.67, -0.23, 3.29]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "loading-shutter-bottom-seal",
+      "generator": {"kind": "box", "size": [5.4, 0.11, 0.048], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-5.51, -0.29, 0.129]},
+      "slots": {"side": "gasket", "top": "gasket"}
+    },
+    {
+      "id": "loading-bay-guards",
+      "repeat": [{"name": "guard", "count": 2}],
+      "generator": {"kind": "box", "size": [0.176, 0.177, 1.1], "bevel": 0.04},
+      "placement": {"position": ["(6.21 + guard * 5.96) - 12.1", 0.18, 0.03]},
+      "slots": {"side": "stainless", "top": "stainless"}
+    },
+    {
+      "id": "grouted-guard-base-shoes",
+      "repeat": [{"name": "guard", "count": 2}],
+      "generator": {"kind": "box", "size": [0.232, 0.233, 0.038], "bevel": "0.014 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": ["-5.918 + guard * 5.96", 0.152, -0.004]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    }
+  ],
+  "slots": {
+    "entry-metal": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.115,
+          0.135,
+          0.132
+        ],
+        "roughness": 0.53,
+        "metalness": 0.5,
+        "brushDepth": 1.6e-05,
+        "brushFrequency": [
+          44,
+          44,
+          8
+        ],
+        "probeBrightness": 0.57,
+        "edgeSpecular": 1.35,
+        "edgeBounce": 0.2
+      }
+    },
+    "gasket": {
+      "entry": "@standard/window/seal.material.ts",
+      "parameters": {
+        "coarseAtDistance": true
+      }
+    },
+    "plinth": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.46,
+          0.455,
+          0.422
+        ],
+        "panelWidth": 1.02,
+        "panelHeight": 0.76,
+        "jointWidth": 0.017,
+        "roughness": 0.81,
+        "contrast": 0.32
+      }
+    },
+    "shutter": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.23,
+          0.26,
+          0.26
+        ],
+        "panelWidth": 8,
+        "panelHeight": 0.15,
+        "jointWidth": 0,
+        "roughness": 0.56,
+        "contrast": 0.22
+      }
+    },
+    "stainless": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.6,
+          0.62,
+          0.61
+        ],
+        "roughness": 0.37,
+        "metalness": 0.73,
+        "brushDepth": 1.6e-05,
+        "brushFrequency": [
+          44,
+          44,
+          8
+        ]
+      }
+    }
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

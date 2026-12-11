@@ -1,0 +1,78 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "timber-bench",
+  "parameters": {
+    "length": { "type": "number", "role": "geometry", "default": 1.8, "min": 1.2, "max": 2.4, "unit": "m" },
+    "seatHeight": { "type": "number", "role": "geometry", "default": 0.46, "min": 0.4, "max": 0.54, "unit": "m" },
+    "finish": { "type": "choice", "role": "finish", "default": "Photographic", "choices": ["Photographic", "Painterly"] },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "leftSupport": "-length / 2 + 0.18",
+    "supportStep": "length - 0.44",
+    "seatBottom": "seatHeight - 0.044",
+    "bearerBottom": "seatBottom - 0.062"
+  },
+  "parts": [
+    {
+      "id": "seat-slat",
+      "generator": { "kind": "box", "size": ["length", 0.15, 0.044], "bevel": "0.005 * renderDetail" },
+      "placement": { "position": ["-length / 2", "-0.24 + slat * 0.165", "seatBottom"] },
+      "repeat": [{ "name": "slat", "count": 3 }],
+      "slots": { "side": "wood", "top": "wood", "bottom": "wood" }
+    },
+    {
+      "id": "seat-bearer",
+      "generator": { "kind": "box", "size": [0.42, 0.08, 0.062], "bevel": "0.003 * renderDetail" },
+      "placement": {
+        "position": ["leftSupport + support * supportStep + 0.08", -0.21, "bearerBottom"],
+        "rotation": [0, 0, 90]
+      },
+      "repeat": [{ "name": "support", "count": 2 }],
+      "slots": { "side": "wood", "top": "wood", "bottom": "wood" }
+    },
+    {
+      "id": "leg",
+      "generator": { "kind": "box", "size": ["bearerBottom + 0.008", 0.07, 0.07], "bevel": "0.003 * renderDetail" },
+      "placement": {
+        "position": ["leftSupport + support * supportStep + 0.075", "-0.19 + side * 0.31", 0],
+        "rotation": [0, -90, 0]
+      },
+      "repeat": [{ "name": "support", "count": 2 }, { "name": "side", "count": 2 }],
+      "slots": { "side": "metal", "top": "metal", "bottom": "metal" }
+    },
+    {
+      "id": "rail",
+      "generator": { "kind": "box", "size": ["supportStep + 0.01", 0.052, 0.07], "bevel": "0.003 * renderDetail" },
+      "placement": { "position": ["leftSupport + 0.035", "-0.181 + side * 0.31", "bearerBottom - 0.062"] },
+      "repeat": [{ "name": "side", "count": 2 }],
+      "slots": { "side": "wood", "top": "wood", "bottom": "wood" }
+    }
+  ],
+  "slots": {
+    "wood": {
+      "parameter": "finish",
+      "cases": {
+        "Photographic": { "entry": "@standard/wood/photographic.material.ts" },
+        "Painterly": { "entry": "@standard/wood/painterly.material.ts" }
+      }
+    },
+    "metal": {
+      "parameter": "finish",
+      "cases": {
+        "Photographic": { "entry": "@standard/metal/photographic.material.ts" },
+        "Painterly": { "entry": "@standard/metal/painterly.material.ts" }
+      }
+    }
+  },
+  "attachments": [
+    { "name": "seat-center", "position": [0, 0, "seatHeight"], "direction": [0, 0, 1] },
+    { "name": "left-mount", "position": ["leftSupport + 0.04", 0, 0], "direction": [0, 0, -1] },
+    { "name": "right-mount", "position": ["leftSupport + supportStep + 0.04", 0, 0], "direction": [0, 0, -1] }
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

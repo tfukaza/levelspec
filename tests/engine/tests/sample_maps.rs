@@ -1,4 +1,4 @@
-//! Acceptance of maintained LevelSpec maps against the SuperSpec engine.
+//! Acceptance of archived LevelSpec maps against the SuperSpec engine.
 use superspec_engine::{Scene, compile};
 
 #[test]
@@ -75,7 +75,7 @@ fn ray(scene: &Scene, origin: [f64; 3], direction: [f64; 3]) -> f64 {
 
 #[test]
 fn daiban_architecture() {
-    let output = compile(include_str!("../../../examples/daiban.aml"), 1).unwrap();
+    let output = compile(include_str!("../../../demos/archive/daiban/scene.aml"), 1).unwrap();
     assert!(
         output
             .manifest
@@ -97,7 +97,7 @@ fn daiban_architecture() {
 
 #[test]
 fn dust2_architecture() {
-    let output = compile(include_str!("../../../demos/dust2/scene.aml"), 1).unwrap();
+    let output = compile(include_str!("../../../demos/archive/dust2/scene.aml"), 1).unwrap();
     assert!(output.manifest.meshes.len() > 100);
     let xy = |x: f64, y: f64, z: f64| [(x - 50.) * 0.1, (1005. - y) * 0.1, z];
     near(ray(&output, xy(650., 230., 0.1), [0., 0., 1.]), 3.7);
@@ -178,7 +178,7 @@ fn dust2_architecture() {
 
 #[test]
 fn daiban_connections_reject_missing_support() {
-    let source = include_str!("../../../examples/daiban.aml").replace(
+    let source = include_str!("../../../demos/archive/daiban/scene.aml").replace(
         r#"id="lower-landing""#,
         r#"id="lower-landing" collidable="false""#,
     );

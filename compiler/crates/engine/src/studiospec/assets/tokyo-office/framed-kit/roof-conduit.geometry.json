@@ -1,0 +1,32 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-roof-conduit",
+  "parameters": {"roundSegments": {"type": "integer", "default": 8, "min": 4, "max": 8}, "route":{"type":"grid","default":[[0,0,0],[-0.47,0,0],[-0.47,-5.03,0],[5.01,-5.03,0],[5.01,-4.28,0]]}},
+  "parts": [
+    {
+      "id": "roof-return-conduit",
+      "generator": {
+        "kind": "route",
+        "section": {"kind":"round","radius":0.076},
+        "points": {"parameter":"route"},
+        "bendRadius": 0.18,
+        "segments": "roundSegments",
+        "bendSegments": "roundSegments / 2",
+        "up": [0,0,1],
+        "capped": true
+      },
+      "slots": {"body":"anodized","end":"anodized"}
+    }
+  ],
+  "slots": {
+    "anodized": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {"tint":[0.251,0.283,0.288],"roughness":0.48,"metalness":0.5,"brushDepth":0.000023,"brushFrequency":[60,60,8]}
+    }
+  },
+  "attachments": [{"name":"connection","position":[0,0,0],"direction":[0,-1,0]}],
+  "collision": "none",
+  "lods": [{"parameters": {"roundSegments": 4}}]
+}

@@ -1,0 +1,87 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-sculpted-white-reception-island-station",
+  "bakedLighting": "probes",
+  "parameters": {
+    "outerRadius": {"type":"number","default":1.58,"min":1.46,"max":2.10,"unit":"m"},
+    "segments": {"type":"integer","default":48,"min":24,"max":64},
+    "shellTint": {"type":"color","role":"finish","default":"#dfe9f1"},
+    "worktopTint": {"type":"color","role":"finish","default":"#f0f5fa"}
+  },
+  "derived": {
+    "moldRadius":"outerRadius - 0.055",
+    "sweep":"106",
+    "arcSin":"0.798635510047",
+    "arcCos":"0.601815023152",
+    "seatSweep":"105.6",
+    "seatSin":"0.796529918024",
+    "seatCos":"0.604599114862"
+  },
+  "parts": [
+    {
+      "id":"recessed-floor-scribe",
+      "generator":{"kind":"arc","radius":"moldRadius","turn":"seatSweep","segments":"segments","uvMapping":"surface-meters",
+        "section":[[-0.088,0],[-0.021,0],[-0.012,0.007],[-0.012,0.047],[-0.088,0.047]],"bevel":0.0035,"bevelSegments":2},
+      "placement":{"position":["-moldRadius * seatSin","-moldRadius * seatCos",0],"rotation":[0,0,"-seatSweep / 2"]},
+      "slots":{"side":"scribe","end":"scribe"}
+    },
+    {
+      "id":"continuous-molded-fascia",
+      "generator":{"kind":"arc","radius":"moldRadius","turn":"sweep","segments":"segments","uvMapping":"surface-meters",
+        "section":[[-0.099,0.041],[-0.020,0.041],[-0.012,0.077],[0.022,0.152],[0.033,0.620],[0.041,0.998],[0.034,1.019],[-0.099,1.019]],
+        "bevel":0.0075,"bevelSegments":2},
+      "placement":{"position":["-moldRadius * arcSin","-moldRadius * arcCos",0],"rotation":[0,0,"-sweep / 2"]},
+      "slots":{"side":"gloss-shell","end":"gloss-shell"}
+    },
+    {
+      "id":"brushed-aluminum-ledge-inlay",
+      "generator":{"kind":"arc","radius":"moldRadius","turn":"seatSweep","segments":"segments","uvMapping":"surface-meters",
+        "section":[[-0.122,1.017],[0.032,1.017],[0.047,1.020],[0.049,1.027],[0.040,1.030],[-0.122,1.030]],
+        "bevel":0.0015,"bevelSegments":2},
+      "placement":{"position":["-moldRadius * seatSin","-moldRadius * seatCos",0],"rotation":[0,0,"-seatSweep / 2"]},
+      "slots":{"side":"satin-inlay","end":"satin-inlay"}
+    },
+    {
+      "id":"rounded-guest-counter",
+      "generator":{"kind":"arc","radius":"moldRadius","turn":"sweep","segments":"segments","uvMapping":"surface-meters",
+        "section":[[-0.194,1.025],[0.036,1.025],[0.050,1.032],[0.055,1.042],[0.051,1.059],[0.040,1.070],[-0.186,1.070],[-0.194,1.062]],
+        "bevel":0.003,"bevelSegments":2},
+      "placement":{"position":["-moldRadius * arcSin","-moldRadius * arcCos",0],"rotation":[0,0,"-sweep / 2"]},
+      "slots":{"side":"opal-worktop","end":"opal-worktop"}
+    },
+    {
+      "id":"continuous-staff-worktop",
+      "generator":{"kind":"arc","radius":"moldRadius","turn":"seatSweep","segments":"segments","uvMapping":"surface-meters",
+        "section":[[-0.525,0.730],[-0.519,0.720],[-0.069,0.720],[-0.069,0.755],[-0.518,0.755],[-0.525,0.747]],
+        "bevel":0.003,"bevelSegments":2},
+      "placement":{"position":["-moldRadius * seatSin","-moldRadius * seatCos",0],"rotation":[0,0,"-seatSweep / 2"]},
+      "slots":{"side":"opal-worktop","end":"opal-worktop"}
+    },
+    {
+      "id":"continuous-staff-liner",
+      "generator":{"kind":"arc","radius":"moldRadius","turn":"seatSweep","segments":"segments","uvMapping":"surface-meters",
+        "section":[[-0.111,0.048],[-0.093,0.048],[-0.093,1.030],[-0.111,1.030]],
+        "bevel":0.002,"bevelSegments":2},
+      "placement":{"position":["-moldRadius * seatSin","-moldRadius * seatCos",0],"rotation":[0,0,"-seatSweep / 2"]},
+      "slots":{"side":"matte-liner","end":"matte-liner"}
+    }
+  ],
+  "slots": {
+    "gloss-shell":{"entry":"@standard/tokyo-y2k/furniture/molded-polymer.material.ts","parameters":{"tint":{"parameter":"shellTint"},"roughness":0.29}},
+    "matte-liner":{"entry":"@standard/tokyo-y2k/furniture/shelf-enamel.material.ts","parameters":{"tint":{"parameter":"shellTint"},"roughness":0.61}},
+    "opal-worktop":{"entry":"@standard/tokyo-y2k/furniture/molded-polymer.material.ts","parameters":{"tint":{"parameter":"worktopTint"},"roughness":0.41}},
+    "scribe":{"entry":"@standard/tokyo-y2k/furniture/molded-polymer.material.ts","parameters":{"tint":{"parameter":"shellTint"},"roughness":0.53}},
+    "satin-inlay":{"entry":"@standard/tokyo-y2k/blue-glass/satin-steel.material.ts","parameters":{"tint":[0.60,0.68,0.77],"grainFrequency":[14,88,220]}}
+  },
+  "attachments": [
+    {"name":"island-axis","position":[0,0,0],"direction":[0,0,1]},
+    {"name":"public-ledge","position":[0,"0.105 - outerRadius",1.07],"direction":[0,0,1]},
+    {"name":"operator-worktop","position":[0,"0.402 - outerRadius",0.755],"direction":[0,0,1]}
+  ],
+  "handles":[
+    {"id":"radius","parameter":"outerRadius","at":[0,"-outerRadius",0.54],"axis":[0,-1,0]}
+  ],
+  "lods":[{"distance":14,"parameters":{"segments":24}}],
+  "collision":"mesh"
+}

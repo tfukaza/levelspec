@@ -1,0 +1,51 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-entry-slot-drain",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "attachments": [
+    {"name":"rebate-finish-level","position":[0,0,0],"direction":[0,0,1]},
+    {"name":"rebate-bed","position":[0,0,-0.153],"direction":[0,0,1]}
+  ],
+  "parts": [
+    {
+      "id": "storefront-linear-trench-cast-channel-backing",
+      "generator": {"kind":"box","size":[9.558,0.14200000000000002,0.024],"bevel":"0.005 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0.003,0.003,-0.153]},
+      "slots": {"side":"black","top":"black","bottom":"black"}
+    },
+    {
+      "id": "storefront-linear-trench-frame-bearers",
+      "repeat": [{"name":"rail","count":2}],
+      "generator": {"kind":"box","size":[9.552,0.021,0.038],"bevel":"0.004 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0.006,"0.004 + rail * 0.119",-0.038]},
+      "slots": {"side":"drain","top":"drain","bottom":"drain"}
+    },
+    {
+      "id": "storefront-linear-trench-cross-bearers",
+      "repeat": [{"name":"support","count":17}],
+      "generator": {"kind":"box","size":[0.028,0.106,0.11700000000000002],"bevel":"0.004 * renderDetail","bevelAxis":"y"},
+      "placement": {"position":["0.006 + support * 0.59525",0.021,-0.133]},
+      "slots": {"side":"drain","top":"drain","bottom":"drain"}
+    },
+    {
+      "id": "storefront-linear-trench-walking-grid",
+      "repeat": [{"name":"panel","count":8},{"name":"rail","count":5}],
+      "generator": {"kind":"box","size":[1.1825,0.018,0.015],"bevel":"0.002 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":["0.024 + panel * 1.1905","0.022 + rail * 0.023",-0.017]},
+      "slots": {"side":"grate","top":"grate","bottom":"grate"}
+    }
+  ],
+  "slots": {
+    "black": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.06,0.065,0.065],"roughness":0.58,"metalness":0.46,"brushDepth":0.000034,"brushFrequency":[44,44,10]}},
+    "drain": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.21,0.222,0.2],"roughness":0.44,"metalness":0.64,"brushDepth":0.000034,"brushFrequency":[44,44,10]}},
+    "grate": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.32,0.318,0.29],"roughness":0.48,"metalness":0.58,"brushDepth":0,"edgeSpecular":1.15,"edgeBounce":0.12}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

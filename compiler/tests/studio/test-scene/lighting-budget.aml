@@ -1,0 +1,46 @@
+<architecture version="1" id="lighting-budget" name="Lighting Budget Test" units="meters" validation="premap">
+  <material id="concrete" color="#bbbbbb" roughness="0.85"/>
+  <material id="hardware" color="#9e673f" roughness="0.55"/>
+  <profile id="ground-profile" points="-3 -2; 3 -2; 3 2; -3 2"/>
+  <profile id="room-profile" points="-3 -2; 0 -2; 0 2; -3 2"/>
+  <path id="return" points="0 -2 0; 0 2 0"/>
+  <slab id="ground" profile="ground-profile" thickness="0.1" material="concrete" playable="false"/>
+  <slab id="roof" profile="room-profile" elevation="2.4" thickness="0.15" material="concrete" playable="false"/>
+  <wall id="door-wall" path="return" height="2.4" thickness="0.12" material="concrete"/>
+  <opening id="door" host="door-wall" shape="rectangle" center="2 1.0" width="0.9" height="2.0"/>
+  <box id="rear-wall" position="-3.12 -2 0" width="0.12" depth="4" height="2.4" material="concrete"/>
+  <box id="north-wall" position="-3 2 0" width="3" depth="0.12" height="2.4" material="concrete"/>
+  <box id="south-wall" position="-3 -2.12 0" width="3" depth="0.12" height="2.4" material="concrete"/>
+  <box id="threshold-stop" position="0.25 0.55 0" width="0.18" depth="0.2" height="0.16" material="hardware"/>
+  <definition id="fixture-block">
+    <box id="case" width="0.15" depth="0.1" height="0.14" material="hardware"/>
+  </definition>
+  <instance id="hardware-01" ref="fixture-block" position="0.11 -1.85 0.25"/>
+  <instance id="hardware-02" ref="fixture-block" position="0.11 -1.65 0.25"/>
+  <instance id="hardware-03" ref="fixture-block" position="0.11 -1.45 0.25"/>
+  <instance id="hardware-04" ref="fixture-block" position="0.11 -1.25 0.25"/>
+  <instance id="hardware-05" ref="fixture-block" position="0.11 -1.05 0.25"/>
+  <instance id="hardware-06" ref="fixture-block" position="0.11 -0.85 0.25"/>
+  <instance id="hardware-07" ref="fixture-block" position="0.11 -0.65 0.25"/>
+  <instance id="hardware-08" ref="fixture-block" position="0.11 -1.85 0.65"/>
+  <instance id="hardware-09" ref="fixture-block" position="0.11 -1.65 0.65"/>
+  <instance id="hardware-10" ref="fixture-block" position="0.11 -1.45 0.65"/>
+  <instance id="hardware-11" ref="fixture-block" position="0.11 -1.25 0.65"/>
+  <instance id="hardware-12" ref="fixture-block" position="0.11 -1.05 0.65"/>
+  <instance id="hardware-13" ref="fixture-block" position="0.11 -0.85 0.65"/>
+  <instance id="hardware-14" ref="fixture-block" position="0.11 -0.65 0.65"/>
+  <instance id="hardware-15" ref="fixture-block" position="0.11 0.65 0.25"/>
+  <instance id="hardware-16" ref="fixture-block" position="0.11 0.85 0.25"/>
+  <instance id="hardware-17" ref="fixture-block" position="0.11 1.05 0.25"/>
+  <instance id="hardware-18" ref="fixture-block" position="0.11 1.25 0.25"/>
+  <instance id="hardware-19" ref="fixture-block" position="0.11 1.45 0.25"/>
+  <instance id="hardware-20" ref="fixture-block" position="0.11 1.65 0.25"/>
+  <instance id="hardware-21" ref="fixture-block" position="0.11 1.85 0.25"/>
+  <instance id="hardware-22" ref="fixture-block" position="0.11 0.65 0.65"/>
+  <instance id="hardware-23" ref="fixture-block" position="0.11 0.85 0.65"/>
+  <instance id="hardware-24" ref="fixture-block" position="0.11 1.05 0.65"/>
+  <instance id="hardware-25" ref="fixture-block" position="0.11 1.25 0.65"/>
+  <instance id="hardware-26" ref="fixture-block" position="0.11 1.45 0.65"/>
+  <instance id="hardware-27" ref="fixture-block" position="0.11 1.65 0.65"/>
+  <instance id="hardware-28" ref="fixture-block" position="0.11 1.85 0.65"/>
+</architecture>

@@ -1,0 +1,237 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-media-lounge-door",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": { "type": "number", "default": 1.1, "min": 0.76, "max": 2.25, "unit": "m" },
+    "height": { "type": "number", "default": 2.2, "min": 1.95, "max": 2.9, "unit": "m" },
+    "depth": { "type": "number", "default": 0.13, "min": 0.09, "max": 0.23, "unit": "m" },
+    "frameOnly": { "type": "boolean", "default": false },
+    "open": { "type": "boolean", "default": false },
+    "visionLight": { "type": "boolean", "default": false },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": { "jamb": "0.049", "header": "0.056", "leafDepth": "0.057", "leafWidth": "width - 2 * (jamb + 0.007)", "leafHeight": "height - header - 0.025", "axisX": "jamb + 0.007", "axisY": "(depth - leafDepth) / 2", "pullX": "leafWidth - 0.082" },
+  "parts": [
+    {
+      "id": "folded-frame-jamb",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": ["jamb", "depth", "height - header"],
+        "bevel": "0.004 * renderDetail",
+        "bevelAxis": "z"
+      },
+      "placement": {
+        "position": ["side * (width - jamb)", 0, 0]
+      },
+      "slots": { "top": "metal", "side": "metal", "bottom": "metal" }
+    },
+    {
+      "id": "folded-frame-head",
+      "generator": {
+        "kind": "box",
+        "size": ["width", "depth", "header"],
+        "bevel": "0.003 * renderDetail",
+        "bevelAxis": "x"
+      },
+      "placement": {
+        "position": [0, 0, "height - header"]
+      },
+      "slots": { "top": "metal", "side": "metal", "bottom": "metal" }
+    },
+    {
+      "id": "rubber-stop-jamb",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": [0.006, 0.011, "height - header - 0.008"]
+      },
+      "placement": {
+        "position": ["jamb + side * (width - 2 * jamb - 0.006)", "depth * 0.76", 0]
+      },
+      "slots": { "top": "seal", "side": "seal", "bottom": "seal" }
+    },
+    {
+      "id": "rubber-stop-head",
+      "generator": {
+        "kind": "box",
+        "size": ["width - 2 * jamb", 0.011, 0.006]
+      },
+      "placement": {
+        "position": ["jamb", "depth * 0.76", "height - header - 0.006"]
+      },
+      "slots": { "top": "seal", "side": "seal", "bottom": "seal" }
+    },
+    {
+      "id": "acoustic-solid-leaf",
+      "when": "(1 - frameOnly) * (1 - visionLight)",
+      "generator": { "kind": "panel", "width": "leafWidth", "height": "leafHeight", "thickness": "leafDepth", "bevel": "0.004 * renderDetail", "bevelSegments": 2 },
+      "placement": {
+        "position": ["axisX", "axisY", 0.014],
+        "rotation": [0, 0, "-90 * open"]
+      },
+      "slots": { "front": "leaf", "back": "leaf", "edge": "leaf", "reveal": "leaf" }
+    },
+    {
+      "id": "acoustic-vision-leaf",
+      "when": "(1 - frameOnly) * visionLight",
+      "generator": {
+        "kind": "panel",
+        "width": "leafWidth",
+        "height": "leafHeight",
+        "thickness": "leafDepth",
+        "bevel": "0.004 * renderDetail",
+        "bevelSegments": 2,
+        "openings": [
+          {
+            "id": "visitor-vision-cutout",
+            "shape": "arch",
+            "mode": "through",
+            "width": 0.31,
+            "height": 0.45,
+            "u": { "from": "center", "offset": 0 },
+            "v": { "from": "start", "offset": "leafHeight * 0.58" },
+            "frame": { "border": 0.018, "depth": 0.053 },
+            "glazing": { "thickness": 0.017 }
+          }
+        ]
+      },
+      "placement": {
+        "position": ["axisX", "axisY", 0.014],
+        "rotation": [0, 0, "-90 * open"]
+      },
+      "slots": { "front": "leaf", "back": "leaf", "edge": "leaf", "reveal": "leaf", "frame": "metal", "glazing": "glass" }
+    },
+    {
+      "id": "tubular-door-pull",
+      "when": "1 - frameOnly",
+      "generator": {
+        "kind": "route",
+        "section": { "kind": "round", "radius": 0.014 },
+        "points": [
+          [0, 0, 0],
+          [0, -0.056, 0],
+          [0, -0.056, 0.313],
+          [0, 0, 0.313]
+        ],
+        "capped": true,
+        "segments": "select(renderDetail, 16, 8)",
+        "bendRadius": 0.024,
+        "bendSegments": "select(renderDetail, 5, 3)",
+        "up": [1, 0, 0]
+      },
+      "placement": {
+        "position": ["axisX + (1 - open) * pullX", "axisY - open * pullX", 0.908],
+        "rotation": [0, 0, "-90 * open"]
+      },
+      "slots": { "body": "metal", "end": "metal" }
+    },
+    {
+      "id": "hinge-knuckle",
+      "when": "1 - frameOnly",
+      "repeat": [
+        {
+          "name": "hinge",
+          "count": 3
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": [0.024, 0.026, 0.071],
+        "bevel": "0.006 * renderDetail",
+        "bevelAxis": "z",
+        "bevelSegments": 2
+      },
+      "placement": {
+        "position": ["axisX - 0.014", "axisY - 0.013", "0.18 + hinge * (leafHeight - 0.41) / 2"]
+      },
+      "slots": { "top": "metal", "side": "metal", "bottom": "metal" }
+    }
+  ],
+  "slots": {
+    "metal": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.35, 0.38, 0.43],
+        "roughness": 0.37,
+        "metalness": 0.67,
+        "brushDepth": 0.000011
+      }
+    },
+    "seal": {
+      "entry": "@standard/window/seal.material.ts",
+      "parameters": {}
+    },
+    "leaf": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.069, 0.063, 0.128],
+        "roughness": 0.42,
+        "metalness": 0.14,
+        "brushDepth": 0.000011
+      }
+    },
+    "glass": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.104, 0.115, 0.183],
+        "roughness": 0.24,
+        "metalness": 0.31,
+        "brushDepth": 0,
+        "probeBrightness": 0.88
+      }
+    }
+  },
+  "attachments": [
+    {
+      "name": "opening-bottom-left",
+      "position": [0, 0, 0],
+      "direction": [0, -1, 0]
+    },
+    {
+      "name": "opening-top-right",
+      "position": ["width", 0, "height"],
+      "direction": [0, -1, 0]
+    },
+    {
+      "name": "hinge",
+      "position": ["axisX", "axisY", 0.014],
+      "direction": [0, 0, 1]
+    },
+    {
+      "name": "threshold",
+      "position": ["width / 2", "depth / 2", 0],
+      "direction": [0, -1, 0]
+    }
+  ],
+  "handles": [
+    {
+      "id": "width",
+      "parameter": "width",
+      "at": ["width", 0, "height / 2"],
+      "axis": [1, 0, 0]
+    },
+    {
+      "id": "height",
+      "parameter": "height",
+      "at": ["width / 2", 0, "height"],
+      "axis": [0, 0, 1]
+    }
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

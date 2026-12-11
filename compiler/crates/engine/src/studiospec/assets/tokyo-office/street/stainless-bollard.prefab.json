@@ -1,0 +1,23 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "tokyo-stainless-bollard",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/tokyo-office/street/stainless-bollard.geometry.json"
+        }
+      },
+      {
+        "id": "collision",
+        "type": "collision.geometry",
+        "config": {
+          "src": "@standard/tokyo-office/street/stainless-bollard.geometry.json"
+        }
+      }
+    ]
+  }
+}

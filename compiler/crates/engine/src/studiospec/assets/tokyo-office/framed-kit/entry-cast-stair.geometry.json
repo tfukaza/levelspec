@@ -1,0 +1,29 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-entry-cast-stair",
+  "bakedLighting": "surface",
+  "densities": {
+    "cast-entry-stone": 124
+  },
+  "attachments": [
+    {"name":"finished-grade","position":[0,0,0.02],"direction":[0,0,1]},
+    {"name":"drain-rebate-bed","position":[0.078,0.324,0.198],"direction":[0,0,1]}
+  ],
+  "parts": [
+    {
+      "id": "cast-entry-stair",
+      "generator": {"kind": "geometry", "entry": "@standard/tokyo-office/stair.geometry.json", "parameters": {
+        "width": 9.74, "run": 1.296, "rise": 0.299, "steps": 2, "thickness": 0.02,
+        "treadProfile": [[0.279, 0.134, 0], [1.296, 0.299, 0]],
+        "treadRecess": [[-4.792, 0.324, 0.121], [9.564, 0.148, 0]]
+      }},
+      "placement": {"position": [4.87, 0, 0.02]},
+      "slots": {"body": "cast-entry-stone", "tread": "cast-entry-stone"}
+    }
+  ],
+  "slots": {
+    "cast-entry-stone": {"entry":"@standard/tokyo-office/facade-panels.material.ts","mapping":"metric","parameters":{"tint":[0.425,0.4,0.347],"panelWidth":9.74,"panelHeight":1.089,"jointWidth":0,"roughness":0.76,"contrast":0.29,"edgeSheen":0.56,"edgeDirectionality":0.51,"edgeBounce":0.26}}
+  },
+  "collision": "none"
+}

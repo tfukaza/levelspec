@@ -1,0 +1,215 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "courtyard-power-plug-body",
+  "batchGroup": "courtyard-power-plug",
+  "parameters": {
+    "modelScene": {
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "max": 2
+    },
+    "finish": {
+      "type": "choice",
+      "role": "finish",
+      "default": "Photographic",
+      "choices": [
+        "Photographic",
+        "Painterly"
+      ]
+    }
+  },
+  "slots": {
+    "material/1": {
+      "parameter": "finish",
+      "cases": {
+        "Photographic": {
+          "entry": "@standard/metal/brushed.material.ts",
+          "parameters": {
+            "tint": [
+              0.441,
+              0.414,
+              0.394
+            ],
+            "roughness": 0.54,
+            "metalness": 0.52,
+            "brush": 0,
+            "polish": 0,
+            "glint": 0,
+            "reflection": 0
+          }
+        },
+        "Painterly": {
+          "entry": "@standard/metal/painterly.material.ts",
+          "parameters": {
+            "tint": [
+              0.441,
+              0.414,
+              0.394
+            ],
+            "roughness": 0.51,
+            "strength": 0.000055
+          }
+        }
+      }
+    },
+    "material/2": {
+      "entry": "./molded-rubber.material.ts",
+      "parameters": {
+        "tint": [
+          0.012,
+          0.012,
+          0.016
+        ],
+        "roughness": 0.56
+      }
+    },
+    "material/3": {
+      "parameter": "finish",
+      "cases": {
+        "Photographic": {
+          "entry": "@standard/metal/brushed.material.ts",
+          "parameters": {
+            "tint": [
+              0.093,
+              0.093,
+              0.102
+            ],
+            "roughness": 0.45,
+            "metalness": 0.52,
+            "brush": 0,
+            "polish": 0,
+            "glint": 0,
+            "reflection": 0.7
+          }
+        },
+        "Painterly": {
+          "entry": "@standard/metal/painterly.material.ts",
+          "parameters": {
+            "tint": [
+              0.093,
+              0.093,
+              0.102
+            ],
+            "roughness": 0.43,
+            "width": 0.013,
+            "strength": 0.000055
+          }
+        }
+      }
+    },
+    "material/5": {
+      "entry": "./molded-rubber.material.ts",
+      "parameters": {
+        "tint": [
+          0.044,
+          0.039,
+          0.053
+        ],
+        "roughness": 0.36,
+        "relief": 0.000055
+      }
+    },
+    "material/9": {
+      "entry": "./molded-rubber.material.ts",
+      "parameters": {
+        "tint": [
+          0.025,
+          0.023,
+          0.029
+        ],
+        "roughness": 0.36
+      }
+    },
+    "material/10": {
+      "parameter": "finish",
+      "cases": {
+        "Photographic": {
+          "entry": "@standard/metal/brushed.material.ts",
+          "parameters": {
+            "tint": [
+              0.638,
+              0.647,
+              0.657
+            ],
+            "roughness": 0.48,
+            "metalness": 0.82,
+            "brush": 0.04
+          }
+        },
+        "Painterly": {
+          "entry": "@standard/metal/painterly.material.ts",
+          "parameters": {
+            "tint": [
+              0.638,
+              0.647,
+              0.657
+            ],
+            "roughness": 0.48,
+            "width": 0.022,
+            "strength": 0.00006
+          }
+        }
+      }
+    },
+    "material/11": {
+      "parameter": "finish",
+      "cases": {
+        "Photographic": {
+          "entry": "@standard/metal/brushed.material.ts",
+          "parameters": {
+            "tint": [
+              0.638,
+              0.647,
+              0.657
+            ],
+            "roughness": 0.48,
+            "metalness": 0.82,
+            "brush": 0.04
+          }
+        },
+        "Painterly": {
+          "entry": "@standard/metal/painterly.material.ts",
+          "parameters": {
+            "tint": [
+              0.638,
+              0.647,
+              0.657
+            ],
+            "roughness": 0.48,
+            "width": 0.022,
+            "strength": 0.00006
+          }
+        }
+      }
+    }
+  },
+  "lods": [
+    {
+      "distance": 8,
+      "parameters": {
+        "modelScene": 1
+      }
+    },
+    {
+      "distance": 22,
+      "parameters": {
+        "modelScene": 2
+      }
+    }
+  ],
+  "collision": "none",
+  "parts": [
+    {
+      "id": "model",
+      "generator": {
+        "kind": "glb",
+        "scene": {
+          "parameter": "modelScene"
+        },
+        "asset": "./plug-body.glb"
+      }
+    }
+  ]
+}

@@ -1,0 +1,359 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "screened-service-entry",
+  "bakedLighting": "surface",
+  "parts": [
+    {
+      "id": "office-interior-floor",
+      "generator": {"kind": "box", "size": [3.65, 1.88, 0.15]},
+      "placement": {"position": [-4.55, -5.04, 0]},
+      "slots": {"side": "vestibule-stone", "top": "vestibule-stone"}
+    },
+    {
+      "id": "office-ceiling-blind-head-rail",
+      "generator": {"kind": "box", "size": [1.153, 0.14, 0.066], "bevel": "0.01 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.882, -4.132, 3.021]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "office-interior-blind-slats",
+      "repeat": [{"name": "blade", "count": 11}],
+      "generator": {"kind": "box", "size": [1.101, 0.074, 0.004]},
+      "placement": {"position": [-2.855, -4.111, "2.062 + blade * .094"], "rotation": [27, 0, 0]},
+      "slots": {"side": "blind-slat-coating", "top": "blind-slat-coating", "bottom": "blind-slat-coating"}
+    },
+    {
+      "id": "office-interior-blind-bottom-rail",
+      "generator": {"kind": "box", "size": [1.101, 0.063, 0.022], "bevel": "0.004 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.855, -4.105, 2.024]},
+      "slots": {"side": "blind-slat-coating", "top": "blind-slat-coating", "bottom": "blind-slat-coating"}
+    },
+    {
+      "id": "office-blind-ladder-cords",
+      "repeat": [{"name": "side", "count": 2}, {"name": "loop", "count": 2}],
+      "generator": {"kind": "box", "size": [0.007, 0.004, 0.985]},
+      "placement": {"position": ["-2.714 + side * .82", "-4.108 + loop * .056", 2.04]},
+      "slots": {"side": "door-kick", "top": "door-kick", "bottom": "door-kick"}
+    },
+    {
+      "id": "office-left-plastered-return",
+      "generator": {"kind": "box", "size": [0.113, 1.576, 2.93]},
+      "placement": {"position": [-4.536, -4.828, 0.147]},
+      "slots": {"side": "vestibule-stone", "top": "vestibule-stone", "bottom": "vestibule-stone"}
+    },
+    {
+      "id": "office-right-plastered-return",
+      "generator": {"kind": "box", "size": [0.193, 1.576, 2.93]},
+      "placement": {"position": [-1.119, -4.828, 0.147]},
+      "slots": {"side": "vestibule-stone", "top": "vestibule-stone", "bottom": "vestibule-stone"}
+    },
+    {
+      "id": "office-painted-ceiling-pan",
+      "generator": {"kind": "box", "size": [3.61, 1.56, 0.118]},
+      "placement": {"position": [-4.536, -4.827, 3.071]},
+      "slots": {"side": "vestibule-stone", "top": "vestibule-stone", "bottom": "vestibule-stone"}
+    },
+    {
+      "id": "office-recessed-task-light",
+      "generator": {"kind": "box", "size": [1.68, 0.122, 0.039], "bevel": "0.007 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-3.788, -3.962, 3.04]},
+      "slots": {"side": "lobby-lamp", "top": "lobby-lamp", "bottom": "lobby-lamp"}
+    },
+    {
+      "id": "office-wall-skirting",
+      "generator": {"kind": "box", "size": [3.383, 0.045, 0.094], "bevel": "0.004 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-4.439, -3.306, 0.147]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "office-desk-file-pedestal",
+      "generator": {"kind": "box", "size": [0.39, 0.547, 0.718], "bevel": "0.012 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-3.984, -4.301, 0.148]},
+      "slots": {"side": "door-kick", "top": "door-kick", "bottom": "door-kick"}
+    },
+    {
+      "id": "office-desk-satin-pin-pulls",
+      "repeat": [{"name": "drawer", "count": 3}],
+      "generator": {"kind": "box", "size": [0.158, 0.039, 0.03], "bevel": "0.006 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-3.869, -4.319, "0.394 + drawer * .21"]},
+      "slots": {"side": "anodized-sash", "top": "anodized-sash", "bottom": "anodized-sash"}
+    },
+    {
+      "id": "office-desk-stretched-end-frame",
+      "generator": {"kind": "box", "size": [0.058, 0.553, 0.721], "bevel": "0.009 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-2.691, -4.284, 0.147]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "office-desk-ash-laminate-top",
+      "generator": {"kind": "box", "size": [1.46, 0.66, 0.038], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-4.031, -4.344, 0.862]},
+      "slots": {"side": "office-blind", "top": "office-blind", "bottom": "office-blind"}
+    },
+    {
+      "id": "office-task-screen-stand",
+      "generator": {"kind": "box", "size": [0.189, 0.176, 0.161], "bevel": "0.006 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-3.281, -4, 0.898]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "office-task-screen-back",
+      "generator": {"kind": "box", "size": [0.48, 0.043, 0.278], "bevel": "0.013 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-3.422, -3.974, 1.027]},
+      "slots": {"side": "door-kick", "top": "door-kick", "bottom": "door-kick"}
+    },
+    {
+      "id": "office-file-cabinet-tall",
+      "generator": {"kind": "box", "size": [0.679, 0.421, 1.293], "bevel": "0.013 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-2.157, -3.694, 0.147]},
+      "slots": {"side": "anodized-sash", "top": "anodized-sash", "bottom": "anodized-sash"}
+    },
+    {
+      "id": "office-file-cabinet-drawer-pulls",
+      "repeat": [{"name": "drawer", "count": 4}],
+      "generator": {"kind": "box", "size": [0.282, 0.023, 0.025], "bevel": "0.005 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-1.964, -3.71, "0.351 + drawer * .309"]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "flush-utility-intake-bezel",
+      "generator": {"kind": "panel", "width": 0.546, "height": 0.357, "thickness": 0.083, "openings": [{"id": "air-opening", "width": 0.466, "height": 0.272, "u": {"from": "start", "offset": 0.039}, "v": {"from": "start", "offset": 0.045}}]},
+      "placement": {"position": [-2.246, -5.151, 0.348]},
+      "slots": {"front": "anodized-sash", "edge": "anodized-sash", "reveal": "anodized-sash"}
+    },
+    {
+      "id": "recessed-intake-inner-baffle",
+      "generator": {"kind": "box", "size": [0.476, 0.019, 0.274], "bevel": "0.004 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.211, -5.02, 0.391]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "recessed-intake-baffle-wall-cleats",
+      "repeat": [{"name": "cleat", "count": 2}],
+      "generator": {"kind": "box", "size": [0.029, 0.042, 0.25], "bevel": "0.004 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": ["-2.195 + cleat * 0.405", -5.009, 0.403]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "recessed-intake-angled-louver-blades",
+      "repeat": [{"name": "blade", "count": 6}],
+      "generator": {"kind": "box", "size": [0.477, 0.078, 0.016], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.213, -5.127, "0.402 + blade * 0.0415"], "rotation": [18, 0, 0]},
+      "slots": {"side": "anodized-sash", "top": "anodized-sash", "bottom": "anodized-sash"}
+    },
+    {
+      "id": "flush-intake-bezel-fasteners",
+      "repeat": [{"name": "fixing", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.006, "radius": 0.006, "wallThickness": 0, "segments": "select(renderDetail, 20, 8)", "capped": true},
+      "placement": {"position": ["-2.225 + fixing * .505", -5.149, 0.684], "rotation": [90, 0, 0]},
+      "slots": {"surface": "screen-frame"}
+    },
+    {
+      "id": "stair-entry-grate-removable-access-tab",
+      "generator": {"kind": "box", "size": [0.077, 0.069, 0.003]},
+      "placement": {"position": [2.704, -5.49, 0.184]},
+      "slots": {"side": "anodized-sash", "top": "anodized-sash", "bottom": "anodized-sash"}
+    },
+    {
+      "id": "external-stair-catch-drain-cast-channel",
+      "generator": {"kind": "prism", "footprint": {"points": "recessedDrainChannelSection"}, "height": 1.857},
+      "placement": {"position": [2.665, -5.512, 0.108], "rotation": [90, 0, 90]},
+      "slots": {"top": "screen-frame", "side": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "external-stair-catch-drain-metal-end-seats",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": [0.016, 0.103, 0.03], "bevel": "0.004 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["2.666 + end * 1.839", -5.504, 0.157]},
+      "slots": {"side": "anodized-sash", "top": "anodized-sash", "bottom": "anodized-sash"}
+    },
+    {
+      "id": "external-stair-catch-drain-frame-rim",
+      "repeat": [{"name": "rim", "count": 2}],
+      "generator": {"kind": "box", "size": [1.855, 0.018, 0.022], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [2.666, "-5.509 + rim * 0.095", 0.165]},
+      "slots": {"side": "anodized-sash", "top": "anodized-sash", "bottom": "anodized-sash"}
+    },
+    {
+      "id": "external-stair-catch-drain-cross-webs",
+      "repeat": [{"name": "web", "count": 4}],
+      "generator": {"kind": "box", "size": [0.024, 0.099, 0.016], "bevel": "0.003 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["2.718 + web * 0.5777", -5.502, 0.159]},
+      "slots": {"side": "anodized-sash", "top": "anodized-sash", "bottom": "anodized-sash"}
+    },
+    {
+      "id": "external-stair-catch-drain-heel-safe-bars",
+      "repeat": [{"name": "blade", "count": 5}],
+      "generator": {"kind": "box", "size": [1.839, 0.01, 0.015], "bevel": "0.002 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [2.674, "-5.4965 + blade * 0.0195", 0.172]},
+      "slots": {"side": "anodized-sash", "top": "anodized-sash", "bottom": "anodized-sash"}
+    },
+    {
+      "id": "vestibule-upper-threshold",
+      "generator": {"kind": "box", "size": [1.7, 2.18, 0.145], "bevel": "0.017 * renderDetail"},
+      "placement": {"position": [-0.71, -5.43, 0]},
+      "slots": {"side": "vestibule-stone", "top": "vestibule-stone"}
+    },
+    {
+      "id": "vestibule-lower-threshold",
+      "generator": {"kind": "box", "size": [1.64, 0.32, 0.066], "bevel": "0.013 * renderDetail"},
+      "placement": {"position": [-0.68, -5.68, 0]},
+      "slots": {"side": "base-stone", "top": "base-stone"}
+    },
+    {
+      "id": "vestibule-threshold-strip",
+      "generator": {"kind": "box", "size": [1.51, 0.105, 0.016], "bevel": "0.003 * renderDetail"},
+      "placement": {"position": [-0.62, -5.24, 0.137]},
+      "slots": {"side": "anodized-sash", "top": "anodized-sash", "bottom": "anodized-sash"}
+    },
+    {
+      "id": "vestibule-door-weather-sill",
+      "generator": {"kind": "box", "size": [1.38, 0.12, 0.032], "bevel": "0.004 * renderDetail"},
+      "placement": {"position": [-0.56, -4.99, 0.143]},
+      "slots": {"side": "anodized-sash", "top": "anodized-sash"}
+    },
+    {
+      "id": "vestibule-inset-mat",
+      "generator": {"kind": "box", "size": [1.08, 0.54, 0.017], "bevel": "0.002 * renderDetail"},
+      "placement": {"position": [-0.47, -4.78, 0.145]},
+      "slots": {"side": "door-kick", "top": "door-kick", "bottom": "door-kick"}
+    },
+    {
+      "id": "vestibule-side-jambs",
+      "repeat": [{"name": "jamb", "count": 2}],
+      "generator": {"kind": "box", "size": [0.13, 0.56, 2.68], "bevel": 0.021},
+      "placement": {"position": ["-.66 + jamb * 1.47", -5.33, 0.145]},
+      "slots": {"side": "vestibule-stone", "top": "vestibule-stone", "bottom": "vestibule-stone"}
+    },
+    {
+      "id": "vestibule-jamb-backlights",
+      "repeat": [{"name": "jamb", "count": 2}],
+      "generator": {"kind": "box", "size": [0.06, 0.031, 2.4]},
+      "placement": {"position": ["-.54 + jamb * 1.31", -4.97, 0.156]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "vestibule-door-top-rail",
+      "generator": {"kind": "box", "size": [1.33, 0.095, 0.085], "bevel": "0.01 * renderDetail"},
+      "placement": {"position": [-0.55, -4.98, 2.365]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "vestibule-door-head-closure",
+      "generator": {"kind": "box", "size": [1.34, 0.188, 0.204], "bevel": "0.009 * renderDetail"},
+      "placement": {"position": [-0.55, -4.98, 2.438]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "vestibule-door-side-rails",
+      "repeat": [{"name": "rail", "count": 3}],
+      "generator": {"kind": "box", "size": [0.041, 0.069, 2.22]},
+      "placement": {"position": ["-.517 + rail * .62", -4.957, 0.166]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "door-bottom-kicks",
+      "repeat": [{"name": "leaf", "count": 2}],
+      "generator": {"kind": "box", "size": [0.592, 0.033, 0.205], "bevel": "0.004 * renderDetail"},
+      "placement": {"position": ["-.482 + leaf * .62", -4.961, 0.162]},
+      "slots": {"side": "door-kick", "top": "door-kick", "bottom": "door-kick"}
+    },
+    {
+      "id": "vestibule-door-pulls",
+      "repeat": [{"name": "leaf", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.014}, "points": [[".028 + leaf * .15", -4.926, 0.914], [".028 + leaf * .15", -5.047, 0.914], [".028 + leaf * .15", -5.047, 1.279], [".028 + leaf * .15", -4.926, 1.279]], "bendRadius": 0.028, "segments": "select(renderDetail, 12, 8)", "bendSegments": "select(renderDetail, 5, 3)", "capped": true},
+      "slots": {"body": "anodized-sash", "end": "anodized-sash"}
+    },
+    {
+      "id": "entry-intercom-plate",
+      "generator": {"kind": "box", "size": [0.137, 0.032, 0.216], "bevel": "0.008 * renderDetail"},
+      "placement": {"position": [0.769, -5.357, 1.248]},
+      "slots": {"side": "door-kick", "top": "door-kick", "bottom": "door-kick"}
+    },
+    {
+      "id": "entry-intercom-inset",
+      "generator": {"kind": "box", "size": [0.087, 0.019, 0.06], "bevel": "0.005 * renderDetail"},
+      "placement": {"position": [0.795, -5.375, 1.344]},
+      "slots": {"side": "anodized-sash", "top": "anodized-sash", "bottom": "anodized-sash"}
+    },
+    {
+      "id": "entry-overdoor-fascia",
+      "generator": {"kind": "box", "size": [1.72, 0.58, 0.24], "bevel": 0.023},
+      "placement": {"position": [-0.69, -5.39, 2.63]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "weathered-service-door-head"}
+    },
+    {
+      "id": "fascia-to-screen-flashing",
+      "generator": {"kind": "box", "size": [1.73, 0.21, 0.136], "bevel": "0.012 * renderDetail"},
+      "placement": {"position": [-0.70, -5.333, 2.859]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "entry-upstand-light",
+      "generator": {"kind": "box", "size": [0.95, 0.064, 0.024]},
+      "placement": {"position": [-0.32, -5.13, 2.605]},
+      "slots": {"side": "lobby-lamp", "top": "lobby-lamp", "bottom": "lobby-lamp"}
+    },
+    {
+      "id": "vestibule-inner-sidewall",
+      "generator": {"kind": "box", "size": [0.09, 1.43, 2.5], "bevel": "0.012 * renderDetail"},
+      "placement": {"position": [0.85, -4.79, 0.16]},
+      "slots": {"side": "vestibule-stone", "top": "vestibule-stone", "bottom": "vestibule-stone"}
+    },
+    {
+      "id": "vestibule-inner-ceiling",
+      "generator": {"kind": "box", "size": [1.6, 1.4, 0.11]},
+      "placement": {"position": [-0.68, -4.76, 2.58]},
+      "slots": {"side": "vestibule-stone", "top": "vestibule-stone", "bottom": "vestibule-stone"}
+    },
+    {
+      "id": "vestibule-inner-light",
+      "generator": {"kind": "box", "size": [0.98, 0.15, 0.031]},
+      "placement": {"position": [-0.35, -4.22, 2.552]},
+      "slots": {"side": "lobby-lamp", "top": "lobby-lamp", "bottom": "lobby-lamp"}
+    },
+    {
+      "id": "reception-directory-plaque",
+      "generator": {"kind": "box", "size": [0.32, 0.031, 0.52], "bevel": "0.009 * renderDetail"},
+      "placement": {"position": [-0.5, -3.32, 1.2]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "reception-directory-inlay",
+      "repeat": [{"name": "line", "count": 4}],
+      "generator": {"kind": "box", "size": [0.225, 0.016, 0.022]},
+      "placement": {"position": [-0.45, -3.347, "1.29 + line * .086"]},
+      "slots": {"side": "blind-edge", "top": "blind-edge", "bottom": "blind-edge"}
+    }
+  ],
+  "features": [
+    {"name": "head-flashing-return-dust", "part": "entry-overdoor-fascia", "face": "bottom", "points": [[0.14, -5.3, 2.63], [0.59, -5.27, 2.63], [0.86, -5.26, 2.63]], "normal": [0, 0, -1], "width": 0.004}
+  ],
+  "layers": {
+    "weathered-service-door-head": [
+      {"entry":"@standard/layers/grime/contact-deposit.material.ts","follow":{"contact":"head-flashing-return-dust"},"parameters":{"amount":0.56,"near":0.015,"far":0.21,"patchScale":0.26,"color":[0.066,0.056,0.044],"roughness":0.8}}
+    ]
+  },
+  "slots": {
+    "weathered-service-door-head": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.242, 0.216, 0.179], "roughness": 0.68, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "base-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.205, 0.222, 0.222], "panelWidth": 1.08, "panelHeight": 0.59, "jointWidth": 0.019, "roughness": 0.75, "contrast": 0.37}},
+    "vestibule-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.43, 0.409, 0.373], "panelWidth": 0.61, "panelHeight": 0.41, "jointWidth": 0.014, "roughness": 0.73, "contrast": 0.37}},
+    "door-kick": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.16, 0.171, 0.16], "panelWidth": 0.67, "panelHeight": 0.42, "jointWidth": 0, "roughness": 0.59, "contrast": 0.37}},
+    "office-blind": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.535, 0.438, 0.275], "panelWidth": 0.47, "panelHeight": 0.38, "jointWidth": 0, "roughness": 0.76, "contrast": 0.37}},
+    "blind-edge": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.33, 0.245, 0.13], "panelWidth": 0.47, "panelHeight": 0.38, "jointWidth": 0, "roughness": 0.74, "contrast": 0.37}},
+    "blind-slat-coating": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.33, 0.245, 0.13], "panelWidth": 0.47, "panelHeight": 0.38, "jointWidth": 0, "roughness": 0.74, "contrast": 0.37, "edgeWidth": 0.024, "edgeDirectionality": 0.25}},
+    "lobby-lamp": {"entry": "builtin:batten-opal-glass"},
+    "anodized-sash": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.34,0.37,0.365], "roughness": 0.51, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "screen-frame": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.242,0.216,0.179], "roughness": 0.68, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "densities": {"weathered-service-door-head": 72, "vestibule-stone": 168},
+  "collision": "none",
+  "parameters": {
+    "recessedDrainChannelSection": {"type": "points", "default": [[0.002, 0], [0.117, 0], [0.117, 0.075], [0.105, 0.075], [0.105, 0.012], [0.014, 0.012], [0.014, 0.075], [0.002, 0.075]]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

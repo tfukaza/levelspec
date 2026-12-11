@@ -1,0 +1,174 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-lounge-pedestal-table",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 1.05, "min": 0.55, "max": 1.5, "unit": "m"},
+    "depth": {"type": "number", "default": 0.65, "min": 0.48, "max": 1.15, "unit": "m"},
+    "height": {"type": "number", "default": 0.36, "min": 0.26, "max": 0.56, "unit": "m"},
+    "topThickness": {"type": "number", "default": 0.066, "min": 0.036, "max": 0.095, "unit": "m"},
+    "smoothCrown": {"type": "boolean", "default": false},
+    "crownOutline": {"type": "points", "default": [[-0.525, -0.325], [0.525, -0.325], [0.525, 0.325], [-0.525, 0.325]]},
+    "crownCorners": {"type": "flags", "default": [true, true, true, true]},
+    "surfaceTint": {"type": "color", "role": "finish", "default": "#e9e4d9"},
+    "baseTint": {"type": "color", "role": "finish", "default": "#c7c3bb"},
+    "surfaceFinish": {"type": "choice", "role": "finish", "default": "Molded", "choices": ["Molded", "Satin steel"]},
+    "baseFinish": {"type": "choice", "role": "finish", "default": "Molded", "choices": ["Molded", "Satin steel"]},
+    "roundOutline": {"type": "points", "default": [
+      [0.6,0], [0.597110836,0.058810284], [0.588471168,0.117054193], [0.574164201,0.174170806],
+      [0.55432772,0.229610059], [0.529152759,0.282838042], [0.498881767,0.33334214], [0.463806272,0.38063597],
+      [0.424264069,0.424264069], [0.38063597,0.463806272], [0.33334214,0.498881767], [0.282838042,0.529152759],
+      [0.229610059,0.55432772], [0.174170806,0.574164201], [0.117054193,0.588471168], [0.058810284,0.597110836],
+      [0,0.6], [-0.058810284,0.597110836], [-0.117054193,0.588471168], [-0.174170806,0.574164201],
+      [-0.229610059,0.55432772], [-0.282838042,0.529152759], [-0.33334214,0.498881767], [-0.38063597,0.463806272],
+      [-0.424264069,0.424264069], [-0.463806272,0.38063597], [-0.498881767,0.33334214], [-0.529152759,0.282838042],
+      [-0.55432772,0.229610059], [-0.574164201,0.174170806], [-0.588471168,0.117054193], [-0.597110836,0.058810284],
+      [-0.6,0], [-0.597110836,-0.058810284], [-0.588471168,-0.117054193], [-0.574164201,-0.174170806],
+      [-0.55432772,-0.229610059], [-0.529152759,-0.282838042], [-0.498881767,-0.33334214], [-0.463806272,-0.38063597],
+      [-0.424264069,-0.424264069], [-0.38063597,-0.463806272], [-0.33334214,-0.498881767], [-0.282838042,-0.529152759],
+      [-0.229610059,-0.55432772], [-0.174170806,-0.574164201], [-0.117054193,-0.588471168], [-0.058810284,-0.597110836],
+      [0,-0.6], [0.058810284,-0.597110836], [0.117054193,-0.588471168], [0.174170806,-0.574164201],
+      [0.229610059,-0.55432772], [0.282838042,-0.529152759], [0.33334214,-0.498881767], [0.38063597,-0.463806272],
+      [0.424264069,-0.424264069], [0.463806272,-0.38063597], [0.498881767,-0.33334214], [0.529152759,-0.282838042],
+      [0.55432772,-0.229610059], [0.574164201,-0.174170806], [0.588471168,-0.117054193], [0.597110836,-0.058810284]
+    ]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "capRadius": "min(width, depth) / 2",
+    "isRound": "width == depth",
+    "underside": "height - topThickness",
+    "edgeRoll": "min(0.019, topThickness * 0.40)",
+    "cornerRadius": "min(0.118, capRadius * 0.38)",
+    "apron": "topThickness * 0.27",
+    "footRadius": "min(0.24, capRadius * 0.62)",
+    "neckRadius": "footRadius * 0.55",
+    "shoulder": "neckRadius - footRadius",
+    "collarZ": "underside - 0.017"
+  },
+  "parts": [
+    {
+      "id": "rounded-disk-top",
+      "when": "isRound",
+      "generator": {
+        "kind": "prism", "footprint": {"points": "roundOutline"},
+        "height": "topThickness", "inset": "(0.60 - capRadius) * 0.998795456205",
+        "bevel": "edgeRoll", "bevelSegments": 2, "smoothSides": true
+      },
+      "placement": {"position": [0, 0, "underside"]},
+      "slots": {"side": "surface", "top": "surface", "bottom": "surface"}
+    },
+    {
+      "id": "formed-soft-rectangle",
+      "when": "(1 - isRound) * (1 - smoothCrown)",
+      "generator": {
+        "kind": "box", "size": ["width", "depth", "topThickness - apron"],
+        "bevel": "cornerRadius", "bevelSegments": 2, "bevelAxis": "z"
+      },
+      "placement": {"position": ["-width / 2", "-depth / 2", "underside + apron"]},
+      "slots": {"top": "surface", "side": "surface", "bottom": "surface"}
+    },
+    {
+      "id": "recessed-underside-lip",
+      "when": "(1 - isRound) * (1 - smoothCrown)",
+      "generator": {
+        "kind": "box", "size": ["width - 0.032", "depth - 0.032", "apron + 0.002"],
+        "bevel": "cornerRadius - 0.016", "bevelSegments": 2, "bevelAxis": "z"
+      },
+      "placement": {"position": ["0.016 - width / 2", "0.016 - depth / 2", "underside"]},
+      "slots": {"side": "base", "bottom": "base"}
+    },
+    {
+      "id": "formed-rounded-crown",
+      "when": "(1 - isRound) * smoothCrown",
+      "generator": {
+        "kind": "prism",
+        "footprint": {"points": "crownOutline", "streets": "crownCorners", "cut": "cornerRadius", "round": 16},
+        "height": "topThickness - apron", "bevel": "min(0.006, (topThickness - apron) * 0.18)", "bevelSegments": 2,
+        "smoothSides": true
+      },
+      "placement": {"position": [0, 0, "underside + apron"]},
+      "slots": {"top": "surface", "side": "surface", "bottom": "surface"}
+    },
+    {
+      "id": "recessed-rounded-crown-lip",
+      "when": "(1 - isRound) * smoothCrown",
+      "generator": {
+        "kind": "prism",
+        "footprint": {"points": "crownOutline", "streets": "crownCorners", "cut": "cornerRadius", "round": 16},
+        "height": "apron + 0.002", "inset": 0.016, "bevel": "0.002 * renderDetail", "bevelSegments": 2,
+        "smoothSides": true
+      },
+      "placement": {"position": [0, 0, "underside"]},
+      "slots": {"top": "base", "side": "base", "bottom": "base"}
+    },
+    {
+      "id": "weighted-pedestal-shell",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {
+        "kind": "arc", "radius": "footRadius", "turn": 180, "segments": "select(renderDetail, 32, 16)", "uvMapping": "surface-meters",
+        "section": [
+          ["0.012 - footRadius", 0.010], [-0.015, 0.010], [-0.007, 0.013], [0, 0.023],
+          [-0.001, 0.032], [-0.009, 0.044], ["shoulder * 0.36", 0.060],
+          ["shoulder * 0.60", 0.077], ["shoulder * 0.78", 0.094],
+          ["shoulder * 0.92", 0.116], ["shoulder * 0.97", "collarZ - 0.012"],
+          ["shoulder", "collarZ"], ["0.012 - footRadius", "collarZ"]
+        ],
+        "bevel": "0.0025 * renderDetail",
+        "bevelSegments": 2
+      },
+      "placement": {"position": [0, "(2 * side - 1) * footRadius", 0], "rotation": [0, 0, "180 * side"]},
+      "slots": {"side": "base"}
+    },
+    {
+      "id": "recessed-foot-pad",
+      "generator": {"kind": "pipe", "radius": "footRadius - 0.016", "length": 0.012, "segments": "select(renderDetail, 64, 22)", "capped": true},
+      "slots": {"surface": "rubber"}
+    },
+    {
+      "id": "underside-shadow-joint",
+      "generator": {"kind": "pipe", "radius": "neckRadius - 0.008", "length": 0.008, "segments": "select(renderDetail, 48, 16)", "capped": true},
+      "placement": {"position": [0, 0, "collarZ - 0.001"]},
+      "slots": {"surface": "rubber"}
+    },
+    {
+      "id": "underside-mounting-plate",
+      "generator": {"kind": "pipe", "radius": "neckRadius + 0.018", "length": 0.013, "segments": "select(renderDetail, 48, 16)", "capped": true},
+      "placement": {"position": [0, 0, "underside - 0.011"]},
+      "slots": {"surface": "base"}
+    },
+    {
+      "id": "recessed-plate-fastener",
+      "repeat": [{"name": "side", "count": 2}, {"name": "end", "count": 2}],
+      "generator": {"kind": "pipe", "radius": 0.0046, "length": 0.0028, "segments": "select(renderDetail, 12, 8)", "capped": true},
+      "placement": {"position": ["(side * 2 - 1) * neckRadius * 0.755", "(end * 2 - 1) * neckRadius * 0.755", "underside - 0.0128"]},
+      "slots": {"surface": "fastener"}
+    }
+  ],
+  "slots": {
+    "surface": {"parameter": "surfaceFinish", "cases": {
+      "Molded": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "surfaceTint"}, "roughness": 0.33}},
+      "Satin steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"tint": {"parameter": "surfaceTint"}, "grainFrequency": [18, 310, 310]}}
+    }},
+    "base": {"parameter": "baseFinish", "cases": {
+      "Molded": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "baseTint"}, "roughness": 0.42}},
+      "Satin steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"tint": {"parameter": "baseTint"}}}
+    }},
+    "rubber": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts"},
+    "fastener": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts"}
+  },
+  "attachments": [
+    {"name": "floor", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "tabletop", "position": [0, 0, "height"], "direction": [0, 0, 1]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width / 2", 0, "height"], "axis": [1, 0, 0], "scale": 2},
+    {"id": "depth", "parameter": "depth", "at": [0, "depth / 2", "height"], "axis": [0, 1, 0], "scale": 2},
+    {"id": "height", "parameter": "height", "at": [0, 0, "height"], "axis": [0, 0, 1]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

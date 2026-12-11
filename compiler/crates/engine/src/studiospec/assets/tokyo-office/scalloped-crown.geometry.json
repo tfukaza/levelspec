@@ -1,0 +1,344 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-scalloped-crown",
+  "bakedLighting": "surface",
+  "parameters": {
+    "glassColor": {"type": "color", "role": "finish", "default": [0.147, 0.214, 0.277]},
+    "towerPlan": {"type": "points", "default": [[-39, -18], [-38, -20], [-35, -21], [35, -21], [38, -20], [39, -18], [39, 18], [38, 20], [35, 21], [-35, 21], [-38, 20], [-39, 18]]},
+    "recessedLobbyPlan": {"type": "points", "default": [[-39, -18], [-38, -20], [-35, -21], [-7.48, -21], [-7.48, -14.02], [0.838, -14.02], [0.838, -21], [35, -21], [38, -20], [39, -18], [39, 18], [38, 20], [35, 21], [-35, 21], [-38, 20], [-39, 18]]},
+    "crownReturnPlan": {"type": "points", "default": [[34.98, -21], [38, -20], [39.33, -18.12], [39.33, 18.12], [38, 20], [34.98, 21], [34.98, 20.2], [37.45, 19.38], [38.2, 17.82], [38.2, -17.82], [37.45, -19.38], [34.98, -20.2]]},
+    "crownSideFlashingPlan": {"type": "points", "default": [[34.98, -21.45], [38.22, -20.37], [39.47, -18.22], [39.47, 18.22], [38.22, 20.37], [34.98, 21.45], [34.98, 20.36], [37.44, 19.5], [38.24, 17.83], [38.24, -17.83], [37.44, -19.5], [34.98, -20.36]]},
+    "crownElevation": {"type": "points", "default": [[-35, 0], [35, 0], [35, 10.25], [30.625, 8.832], [26.25, 7.51], [21.875, 6.409], [17.5, 5.53], [13.125, 4.951], [8.75, 4.57], [4.375, 4.294], [0, 4.18], [-4.375, 4.263], [-8.75, 4.51], [-13.125, 4.877], [-17.5, 5.43], [-21.875, 6.238], [-26.25, 7.25], [-30.625, 8.479], [-35, 9.8]]},
+    "copingElevation": {"type": "points", "default": [[-35, 9.44], [-30.625, 8.119], [-26.25, 6.89], [-21.875, 5.878], [-17.5, 5.07], [-13.125, 4.517], [-8.75, 4.15], [-4.375, 3.903], [0, 3.82], [4.375, 3.934], [8.75, 4.21], [13.125, 4.591], [17.5, 5.17], [21.875, 6.049], [26.25, 7.15], [30.625, 8.472], [35, 9.89], [35, 10.25], [30.625, 8.832], [26.25, 7.51], [21.875, 6.409], [17.5, 5.53], [13.125, 4.951], [8.75, 4.57], [4.375, 4.294], [0, 4.18], [-4.375, 4.263], [-8.75, 4.51], [-13.125, 4.877], [-17.5, 5.43], [-21.875, 6.238], [-26.25, 7.25], [-30.625, 8.479], [-35, 9.8]]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {"scalloped_stone_pier_bevel": "0.08"},
+  "features": [
+    {"name": "canopy-outlet-residue", "part": "entry-canopy", "face": "bottom", "points": [[1.17, -21.26, 4.24], [1.15, -21.44, 4.24], [0.96, -21.63, 4.24]], "normal": [0, 0, -1], "width": 0.004},
+    {"name": "canopy-fold-left-dust", "part": "entry-canopy", "face": "bottom", "points": [[-7.71, -22.68, 4.24], [-7.69, -22.81, 4.24], [-7.24, -22.82, 4.24]], "normal": [0, 0, -1], "width": 0.004},
+    {"name":"stone-base-runoff","part":"front-stone-pier-at-entry","points":[[1.35,-21.07,0.457],[1.94,-21.07,0.457]],"normal":[0,-1,0],"width":0.006}
+  ],
+  "layers": {
+    "weathered-canopy-underside": [
+      {"entry":"@standard/layers/grime/contact-deposit.material.ts","follow":{"contact":["canopy-outlet-residue","canopy-fold-left-dust"]},"parameters":{"amount":0.55,"near":0.022,"far":0.3,"patchScale":0.32,"color":[0.105,0.095,0.079],"roughness":0.8}}
+    ],
+    "stone": [
+      {"entry":"@standard/layers/grime/contact-deposit.material.ts","follow":{"contact":"stone-base-runoff"},"parameters":{"amount":0.49,"near":0.01,"far":0.21,"patchScale":0.26,"color":[0.116,0.094,0.073],"roughness":0.86}}
+    ]
+  },
+  "parts": [
+    {
+      "id": "granite-lobby-plinth",
+      "generator": {"kind": "prism", "footprint": {"points": "towerPlan"}, "height": 0.42, "bevel": 0.08},
+      "placement": {"position": [0, 0, 0]},
+      "slots": {"side": "concrete-frontage-arris", "top": "concrete", "bottom": "concrete"}
+    },
+    {
+      "id": "recessed-ground-floor",
+      "generator": {"kind": "prism", "footprint": {"points": "recessedLobbyPlan"}, "height": 6.7, "inset": 1.72},
+      "placement": {"position": [0, 0, 0.4]},
+      "slots": {"side": "lobby"}
+    },
+    {
+      "id": "podium-spandrel-band",
+      "generator": {"kind": "prism", "footprint": {"points": "towerPlan"}, "height": 0.52, "bevel": 0.065},
+      "placement": {"position": [0, 0, 6.93]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "glazed-office-mass",
+      "generator": {"kind": "prism", "footprint": {"points": "towerPlan"}, "height": 127.55},
+      "placement": {"position": [0, 0, 7.45]},
+      "slots": {"side": "glazed", "top": "roof"}
+    },
+    {
+      "id": "west-metal-end-wall",
+      "generator": {"kind": "box", "size": [0.72, 36.24, 127.65], "bevel": 0.115, "bevelAxis": "z"},
+      "placement": {"position": [-39.33, -18.12, 7.44]},
+      "slots": {"side": "wing", "top": "wing", "bottom": "wing"}
+    },
+    {
+      "id": "east-metal-end-wall",
+      "generator": {"kind": "box", "size": [0.72, 36.24, 127.65], "bevel": 0.115, "bevelAxis": "z"},
+      "placement": {"position": [38.61, -18.12, 7.44]},
+      "slots": {"side": "wing", "top": "wing", "bottom": "wing"}
+    },
+    {
+      "id": "front-central-shadow-joint",
+      "generator": {"kind": "box", "size": [0.71, 0.44, 127.49], "bevel": 0.035, "bevelAxis": "z"},
+      "placement": {"position": [7.65, -21.19, 7.48]},
+      "slots": {"side": "reveal", "top": "reveal", "bottom": "reveal"}
+    },
+    {
+      "id": "rear-central-shadow-joint",
+      "generator": {"kind": "box", "size": [0.71, 0.44, 127.49], "bevel": 0.035, "bevelAxis": "z"},
+      "placement": {"position": [-8.36, 20.75, 7.48]},
+      "slots": {"side": "reveal", "top": "reveal", "bottom": "reveal"}
+    },
+    {
+      "id": "front-aluminum-vertical",
+      "repeat": [{"name": "mullion", "count": 16}],
+      "generator": {"kind": "box", "size": [0.17, 0.35, 127.59]},
+      "placement": {"position": ["-33.34 + mullion * 4.43", -21.29, 7.45]},
+      "slots": {"side": "wing", "top": "wing", "bottom": "wing"}
+    },
+    {
+      "id": "rear-aluminum-vertical",
+      "repeat": [{"name": "mullion", "count": 16}],
+      "generator": {"kind": "box", "size": [0.17, 0.35, 127.59]},
+      "placement": {"position": ["-33.34 + mullion * 4.43", 20.94, 7.45]},
+      "slots": {"side": "wing", "top": "wing", "bottom": "wing"}
+    },
+    {
+      "id": "west-expressed-panel-joint",
+      "repeat": [{"name": "seam", "count": 7}],
+      "generator": {"kind": "box", "size": [0.23, 0.12, 127.56], "bevel": 0.025, "bevelAxis": "z"},
+      "placement": {"position": [-39.51, "-14.68 + seam * 4.84", 7.46]},
+      "slots": {"side": "wing", "top": "wing", "bottom": "wing"}
+    },
+    {
+      "id": "east-expressed-panel-joint",
+      "repeat": [{"name": "seam", "count": 7}],
+      "generator": {"kind": "box", "size": [0.23, 0.12, 127.56], "bevel": 0.025, "bevelAxis": "z"},
+      "placement": {"position": [39.27, "-14.68 + seam * 4.84", 7.46]},
+      "slots": {"side": "wing", "top": "wing", "bottom": "wing"}
+    },
+    {
+      "id": "west-crown-return",
+      "generator": {"kind": "prism", "footprint": {"points": "crownReturnPlan"}, "height": 9.601},
+      "placement": {"position": [0, 0, 134.85], "rotation": [0, 0, 180]},
+      "slots": {"side": "wing", "top": "crown-metal", "bottom": "wing"}
+    },
+    {
+      "id": "east-crown-return",
+      "generator": {"kind": "prism", "footprint": {"points": "crownReturnPlan"}, "height": 10.051},
+      "placement": {"position": [0, 0, 134.85]},
+      "slots": {"side": "wing", "top": "crown-metal", "bottom": "wing"}
+    },
+    {
+      "id": "front-scalloped-crown",
+      "generator": {"kind": "prism", "footprint": {"points": "crownElevation"}, "height": 0.61},
+      "placement": {"position": [0, -20.47, 135], "rotation": [90, 0, 0]},
+      "slots": {"top": "reveal", "bottom": "reveal"}
+    },
+    {
+      "id": "rear-scalloped-crown",
+      "generator": {"kind": "prism", "footprint": {"points": "crownElevation"}, "height": 0.61},
+      "placement": {"position": [0, 21.08, 135], "rotation": [90, 0, 0]},
+      "slots": {"top": "reveal", "bottom": "reveal"}
+    },
+    {
+      "id": "front-scalloped-coping",
+      "generator": {"kind": "prism", "footprint": {"points": "copingElevation"}, "height": 1.05},
+      "placement": {"position": [0, -20.4, 135], "rotation": [90, 0, 0]},
+      "slots": {"side": "crown-metal", "top": "crown-metal", "bottom": "crown-metal"}
+    },
+    {
+      "id": "rear-scalloped-coping",
+      "generator": {"kind": "prism", "footprint": {"points": "copingElevation"}, "height": 1.05},
+      "placement": {"position": [0, 21.45, 135], "rotation": [90, 0, 0]},
+      "slots": {"side": "crown-metal", "top": "crown-metal", "bottom": "crown-metal"}
+    },
+    {
+      "id": "crown-side-flashing",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "prism", "footprint": {"points": "crownSideFlashingPlan"}, "height": 0.36},
+      "placement": {"position": [0, 0, "144.89 - side * .45"], "rotation": [0, 0, "side * 180"]},
+      "slots": {"side": "crown-metal", "top": "crown-metal", "bottom": "crown-metal"}
+    },
+    {
+      "id": "front-crown-fin",
+      "repeat": [{"name": "fin", "count": 29}],
+      "generator": {"kind": "box", "size": [0.28, 0.82, "4 + 5.83 * ((fin - 14) / 14) * ((fin - 14) / 14) + 0.21 * ((fin - 14) / 14)"], "bevel": 0.04, "bevelAxis": "z"},
+      "placement": {"position": ["-34.05 + fin * 2.43", -21.26, 134.85]},
+      "slots": {"side": "wing", "top": "wing", "bottom": "wing"}
+    },
+    {
+      "id": "rear-crown-fin",
+      "repeat": [{"name": "fin", "count": 29}],
+      "generator": {"kind": "box", "size": [0.28, 0.82, "4 + 5.83 * ((fin - 14) / 14) * ((fin - 14) / 14) + 0.21 * ((fin - 14) / 14)"], "bevel": 0.04, "bevelAxis": "z"},
+      "placement": {"position": ["-34.05 + fin * 2.43", 20.42, 134.85]},
+      "slots": {"side": "wing", "top": "wing", "bottom": "wing"}
+    },
+    {
+      "id": "front-crown-sill",
+      "generator": {"kind": "box", "size": [70, 0.64, 0.31], "bevel": 0.043, "bevelAxis": "x"},
+      "placement": {"position": [-35, -21.31, 134.84]},
+      "slots": {"side": "wing", "top": "wing", "bottom": "wing"}
+    },
+    {
+      "id": "rear-crown-sill",
+      "generator": {"kind": "box", "size": [70, 0.64, 0.31], "bevel": 0.043, "bevelAxis": "x"},
+      "placement": {"position": [-35, 20.67, 134.84]},
+      "slots": {"side": "wing", "top": "wing", "bottom": "wing"}
+    },
+    {
+      "id": "east-roof-plant-room",
+      "generator": {"kind": "box", "size": [20.5, 15.45, 4.57], "bevel": 0.14},
+      "placement": {"position": [10.55, -7.55, 134.99]},
+      "slots": {"side": "plant", "top": "wing", "bottom": "wing"}
+    },
+    {
+      "id": "west-roof-plant-room",
+      "generator": {"kind": "box", "size": [20.75, 13.7, 4.16], "bevel": 0.14},
+      "placement": {"position": [-31.11, -6.12, 134.99]},
+      "slots": {"side": "plant", "top": "wing", "bottom": "wing"}
+    },
+    {
+      "id": "west-intake-bank",
+      "generator": {"kind": "box", "size": [14.85, 0.22, 1.82], "bevel": 0.042},
+      "placement": {"position": [-29.55, -6.31, 136.29]},
+      "slots": {"side": "reveal", "top": "reveal", "bottom": "reveal"}
+    },
+    {
+      "id": "east-intake-bank",
+      "generator": {"kind": "box", "size": [14.92, 0.22, 2.13], "bevel": 0.042},
+      "placement": {"position": [12.88, 7.79, 136.18]},
+      "slots": {"side": "reveal", "top": "reveal", "bottom": "reveal"}
+    },
+    {
+      "id": "central-roof-duct",
+      "generator": {"kind": "box", "size": [21.16, 2.49, 1.06], "bevel": 0.095},
+      "placement": {"position": [-10.49, 2.1, 135.08]},
+      "slots": {"side": "plant", "top": "plant", "bottom": "plant"}
+    },
+    {
+      "id": "roof-vent",
+      "generator": {"kind": "box", "size": [3.65, 5.4, 1.73], "bevel": 0.08},
+      "placement": {"position": [5.15, -11.46, 135.05]},
+      "slots": {"side": "plant", "top": "reveal", "bottom": "reveal"}
+    },
+    {
+      "id": "front-stone-piers-west",
+      "repeat": [{"name": "pier", "count": 4}],
+      "generator": {"kind": "box", "size": [0.78, 1.13, 6.62], "bevel": "scalloped_stone_pier_bevel", "bevelAxis": "z"},
+      "placement": {"position": ["-33.6 + pier * 8.2", -21.07, 0.41]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "front-stone-piers-east",
+      "repeat": [{"name": "pier", "count": 4}],
+      "generator": {"kind": "box", "size": [0.78, 1.13, 6.62], "bevel": "scalloped_stone_pier_bevel", "bevelAxis": "z"},
+      "placement": {"position": ["7.4 + pier * 8.2", -21.07, 0.41]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "front-stone-pier-at-entry",
+      "generator": {"kind": "box", "size": [0.78, 1.13, 6.62], "bevel": "scalloped_stone_pier_bevel", "bevelAxis": "z"},
+      "placement": {"position": [1.27, -21.07, 0.41]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "rear-stone-pier",
+      "repeat": [{"name": "pier", "count": 9}],
+      "generator": {"kind": "box", "size": [0.78, 1.13, 6.62], "bevel": "scalloped_stone_pier_bevel", "bevelAxis": "z"},
+      "placement": {"position": ["-33.6 + pier * 8.2", 19.94, 0.41]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "west-stone-pier",
+      "repeat": [{"name": "pier", "count": 6}],
+      "generator": {"kind": "box", "size": [1.15, 0.75, 6.62], "bevel": 0.08, "bevelAxis": "z"},
+      "placement": {"position": [-39.06, "-15.72 + pier * 6.22", 0.41]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "east-stone-pier",
+      "repeat": [{"name": "pier", "count": 6}],
+      "generator": {"kind": "box", "size": [1.15, 0.75, 6.62], "bevel": 0.08, "bevelAxis": "z"},
+      "placement": {"position": [37.91, "-15.72 + pier * 6.22", 0.41]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "porch-spandrel-windbeam",
+      "generator": {"kind": "box", "size": [8.432, 0.45, 2.704], "bevel": 0.022, "bevelAxis": "x"},
+      "placement": {"position": [-7.534, -20.989, 4.231]},
+      "slots": {"side": "lobby", "top": "lobby", "bottom": "lobby"}
+    },
+    {
+      "id": "entry-canopy-embedded-ledger",
+      "generator": {"kind": "box", "size": [8.66, 0.47, 0.235], "bevel": "0.016 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-7.66, -21.047, 4.195]},
+      "slots": {"side": "entry-canopy-cladding", "top": "entry-canopy-cladding", "bottom": "entry-canopy-cladding"}
+    },
+    {
+      "id": "entry-canopy",
+      "generator": {"kind": "box", "size": [9.24, 3.42, 0.36], "bevel": 0.064},
+      "placement": {"position": [-7.92, -22.97, 4.24]},
+      "slots": {"side": "entry-canopy-cladding", "top": "entry-canopy-cladding", "bottom": "weathered-canopy-underside"}
+    },
+    {
+      "id": "street-frontage",
+      "generator": {"kind": "geometry", "entry": "./frontage/scalloped-crown-frontage.geometry.json", "parameters": {"renderDetail":{"parameter":"renderDetail"}}}
+    },
+    {
+      "id": "scalloped-lobby-door-pane-left",
+      "generator": {"kind": "panel", "width": 1.287, "height": 2.351, "thickness": 0.012},
+      "placement": {"position": [-4.708, -21.267, 0.525]},
+      "slots": {"front": "entry-glass"}
+    },
+    {
+      "id": "scalloped-lobby-door-pane-right",
+      "generator": {"kind": "panel", "width": 1.24, "height": 2.351, "thickness": 0.012},
+      "placement": {"position": [-3.345, -21.267, 0.525]},
+      "slots": {"front": "entry-glass"}
+    },
+    {
+      "id": "scalloped-lobby-window-west",
+      "generator": {"kind": "panel", "width": 2.599, "height": 2.4, "thickness": 0.012},
+      "placement": {"position": [-7.369, -21.234, 0.529]},
+      "slots": {"front": "entry-glass"}
+    },
+    {
+      "id": "scalloped-lobby-window-east",
+      "generator": {"kind": "panel", "width": 2.615, "height": 2.4, "thickness": 0.012},
+      "placement": {"position": [-1.913, -21.234, 0.529]},
+      "slots": {"front": "entry-glass"}
+    },
+    {
+      "id": "entry-canopy-rainwater",
+      "generator": {"kind": "geometry", "entry": "./frontage/scalloped-crown-canopy-rainwater.geometry.json", "parameters": {"renderDetail":{"parameter":"renderDetail"}}}
+    }
+  ],
+  "slots": {
+    "entry-canopy-cladding": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.53, 0.574, 0.598], "panelWidth": 1.21, "panelHeight": 2.92, "jointWidth": 0.04, "roughness": 0.54, "contrast": 0.38}},
+    "weathered-canopy-underside": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.53, 0.574, 0.598], "panelWidth": 1.21, "panelHeight": 2.92, "jointWidth": 0.04, "roughness": 0.54, "contrast": 0.38}},
+    "concrete-frontage-arris": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.38,0.394,0.401], "roughness": 0.73, "chipCoverage": 0.02, "edgeShine": 0.9, "edgeWidth": 0.024, "edgeRoughness": 0.31, "edgeSpecular": 1.65, "edgeDiffuse": 0.10, "edgeBounce": 0.46, "edgeScreenWidth": 1.95, "edgeWidthVariation": 0, "hueAmount": 0.085, "baseContrastReduction": 0.82, "grainPigment": 0.017, "weatherColorVariation": 0.13, "middlePigmentContrast": 0.033, "farPigmentContrast": 0.023, "stainStrength": 0.045}},
+    "glazed": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": {"parameter": "glassColor"}, "bayWidth": 1.46, "floorHeight": 3.74, "mullionWidth": 0.15, "transomWidth": 0.245, "reflectionTint": [0.232, 0.285, 0.336], "roughness": 0.33, "contrast": 0.61, "skyReflection": 0.72, "waviness": 0.007}},
+    "lobby": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": [0.107, 0.141, 0.159], "bayWidth": 2.02, "floorHeight": 3.8, "mullionWidth": 0.11, "transomWidth": 0.1, "reflectionTint": [0.21, 0.252, 0.268], "roughness": 0.36, "contrast": 0.48, "skyReflection": 0.64}},
+    "wing": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.53, 0.574, 0.598], "panelWidth": 1.21, "panelHeight": 2.92, "jointWidth": 0.04, "roughness": 0.54, "contrast": 0.38}},
+    "crown-metal": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.238, 0.219, 0.194], "panelWidth": 2.25, "panelHeight": 1.14, "jointWidth": 0.027, "roughness": 0.52, "contrast": 0.29}},
+    "stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.43, 0.435, 0.416], "panelWidth": 1.63, "panelHeight": 0.91, "jointWidth": 0.021, "roughness": 0.69, "contrast": 0.3}},
+    "reveal": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.111, 0.146, 0.165], "panelWidth": 1.15, "panelHeight": 0.58, "jointWidth": 0.057, "roughness": 0.61, "contrast": 0.3}},
+    "plant": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.325, 0.365, 0.387], "panelWidth": 1.41, "panelHeight": 1.27, "jointWidth": 0.047, "roughness": 0.65, "contrast": 0.4}},
+    "roof": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.22, 0.238, 0.247], "panelWidth": 2.55, "panelHeight": 2.65, "jointWidth": 0.03, "roughness": 0.85, "contrast": 0.26}},
+    "concrete": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.38,0.394,0.401], "roughness": 0.73, "chipCoverage": 0.02, "edgeShine": 0.9, "edgeWidth": 0.024, "edgeRoughness": 0.31, "edgeSpecular": 2.6, "edgeDiffuse": 0.18, "edgeBounce": 1.55, "edgeScreenWidth": 1.95, "edgeWidthVariation": 0, "hueAmount": 0.085, "baseContrastReduction": 0.82, "grainPigment": 0.017, "weatherColorVariation": 0.13, "middlePigmentContrast": 0.033, "farPigmentContrast": 0.023, "stainStrength": 0.045}},
+    "entry-glass": {"entry": "@standard/tokyo-office/storefront-glass.material.ts", "mapping": "metric", "parameters": {"tint": [0.167, 0.184, 0.19], "clarity": 0.872, "cleanRoughness": 0.105, "probeBrightness": 0.82, "probeFilterStrength": 0.89, "residue": 0.006}}
+  },
+  "densities": {"entry-canopy-cladding": 168, "weathered-canopy-underside": 168, "glazed": 13, "lobby": 34, "wing": 8, "roof": 7, "concrete-frontage-arris": 74},
+  "attachments": [
+    {"name": "entry", "position": [-3.414, -21.35, 0.42], "direction": [0, -1, 0]},
+    {"name": "roof", "position": [0, -2.8, 135], "direction": [0, 0, 1]}
+  ],
+  "collision": {"kind": "box", "center": [0, 0, 67.5], "size": [78.25, 42, 135]},
+  "decals": [
+    {"id": "approach-pier-splash", "image": "@standard/tokyo-office/splash-residue.png", "size": [0.6, 0.43], "on": {"part": "front-stone-pier-at-entry"}, "u": {"from": "start", "offset": 0.062}, "v": {"from": "start", "offset": 0.036}},
+    {"id": "glass-safety-scalloped-lobby-window-west-1-1", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "scalloped-lobby-window-west"}, "u": {"from": "start", "offset": 0.21}, "v": {"from": "start", "offset": 0.818}},
+    {"id": "glass-safety-scalloped-lobby-window-west-1-2", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "scalloped-lobby-window-west"}, "u": {"from": "start", "offset": 0.21}, "v": {"from": "start", "offset": 1.378}},
+    {"id": "glass-safety-scalloped-lobby-window-west-2-1", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "scalloped-lobby-window-west"}, "u": {"from": "start", "offset": 1.417}, "v": {"from": "start", "offset": 0.818}},
+    {"id": "glass-safety-scalloped-lobby-window-west-2-2", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "scalloped-lobby-window-west"}, "u": {"from": "start", "offset": 1.417}, "v": {"from": "start", "offset": 1.378}},
+    {"id": "glass-safety-scalloped-lobby-window-east-1-1", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "scalloped-lobby-window-east"}, "u": {"from": "start", "offset": 0.21}, "v": {"from": "start", "offset": 0.818}},
+    {"id": "glass-safety-scalloped-lobby-window-east-1-2", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "scalloped-lobby-window-east"}, "u": {"from": "start", "offset": 0.21}, "v": {"from": "start", "offset": 1.378}},
+    {"id": "glass-safety-scalloped-lobby-window-east-2-1", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "scalloped-lobby-window-east"}, "u": {"from": "start", "offset": 1.44}, "v": {"from": "start", "offset": 0.818}},
+    {"id": "glass-safety-scalloped-lobby-window-east-2-2", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "scalloped-lobby-window-east"}, "u": {"from": "start", "offset": 1.44}, "v": {"from": "start", "offset": 1.378}},
+    {"id": "glass-safety-scalloped-lobby-door-pane-left-1-1", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "scalloped-lobby-door-pane-left"}, "u": {"from": "start", "offset": 0.161}, "v": {"from": "start", "offset": 0.822}},
+    {"id": "glass-safety-scalloped-lobby-door-pane-left-1-2", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "scalloped-lobby-door-pane-left"}, "u": {"from": "start", "offset": 0.161}, "v": {"from": "start", "offset": 1.382}},
+    {"id": "glass-safety-scalloped-lobby-door-pane-right-1-1", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "scalloped-lobby-door-pane-right"}, "u": {"from": "start", "offset": 0.14}, "v": {"from": "start", "offset": 0.822}},
+    {"id": "glass-safety-scalloped-lobby-door-pane-right-1-2", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "scalloped-lobby-door-pane-right"}, "u": {"from": "start", "offset": 0.14}, "v": {"from": "start", "offset": 1.382}},
+    {"id":"entry-pier-arris-spall","image":"@standard/tokyo-office/cast-concrete-spall.png","size":[0.2,0.1],"on":{"part":"front-stone-pier-at-entry"},"u":{"from":"start","offset":0.51},"v":{"from":"start","offset":0.244}}
+  ],
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

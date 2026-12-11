@@ -1,0 +1,47 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-media-grid-opal",
+  "bakedLighting": "probes",
+  "parameters": {
+    "outline": {"type": "points", "default": [[-0.32, -0.22], [0.32, -0.22], [0.32, 0.22], [-0.32, 0.22]]},
+    "roundedEdges": {"type": "flags", "default": [true, true, true, true]},
+    "cornerRadius": {"type": "number", "default": 0.09, "min": 0.035, "max": 0.14, "unit": "m"},
+    "edgeTint": {"type": "color", "role": "finish", "default": "#bab5a8"},
+    "opalTint": {"type": "color", "role": "finish", "default": "#e6e4d8"},
+    "output": {"type": "number", "role": "finish", "default": 0.26, "min": 0, "max": 1},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "black-rear-scribe",
+      "generator": {"kind": "prism", "footprint": {"points": "outline", "streets": "roundedEdges", "cut": "cornerRadius", "round": 12}, "inset": 0.004, "height": 0.009},
+      "placement": {"position": [0, 0.039, 0], "rotation": [90, 0, 0]},
+      "slots": {"top": "scribe", "side": "scribe", "bottom": "scribe"}
+    },
+    {
+      "id": "continuous-stamped-backing-pan",
+      "generator": {"kind": "prism", "footprint": {"points": "outline", "streets": "roundedEdges", "cut": "cornerRadius", "round": 12}, "height": 0.017, "bevel": "0.0025 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [0, 0.030, 0], "rotation": [90, 0, 0]},
+      "slots": {"top": "warm-metal", "side": "warm-metal", "bottom": "warm-metal"}
+    },
+    {
+      "id": "soft-edge-pearl-diffuser",
+      "generator": {"kind": "prism", "footprint": {"points": "outline", "streets": "roundedEdges", "cut": "cornerRadius", "round": 12}, "inset": 0.010, "height": 0.013, "bevel": "0.003 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [0, 0.013, 0], "rotation": [90, 0, 0]},
+      "slots": {"top": "diffuser", "side": "diffuser", "bottom": "diffuser"}
+    }
+  ],
+  "slots": {
+    "scribe": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts"},
+    "warm-metal": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"tint": {"parameter": "edgeTint"}, "grainFrequency": [17, 280, 230]}},
+    "diffuser": {"entry": "@standard/tokyo-y2k/sculpted-white/opal-diffuser.material.ts", "parameters": {"tint": {"parameter": "opalTint"}, "output": {"parameter": "output"}}}
+  },
+  "attachments": [
+    {"name": "mount-face", "position": [0, 0.039, 0], "direction": [0, 1, 0]}
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

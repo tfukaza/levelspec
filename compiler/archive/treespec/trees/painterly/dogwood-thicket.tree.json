@@ -1,0 +1,30 @@
+{
+  "format": "treespec",
+  "version": 1,
+  "kind": "tree",
+  "id": "painted-dogwood-thicket",
+  "meta": { "label": "Painted dogwood thicket", "tags": ["painterly", "shrub", "gaussian"], "starter": true },
+  "seed": 57,
+  "wind": { "azimuth": 30, "angle": 12, "scale": 2.8, "speed": 1.1, "flutter": 3.4 },
+  "trunk": { "count": 5, "spread": 48, "height": 1.15, "radius": 0.023, "tip": 0.24, "segments": 7, "wobble": 7 },
+  "levels": [
+    { "count": 6, "start": 0.28, "end": 0.98, "angle": [55, 28], "length": [0.55, 0.36], "radius": 0.49, "tip": 0.32, "segments": 5, "gravity": -26, "wobble": 9, "jitter": 0.65, "reach": 0.58 },
+    { "count": 3, "start": 0.35, "end": 0.94, "angle": [53, 35], "length": [0.60, 0.34], "radius": 0.50, "tip": 0.32, "segments": 3, "gravity": -8, "wobble": 7, "jitter": 0.56, "reach": 0.52 }
+  ],
+  "envelope": { "kind": "ellipsoid", "center": [0.06, -0.035, 0.80], "radii": [0.94, 0.82, 0.66] },
+  "leaves": { "level": 2, "spacing": 0.033, "start": 0.32, "size": [0.050, 0.088], "aspect": 0.55, "cards": 3, "spread": 130, "angle": 48, "lift": 0.09, "shape": "leaf", "thin": 0.37 },
+  "lods": [
+    { "radialSegments": 7, "ringStep": 1, "maxLevel": 2, "leafKeep": 1, "leafCards": 3, "distance": 0, "hull": "none" },
+    { "radialSegments": 5, "ringStep": 2, "maxLevel": 1, "leafKeep": 0.70, "leafCards": 3, "distance": 6, "hull": "none" },
+    { "radialSegments": 4, "ringStep": 3, "maxLevel": 1, "leafKeep": 0.42, "leafCards": 2, "distance": 18, "hull": "none" }
+  ],
+  "appearance": {
+    "representation": "gaussian",
+    "gaussianLook": { "flatLeaves": true, "densityShade": 0.49, "interiorOpacity": 0.18, "interiorKeep": 0.72, "interiorTint": "#7d8557" },
+    "bark": { "id": "dogwood-stems", "color": "#796050", "roughness": 0.95 },
+    "leaves": {
+      "id": "dogwood-leaf-strokes", "color": "#f5e7bd", "roughness": 0.95, "foliageAngleFade": [62, 84],
+      "foliageLighting": { "shade": "#34473e", "mid": "#76804a", "sun": "#b5a762", "strength": 0.88 }
+    }
+  }
+}

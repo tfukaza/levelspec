@@ -1,0 +1,29 @@
+<architecture version="1" id="quick-render-test" name="Rustwater Station Render Test"
+              units="meters" validation="premap" theme="standard-photographic"
+              lighting-profile="@standard/photographic-day.lighting.ts">
+  <material id="room-concrete" role="wall-concrete" color="#bfc0ba" roughness="0.78"
+            recipe-mapping="metric"/>
+  <material id="floor-stoneware" role="paving-tile" color="#a1a8a1" roughness="0.56"
+            recipe-mapping="metric" recipe-parameters='{"size":[0.25,0.25],"tint":[0.35,0.39,0.37],"roughness":0.56}'/>
+  <material id="wall-stoneware" role="paving-tile" color="#739e89" roughness="0.45"
+            recipe-mapping="metric" recipe-parameters='{"size":[0.25,0.25],"tint":[0.23,0.39,0.32],"roughness":0.45}'/>
+  <material id="drain-metal" color="#565b5c" roughness="0.42" metalness="0.62"/>
+
+  <profile id="room-footprint" points="0 0; 2 0; 2 2; 0 2"/>
+  <slab id="tile-floor" profile="room-footprint" elevation="0" thickness="0.15"
+        material="floor-stoneware" playable="false"/>
+  <box id="concrete-return" position="-0.16 0 0" width="0.16" depth="2.16" height="1.65"
+       material="room-concrete"/>
+  <box id="concrete-back" position="0 2 0" width="2" depth="0.16" height="1.65"
+       material="room-concrete"/>
+  <box id="tile-wainscot" position="0.21 1.984 0.26" width="1.52" depth="0.025" height="0.78"
+       material="wall-stoneware"/>
+
+  <coordinate-frame id="column-origin" position="0.43 1.33 0"/>
+  <object id="round-pillar" frame="column-origin" baked-lighting="surface"
+          src="@standard/concrete/circular-pillar.prefab.json"
+          overrides='{"model":{"parameters":{"radius":0.21,"height":1.42,"segments":28}},"collision":{"enabled":false}}'/>
+  <cylinder id="round-pillar-collision" frame="column-origin" radius="0.21" height="1.42" segments="28"
+            visible="false"/>
+  <visual-mesh id="drain-import" src="drain.glb" position="1.36 0.67 0" material="drain-metal"/>
+</architecture>

@@ -1,0 +1,47 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "concrete-circular-pillar",
+  "bakedLighting": "surface",
+  "parameters": {
+    "height": { "type": "number", "role": "geometry", "default": 3.3, "min": 0.6, "max": 8, "unit": "m" },
+    "radius": { "type": "number", "role": "geometry", "default": 0.42, "min": 0.15, "max": 2, "unit": "m" },
+    "segments": { "type": "integer", "role": "geometry", "default": 48, "min": 12, "max": 64 },
+    "finish": { "type": "choice", "role": "finish", "default": "Photographic", "choices": ["Photographic", "Painterly"] }
+  },
+  "parts": [
+    {
+      "id": "shaft",
+      "generator": {
+        "kind": "route",
+        "uvMapping": "surface-meters",
+        "section": { "kind": "round", "radius": { "parameter": "radius" } },
+        "points": [[0, 0, 0], [0, 0, { "parameter": "height" }]],
+        "up": [0, 1, 0],
+        "segments": { "parameter": "segments" },
+        "capped": true
+      },
+      "slots": { "body": "curved-concrete", "end": "end-concrete" }
+    }
+  ],
+  "slots": {
+    "curved-concrete": {
+      "parameter": "finish",
+      "cases": {
+        "Photographic": { "entry": "@standard/concrete/photographic.material.ts", "mapping": "uv" },
+        "Painterly": { "entry": "@standard/concrete/painterly.material.ts", "mapping": "uv" }
+      }
+    },
+    "end-concrete": {
+      "parameter": "finish",
+      "cases": {
+        "Photographic": { "entry": "@standard/concrete/photographic.material.ts", "mapping": "uv" },
+        "Painterly": { "entry": "@standard/concrete/painterly.material.ts", "mapping": "uv" }
+      }
+    }
+  },
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"segments": 12}}
+  ]
+}

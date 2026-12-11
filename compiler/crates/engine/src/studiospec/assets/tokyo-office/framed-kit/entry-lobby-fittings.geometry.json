@@ -1,0 +1,120 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-entry-lobby-fittings",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "attachments": [
+    {"name":"finished-floor","position":[0,0,0],"direction":[0,0,1]}
+  ],
+  "parts": [
+    {
+      "id": "rear-lobby-led-diffusers",
+      "repeat": [{"name":"line","count":4}],
+      "generator": {"kind":"box","size":[1.63,0.076,0.031],"bevel":"0.007 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":["0.95 + line * 2.12",3.278,3.069]},
+      "slots": {"side":"opal","top":"opal","bottom":"opal"}
+    },
+    {
+      "id": "west-lobby-bench-plinth",
+      "generator": {"kind":"box","size":[2.68,0.61,0.397],"bevel":"0.019 * renderDetail","bevelAxis":"z"},
+      "placement": {"position":[0.86,3.162,-0.004]},
+      "slots": {"side":"bronze","top":"bronze","bottom":"bronze"}
+    },
+    {
+      "id": "west-lobby-bench-oak-seat",
+      "generator": {"kind":"box","size":[2.78,0.715,0.096],"bevel":0.026,"bevelAxis":"y"},
+      "placement": {"position":[0.81,3.112,0.357]},
+      "slots": {"side":"oak","top":"oak","bottom":"oak"}
+    },
+    {
+      "id": "west-lobby-bench-back",
+      "generator": {"kind":"box","size":[2.695,0.119,0.583],"bevel":0.024,"bevelAxis":"x"},
+      "placement": {"position":[0.84,3.783,0.367]},
+      "slots": {"side":"oak","top":"oak","bottom":"oak"}
+    },
+    {
+      "id": "desk-shadow-plinth",
+      "generator": {"kind":"box","size":[2.23,0.601,0.091],"bevel":"0.012 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[6.585,2.362,-0.002]},
+      "slots": {"side":"bronze","top":"bronze","bottom":"bronze"}
+    },
+    {
+      "id": "desk-grooved-veneer",
+      "repeat": [{"name":"flute","count":20}],
+      "generator": {"kind":"box","size":[0.036,0.041,0.805],"bevel":"0.008 * renderDetail","bevelAxis":"z"},
+      "placement": {"position":["6.67 + flute * .104",2.283,0.144]},
+      "slots": {"side":"oak","top":"oak","bottom":"oak"}
+    },
+    {
+      "id": "desk-monitor-base",
+      "generator": {"kind":"box","size":[0.414,0.285,0.036],"bevel":"0.013 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[7.952,2.542,1.008]},
+      "slots": {"side":"bronze","top":"bronze","bottom":"bronze"}
+    },
+    {
+      "id": "desk-monitor-stem",
+      "generator": {"kind":"box","size":[0.086,0.055,0.231],"bevel":"0.009 * renderDetail","bevelAxis":"z"},
+      "placement": {"position":[8.116,2.672,1.04]},
+      "slots": {"side":"bronze","top":"bronze","bottom":"bronze"}
+    },
+    {
+      "id": "desk-monitor-enclosure",
+      "generator": {"kind":"box","size":[0.634,0.066,0.436],"bevel":"0.016 * renderDetail","bevelAxis":"y"},
+      "placement": {"position":[7.84,2.707,1.206]},
+      "slots": {"side":"bronze","top":"bronze","bottom":"bronze"}
+    },
+    {
+      "id": "desk-monitor-glass",
+      "generator": {"kind":"box","size":[0.576,0.017,0.376],"bevel":"0.009 * renderDetail","bevelAxis":"y"},
+      "placement": {"position":[7.869,2.766,1.237]},
+      "slots": {"side":"monitor","top":"monitor","bottom":"monitor"}
+    },
+    {
+      "id": "walk-off-mat",
+      "generator": {"kind":"box","size":[2.78,1.16,0.025],"bevel":"0.009 * renderDetail","bevelAxis":"z"},
+      "placement": {"position":[3.71,0.398,-0.002]},
+      "slots": {"side":"mat","top":"mat","bottom":"mat"}
+    },
+    {
+      "id": "walk-off-mat-aluminum-ribs",
+      "repeat": [{"name":"rib","count":16}],
+      "generator": {"kind":"box","size":[0.028,1.122,0.005],"bevel":"0.002 * renderDetail","bevelAxis":"y"},
+      "placement": {"position":["3.774 + rib*.171",0.416,0.02]},
+      "slots": {"side":"bright","top":"bright","bottom":"bright"}
+    },
+    {
+      "id": "tenant-directory-bronze-case",
+      "generator": {"kind":"box","size":[1.98,0.124,0.81],"bevel":"0.019 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0.694,4.24,1.514]},
+      "slots": {"side":"bronze","top":"bronze","bottom":"bronze"}
+    },
+    {
+      "id": "tenant-directory-satin-inlay",
+      "generator": {"kind":"box","size":[1.862,0.031,0.69],"bevel":"0.01 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0.754,4.224,1.578]},
+      "slots": {"side":"bright","top":"bright","bottom":"bright"}
+    },
+    {
+      "id": "tenant-directory-engraved-guides",
+      "repeat": [{"name":"row","count":5}],
+      "generator": {"kind":"box","size":[1.663,0.017,0.027],"bevel":"0.002 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0.855,4.211,"1.656 + row*.121"]},
+      "slots": {"side":"mat","top":"mat","bottom":"mat"}
+    }
+  ],
+  "slots": {
+    "opal": {"entry":"builtin:batten-opal-glass"},
+    "bronze": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.17,0.152,0.111],"roughness":0.37,"metalness":0.53,"brushDepth":0.000015,"brushFrequency":[44,44,8]}},
+    "oak": {"entry":"@standard/wood/painterly.material.ts","mapping":"metric","parameters":{"tint":[0.41,0.26,0.126],"finish":0.7,"fiberLength":0.24,"width":0.016,"fiberContrast":0.1,"coarseAtDistance":true}},
+    "monitor": {"entry":"@standard/tokyo-office/facade-panels.material.ts","mapping":"metric","parameters":{"tint":[0.063,0.092,0.106],"panelWidth":1.65,"panelHeight":2.4,"jointWidth":0,"roughness":0.35,"contrast":0.23}},
+    "mat": {"entry":"@standard/tokyo-office/facade-panels.material.ts","mapping":"metric","parameters":{"tint":[0.086,0.089,0.078],"panelWidth":1.65,"panelHeight":2.4,"jointWidth":0,"roughness":0.9,"contrast":0.23}},
+    "bright": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.52,0.5,0.4],"roughness":0.31,"metalness":0.53,"brushDepth":0.000015,"brushFrequency":[44,44,8]}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

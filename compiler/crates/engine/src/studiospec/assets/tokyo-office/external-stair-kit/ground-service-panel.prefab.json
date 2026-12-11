@@ -1,0 +1,16 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "tokyo-external-stair-ground-service-panel",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/tokyo-office/external-stair-kit/ground-service-panel.geometry.json"
+        }
+      }
+    ]
+  }
+}

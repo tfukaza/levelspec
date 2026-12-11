@@ -1,0 +1,204 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "screened-service-stair-bank",
+  "bakedLighting": "surface",
+  "parameters": {
+    "serviceDetail": {"type": "boolean", "role": "geometry", "default": true}
+  },
+  "parts": [
+    {
+      "id": "stair-landings",
+      "repeat": [{"name": "storey", "count": 6}],
+      "generator": {"kind": "box", "size": [2.36, 1.16, 0.188]},
+      "placement": {"position": [2.45, -5.44, "(storey + 1) * 3.6"]},
+      "slots": {"side": "service-steel", "top": "service-steel", "bottom": "service-steel"}
+    },
+    {
+      "id": "stair-front-aprons",
+      "repeat": [{"name": "storey", "count": 7}],
+      "when": "storey > 0",
+      "generator": {"kind": "box", "size": [2.41, 0.15, 1.49], "bevel": 0.024},
+      "placement": {"position": [2.45, -5.53, ".19 + storey * 3.6"]},
+      "slots": {"side": "pale-cladding", "top": "pale-cladding", "bottom": "pale-cladding"}
+    },
+    {
+      "id": "stair-side-aprons",
+      "repeat": [{"name": "storey", "count": 7}],
+      "when": "storey > 0",
+      "generator": {"kind": "box", "size": [0.15, 2.69, 1.49], "bevel": 0.021},
+      "placement": {"position": [4.76, -5.54, ".19 + storey * 3.6"]},
+      "slots": {"side": "pale-cladding", "top": "pale-cladding", "bottom": "pale-cladding"}
+    },
+    {
+      "id": "front-stair-flights",
+      "repeat": [{"name": "storey", "count": 6}],
+      "generator": {"kind": "geometry", "entry": "@standard/tokyo-office/stair.geometry.json", "parameters": {
+        "run": 2.8, "rise": 1.8, "steps": 10, "width": 0.99, "thickness": 0.15, "endThickness": 0.17,
+        "underside": "sloped", "bodyFinish": "steel"
+      }},
+      "placement": {"position": [3.025, -4.28, ".188 + storey * 3.6"], "rotation": [0, 0, 0]},
+      "slots": {"body": "stair-flight-steel", "tread": "stair-flight-steel"}
+    },
+    {
+      "id": "return-stair-flights",
+      "repeat": [{"name": "storey", "count": 6}],
+      "generator": {"kind": "geometry", "entry": "@standard/tokyo-office/stair.geometry.json", "parameters": {
+        "run": 2.8, "rise": 1.8, "steps": 10, "width": 0.99, "thickness": 0.15, "endThickness": 0.17,
+        "underside": "sloped", "bodyFinish": "steel"
+      }},
+      "placement": {"position": [4.255, -1.48, "1.988 + storey * 3.6"], "rotation": [0, 0, 180]},
+      "slots": {"body": "stair-flight-steel", "tread": "stair-flight-steel"}
+    },
+    {
+      "id": "roof-outbound-stair",
+      "generator": {"kind": "geometry", "entry": "@standard/tokyo-office/stair.geometry.json", "parameters": {
+        "run": 2.8, "rise": 2.256, "steps": 12, "width": 0.99, "thickness": 0.15, "endThickness": 0.17,
+        "underside": "sloped", "bodyFinish": "steel"
+      }},
+      "placement": {"position": [3.025, -4.28, 21.788], "rotation": [0, 0, 0]},
+      "slots": {"body": "stair-flight-steel", "tread": "stair-flight-steel"}
+    },
+    {
+      "id": "roof-return-stair",
+      "generator": {"kind": "geometry", "entry": "@standard/tokyo-office/stair.geometry.json", "parameters": {
+        "run": 2.8, "rise": 2.256, "steps": 12, "width": 0.99, "thickness": 0.15, "endThickness": 0.17,
+        "underside": "sloped", "bodyFinish": "steel"
+      }},
+      "placement": {"position": [4.255, -1.48, 24.044], "rotation": [0, 0, 180]},
+      "slots": {"body": "stair-flight-steel", "tread": "stair-flight-steel"}
+    },
+    {
+      "id": "midpoint-stair-landings",
+      "repeat": [{"name": "storey", "count": 7}],
+      "generator": {"kind": "box", "size": [2.36, 1.08, 0.16]},
+      "placement": {"position": [2.45, -1.48, "1.828 + storey * 3.6 + .456 * max(0, storey - 5)"]},
+      "slots": {"side": "stair-flight-steel", "top": "stair-flight-steel", "bottom": "stair-flight-steel"}
+    },
+    {
+      "id": "stair-flight-rails",
+      "repeat": [{"name": "storey", "count": 7}],
+      "when": "serviceDetail",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.027}, "points": [[2.57, -4.56, "1.128 + storey * 3.6"], [2.57, -4.28, "1.128 + storey * 3.6"], [2.57, -1.48, "2.928 + storey * 3.6 + .456 * max(0, storey - 5)"], [2.57, -0.72, "2.928 + storey * 3.6 + .456 * max(0, storey - 5)"]], "bendRadius": 0.08, "segments": 8, "bendSegments": 4, "capped": true},
+      "slots": {"body": "stair-flight-steel", "end": "stair-flight-steel"}
+    },
+    {
+      "id": "stair-return-rails",
+      "repeat": [{"name": "storey", "count": 7}],
+      "when": "serviceDetail",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.027}, "points": [[4.72, -0.72, "2.928 + storey * 3.6 + .456 * max(0, storey - 5)"], [4.72, -1.48, "2.928 + storey * 3.6 + .456 * max(0, storey - 5)"], [4.72, -4.28, "4.728 + storey * 3.6 + .912 * max(0, storey - 5)"], [4.72, -4.58, "4.728 + storey * 3.6 + .912 * max(0, storey - 5)"]], "bendRadius": 0.08, "segments": 8, "bendSegments": 4, "capped": true},
+      "slots": {"body": "stair-flight-steel", "end": "stair-flight-steel"}
+    },
+    {
+      "id": "stair-handrail-posts",
+      "repeat": [{"name": "storey", "count": 7}, {"name": "post", "count": 3}, {"name": "flight", "count": 2}],
+      "when": "serviceDetail",
+      "generator": {"kind": "box", "size": [0.038, 0.038, 0.96]},
+      "placement": {"position": ["2.551 + flight * 2.15", "-4.18 + post * 1.29", ".17 + storey * 3.6 + (1.8 + .456 * max(0, storey - 5)) * ((.1 + post * 1.29) / 2.8 + flight * (2 - 2 * (.1 + post * 1.29) / 2.8))"]},
+      "slots": {"side": "stair-flight-steel"}
+    },
+    {
+      "id": "stair-center-fall-guards",
+      "repeat": [{"name": "storey", "count": 7}, {"name": "flight", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.022}, "points": [
+        ["3.48 + flight * .32", -4.28, "1.298 + storey * 3.6 + flight * (3.6 + .912 * max(0, storey - 5))"],
+        ["3.48 + flight * .32", -1.48, "3.098 + storey * 3.6 + .456 * max(0, storey - 5)"]
+      ], "segments": 8, "capped": true},
+      "slots": {"body": "stair-flight-steel", "end": "stair-flight-steel"}
+    },
+    {
+      "id": "stair-center-infill-rails",
+      "repeat": [{"name": "storey", "count": 7}, {"name": "flight", "count": 2}],
+      "when": "serviceDetail",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.014}, "points": [
+        ["3.48 + flight * .32", -4.28, ".738 + storey * 3.6 + flight * (3.6 + .912 * max(0, storey - 5))"],
+        ["3.48 + flight * .32", -1.48, "2.538 + storey * 3.6 + .456 * max(0, storey - 5)"]
+      ], "segments": 8, "capped": true},
+      "slots": {"body": "stair-flight-steel", "end": "stair-flight-steel"}
+    },
+    {
+      "id": "stair-center-guard-posts",
+      "repeat": [{"name": "storey", "count": 7}, {"name": "post", "count": 3}, {"name": "flight", "count": 2}],
+      "generator": {"kind": "box", "size": [0.036, 0.036, 1.12]},
+      "placement": {"position": ["3.462 + flight * .32", "-4.18 + post * 1.29", ".17 + storey * 3.6 + (1.8 + .456 * max(0, storey - 5)) * ((.1 + post * 1.29) / 2.8 + flight * (2 - 2 * (.1 + post * 1.29) / 2.8))"]},
+      "slots": {"side": "stair-flight-steel"}
+    },
+    {
+      "id": "stair-rear-turn-guards",
+      "repeat": [{"name": "storey", "count": 7}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.031}, "points": [[2.53, -0.48, "1.828 + storey * 3.6 + .456 * max(0, storey - 5)"], [2.53, -0.48, "2.998 + storey * 3.6 + .456 * max(0, storey - 5)"], [4.76, -0.48, "2.998 + storey * 3.6 + .456 * max(0, storey - 5)"], [4.76, -0.48, "1.828 + storey * 3.6 + .456 * max(0, storey - 5)"]], "bendRadius": 0.07, "segments": 8, "bendSegments": 4, "capped": true},
+      "slots": {"body": "stair-flight-steel", "end": "stair-flight-steel"}
+    },
+    {
+      "id": "stair-turn-end-supports",
+      "repeat": [{"name": "post", "count": 2}],
+      "generator": {"kind": "box", "size": [0.13, 0.14, 23.95]},
+      "placement": {"position": ["2.45 + post * 2.23", -0.58, 0.18]},
+      "slots": {"side": "service-steel", "top": "service-steel"}
+    },
+    {
+      "id": "open-roof-stair-landing",
+      "generator": {"kind": "box", "size": [2.41, 1.16, 0.19]},
+      "placement": {"position": [2.4, -5.44, 26.11]},
+      "slots": {"side": "service-steel", "top": "service-steel", "bottom": "service-steel"}
+    },
+    {
+      "id": "roof-stair-to-roof-bridge",
+      "generator": {"kind": "box", "size": [1.14, 0.6, 0.19]},
+      "placement": {"position": [1.26, -5.41, 26.11]},
+      "slots": {"side": "service-steel", "top": "roof-deck", "bottom": "service-steel"}
+    },
+    {
+      "id": "roof-stair-perimeter-guard",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.035}, "points": [[1.31, -4.83, 27.39], [1.31, -5.37, 27.39], [4.76, -5.37, 27.39], [4.76, -4.35, 27.39]], "bendRadius": 0.09, "segments": 8, "bendSegments": 4, "capped": true},
+      "slots": {"body": "service-steel", "end": "service-steel"}
+    },
+    {
+      "id": "roof-stair-guard-posts",
+      "repeat": [{"name": "post", "count": 3}],
+      "generator": {"kind": "box", "size": [0.058, 0.058, 1.09]},
+      "placement": {"position": ["1.283 + post * 1.724", -5.395, 26.3]},
+      "slots": {"side": "service-steel"}
+    },
+    {
+      "id": "roof-stair-guard-end-posts",
+      "repeat": [{"name": "post", "count": 2}],
+      "generator": {"kind": "box", "size": [0.052, 0.052, 1.1]},
+      "placement": {"position": ["1.284 + post * 3.45", "-4.857 + post * .48", 26.29]},
+      "slots": {"side": "service-steel"}
+    },
+    {
+      "id": "roof-stair-shaft-edge-guard",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.029}, "points": [[2.46, -4.32, 26.31], [2.46, -4.32, 27.38], [3.55, -4.32, 27.38], [3.55, -4.32, 26.31]], "bendRadius": 0.065, "segments": 8, "bendSegments": 4, "capped": true},
+      "slots": {"body": "service-steel", "end": "service-steel"}
+    },
+    {
+      "id": "stair-opening-jamb",
+      "generator": {"kind": "box", "size": [0.12, 0.19, 25.77]},
+      "placement": {"position": [2.4, -5.4, 0.18]},
+      "slots": {"side": "service-steel", "top": "service-steel", "bottom": "service-steel"}
+    },
+    {
+      "id": "stair-outer-post",
+      "generator": {"kind": "box", "size": [0.14, 0.16, 25.77]},
+      "placement": {"position": [4.75, -5.46, 0.18]},
+      "slots": {"side": "service-steel", "top": "service-steel", "bottom": "service-steel"}
+    },
+    {
+      "id": "stair-roof-landing-bearing-beam",
+      "generator": {"kind": "box", "size": [2.46, 0.24, 0.19]},
+      "placement": {"position": [2.41, -5.44, 25.93]},
+      "slots": {"side": "service-steel", "top": "service-steel", "bottom": "service-steel"}
+    }
+  ],
+  "slots": {
+    "service-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.49,0.525,0.52], "roughness": 0.53, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "pale-cladding": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.66, 0.66, 0.635], "panelWidth": 1.38, "panelHeight": 1.17, "jointWidth": 0.016, "roughness": 0.58, "contrast": 0.37}},
+    "stair-flight-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.304,0.337,0.348], "roughness": 0.64, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "roof-deck": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.235, 0.255, 0.245], "panelWidth": 2.55, "panelHeight": 2.86, "jointWidth": 0.025, "roughness": 0.75, "contrast": 0.37}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"serviceDetail": false}}
+  ]
+}

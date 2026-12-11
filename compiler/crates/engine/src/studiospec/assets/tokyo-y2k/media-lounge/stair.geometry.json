@@ -1,0 +1,270 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-media-lounge-stair",
+  "bakedLighting": "surface",
+  "parameters": {
+    "farEnvelope": {"type":"boolean","default":false},
+    "rise": { "type": "number", "default": 3, "min": 0.16, "max": 4.2, "unit": "m" },
+    "run": { "type": "number", "default": 5.04, "min": 0.27, "max": 7.3, "unit": "m" },
+    "width": { "type": "number", "default": 1.4, "min": 1, "max": 2.5, "unit": "m" },
+    "steps": { "type": "integer", "default": 18, "min": 1, "max": 28 },
+    "rails": { "type": "boolean", "default": true },
+    "riserLights": { "type": "boolean", "default": true },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": { "treadCount": "max(1, min(steps, min(floor(run / 0.15), floor(rise / 0.046))))", "going": "run / treadCount", "riser": "rise / treadCount", "posts": "max(2, min(treadCount, ceil(run / 1.12) + 1))", "hasRails": "rails * (treadCount > 1) * (rise > 0.35)", "returnedRails": "hasRails * (run >= max(0.85, rise * 0.9))" },
+  "parts": [
+    {
+      "id": "flight-envelope", "when":"farEnvelope",
+      "generator": {"kind":"native","name":"straight-flight-envelope","parameters":{
+        "run":{"parameter":"run"},"width":{"parameter":"width"},"rise":{"parameter":"rise"},
+        "steps":{"expr":"treadCount"},"railHeight":{"expr":"hasRails * 0.93"},"soffitDepth":0
+      }},
+      "slots": {"body":"valance","tread":"rubber","rail":"metal"}
+    },
+    {
+      "id": "closed-riser", "when": "1 - farEnvelope",
+      "repeat": [
+        {
+          "name": "step",
+          "count": "treadCount"
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": ["going", "width", "(step + 1) * riser - 0.022"]
+      },
+      "placement": {
+        "position": ["step * going", 0, 0]
+      },
+      "slots": { "top": "valance", "side": "valance", "bottom": "valance" }
+    },
+    {
+      "id": "rubber-tread", "when": "1 - farEnvelope",
+      "repeat": [
+        {
+          "name": "step",
+          "count": "treadCount"
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": ["going - 0.034", "width", 0.022]
+      },
+      "placement": {
+        "position": ["step * going + 0.034", 0, "(step + 1) * riser - 0.022"]
+      },
+      "slots": { "top": "rubber", "side": "rubber", "bottom": "rubber" }
+    },
+    {
+      "id": "polished-nosing", "when": "1 - farEnvelope",
+      "repeat": [
+        {
+          "name": "step",
+          "count": "treadCount"
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": [0.034, "width", 0.022],
+        "bevel": "0.002 * renderDetail",
+        "bevelAxis": "y",
+        "bevelSegments": 2
+      },
+      "placement": {
+        "position": ["step * going", 0, "(step + 1) * riser - 0.022"]
+      },
+      "slots": { "top": "metal", "side": "metal", "bottom": "metal" }
+    },
+    {
+      "id": "step-light-housing",
+      "when": "(1 - farEnvelope) * (riserLights * select(treadCount == 1, 1, step % 3 == 1))",
+      "repeat": [
+        {
+          "name": "step",
+          "count": "treadCount"
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": [0.015, 0.186, 0.02],
+        "bevel": "0.002 * renderDetail",
+        "bevelAxis": "x"
+      },
+      "placement": {
+        "position": ["step * going - 0.008", "width / 2 - 0.093", "step * riser + 0.22 * riser"]
+      },
+      "slots": { "top": "metal", "side": "metal", "bottom": "metal" }
+    },
+    {
+      "id": "step-light-lens",
+      "when": "(1 - farEnvelope) * (riserLights * select(treadCount == 1, 1, step % 3 == 1))",
+      "repeat": [
+        {
+          "name": "step",
+          "count": "treadCount"
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": [0.006, 0.158, 0.008],
+        "bevel": "0.0015 * renderDetail",
+        "bevelAxis": "x"
+      },
+      "placement": {
+        "position": ["step * going - 0.011", "width / 2 - 0.079", "step * riser + 0.22 * riser + 0.006"]
+      },
+      "slots": { "top": "step-light", "side": "step-light", "bottom": "step-light" }
+    },
+    {
+      "id": "rail-post",
+      "when": "(1 - farEnvelope) * (hasRails)",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        },
+        {
+          "name": "post",
+          "count": "posts"
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": [0.024, 0.025, 0.915]
+      },
+      "placement": {
+        "position": ["going * (0.5 + floor(post * (treadCount - 1) / (posts - 1))) - 0.012", "0.053 + side * (width - 0.131)", "riser * (1 + floor(post * (treadCount - 1) / (posts - 1)))"]
+      },
+      "slots": { "top": "metal", "side": "metal", "bottom": "metal" }
+    },
+    {
+      "id": "returned-handrail",
+      "when": "(1 - farEnvelope) * (returnedRails)",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        }
+      ],
+      "generator": {
+        "kind": "route",
+        "section": { "kind": "round", "radius": 0.022 },
+        "points": [
+          ["going / 2", 0, "riser + 0.69"],
+          ["going / 2", 0, "riser + 0.93"],
+          ["run - going / 2", 0, "rise + 0.93"],
+          ["run - going / 2", 0, "rise + 0.69"]
+        ],
+        "capped": true,
+        "segments": "select(renderDetail, 16, 8)",
+        "bendRadius": 0.069,
+        "bendSegments": "select(renderDetail, 6, 3)",
+        "up": [0, 1, 0]
+      },
+      "placement": {
+        "position": [0, "0.0655 + side * (width - 0.131)", 0]
+      },
+      "slots": { "body": "metal", "end": "metal" }
+    },
+    {
+      "id": "straight-handrail",
+      "when": "(1 - farEnvelope) * (hasRails - returnedRails)",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        }
+      ],
+      "generator": {
+        "kind": "route",
+        "section": { "kind": "round", "radius": 0.022 },
+        "points": [
+          ["going / 2", 0, "riser + 0.93"],
+          ["run - going / 2", 0, "rise + 0.93"]
+        ],
+        "capped": true,
+        "segments": "select(renderDetail, 16, 8)",
+        "up": [0, 1, 0]
+      },
+      "placement": {
+        "position": [0, "0.0655 + side * (width - 0.131)", 0]
+      },
+      "slots": { "body": "metal", "end": "metal" }
+    }
+  ],
+  "surfaceSeams": [
+    {"id":"distant-tread-rhythm","when":"farEnvelope","target":{"part":"flight-envelope","face":"tread"},
+     "u":[1,0,0], "v":[0,1,0],"width":"min(0.038, going * 0.16)","pattern":{"kind":"stripes","pitch":"going","phase":0},
+     "color":[0.28,0.27,0.25],"roughness":0.52,"relief":0.006}
+  ],
+  "slots": {
+    "valance": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.085, 0.068, 0.133],
+        "roughness": 0.49,
+        "metalness": 0.19,
+        "brushDepth": 0.000011
+      }
+    },
+    "rubber": {
+      "entry": "@standard/tokyo-y2k/media-lounge/coin-rubber.material.ts",
+      "parameters": {}
+    },
+    "metal": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.35, 0.38, 0.43],
+        "roughness": 0.37,
+        "metalness": 0.67,
+        "brushDepth": 0.000011
+      }
+    },
+    "step-light": {
+      "entry": "@standard/tokyo-y2k/media-lounge/opal-guide.material.ts",
+      "parameters": {
+        "tint": [0.83, 0.74, 0.73],
+        "output": 0.69
+      }
+    }
+  },
+  "attachments": [
+    {
+      "name": "lower",
+      "position": [0, "width / 2", 0],
+      "direction": [-1, 0, 0]
+    },
+    {
+      "name": "upper",
+      "position": ["run", "width / 2", "rise"],
+      "direction": [1, 0, 0]
+    }
+  ],
+  "handles": [
+    {
+      "id": "run",
+      "parameter": "run",
+      "at": ["run", "width / 2", "rise"],
+      "axis": [1, 0, 0]
+    },
+    {
+      "id": "rise",
+      "parameter": "rise",
+      "at": ["run", "width / 2", "rise"],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "width",
+      "parameter": "width",
+      "at": ["run / 2", "width", "rise / 2"],
+      "axis": [0, 1, 0]
+    }
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}},
+    {"parameters":{"renderDetail":0,"farEnvelope":true}}
+  ]
+}

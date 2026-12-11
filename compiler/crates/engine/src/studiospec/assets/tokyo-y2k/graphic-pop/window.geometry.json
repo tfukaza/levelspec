@@ -1,0 +1,126 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-graphic-pop-window",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": { "type": "number", "default": 1.5, "min": 0.65, "max": 3.6, "unit": "m" },
+    "height": { "type": "number", "default": 1.2, "min": 0.5, "max": 2.1, "unit": "m" },
+    "depth": { "type": "number", "default": 0.105, "min": 0.075, "max": 0.19, "unit": "m" },
+    "transom": { "type": "boolean", "default": true },
+    "accentTint": { "type": "color", "role": "finish", "default": "#9e2335" },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": { "border": "0.055", "mainHeight": "(height - 2 * border) * select(transom, 0.70, 1)", "transomHeight": "height - 2 * border - mainHeight - 0.041" },
+  "parts": [
+    {
+      "id": "lacquer-window-surround",
+      "generator": {
+        "kind": "panel",
+        "width": "width",
+        "height": "height",
+        "thickness": "depth",
+        "bevel": "0.0025 * renderDetail",
+        "openings": [
+          {
+            "id": "vision",
+            "mode": "through",
+            "width": "width - 2 * border",
+            "height": "mainHeight",
+            "u": { "from": "start", "offset": "border" },
+            "v": { "from": "start", "offset": "border" },
+            "frame": { "border": 0.014, "depth": 0.048 },
+            "glazing": { "thickness": 0.008 }
+          },
+          {
+            "id": "transom",
+            "when": "transom",
+            "mode": "through",
+            "width": "width - 2 * border",
+            "height": "transomHeight",
+            "u": { "from": "start", "offset": "border" },
+            "v": { "from": "end", "offset": "border" },
+            "frame": { "border": 0.014, "depth": 0.048 },
+            "glazing": { "thickness": 0.008 }
+          }
+        ]
+      },
+      "slots": { "front": "ruby", "back": "ruby", "edge": "ruby", "reveal": "ruby", "frame": "steel", "glazing": "glass" }
+    },
+    {
+      "id": "steel-stool",
+      "generator": {
+        "kind": "box",
+        "size": ["width", "depth + 0.044", 0.02],
+        "bevel": "0.002 * renderDetail",
+        "bevelAxis": "x"
+      },
+      "placement": {
+        "position": [0, -0.022, 0.012]
+      },
+      "slots": { "side": "steel", "top": "steel", "bottom": "steel" }
+    }
+  ],
+  "slots": {
+    "ruby": {
+      "entry": "@standard/tokyo-y2k/graphic-pop/lacquer.material.ts",
+      "parameters": {
+        "tint": { "parameter": "accentTint" },
+        "roughness": 0.29
+      }
+    },
+    "steel": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.39, 0.42, 0.46],
+        "roughness": 0.36,
+        "metalness": 0.66
+      }
+    },
+    "glass": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.37, 0.46, 0.52],
+        "roughness": 0.235,
+        "metalness": 0.24,
+        "brushDepth": 0,
+        "probeBrightness": 0.91
+      }
+    }
+  },
+  "attachments": [
+    {
+      "name": "opening-bottom-left",
+      "position": [0, 0, 0],
+      "direction": [0, -1, 0]
+    },
+    {
+      "name": "opening-top-right",
+      "position": ["width", 0, "height"],
+      "direction": [0, -1, 0]
+    },
+    {
+      "name": "sill",
+      "position": ["width / 2", "depth / 2", 0.032],
+      "direction": [0, 0, 1]
+    }
+  ],
+  "handles": [
+    {
+      "id": "width",
+      "parameter": "width",
+      "at": ["width", 0, "height / 2"],
+      "axis": [1, 0, 0]
+    },
+    {
+      "id": "height",
+      "parameter": "height",
+      "at": ["width / 2", 0, "height"],
+      "axis": [0, 0, 1]
+    }
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

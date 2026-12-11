@@ -1,0 +1,16 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "tokyo-dark-ribbon-street-base",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/tokyo-office/dark-ribbon-kit/street-base.geometry.json"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-dark-ribbon-entrance-metalwork",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "parts": [
+    {
+      "id": "north-annex-perimeter-channel",
+      "generator": {"kind": "panel", "width": 1.113, "height": 0.769, "thickness": 0.07, "openings": [{"id": "satin-bronze-plaque", "width": 1.033, "height": 0.702, "u": {"from": "start", "offset": 0.038}, "v": {"from": "start", "offset": 0.035}}]},
+      "placement": {"position": [4.929, -8.42, 1.128]},
+      "slots": {"front": "frame", "back": "frame", "edge": "frame", "reveal": "frame"}
+    },
+    {
+      "id": "north-annex-plaque-carrier",
+      "generator": {"kind": "box", "size": [1.121, 0.364, 0.785]},
+      "placement": {"position": [4.924, -8.342, 1.12]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "plaque-countersunk-pins",
+      "repeat": [{"name": "col", "count": 2}, {"name": "row", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.011, "radius": 0.012, "wallThickness": 0, "segments": "select(renderDetail, 14, 8)", "capped": true},
+      "placement": {"position": ["4.984 + col * .996", -8.399, "1.174 + row * .677"], "rotation": [90, 0, 0]},
+      "slots": {"surface": "hardware"}
+    },
+    {
+      "id": "canopy-hemmed-drip-with-returns",
+      "generator": {"kind": "route", "section": {"kind": "rect", "width": 0.029, "height": 0.056}, "points": [[-5.925, -9.106, 2.929], [-5.925, -9.419, 2.929], [-2.149, -9.419, 2.929], [-2.149, -9.106, 2.929]], "up": [0, 0, 1], "bendRadius": 0.038, "bendSegments": "select(renderDetail, 5, 3)", "capped": true},
+      "slots": {"body": "canopy-flashing", "end": "canopy-flashing"}
+    },
+    {
+      "id": "canopy-return-rivets",
+      "repeat": [{"name": "rivet", "count": 6}],
+      "generator": {"kind": "pipe", "length": 0.011, "radius": 0.012, "wallThickness": 0, "segments": "select(renderDetail, 14, 8)", "capped": true},
+      "placement": {"position": ["-5.883 + rivet * .737", -9.429, 2.95], "rotation": [90, 0, 0]},
+      "slots": {"surface": "casement"}
+    },
+    {
+      "id": "door-request-marine-bezel",
+      "generator": {"kind": "box", "size": [0.158, 0.128, 0.259], "bevel": "0.008 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-5.931, -8.454, 1.04]},
+      "slots": {"side": "frame", "top": "frame", "bottom": "frame"}
+    },
+    {
+      "id": "door-request-seated-backbox",
+      "generator": {"kind": "box", "size": [0.153, 0.351, 0.251]},
+      "placement": {"position": [-5.929, -8.337, 1.046]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "door-request-readable-backplate",
+      "generator": {"kind": "box", "size": [0.09, 0.046, 0.132], "bevel": "0.006 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-5.889, -8.485, 1.083]},
+      "slots": {"side": "dark", "top": "dark", "bottom": "dark"}
+    },
+    {
+      "id": "door-request-status-inlay",
+      "generator": {"kind": "box", "size": [0.039, 0.011, 0.012], "bevel": "0.002 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-5.863, -8.490, 1.177]},
+      "slots": {"side": "pilot", "top": "pilot", "bottom": "pilot"}
+    },
+    {
+      "id": "door-request-push-insert",
+      "generator": {"kind": "box", "size": [0.053, 0.019, 0.033], "bevel": "0.006 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-5.871, -8.497, 1.112]},
+      "slots": {"side": "hardware", "top": "hardware", "bottom": "hardware"}
+    },
+    {
+      "id": "rear-meter-wall-mounting-sleeve",
+      "generator": {"kind": "panel", "width": 0.998, "height": 1.084, "thickness": 0.122, "openings": [{"id": "meter-cabinet-volume", "width": 0.823, "height": 0.912, "u": {"from": "start", "offset": 0.089}, "v": {"from": "start", "offset": 0.086}}]},
+      "placement": {"position": [-4.621, 8.391, 0.731], "rotation": [0, 0, 180]},
+      "slots": {"front": "stone", "back": "stone", "edge": "stone", "reveal": "stone"}
+    },
+    {
+      "id": "rear-meter-pressed-access-leaf",
+      "generator": {"kind": "panel", "width": 0.988, "height": 1.062, "thickness": 0.079, "openings": [{"id": "meter-inspection-window", "width": 0.353, "height": 0.238, "u": {"from": "start", "offset": 0.32}, "v": {"from": "start", "offset": 0.598}}]},
+      "placement": {"position": [-4.626, 8.427, 0.739], "rotation": [0, 0, 180]},
+      "slots": {"front": "casement", "back": "casement", "edge": "casement", "reveal": "casement"}
+    },
+    {
+      "id": "rear-meter-cavity-backplate",
+      "generator": {"kind": "box", "size": [0.966, 0.149, 1.045], "bevel": "0.008 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-5.603, 8.105, 0.746]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "rear-meter-cavity-floor",
+      "generator": {"kind": "box", "size": [0.966, 0.112, 0.044]},
+      "placement": {"position": [-5.603, 8.237, 0.75]},
+      "slots": {"side": "casement", "top": "casement", "bottom": "casement"}
+    },
+    {
+      "id": "rear-meter-graphite-instrument-carrier",
+      "generator": {"kind": "box", "size": [0.347, 0.074, 0.274], "bevel": "0.008 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-5.286, 8.229, 1.311]},
+      "slots": {"side": "dark", "top": "dark", "bottom": "dark"}
+    },
+    {
+      "id": "rear-meter-pale-dial-card",
+      "generator": {"kind": "box", "size": [0.273, 0.018, 0.135], "bevel": "0.003 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-5.248, 8.298, 1.375]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "rear-meter-analog-marks",
+      "repeat": [{"name": "mark", "count": 5}],
+      "generator": {"kind": "box", "size": [0.017, 0.009, 0.017]},
+      "placement": {"position": ["-5.192 + mark * .047", 8.314, 1.457]},
+      "slots": {"side": "dark", "top": "dark", "bottom": "dark"}
+    },
+    {
+      "id": "rear-meter-sealed-vision-lite",
+      "generator": {"kind": "box", "size": [0.353, 0.018, 0.244]},
+      "placement": {"position": [-5.299, 8.368, 1.335]},
+      "slots": {"side": "meter-lite", "top": "meter-lite", "bottom": "meter-lite"}
+    },
+    {
+      "id": "rear-meter-access-leaf-piano-hinge",
+      "generator": {"kind": "box", "size": [0.032, 0.045, 0.946], "bevel": "0.006 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-5.602, 8.404, 0.781]},
+      "slots": {"side": "hardware", "top": "hardware", "bottom": "hardware"}
+    },
+    {
+      "id": "rear-meter-lock-ferrule",
+      "generator": {"kind": "box", "size": [0.071, 0.026, 0.085], "bevel": "0.008 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-4.739, 8.415, 1.089]},
+      "slots": {"side": "hardware", "top": "hardware", "bottom": "hardware"}
+    },
+    {
+      "id": "rear-meter-recessed-key-blade",
+      "generator": {"kind": "box", "size": [0.024, 0.012, 0.012], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-4.715, 8.439, 1.124]},
+      "slots": {"side": "dark", "top": "dark", "bottom": "dark"}
+    }
+  ],
+  "slots": {
+    "meter-lite": {"entry": "@standard/tokyo-office/storefront-glass.material.ts", "mapping": "object", "parameters": {"tint": [0.155, 0.165, 0.16], "clarity": 0.65, "cleanRoughness": 0.145, "residue": 0.015, "waviness": 0, "probeBrightness": 0.48}},
+    "hardware": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.45, 0.45, 0.4], "roughness": 0.28, "metalness": 0.72, "brushDepth": 0.000034, "brushFrequency": [44, 44, 10]}},
+    "frame": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.15, 0.135, 0.095], "roughness": 0.42, "metalness": 0.57, "brushDepth": 0.000034, "brushFrequency": [44, 44, 10]}},
+    "stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.11, 0.115, 0.107], "panelWidth": 1.35, "panelHeight": 0.65, "jointWidth": 0.012, "roughness": 0.64, "contrast": 0.33}},
+    "casement": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.24, 0.255, 0.251], "roughness": 0.31, "metalness": 0.69, "brushDepth": 0.000034, "brushFrequency": [44, 44, 10]}},
+    "canopy-flashing": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.17, 0.184, 0.185], "roughness": 0.55, "metalness": 0.49, "probeBrightness": 0.62, "edgeSpecular": 1.42, "edgeBounce": 0.24}},
+    "dark": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.045, 0.053, 0.048], "panelWidth": 1, "panelHeight": 1, "jointWidth": 0, "roughness": 0.65, "contrast": 0.33}},
+    "pilot": {"entry": "builtin:batten-opal-glass"}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

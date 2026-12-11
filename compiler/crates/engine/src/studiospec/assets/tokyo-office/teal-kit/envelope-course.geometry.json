@@ -1,0 +1,30 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-teal-envelope-course",
+  "bakedLighting": "probes",
+  "parameters": {
+    "points": {"type": "points", "default": [[0,0],[12,0],[12,6],[0,6]]},
+    "height": {"type": "number", "default": 0.33, "min": 0.01, "max": 250, "unit": "m"},
+    "bevel": {"type": "number", "default": 0, "min": 0, "max": 0.1, "unit": "m"},
+    "finish": {"type": "choice", "role": "finish", "default": "stone", "choices": ["stone", "roof", "shadow"]}
+  },
+  "parts": [
+    {
+      "id": "envelope-course",
+      "generator": {"kind": "prism", "footprint": {"points": "points"}, "height": "height", "bevel": "bevel", "bevelSegments": 2},
+      "slots": {"side": "course", "top": "course", "bottom": "course"}
+    }
+  ],
+  "slots": {
+    "course": {
+      "parameter": "finish",
+      "cases": {
+        "stone": {"entry": "@standard/tokyo-office/teal-support-cladding.material.ts", "mapping": "metric", "parameters": {"tint": [0.48, 0.52, 0.51], "jointWidth": 0.035, "roughness": 0.62, "contrast": 0.30}},
+        "roof": {"entry": "@standard/tokyo-office/teal-support-cladding.material.ts", "mapping": "metric", "parameters": {"tint": [0.229, 0.25, 0.244], "jointWidth": 0.024, "roughness": 0.83, "contrast": 0.25}},
+        "shadow": {"entry": "@standard/tokyo-office/teal-support-cladding.material.ts", "mapping": "metric", "parameters": {"tint": [0.033, 0.069, 0.077], "jointWidth": 0.04, "roughness": 0.67, "contrast": 0.35}}
+      }
+    }
+  },
+  "collision": "none"
+}

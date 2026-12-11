@@ -1,0 +1,31 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-teal-building-block",
+  "bakedLighting": "probes",
+  "parameters": {"roundedEdges": {"type": "boolean", "default": true}, 
+    "width": {"type": "number", "default": 6, "min": 0.03, "max": 250, "unit": "m"},
+    "depth": {"type": "number", "default": 4, "min": 0.03, "max": 250, "unit": "m"},
+    "height": {"type": "number", "default": 2, "min": 0.03, "max": 250, "unit": "m"},
+    "finish": {"type": "choice", "role": "finish", "default": "penthouse", "choices": ["stone", "shadow", "penthouse"]}
+  },
+  "parts": [
+    {
+      "id": "clad-block",
+      "generator": {"kind": "box", "size": ["width", "depth", "height"], "bevel": "roundedEdges * min(0.02, min(width, min(depth, height)) * 0.2)", "bevelSegments": 2},
+      "slots": {"side": "cladding", "top": "cladding", "bottom": "cladding"}
+    }
+  ],
+  "slots": {
+    "cladding": {
+      "parameter": "finish",
+      "cases": {
+        "stone": {"entry": "@standard/tokyo-office/teal-support-cladding.material.ts", "mapping": "metric", "parameters": {"tint": [0.48, 0.52, 0.51], "jointWidth": 0.035, "roughness": 0.62, "contrast": 0.30}},
+        "shadow": {"entry": "@standard/tokyo-office/teal-support-cladding.material.ts", "mapping": "metric", "parameters": {"tint": [0.033, 0.069, 0.077], "jointWidth": 0.04, "roughness": 0.67, "contrast": 0.35}},
+        "penthouse": {"entry": "@standard/tokyo-office/teal-support-cladding.material.ts", "mapping": "metric", "parameters": {"tint": [0.39, 0.43, 0.422], "jointWidth": 0.032, "roughness": 0.64, "contrast": 0.28}}
+      }
+    }
+  },
+  "collision": "none",
+  "lods": [{"parameters": {"roundedEdges": false}}]
+}

@@ -1,0 +1,300 @@
+{
+  "format": "itemspec",
+  "version": 2,
+  "id": "kowloon-shared-bay",
+  "parameters": {
+    "graphicsDetail": {"type": "integer", "default": 0, "min": 0, "max": 3},
+    "variantBudget": {"type": "integer", "default": -1, "min": -1, "max": 64},
+    "form": {"type": "choice", "default": "single", "choices": ["blank", "single", "pair", "bank", "shop", "shutter", "gate", "door", "ground-blank"]},
+    "trade": {"type": "choice", "default": "provisions", "choices": ["provisions", "grocer", "greengrocer", "hardware", "herbalist", "roast"]},
+    "balcony": {"type": "boolean", "default": false},
+    "wrappedAccess": {"type": "boolean", "default": false},
+    "aircon": {"type": "boolean", "default": false},
+    "ledge": {"type": "boolean", "default": false},
+    "patch": {"type": "boolean", "default": false},
+    "sashSeed": {"type": "integer", "default": 0, "min": 0, "max": 3200032},
+    "decalSeed": {"type": "integer", "default": 0, "min": 0, "max": 2147483647},
+    "retrofits": {"type": "boolean", "default": false},
+    "serviceDetails": {"type": "boolean", "default": false},
+    "projected": {"type": "boolean", "default": false},
+    "suspendedBase": {"type": "boolean", "default": false}
+  },
+  "derived": {
+    "ground": "form >= 4",
+    "width": "select(ground, 3, 2.4)",
+    "height": "select(ground, 3.35, 3)",
+    "ultraWindows": "graphicsDetail == 3",
+    "fullDetail": "(graphicsDetail == 0) + ultraWindows",
+    "balconyAccess": "ultraWindows * max(balcony, wrappedAccess) * (1 - ground)",
+    "balconySteel": "ultraWindows * (random(decalSeed, 121) < 0.63)",
+    "deckRoll": "random(decalSeed, 165)",
+    "deckContents": "select(deckRoll < select(wrappedAccess, 0.52, 0.45), 0, select(suspendedBase, select(deckRoll < 0.72, 1, 3), select(deckRoll < 0.68, 1, select(deckRoll < 0.77, 2, select(deckRoll < 0.83, 3, 4)))))",
+    "wideBank": "ultraWindows * (form == 3) * (1 - balconyAccess)",
+    "windowCount": "select(balconyAccess, 1, select((form >= 1) * (form <= 3), select(wideBank, 1, min(form, 2)), 0))",
+    "windowPitch": "select(form == 2, select(ultraWindows, 1.03 + 0.05 * floor(3 * random(sashSeed, 122)), 1.12), 1.05)",
+    "windowBase": "select(form == 3, 1.10, 0.86)",
+    "windowWidth": "select(balconyAccess, 0.76, select(ultraWindows, select(wideBank, 1.86 + 0.04 * floor(5 * random(sashSeed, 123)), select(form == 1, 0.76 + 0.18 * floor(4 * random(sashSeed, 124)), 0.81 + 0.045 * floor(3 * random(sashSeed, 125)))), 0.88))",
+    "windowHeight": "select(ultraWindows, select(wideBank, 1.28 + 0.07 * floor(4 * random(sashSeed, 126)), 1.16 + 0.10 * floor(5 * random(sashSeed, 127))), 1.48)",
+    "windowLeft": "select(balconyAccess, 1.43, 1.2 - ((windowCount - 1) * windowPitch + windowWidth) / 2)",
+    "replacement": "random(decalSeed, 150) < 0.18",
+    "sashKind": "select(wideBank, random(sashSeed, 131) < 0.29, select((form == 1) * (windowWidth < 0.90) * (random(sashSeed, 132) < 0.34), 3, select(random(sashSeed, 133) < 0.18, 2, 0)))",
+    "sashTint": "select(replacement, 3, floor(3 * random(sashSeed, 134)))",
+    "shopOpening": "ground * (form <= 7)",
+    "retrofitWindow": "floor(windowCount * random(decalSeed, 139))",
+    "retrofitX": "windowLeft + retrofitWindow * windowPitch + windowWidth / 2",
+    "retrofitRoll": "random(decalSeed, 140)",
+    "retrofit": "retrofits * ultraWindows * (windowCount > 0) * (1 - balcony) * (1 - balconyAccess)",
+    "cage": "retrofit * (retrofitRoll < 0.24)",
+    "hood": "retrofit * (retrofitRoll >= 0.24) * (retrofitRoll < 0.55)",
+    "blind": "retrofit * (retrofitRoll >= 0.55) * (retrofitRoll < 0.70)",
+    "airconShown": "aircon * (windowCount > 0) * (1 - cage) * (1 - balconyAccess)",
+    "cageWidth": "min(windowWidth + 0.10, 2 * min(retrofitX, width - retrofitX) - 0.12)",
+    "hoodWidth": "min(windowWidth + 0.24, 2 * min(retrofitX, width - retrofitX) - 0.04)",
+    "hoodTop": "windowBase + windowHeight + 0.11",
+    "cageBottom": "windowBase - 0.18",
+    "paintWearLeft": "0.16 + 0.80 * random(decalSeed, 107)",
+    "paintWearRight": "min(width - 0.12, paintWearLeft + 0.42 + 0.65 * random(decalSeed, 108))",
+    "paintWearBottom": "height - 0.31 - 0.12 * random(decalSeed, 109)",
+    "paintWearTop": "height - 0.08"
+  },
+  "slots": {
+    "shared-glass": {"entry": "builtin:display-glass"}
+  },
+  "parts": [
+    {
+      "id": "wall",
+      "generator": {"kind": "panel", "width": "width", "height": "height", "thickness": 0.25,
+        "openings": [
+          {"id": "single", "when": "(1 - ultraWindows) * (form == 1)", "width": 0.88, "height": 1.48, "u": {"from": "center"}, "v": {"from": "start", "offset": "windowBase"}},
+          {"id": "paired", "repeat": {"name": "n", "count": "2 * (1 - ultraWindows) * ((form == 2) + (form == 3))"}, "width": 0.88, "height": 1.48,
+           "u": {"from": "start", "offset": "0.76 + (n - 0.5) * windowPitch"}, "v": {"from": "start", "offset": "windowBase"}},
+          {"id": "sash", "repeat": {"name": "n", "count": "ultraWindows * windowCount"}, "width": "windowWidth", "height": "windowHeight",
+           "u": {"from": "start", "offset": "windowLeft + n * windowPitch"}, "v": {"from": "start", "offset": "windowBase"}},
+          {"id": "balcony-door", "when": "balconyAccess", "width": 0.84, "height": 2.16, "u": {"from": "start", "offset": 0.42}, "v": {"from": "start", "offset": 0.025}},
+          {"id": "shop", "when": "shopOpening", "width": 2.6, "height": 2.82, "u": {"from": "center"}, "v": {"from": "start", "offset": 0.02}}
+        ]},
+      "slots": {"front": "shared-wall", "edge": "shared-wall", "reveal": "shared-wall"}
+    },
+    {
+      "id": "spandrel-patch",
+      "when": "fullDetail * patch * (1 - balcony) * (1 - ground)",
+      "generator": {"kind": "native", "name": "kowloon/spandrel-patch",
+        "parameters": {"width": {"expr": "0.88 + 1.08 * random(decalSeed, 98)"}, "height": {"expr": "0.29 + 0.18 * random(decalSeed, 99)"},
+          "x": {"expr": "1.2 + 0.26 * (random(decalSeed, 100) - 0.5)"}, "z": {"expr": "0.46 + 0.07 * random(decalSeed, 101)"}, "seed": {"parameter": "decalSeed"}}},
+      "slots": {"wall": "shared-wall"}
+    },
+    {
+      "id": "projected-return",
+      "repeat": [{"name": "side", "count": 2}],
+      "when": "projected * (1 - ground)",
+      "generator": {"kind": "box", "size": [0.25, 0.8, 2.76]},
+      "placement": {"position": ["side * (width - 0.25)", 0.25, 0.12]},
+      "slots": {"side": "shared-wall", "top": "shared-wall", "bottom": "shared-wall"}
+    },
+    {
+      "id": "projected-slab",
+      "repeat": [{"name": "top", "count": 2}],
+      "when": "projected * (1 - ground)",
+      "generator": {"kind": "box", "size": ["width", 1.09, "0.12 + 0.045 * ultraWindows"]},
+      "placement": {"position": [0, -0.04, "top * (height - 0.12) - 0.045 * ultraWindows * max(top, 1 - suspendedBase)"]},
+      "slots": {"side": "shared-trim", "top": "shared-trim", "bottom": "shared-trim"}
+    },
+    {
+      "id": "projected-corbels",
+      "when": "ultraWindows * projected * (1 - ground) * (1 - suspendedBase)",
+      "generator": {"kind": "native", "name": "kowloon/balcony", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"},
+        "supportsOnly": true, "width": 2.25, "depth": 1.05, "thickness": 0.165, "brackets": 2.4, "color": "#a9a394"
+      }},
+      "placement": {"position": [1.2, 1.05, 0.12]},
+      "slots": {"concrete": "shared-trim"}
+    },
+    {
+      "id": "window",
+      "repeat": [{"name": "n", "count": "windowCount"}],
+      "generator": {"kind": "item", "entry": "@kowloon/windows/window.item.json", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"},
+        "width": {"derived": "windowWidth"}, "height": {"derived": "windowHeight"},
+        "kind": {"choose": ["casement", "slider", "timber", "louver"], "by": "ultraWindows * sashKind"},
+        "seed": {"expr": "select(ultraWindows, 1 + floor(24 * random(decalSeed, n, 151)), 3)"}, "hood": false,
+        "openChance": {"expr": "0.17 * ultraWindows * (1 - (cage + hood + blind) * (n == retrofitWindow))"},
+        "lightWidth": {"expr": "select(wideBank, 0.38 + 0.06 * floor(3 * random(sashSeed, 135)), 0.50)"},
+        "transom": {"expr": "select(ultraWindows, 0.69 + 0.04 * floor(4 * random(sashSeed, 136)), 0.84)"},
+        "midRail": {"choose": [false, true], "by": "wideBank * (random(sashSeed, 137) < 0.30)"},
+        "louvre": {"choose": ["none", "left", "right"], "by": "wideBank * (random(decalSeed, n, 138) < 0.23) * (1 + (random(decalSeed, n, 139) < 0.50))"},
+        "frame": {"choose": ["#526659", "#64716b", "#3f5450", "#9a9f99"], "by": "ultraWindows * sashTint"},
+        "trim": "#b4b0a5", "recess": {"expr": "select(ultraWindows, 0.23, 0.19)"}
+      }},
+      "placement": {"position": ["select(ultraWindows, windowLeft + n * windowPitch + windowWidth / 2, 1.2 + (n - (windowCount - 1) / 2) * windowPitch)", 0, "windowBase"]},
+      "slots": {"concrete": "concrete", "frame": "frame", "glass": "shared-glass", "pane": "pane"}
+    },
+    {
+      "id": "window-cage",
+      "when": "cage",
+      "generator": {"kind": "native", "name": "kowloon/cage", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"},
+        "width": {"derived": "cageWidth"}, "height": {"expr": "windowHeight + 0.24"},
+        "depth": {"expr": "0.36 + 0.14 * random(decalSeed, 132)"},
+        "color": {"choose": ["#72796b", "#738b8e", "#b0a899"], "by": "floor(3 * random(decalSeed, 133))"},
+        "roofColor": "#838b80", "roof": {"choose": ["sheet", "none", "none"], "by": "floor(3 * random(decalSeed, 134))"},
+        "contents": {"choose": ["empty", "storage", "washing", "plants"], "by": "floor(4 * random(decalSeed, 135))"},
+        "bar": 0.015, "rail": 0.026, "spacing": 0.18, "rust": 0.28, "seed": {"parameter": "decalSeed"}
+      }},
+      "placement": {"position": ["retrofitX", 0, "cageBottom"]}
+    },
+    {
+      "id": "sheet-window-hood",
+      "when": "hood",
+      "generator": {"kind": "native", "name": "kowloon/awning", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"},
+        "width": {"derived": "hoodWidth"}, "depth": {"expr": "0.36 + 0.19 * random(decalSeed, 136)"},
+        "drop": 0.13, "canvas": false,
+        "color": {"choose": ["#758578", "#889194", "#a59a80"], "by": "floor(3 * random(decalSeed, 137))"},
+        "seed": {"parameter": "decalSeed"}
+      }},
+      "placement": {"position": ["retrofitX", 0, "hoodTop"]}
+    },
+    {
+      "id": "roll-blind",
+      "when": "blind",
+      "generator": {"kind": "native", "name": "kowloon/roll-blind", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"},
+        "width": {"expr": "min(windowWidth + 0.14, 2 * min(retrofitX, width - retrofitX) - 0.04)"},
+        "drop": {"expr": "0.23 + 0.41 * random(decalSeed, 170)"}, "seed": {"parameter": "decalSeed"}
+      }},
+      "placement": {"position": ["retrofitX", 0, "windowBase + windowHeight"]},
+      "slots": {"paint": "paint", "metal": "metal"}
+    },
+    {
+      "id": "shopfront",
+      "when": "shopOpening",
+      "generator": {"kind": "item", "entry": "@kowloon/building/shopfront.item.json", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"},
+        "width": 2.6, "height": 3.3, "kind": {"choose": ["open", "shutter", "gate", "door"], "by": "form - 4"},
+        "trade": {"parameter": "trade"}, "seed": 17, "depth": 3.1, "opening": 2.84, "wall": 0.25,
+        "awning": {"choose": [false, true], "by": "form == 4"}, "awningKind": "striped", "awningColor": "#936953",
+        "shutterColor": "#6c7771", "doorColor": "#4e6256", "gateColor": "#69786a", "lamp": false,
+        "entryDetails": {"choose": [false, true], "by": "ultraWindows * (decalSeed > 0)"},
+        "detailSeed": {"expr": "decalSeed % 100000001"}
+      }},
+      "placement": {"position": [1.5, 0, 0]}
+    },
+    {
+      "id": "service-details",
+      "when": "ultraWindows * (form == 8) * serviceDetails * (random(decalSeed, 176) < 0.49)",
+      "generator": {"kind": "native", "name": "kowloon/service-details", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "seed": {"parameter": "decalSeed"}
+      }},
+      "placement": {"position": ["1.31 + 0.35 * random(decalSeed, 175)", 0, 0]},
+      "slots": {"paint": "paint", "metal": "metal", "pane": "pane"}
+    },
+    {
+      "id": "balcony",
+      "when": "balcony * (1 - ground)",
+      "generator": {"kind": "native", "name": "kowloon/balcony", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"},
+        "width": 2.26, "depth": 1.22, "thickness": 0.21,
+        "chamfer": {"expr": "0.03 * ultraWindows"}, "parapet_height": 0.76,
+        "rail": {"choose": ["parapet", "steel"], "by": "balconySteel"},
+        "rail_color": {"choose": ["#526459", "#676964", "#6a7a7d"], "by": "floor(3 * random(decalSeed, 122))"},
+        "upstand": 0.18, "brackets": {"expr": "2.4 * ((graphicsDetail == 0) + ultraWindows) * (1 - suspendedBase)"},
+        "color": "#ddd0b8", "trim": "#ddd0b8"
+      }},
+      "placement": {"position": [1.2, 0, 0]},
+      "slots": {"concrete": "shared-trim", "wall": "shared-trim", "metal": "metal"}
+    },
+    {
+      "id": "balcony-accessories",
+      "when": "balconyAccess * (deckRoll < select(wrappedAccess, 0.9, 0.86))",
+      "generator": {"kind": "native", "name": "kowloon/balcony-accessories", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"},
+        "variantBudget": {"parameter": "variantBudget"},
+        "contents": {"choose": ["plants", "towel", "pole", "rack", "bare-pole"], "by": "deckContents"},
+        "steel": {"choose": [false, true], "by": "(1 - wrappedAccess) * balconySteel"},
+        "rackHeight": {"expr": "windowBase + windowHeight + 0.07"},
+        "seed": {"parameter": "decalSeed"}
+      }},
+      "placement": {"position": [1.7, 0, 0]},
+      "slots": {"balcony-plants": "ultra-balcony-plants", "balcony-cloth": "ultra-balcony-cloth", "cloth": "cloth", "paint": "paint", "metal": "metal"}
+    },
+    {
+      "id": "balcony-door",
+      "when": "balconyAccess",
+      "generator": {"kind": "native", "name": "kowloon/balcony-door", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"},
+        "width": 0.84, "height": 2.16,
+        "frame": {"choose": ["#586e60", "#696c63", "#856d54"], "by": "floor(3 * random(decalSeed, 120))"}
+      }},
+      "placement": {"position": [0.84, 0, 0.025]},
+      "slots": {"paint": "frame", "pane": "pane", "metal": "metal", "concrete": "concrete"}
+    },
+    {
+      "id": "aircon",
+      "when": "airconShown",
+      "generator": {"kind": "item", "entry": "@kowloon/services/aircon.item.json", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"},
+        "seed": {"expr": "select(ultraWindows, decalSeed % 13, 6)"}, "split": true
+      }},
+      "placement": {"position": [0.75, 0, 0.25]}
+    },
+    {
+      "id": "ledge",
+      "when": "ledge * (1 - ground)",
+      "generator": {"kind": "box", "size": [2.4, 0.17, 0.09]},
+      "placement": {"position": [0, -0.10, 0.01]},
+      "slots": {"side": "shared-trim", "top": "shared-trim", "bottom": "shared-trim"}
+    }
+  ],
+  "features": [
+    {
+      "name": "ledge", "part": "balcony", "when": "fullDetail * balcony * (1 - ground)",
+      "points": [[0.12, -1.22, 0.63], [2.28, -1.22, 0.63]],
+      "zone": {"length": 0.75, "seed": "decalSeed"}
+    },
+    {
+      "name": "runoff-top", "part": "wall", "when": "fullDetail * (1 - ground)",
+      "points": [[0, 0, "height"], ["width", 0, "height"]],
+      "zone": {"length": "0.29 + 0.31 * random(decalSeed, 110)", "seed": "decalSeed"}
+    },
+    {
+      "name": "runoff-sill", "part": "wall", "when": "(graphicsDetail == 0) + ultraWindows",
+      "repeat": {"name": "n", "count": "windowCount"},
+      "points": [
+        ["select(ultraWindows, windowLeft + n * windowPitch, 0.76 + (n - (windowCount - 1) / 2) * windowPitch)", 0, "windowBase"],
+        ["select(ultraWindows, windowLeft + n * windowPitch + windowWidth, 1.64 + (n - (windowCount - 1) / 2) * windowPitch)", 0, "windowBase"]
+      ],
+      "zone": {"length": "windowBase", "seed": "decalSeed * 2 + n"}
+    },
+    {
+      "name": "fixture", "part": "wall", "when": "fullDetail * airconShown",
+      "points": [[0.29, 0, 0.25], [1.19, 0, 0.25]]
+    },
+    {
+      "name": "drip", "part": "wall", "when": "fullDetail * airconShown",
+      "points": [[0.29, 0, 0.25], [1.19, 0, 0.25]],
+      "zone": {"length": 0.25, "seed": "decalSeed"}
+    },
+    {
+      "name": "drip", "part": "wall", "when": "cage",
+      "points": [["retrofitX - cageWidth / 2 + 0.05", 0, "cageBottom"], ["retrofitX + cageWidth / 2 - 0.05", 0, "cageBottom"]],
+      "zone": {"length": "min(0.58, cageBottom)", "seed": "decalSeed * 2 + 8"}
+    },
+    {
+      "name": "ledge", "part": "wall", "when": "hood",
+      "points": [["retrofitX - hoodWidth / 2", 0, "hoodTop"], ["retrofitX + hoodWidth / 2", 0, "hoodTop"]],
+      "zone": {"length": 0.26, "seed": "decalSeed * 2 + 9"}
+    },
+    {
+      "name": "peel", "part": "wall", "closed": true,
+      "when": "fullDetail * (1 - ground) * (random(decalSeed, 111) < 0.55)",
+      "points": [["paintWearLeft", 0, "paintWearBottom"], ["paintWearRight", 0, "paintWearBottom"],
+        ["paintWearRight", 0, "paintWearTop"], ["paintWearLeft", 0, "paintWearTop"]]
+    },
+    {
+      "name": "peel-inner", "part": "wall", "closed": true,
+      "when": "fullDetail * (1 - ground) * (random(decalSeed, 111) < 0.55)",
+      "points": [["paintWearLeft + 0.06", 0, "paintWearBottom + 0.06"], ["paintWearRight - 0.06", 0, "paintWearBottom + 0.06"],
+        ["paintWearRight - 0.06", 0, "paintWearTop - 0.06"], ["paintWearLeft + 0.06", 0, "paintWearTop - 0.06"]]
+    }
+  ]
+}

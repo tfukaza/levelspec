@@ -1,0 +1,64 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-screened-roof-hardware",
+  "bakedLighting": "probes",
+  "parameters": {
+    "serviceDetail": {"type": "boolean", "role": "geometry", "default": true}
+  },
+  "lods": [
+    {"distance": 115, "parameters": {"serviceDetail": false}}
+  ],
+  "parts": [
+    {
+      "id": "housing-intake-grilles",
+      "when": "serviceDetail",
+      "generator": {"kind": "box", "size": [1.36, 0.075, 0.67], "bevel": 0.012},
+      "placement": {"position": [-1.1, -3.75, 0.69]},
+      "slots": {"side": "louvre", "top": "louvre", "bottom": "louvre"}
+    },
+    {
+      "id": "sloping-housing-ridge",
+      "generator": {"kind": "box", "size": [0.11, 4.66, 0.06]},
+      "placement": {"position": [-0.54, -1.99, 2.51]},
+      "slots": {"side": "service-steel", "top": "service-steel", "bottom": "service-steel"}
+    },
+    {
+      "id": "roof-front-rails",
+      "repeat": [{"name": "rail", "count": 3}],
+      "generator": {"kind": "box", "size": [6.10, 0.055, 0.06]},
+      "placement": {"position": [-4.76, -5.1075, "select(rail > 1, 1.06, .3 + rail * .34)"]},
+      "slots": {"side": "service-steel", "top": "service-steel", "bottom": "service-steel"}
+    },
+    {
+      "id": "roof-front-stanchions",
+      "repeat": [{"name": "post", "count": 6}],
+      "generator": {"kind": "box", "size": [0.055, 0.06, 1.12]},
+      "placement": {"position": ["-4.78 + post * 1.20", -5.11, 0]},
+      "slots": {"side": "service-steel", "top": "service-steel", "bottom": "service-steel"}
+    },
+    {
+      "id": "roofback-exhaust",
+      "generator": {"kind": "box", "size": [0.58, 0.5, 1.18], "bevel": 0.029},
+      "placement": {"position": [1.56, 3.5, 0.01]},
+      "slots": {"side": "service-steel", "top": "service-steel", "bottom": "service-steel"}
+    },
+    {
+      "id": "roof-landing-electrical-enclosure",
+      "generator": {"kind": "box", "size": [0.46, 0.26, 0.965], "bevel": 0.021, "bevelAxis": "z"},
+      "placement": {"position": [2.78, -5.37, -1.39]},
+      "slots": {"side": "service-steel", "top": "service-steel", "bottom": "service-steel"}
+    },
+    {
+      "id": "roof-landing-enclosure-mounting-plate",
+      "generator": {"kind": "box", "size": [0.53, 0.24, 0.055], "bevel": 0.005, "bevelAxis": "z"},
+      "placement": {"position": [2.745, -5.415, -0.425]},
+      "slots": {"side": "service-steel", "top": "service-steel", "bottom": "service-steel"}
+    }
+  ],
+  "slots": {
+    "service-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.49, 0.525, 0.52], "roughness": 0.53, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "louvre": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.135, 0.151, 0.147], "panelWidth": 0.58, "panelHeight": 0.15, "jointWidth": 0.028, "roughness": 0.73, "contrast": 0.37}}
+  },
+  "collision": "none"
+}

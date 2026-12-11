@@ -1,0 +1,9 @@
+<architecture version="1" id="banded-corner-variants" validation="premap"
+              lighting-profile="@standard/painterly-day.lighting.ts">
+  <material id="pavement" color="#a8a59d" roughness="0.86"
+            recipe="@standard/tile/honed-stone-pavers.material.ts" recipe-mapping="metric"/>
+  <profile id="site" points="-28 -38; 94 -38; 94 34; -28 34"/>
+  <slab id="site-pavement" profile="site" thickness="0.20" material="pavement"/>
+  <object id="banded-reference" src="@standard/tokyo-office/banded-corner.prefab.json"/>
+  <object id="banded-extended" src="extended.prefab.json" position="49 0 0"/>
+</architecture>

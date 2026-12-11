@@ -1,0 +1,67 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-wall-crt",
+  "bakedLighting": "probes",
+  "parameters": {
+    "trimTint": {"type": "color", "role": "finish", "default": "#aeb8bf"},
+    "linerTint": {"type": "color", "role": "finish", "default": "#303b48"},
+    "program": {"type": "choice", "default": "Signal", "choices": ["Signal", "Dusk", "Standby"]},
+    "hardware": {"type": "boolean", "default": true},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "fitted-monitor",
+      "generator": {"kind": "glb", "asset": "./wall-crt-body.glb", "scene": "1 - renderDetail"},
+      "slots": {"material/0": "seal", "material/1": "liner", "material/2": "trim"}
+    },
+    {
+      "id": "opaque-picture-tube",
+      "generator": {"kind": "glb", "asset": "./wall-crt-picture.glb", "scene": "program"}
+    },
+    {
+      "id": "identification-badge",
+      "when": "hardware",
+      "generator": {"kind": "box", "size": [0.044, 0.012, 0.006], "bevel": "0.0014 * renderDetail", "bevelAxis": "y", "bevelSegments": 2},
+      "placement": {"position": [-0.196, -0.055, -0.198]},
+      "slots": {"top": "badge", "side": "badge", "bottom": "badge"}
+    },
+    {
+      "id": "channel-switch",
+      "when": "hardware",
+      "repeat": [{"name": "keyIndex", "count": 2}],
+      "generator": {"kind": "box", "size": [0.010, 0.013, 0.006], "bevel": "0.0013 * renderDetail", "bevelAxis": "y", "bevelSegments": 2},
+      "placement": {"position": ["0.066 + 0.018 * keyIndex", -0.057, -0.199]},
+      "slots": {"top": "liner", "side": "liner", "bottom": "liner"}
+    },
+    {
+      "id": "power-key",
+      "when": "hardware",
+      "generator": {"kind": "box", "size": [0.028, 0.015, 0.009], "bevel": "0.002 * renderDetail", "bevelAxis": "y", "bevelSegments": 2},
+      "placement": {"position": [0.129, -0.058, -0.2005]},
+      "slots": {"top": "badge", "side": "badge", "bottom": "badge"}
+    },
+    {
+      "id": "status-pin",
+      "when": "hardware",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.0016}, "segments": "select(renderDetail, 12, 8)", "capped": true, "points": [[0, 0, 0], [0, -0.011, 0]], "up": [0, 0, 1]},
+      "placement": {"position": [0.176, -0.044, -0.196]},
+      "slots": {"body": "pilot", "end": "pilot"}
+    }
+  ],
+  "slots": {
+    "trim": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"tint": {"parameter": "trimTint"}, "grainFrequency": [143, 267, 143]}},
+    "liner": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "linerTint"}, "roughness": 0.39}},
+    "seal": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts", "parameters": {"tint": [0.015, 0.020, 0.027]}},
+    "badge": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.34, 0.38, 0.42], "roughness": 0.43, "metalness": 0.5, "brushDepth": 0}},
+    "pilot": {"entry": "@standard/tokyo-y2k/media-lounge/opal-guide.material.ts", "parameters": {"tint": [0.24, 0.51, 0.47], "output": 0.8}}
+  },
+  "attachments": [
+    {"name": "mount-center", "position": [0, 0, 0], "direction": [0, 1, 0]},
+    {"name": "picture-face", "position": [0, -0.055, 0.012], "direction": [0, -1, 0]}
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0, "hardware": false}}
+  ]}

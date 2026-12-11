@@ -1,0 +1,77 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-upper-front-course",
+  "bakedLighting": "probes",
+  "parameters": {
+    "firstCourse": {"type": "boolean", "role": "geometry", "default": false}
+  },
+  "derived": {
+    "bankSpacing": "9.53",
+    "centralSkirtStart": "select(firstCourse, .41, 0)"
+  },
+  "attachments": [
+    {"name": "lower-course", "position": [-2.35, -6.26, 0], "direction": [0, 0, -1]},
+    {"name": "upper-course", "position": [-2.35, -6.26, 4.25], "direction": [0, 0, 1]},
+    {"name": "west-door-threshold", "position": [-6.63, -6.06, 1.67], "direction": [0, -1, 0]},
+    {"name": "east-door-threshold", "position": [2.9, -6.06, 1.67], "direction": [0, -1, 0]}
+  ],
+  "parts": [
+    {
+      "id": "central-riser-backing",
+      "generator": {"kind": "panel", "width": 4.7, "height": "4.25 - centralSkirtStart", "thickness": 0.27},
+      "placement": {"position": [-2.35, -6.26, "centralSkirtStart"]},
+      "slots": {"front": "fibre-cement", "edge": "fibre-cement"}
+    },
+    {
+      "id": "stair-backing-piers",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "panel", "width": 4.87, "height": 4.25, "thickness": 0.31, "openings": [{"id": "floor-door", "width": 0.91, "height": 2.16, "u": {"from": "start", "offset": 0.12}, "v": {"from": "start", "offset": 1.67}}]},
+      "placement": {"position": ["-7.205 + bank * bankSpacing", -6.06, 0]},
+      "slots": {"front": "stair-backing", "edge": "stair-backing", "reveal": "stair-backing"}
+    },
+    {
+      "id": "front-end-piers",
+      "repeat": [{"name": "edge", "count": 2}],
+      "generator": {"kind": "box", "size": [0.57, 0.51, 4.25], "bevel": 0.029, "bevelAxis": "z"},
+      "placement": {"position": ["-7.88 + edge * 15.19", -6.51, 0]},
+      "slots": {"side": "fibre-cement", "top": "fibre-cement", "bottom": "fibre-cement"}
+    },
+    {
+      "id": "stair-support-columns",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "box", "size": [0.14, 0.15, 4.25]},
+      "placement": {"position": ["-7.14 + bank * bankSpacing", -8.2, 0]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "midlanding-support-columns",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "box", "size": [0.14, 0.15, 4.25]},
+      "placement": {"position": ["-2.51 + bank * bankSpacing", -8.2, 0]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "stair-floor-door-leaves",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "box", "size": [0.906, 0.056, 2.14]},
+      "placement": {"position": ["-7.083 + bank * bankSpacing", -6.028, 1.673]},
+      "slots": {"side": "service-door", "top": "service-door"}
+    },
+    {
+      "id": "stair-floor-door-thresholds",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "box", "size": [0.91, 1.23, 0.15]},
+      "placement": {"position": ["-7.085 + bank * bankSpacing", -6.06, 1.52]},
+      "slots": {"side": "stair-steel", "top": "stair-steel"}
+    }
+  ],
+  "slots": {
+    "fibre-cement": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.525, 0.57, 0.574], "panelWidth": 1.53, "panelHeight": 1.31, "jointWidth": 0.021, "roughness": 0.63, "contrast": 0.37}},
+    "stair-backing": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.356, 0.391, 0.391], "panelWidth": 1.61, "panelHeight": 1.42, "jointWidth": 0.016, "roughness": 0.71, "contrast": 0.37}},
+    "rail-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.354, 0.391, 0.398], "roughness": 0.57, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "service-door": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.326, 0.35, 0.356], "panelWidth": 1.1, "panelHeight": 2.2, "jointWidth": 0, "roughness": 0.59, "contrast": 0.3}},
+    "stair-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.298, 0.338, 0.351], "roughness": 0.6, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "collision": "none"
+}

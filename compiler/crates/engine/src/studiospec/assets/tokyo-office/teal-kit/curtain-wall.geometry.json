@@ -1,0 +1,36 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-teal-curtain-wall",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": {"type": "number", "default": 1.53, "min": 0.12, "max": 4.5, "unit": "m"},
+    "height": {"type": "number", "default": 3.72, "min": 0.45, "max": 12, "unit": "m"},
+    "glazing": {"type": "choice", "default": "vision", "choices": ["vision", "crown", "lobby"]},
+    "backing": {"type": "choice", "role": "finish", "default": "quiet", "choices": ["quiet", "lit", "shade", "none"]},
+    "profiled": {"type": "boolean", "default": true}
+  },
+  "parts": [
+    {
+      "id": "typical-bay",
+      "generator": {
+        "kind": "geometry", "entry": "./curtain-wall-bay.geometry.json", "parameters": {
+          "width": {"parameter": "width"}, "height": {"parameter": "height"}, "glazing": {"parameter": "glazing"}, "backing": {"parameter": "backing"},
+          "profiled": {"parameter": "profiled"}
+        }
+      }
+    },
+    {
+      "id": "end-mullion",
+      "generator": {"kind": "geometry", "entry": "./pressure-cap.geometry.json", "parameters": {"height": {"parameter": "height"}, "profiled": {"parameter": "profiled"}}},
+      "placement": {"position": ["width", 0, 0]}
+    }
+  ],
+  "attachments": [
+    {"name": "start", "position": [0, 0, 0], "direction": [-1, 0, 0]},
+    {"name": "end", "position": ["width", 0, 0], "direction": [1, 0, 0]},
+    {"name": "next-course", "position": [0, 0, "height"], "direction": [0, 0, 1]}
+  ],
+  "lods": [{"distance": 35, "parameters": {"profiled": false}}],
+  "collision": "none"
+}

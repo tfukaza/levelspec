@@ -1,0 +1,65 @@
+{
+  "format": "treespec",
+  "version": 1,
+  "kind": "grass",
+  "id": "painted-oatgrass",
+  "meta": {
+    "label": "Painted oatgrass",
+    "tags": ["grass", "painterly", "meadow", "tufts"],
+    "starter": false
+  },
+  "seed": 91,
+  "wind": { "azimuth": 30, "angle": 19, "scale": 2.9, "speed": 1.2, "flutter": 3.8 },
+  "blade": {
+    "height": [0.22, 0.64],
+    "width": [0.004, 0.01],
+    "lean": [9, 36],
+    "curvature": [20, 62],
+    "taper": 0.75
+  },
+  "clump": { "variants": 4, "blades": [5, 10], "radius": 0.075, "outward": 0.85 },
+  "density": 105,
+  "maxSlope": 55,
+  "lods": [
+    { "segments": 4, "keep": 1, "distance": 0 },
+    { "segments": 2, "keep": 0.72, "distance": 7 },
+    { "segments": 1, "keep": 0.35, "distance": 24 },
+    {"segments": 1, "keep": 0.04, "distance": 52, "turfOnlyCell": 0.25}
+  ],
+  "appearance": {
+    "color": "#ffffff",
+    "roughness": 0.96,
+    "profile": "painted",
+    "representation": "tufts",
+    "tuftLayout": {
+      "nearDensity": 70,
+      "nearDistance": 7,
+      "highlightDensity": 675,
+      "highlightPatchCell": 0.78,
+      "highlightPatchRadius": [0.19, 0.43],
+      "highlightPatchFloor": 0.025,
+      "height": [0.11, 0.31],
+      "aspect": [0.85, 1.75],
+      "highlightHeightScale": 2.8,
+      "highlightWidthScale": 0.82,
+      "accentShare": 0
+    },
+    "tuftSurface": {
+      "reliefHeight": 0.075,
+      "reliefWavelengths": [0.64, 0.27],
+      "reliefEdgeFalloff": 0.2,
+      "tuftEdgeFalloff": 0.21,
+      "stampBlur": 13,
+      "highlightAlphaCutoff": 0.36,
+      "highlightCastsShadow": true
+    },
+    "tuftPalette": {
+      "shade": "#505e35",
+      "base": "#647241",
+      "middle": "#7a8248",
+      "warm": "#969051",
+      "highlight": "#b6a768"
+    }
+  },
+  "limits": { "maxVertices": 750000, "maxInstances": 200000 }
+}

@@ -1,0 +1,54 @@
+{
+  "format": "treespec",
+  "version": 1,
+  "kind": "tree",
+  "id": "umbrella-maple",
+  "meta": { "label": "Umbrella maple", "description": "A low, spreading shade tree with a bent trunk and warm leaf strokes.", "tags": ["maple", "painterly", "gaussian"], "starter": true },
+  "seed": 63,
+  "wind": { "azimuth": 30, "angle": 11, "scale": 4.8, "speed": 1.1, "flutter": 3.2 },
+  "trunk": { "height": 3.24, "radius": 0.107, "tip": 0.13, "segments": 12, "wobble": 7, "lean": 11 },
+  "growth": {
+    "heading": 40,
+    "flare": 0.36,
+    "crown": { "profile": [[1.12, 0.58], [1.66, 1.72], [2.45, 2.16], [3.02, 1.88], [3.63, 0.95], [3.86, 0.18]] },
+    "rules": {
+      "limb": {
+        "parent": "trunk",
+        "arrangement": { "kind": "alternating" },
+        "shape": { "count": 8, "start": 0.38, "end": 0.96, "angle": [72, 55], "length": [0.55, 0.22], "radius": 0.58, "tip": 0.18, "segments": 7, "gravity": -27, "wobble": 6, "twist": 91, "jitter": 0.42, "reach": 0.32 }
+      },
+      "shoot": {
+        "parent": "limb",
+        "shape": { "count": 7, "start": 0.24, "end": 0.98, "angle": [57, 35], "length": [0.48, 0.36], "radius": 0.49, "tip": 0.23, "segments": 4, "gravity": -17, "wobble": 9, "jitter": 0.52, "reach": 0.33 }
+      },
+      "twig": {
+        "parent": "shoot",
+        "shape": { "count": 3, "start": 0.23, "end": 0.98, "angle": [63, 35], "length": [0.62, 0.4], "radius": 0.43, "tip": 0.25, "segments": 3, "gravity": 12, "wobble": 8, "jitter": 0.6, "reach": 0.22 }
+      }
+    },
+    "foliage": { "rules": ["shoot", "twig"], "density": 0.94, "end": 0.99, "angleJitter": 21 }
+  },
+  "leaves": { "level": 2, "spacing": 0.034, "start": 0.31, "size": [0.077, 0.123], "aspect": 0.73, "cards": 3, "spread": 118, "angle": 47, "lift": 0.12, "shape": "leaf", "thin": 0.51 },
+  "mass": { "radius": 0.21, "dense": 7, "clump": 6, "cell": 0.18, "sprig": 4, "group": 2, "twig": 0.31, "tips": 1, "dab": 0.17, "blend": 0.77, "sparkles": 0, "layers": 1 },
+  "lods": [
+    { "radialSegments": 9, "ringStep": 1, "maxLevel": 3, "leafKeep": 1, "leafCards": 3, "distance": 0, "hull": "none" },
+    { "radialSegments": 7, "ringStep": 2, "maxLevel": 2, "leafKeep": 0.68, "leafCards": 3, "distance": 7, "hull": "none" },
+    { "radialSegments": 5, "ringStep": 3, "maxLevel": 1, "leafKeep": 0.45, "leafCards": 2, "distance": 20, "hull": "backing" },
+    { "radialSegments": 4, "ringStep": 4, "maxLevel": 1, "leafKeep": 0.16, "leafCards": 1, "distance": 40, "hull": "backing" },
+    {"radialSegments": 3, "ringStep": 8, "maxLevel": 0, "leafKeep": 0.03, "leafCards": 1, "distance": 84, "hull": "silhouette"}
+  ],
+  "appearance": {
+    "billboardDistance": 130,
+    "representation": "gaussian",
+    "gaussianLook": { "flatLeaves": true, "densityShade": 0.50, "interiorOpacity": 0.70, "interiorTint": "#a59a53" },
+    "bark": { "id": "maple-bark", "color": "#827265", "roughness": 0.94, "outline": false },
+    "leaves": {
+      "id": "maple-brush-leaves", "color": "#fff0cb", "roughness": 0.97, "foliageAngleFade": [62, 84],
+      "foliageLighting": { "shade": "#35463e", "mid": "#72814a", "sun": "#bda55d", "strength": 0.91 }
+    },
+    "hull": {
+      "id": "maple-crown", "color": "#6f7945", "roughness": 0.98, "repeat": 3, "outline": false,
+      "foliageLighting": { "shade": "#35463e", "mid": "#72814a", "sun": "#bda55d", "strength": 0.91 }
+    }
+  }
+}

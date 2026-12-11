@@ -1,0 +1,80 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-roof-mechanical-unit",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "parts": [
+    {
+      "id": "roof-main-air-handler",
+      "generator": {"kind":"box","size":[3.95,2.13,1.35],"bevel":0.055},
+      "placement": {"position":[0.06,0.05,0.16]},
+      "slots": {"side":"equipment","top":"equipment"}
+    },
+    {
+      "id": "roof-air-handler-curb",
+      "generator": {"kind":"box","size":[4.04,2.25,0.18]},
+      "placement": {"position":[0,0,0]},
+      "slots": {"side":"footing","top":"footing"}
+    },
+    {
+      "id": "roof-mechanical-louvre",
+      "generator": {"kind":"box","size":[3.35,0.08,0.97],"bevel":"0.015 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0.38,-0.01,0.34]},
+      "slots": {"side":"louvre","top":"louvre"}
+    }
+  ],
+  "slots": {
+    "equipment": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.518,0.521,0.482],
+        "panelWidth": 1.05,
+        "panelHeight": 1.38,
+        "jointWidth": 0.021,
+        "roughness": 0.63,
+        "contrast": 0.26
+      }
+    },
+    "footing": {
+      "entry": "@standard/concrete/painterly.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.45,0.438,0.407],
+        "roughness": 0.79,
+        "chipCoverage": 0.018,
+        "baseContrastReduction": 0.82,
+        "edgeShine": 0.9,
+        "edgeWidth": 0.024,
+        "edgeRoughness": 0.31,
+        "edgeSpecular": 2.6,
+        "edgeDiffuse": 0.18,
+        "edgeBounce": 1.55,
+        "edgeScreenWidth": 1.95,
+        "edgeWidthVariation": 0,
+        "hueAmount": 0.085,
+        "grainPigment": 0.017,
+        "weatherColorVariation": 0.13,
+        "middlePigmentContrast": 0.033,
+        "farPigmentContrast": 0.023,
+        "stainStrength": 0.045
+      }
+    },
+    "louvre": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {"tint":[0.148,0.169,0.167],"panelWidth":4,"panelHeight":0.165,"jointWidth":0.026,"roughness":0.67,"contrast":0.51}
+    }
+  },
+  "attachments": [
+    {"name":"curb-bearing","position":[0,0,0],"direction":[0,0,-1]},
+    {"name":"service-face","position":[0,0,0.34],"direction":[0,-1,0]}
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "screened-service-west-rainwater",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "features": [
+    {"name": "cast-iron-boot-collar-deposit", "part": "west-rainwater-drain-boot-grade-collar", "face": "top", "points": [[-5.318, -4.393, 0.044], [-5.293, -4.447, 0.044], [-5.23, -4.476, 0.044], [-5.179, -4.461, 0.044]], "normal": [0, 0, 1], "width": 0.003}
+  ],
+  "layers": {
+    "weathered-boot-collar": [
+      {"entry": "@standard/layers/grime/contact-deposit.material.ts", "follow": {"contact": "cast-iron-boot-collar-deposit"}, "parameters": {"amount": 0.46, "near": 0.004, "far": 0.063, "patchScale": 0.12, "color": [0.083, 0.077, 0.061], "roughness": 0.86}}
+    ]
+  },
+  "densities": {"weathered-boot-collar": 168},
+  "parts": [
+    {
+      "id": "west-rainwater-pipe",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.068}, "points": [[-5.23, -4.39, 0.332], [-5.23, -4.39, 13.5], [-5.23, -2.84, 16.12], [-5.23, -2.84, 26.64], [-4.72, -2.84, 26.64]], "bendRadius": 0.215, "segments": "select(renderDetail, 16, 8)", "bendSegments": "select(renderDetail, 6, 3)", "capped": true},
+      "slots": {"body": "screen-frame", "end": "screen-frame"}
+    },
+    {
+      "id": "west-parapet-rainwater-collector",
+      "generator": {"kind": "box", "size": [0.245, 0.206, 0.205], "bevel": "0.013 * renderDetail"},
+      "placement": {"position": [-5.07, -2.943, 26.538]},
+      "slots": {"side": "screen-frame", "top": "screen-frame", "bottom": "screen-frame"}
+    },
+    {
+      "id": "west-rainwater-cast-iron-drain-boot",
+      "generator": {"kind": "pipe", "length": 0.354, "radius": 0.087, "wallThickness": 0, "segments": "select(renderDetail, 18, 8)", "capped": true},
+      "placement": {"position": [-5.23, -4.39, 0.028]},
+      "slots": {"surface": "screen-frame"}
+    },
+    {
+      "id": "west-rainwater-drain-boot-grade-collar",
+      "generator": {"kind": "box", "size": [0.278, 0.279, 0.044], "bevel": "0.009 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-5.369, -4.53, 0]},
+      "slots": {"side": "base-stone", "top": "weathered-boot-collar"}
+    },
+    {
+      "id": "west-rainwater-drain-boot-rodding-cover",
+      "generator": {"kind": "box", "size": [0.04, 0.102, 0.13], "bevel": "0.013 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-5.333, -4.441, 0.137]},
+      "slots": {"side": "anodized-sash", "top": "anodized-sash"}
+    },
+    {
+      "id": "west-rainwater-pipe-wrap-clamps",
+      "repeat": [{"name": "run", "count": 2}, {"name": "bracket", "count": 6}],
+      "generator": {"kind": "pipe", "length": 0.042, "radius": 0.082, "wallThickness": 0.016, "segments": "select(renderDetail, 18, 8)", "capped": true},
+      "placement": {"position": [-5.23, "-4.39 + run * 1.55", "0.71 + run * 16.01 + bracket * (2.45 - run * 0.55)"]},
+      "slots": {"surface": "anodized-sash"}
+    },
+    {
+      "id": "west-rainwater-pipe-clamp-anchors",
+      "repeat": [{"name": "run", "count": 2}, {"name": "bracket", "count": 6}],
+      "generator": {"kind": "box", "size": [0.271, 0.061, 0.054], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-5.232, "-4.4205 + run * 1.55", "0.703 + run * 16.01 + bracket * (2.45 - run * 0.55)"]},
+      "slots": {"side": "anodized-sash", "top": "anodized-sash"}
+    }
+  ],
+  "slots": {
+    "screen-frame": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.242,0.216,0.179], "roughness": 0.68, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "base-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.205, 0.222, 0.222], "panelWidth": 1.08, "panelHeight": 0.59, "jointWidth": 0.019, "roughness": 0.75, "contrast": 0.37}},
+    "weathered-boot-collar": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.205, 0.222, 0.222], "panelWidth": 1.08, "panelHeight": 0.59, "jointWidth": 0.019, "roughness": 0.75, "contrast": 0.37}},
+    "anodized-sash": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.34,0.37,0.365], "roughness": 0.51, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

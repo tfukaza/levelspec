@@ -1,0 +1,16 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "tokyo-y2k-reception-ceramic",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/tokyo-y2k/sculpted-white/reception-ceramic.geometry.json"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "tubeAccents": [
+    {
+      "color": 14806236,
+      "station": { "axis": 0, "center": 18.07, "tolerance": 0.15 },
+      "ranges": { "1": { "below": 2.9 }, "2": { "from": 10.4, "below": 11.5 } }
+    },
+    {
+      "color": 15984077,
+      "station": { "axis": 0, "center": 18.07, "tolerance": 0.15 },
+      "ranges": { "1": { "below": 2.9 }, "2": { "from": 11.5, "through": 12.65 } }
+    }
+  ],
+  "spotlights": [
+    {
+      "position": [18.90, 2.08, -3.08], "target": [18.43, 1.20, -3.28],
+      "color": 16767922, "candela": 4.8, "range": 2.05, "angle": 0.77, "penumbra": 0.62
+    },
+    {
+      "position": [18.91, 2.06, -4.18], "target": [18.49, 1.16, -4.31],
+      "color": 16767922, "candela": 4.8, "range": 2.05, "angle": 0.77, "penumbra": 0.62
+    },
+    {
+      "position": [20.2, 1.95, 11.57], "target": [18.59, 0.68, 11.49],
+      "color": 16767924, "candela": 9, "range": 3.25, "angle": 0.82, "penumbra": 0.62
+    }
+  ]
+}

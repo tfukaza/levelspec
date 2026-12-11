@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore procedural Tokyo reception and lounge floor plans.">
+  <title>Interior Layout Lab</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="identity">
+      <h1>Interior Layout Lab</h1><p>Tokyo Y2K procedural studies</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="edit-source" class="desktop-tools">AML source</button>
+      <button type="button" id="download-svg">Download SVG</button>
+      <button type="button" id="download-json" class="primary">Layout JSON</button>
+    </div>
+  </header>
+  <main class="workspace">
+    <aside class="controls" aria-label="Layout controls">
+      <section>
+        <h2>Floor plan</h2>
+        <label class="field" for="preset">Study<select id="preset"></select></label>
+        <label class="field" for="level" id="level-field" hidden>Level<select id="level"></select></label>
+        <label class="range-label" for="scale">Footprint scale <output id="scale-value" for="scale">100%</output></label>
+        <input id="scale" type="range" min="55" max="135" step="5" value="100">
+      </section>
+      <section id="furniture-controls">
+        <h2>Furniture</h2>
+        <div id="tables-field">
+          <label class="range-label" for="tables">Reception table limit <output id="table-value" for="tables">4</output></label>
+          <input id="tables" type="range" min="0" max="4" step="1" value="4">
+        </div>
+        <div id="chairs-field">
+          <label class="range-label" for="chairs">Lounge chair target <output id="chair-value" for="chairs">12</output></label>
+          <input id="chairs" type="range" min="4" max="20" step="1" value="12">
+        </div>
+      </section>
+      <section class="room-controls">
+        <h2>Rooms</h2>
+        <div id="rooms" class="room-list"></div>
+        <label class="field" for="ceiling">Ceiling for selected room
+          <select id="ceiling">
+            <option value="auto">Theme default</option>
+            <option value="cove">Rounded indirect cove</option>
+            <option value="bars">Straight LED bars</option>
+          </select>
+        </label>
+      </section>
+      <section id="seam-section" hidden>
+        <h2>Shared edges</h2>
+        <div id="seam-controls"></div>
+      </section>
+    </aside>
+    <section class="drawing-area" aria-label="Blueprint">
+      <div class="drawing-toolbar">
+        <div class="segmented" aria-label="Plan view">
+          <button type="button" id="plan-view" aria-pressed="true">Furnished plan</button>
+          <button type="button" id="ceiling-view" aria-pressed="false">Ceiling plan</button>
+        </div>
+        <div class="layers">
+          <label><input id="clearances" type="checkbox"> Clearances</label>
+          <label><input id="source-seams" type="checkbox"> Source seams</label>
+        </div>
+      </div>
+      <div class="drawing" id="drawing"></div>
+      <div class="drawing-footer">
+        <div id="legend" class="legend"></div>
+        <p id="status" role="status" aria-live="polite"></p>
+        <p id="source-warnings" class="note" hidden></p>
+      </div>
+      <div class="inspector" id="inspector" aria-live="polite"></div>
+    </section>
+  </main>
+  <dialog id="source-dialog" aria-labelledby="source-title">
+    <form method="dialog">
+      <div class="dialog-top">
+        <h2 id="source-title">AML source</h2>
+        <button type="submit" aria-label="Close AML editor">Close</button>
+      </div>
+      <p>Paste orthogonal floor footprints, walls, and door positions in metres.</p>
+      <label for="aml" class="sr-only">AML document</label>
+      <textarea id="aml" spellcheck="false"></textarea>
+      <p id="source-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <label class="button upload">Import AML<input type="file" id="import-file" accept=".aml,.xml,text/xml,application/xml"></label>
+        <button id="apply-source" type="button" class="primary">Apply AML</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

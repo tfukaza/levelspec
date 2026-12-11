@@ -1,0 +1,39 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-steel-member",
+  "parameters": {
+    "length": {"type": "number", "default": 3, "min": 0.35, "max": 64, "unit": "m"},
+    "palette": {"type": "choice", "role": "finish", "default": "Painterly", "choices": ["Painterly", "Photographic"]},
+    "section": {"type": "points", "default": [
+      [-0.09, -0.08], [0.09, -0.08], [0.09, -0.062], [0.01, -0.062],
+      [0.01, 0.062], [0.09, 0.062], [0.09, 0.08], [-0.09, 0.08],
+      [-0.09, 0.062], [-0.01, 0.062], [-0.01, -0.062], [-0.09, -0.062]
+    ]}
+  },
+  "parts": [
+    {
+      "id": "member",
+      "generator": {"kind": "prism", "footprint": {"points": "section"}, "height": "length"},
+      "slots": {"side": "steel", "top": "steel", "bottom": "steel"}
+    }
+  ],
+  "slots": {
+    "steel": {"parameter": "palette", "cases": {
+      "Painterly": {"entry": "@standard/metal/painterly.material.ts", "parameters": {
+        "tint": [0.096, 0.10, 0.104], "roughness": 0.57, "width": 0.023, "strength": 0.00010, "polish": 0.34, "glint": 0.80
+      }},
+      "Photographic": {"entry": "@standard/metal/photographic.material.ts", "parameters": {
+        "tint": [0.094, 0.10, 0.105], "roughness": 0.55
+      }}
+    }}
+  },
+  "attachments": [
+    {"name": "base", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "tip", "position": [0, 0, "length"], "direction": [0, 0, 1]}
+  ],
+  "handles": [
+    {"id": "length", "parameter": "length", "at": [0, 0, "length"], "axis": [0, 0, 1]}
+  ],
+  "collision": "none"
+}

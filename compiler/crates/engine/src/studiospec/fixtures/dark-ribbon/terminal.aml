@@ -1,0 +1,8 @@
+<architecture version="1" id="dark-ribbon-terminal" validation="premap"
+              lighting-profile="@standard/painterly-day.lighting.ts">
+  <material id="court-stone" color="#a4a19b" roughness="0.82"/>
+  <profile id="court" points="-18 -20; 63 -20; 63 19; -18 19"/>
+  <slab id="street" profile="court" thickness="0.2" material="court-stone"/>
+  <object id="ribbon-stock" src="@standard/tokyo-office/dark-ribbon-office.prefab.json"/>
+  <object id="ribbon-wide" src="wide.prefab.json" position="36 0 0" rotation="0 0 -13"/>
+</architecture>

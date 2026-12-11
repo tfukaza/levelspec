@@ -1,0 +1,37 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-office-window",
+  "bakedLighting": "surface",
+  "parameters": {
+    "detail": {"type": "integer", "default": 2, "captureDefault": 3, "min": 0, "max": 3},
+    "width": {"type": "number", "default": 2.4, "min": 0.8, "max": 4.2, "unit": "m"},
+    "height": {"type": "number", "default": 2.4, "min": 2.15, "max": 5, "unit": "m"},
+    "timber": {"type": "boolean", "default": false},
+    "palette": {"type": "choice", "default": "Painterly", "choices": ["Painterly", "Photographic"]}
+  },
+  "parts": [
+    {
+      "id": "window",
+      "generator": {
+        "kind": "geometry",
+        "entry": "@standard/industrial/office-window-profile.geometry.json",
+        "parameters": {
+          "detail": {"parameter": "detail"},
+          "width": {"parameter": "width"},
+          "height": {"parameter": "height"},
+          "frameFinish": {
+            "choose": ["metal-painterly", "metal-photographic", "timber-painterly", "timber-photographic"],
+            "by": "timber * 2 + palette"
+          }
+        }
+      }
+    }
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", 0, "height / 2"], "axis": [1, 0, 0]},
+    {"id": "height", "parameter": "height", "at": ["width / 2", 0, "height"], "axis": [0, 0, 1]}
+  ],
+  "lods": [{"distance": 14, "parameters": {"detail": 1}}, {"distance": 38, "parameters": {"detail": 0}}],
+  "collision": "none"
+}

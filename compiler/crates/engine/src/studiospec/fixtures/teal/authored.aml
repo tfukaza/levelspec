@@ -1,0 +1,158 @@
+<architecture version="1" id="teal-authored" validation="premap" lighting-profile="@standard/painterly-day.lighting.ts">
+  <building-membership id="teal" members="tower"/>
+  <material id="stone" color="#828c8b" roughness="0.62"/>
+  <material id="roof-grey" color="#454d4a" roughness="0.83"/>
+  <material id="shadow" color="#182b31" roughness="0.67"/>
+  <material id="penthouse" color="#727e7a" roughness="0.64"/>
+  <material id="street-stone" color="#a2a09a" roughness="0.81"/>
+  <datum id="shoulder" elevation="10.98"/>
+  <datum id="west-crown" elevation="155.40"/>
+  <datum id="east-crown" elevation="148.80"/>
+  <path id="west-elevation" points="-31 -17 0" closed="true">
+    <cubic controls="-30 -19.8 0; -24.8 -21.25 0" to="-21 -22 0"/>
+    <cubic controls="-15.25 -23.12 0; -8 -22.85 0" to="-4 -21 0"/>
+    <cubic controls="-2.82 -20.45 0; -2 -19.7 0" to="-2 -19 0"/>
+    <line to="-2 17 0"/><line to="-4 19 0"/><line to="-25 19 0"/><line to="-31 16 0"/><line to="-31 -17 0"/>
+  </path>
+  <path id="east-elevation" points="1 -16 0" closed="true">
+    <cubic controls="1.4 -17.62 0; 3.25 -18.12 0" to="6.4 -18.92 0"/>
+    <cubic controls="12.7 -20.36 0; 21.65 -19.56 0" to="28 -16.5 0"/>
+    <cubic controls="29.72 -15.67 0; 31 -14.35 0" to="31 -13 0"/>
+    <line to="31 14 0"/><line to="26 17 0"/><line to="4 17 0"/><line to="1 15 0"/><line to="1 -16 0"/>
+  </path>
+  <profile id="west-section" paths="west-elevation"/>
+  <profile id="east-section" paths="east-elevation"/>
+  <profile id="west-shadow" paths="west-elevation" position="-0.363 0 0" scale="0.978 0.984 1"/>
+  <profile id="east-shadow" paths="east-elevation" position="0.352 0 0" scale="0.978 0.984 1"/>
+  <profile id="street-plan" points="-55 -42; 55 -42; 55 39; -55 39"/>
+  <path id="west-door-seat" points="-22.29 -21.13 0; -13.84 -21.13 0"/>
+  <path id="east-door-seat" points="10.99 -18.88 0; 17.01 -18.88 0"/>
+  <slab id="street" profile="street-plan" thickness="0.30" material="street-stone"/>
+
+  <definition id="west-floor-and-link">
+    <slab id="deck" profile="west-shadow" thickness="0.26" material="roof-grey" visible="false" collidable="false"/>
+    <visual-item id="front-ledge" src="@standard/tokyo-office/teal-kit/channel-ledge.geometry.json"
+                 position="-2.55 -16.35 -0.22" baked-lighting="probes"/>
+    <visual-item id="rear-ledge" src="@standard/tokyo-office/teal-kit/channel-ledge.geometry.json"
+                 position="1.45 16.22 -0.22" rotation="0 0 180" baked-lighting="probes"/>
+  </definition>
+  <definition id="east-floor">
+    <slab id="deck" profile="east-shadow" thickness="0.26" material="roof-grey" visible="false" collidable="false"/>
+  </definition>
+
+  <group id="tower">
+    <roof id="west-shoulder" profile="west-section" datum="shoulder" thickness="0.64" material="stone"/>
+    <roof id="east-shoulder" profile="east-section" datum="shoulder" thickness="0.64" material="stone"/>
+    <roof id="west-cap" profile="west-section" elevation="154.20" thickness="0.10" material="roof-grey"/>
+    <roof id="east-cap" profile="east-section" elevation="147.60" thickness="0.10" material="roof-grey"/>
+    <roof id="west-shadow-band" profile="west-shadow" datum="west-crown" thickness="1.30" material="shadow"/>
+    <roof id="east-shadow-band" profile="east-shadow" datum="east-crown" thickness="1.30" material="shadow"/>
+    <roof id="west-coping" profile="west-section" elevation="168.93" thickness="0.33" material="stone"/>
+    <roof id="east-coping" profile="east-section" elevation="161.62" thickness="0.32" material="stone"/>
+    <wall id="west-outer-wall" path="west-elevation" position="0 0 10.98" height="157.95" thickness="0.08" alignment="left" visible="false"/>
+    <wall id="east-outer-wall" path="east-elevation" position="0 0 10.98" height="150.64" thickness="0.08" alignment="left" visible="false"/>
+
+    <visual-item id="west-office" src="@standard/tokyo-office/teal-kit/curtain-wall.geometry.json" path="west-elevation" position="0 0 10.98"
+                 parameters='{"courses":38,"courseHeight":3.72,"glazing":"vision"}'/>
+    <visual-item id="west-top-course" src="@standard/tokyo-office/teal-kit/curtain-wall.geometry.json" path="west-elevation" position="0 0 152.34"
+                 parameters='{"courses":1,"courseHeight":1.76,"glazing":"vision"}'/>
+    <visual-item id="west-crown-glass" src="@standard/tokyo-office/teal-kit/curtain-wall.geometry.json" path="west-elevation" position="0 0 155.40"
+                 parameters='{"courses":4,"courseHeight":3.30,"glazing":"crown"}'/>
+    <visual-item id="east-office" src="@standard/tokyo-office/teal-kit/curtain-wall.geometry.json" path="east-elevation" position="0 0 10.98"
+                 parameters='{"courses":36,"courseHeight":3.72,"glazing":"vision"}'/>
+    <visual-item id="east-top-course" src="@standard/tokyo-office/teal-kit/curtain-wall.geometry.json" path="east-elevation" position="0 0 144.90"
+                 parameters='{"courses":1,"courseHeight":2.60,"glazing":"vision"}'/>
+    <visual-item id="east-crown-glass" src="@standard/tokyo-office/teal-kit/curtain-wall.geometry.json" path="east-elevation" position="0 0 148.80"
+                 parameters='{"courses":4,"courseHeight":3.125,"glazing":"crown"}'/>
+
+    <slab id="west-lobby-floor" profile="west-shadow" elevation="0.453" thickness="0.453" material="stone" visible="false"/>
+    <slab id="east-lobby-floor" profile="east-shadow" elevation="0.450" thickness="0.450" material="stone" visible="false"/>
+    <wall id="west-entry" path="west-door-seat" position="0 0 0.453" height="3.28" thickness="0.10" visible="false"/>
+    <wall id="east-entry" path="east-door-seat" position="0 0 0.450" height="3.28" thickness="0.10" visible="false"/>
+    <opening id="west-entry-left" host="west-entry" mode="notch" center="2.27 1.31" width="2.52" height="2.64"/>
+    <opening id="west-entry-right" host="west-entry" mode="notch" center="5.43 1.31" width="2.52" height="2.64"/>
+    <opening id="east-door" host="east-entry" mode="notch" center="3.01 1.31" width="2.52" height="2.64"/>
+    <visual-item id="lobby-frontage" src="@standard/tokyo-office/teal-kit/podium.geometry.json" baked-lighting="probes"/>
+    <box id="central-link" position="-2.05 -13.8 0" width="3.28" depth="28.2" height="154.55" material="shadow"/>
+    <box id="lift-head-house" position="-8.2 -4.5 161.33" width="14.1" depth="14.25" height="13.60" material="penthouse"/>
+    <box id="roof-canopy-reveal" position="-8.9 -5.2 174.75" width="15.6" depth="15.70" height="0.63" material="shadow"/>
+    <box id="projecting-canopy" position="-12.45 -8.7 175.38" width="22.7" depth="22.60" height="1.06" material="stone"/>
+    <box id="west-ventilation-plant" position="-26.85 -9.4 168.93" width="9.1" depth="13.2" height="2.25" material="penthouse"/>
+    <visual-item id="roof-main-unit" src="@standard/tokyo-office/framed-kit/roof-mechanical-unit.geometry.json" position="16 4.8 161.62" baked-lighting="probes"/>
+
+    <instance id="west-course-01" ref="west-floor-and-link" position="0 0 14.70"/>
+    <instance id="west-course-02" ref="west-floor-and-link" position="0 0 18.42"/>
+    <instance id="west-course-03" ref="west-floor-and-link" position="0 0 22.14"/>
+    <instance id="west-course-04" ref="west-floor-and-link" position="0 0 25.86"/>
+    <instance id="west-course-05" ref="west-floor-and-link" position="0 0 29.58"/>
+    <instance id="west-course-06" ref="west-floor-and-link" position="0 0 33.30"/>
+    <instance id="west-course-07" ref="west-floor-and-link" position="0 0 37.02"/>
+    <instance id="west-course-08" ref="west-floor-and-link" position="0 0 40.74"/>
+    <instance id="west-course-09" ref="west-floor-and-link" position="0 0 44.46"/>
+    <instance id="west-course-10" ref="west-floor-and-link" position="0 0 48.18"/>
+    <instance id="west-course-11" ref="west-floor-and-link" position="0 0 51.90"/>
+    <instance id="west-course-12" ref="west-floor-and-link" position="0 0 55.62"/>
+    <instance id="west-course-13" ref="west-floor-and-link" position="0 0 59.34"/>
+    <instance id="west-course-14" ref="west-floor-and-link" position="0 0 63.06"/>
+    <instance id="west-course-15" ref="west-floor-and-link" position="0 0 66.78"/>
+    <instance id="west-course-16" ref="west-floor-and-link" position="0 0 70.50"/>
+    <instance id="west-course-17" ref="west-floor-and-link" position="0 0 74.22"/>
+    <instance id="west-course-18" ref="west-floor-and-link" position="0 0 77.94"/>
+    <instance id="west-course-19" ref="west-floor-and-link" position="0 0 81.66"/>
+    <instance id="west-course-20" ref="west-floor-and-link" position="0 0 85.38"/>
+    <instance id="west-course-21" ref="west-floor-and-link" position="0 0 89.10"/>
+    <instance id="west-course-22" ref="west-floor-and-link" position="0 0 92.82"/>
+    <instance id="west-course-23" ref="west-floor-and-link" position="0 0 96.54"/>
+    <instance id="west-course-24" ref="west-floor-and-link" position="0 0 100.26"/>
+    <instance id="west-course-25" ref="west-floor-and-link" position="0 0 103.98"/>
+    <instance id="west-course-26" ref="west-floor-and-link" position="0 0 107.70"/>
+    <instance id="west-course-27" ref="west-floor-and-link" position="0 0 111.42"/>
+    <instance id="west-course-28" ref="west-floor-and-link" position="0 0 115.14"/>
+    <instance id="west-course-29" ref="west-floor-and-link" position="0 0 118.86"/>
+    <instance id="west-course-30" ref="west-floor-and-link" position="0 0 122.58"/>
+    <instance id="west-course-31" ref="west-floor-and-link" position="0 0 126.30"/>
+    <instance id="west-course-32" ref="west-floor-and-link" position="0 0 130.02"/>
+    <instance id="west-course-33" ref="west-floor-and-link" position="0 0 133.74"/>
+    <instance id="west-course-34" ref="west-floor-and-link" position="0 0 137.46"/>
+    <instance id="west-course-35" ref="west-floor-and-link" position="0 0 141.18"/>
+    <instance id="west-course-36" ref="west-floor-and-link" position="0 0 144.90"/>
+    <instance id="west-course-37" ref="west-floor-and-link" position="0 0 148.62"/>
+    <instance id="west-course-38" ref="west-floor-and-link" position="0 0 152.34"/>
+    <instance id="east-course-01" ref="east-floor" position="0 0 14.70"/>
+    <instance id="east-course-02" ref="east-floor" position="0 0 18.42"/>
+    <instance id="east-course-03" ref="east-floor" position="0 0 22.14"/>
+    <instance id="east-course-04" ref="east-floor" position="0 0 25.86"/>
+    <instance id="east-course-05" ref="east-floor" position="0 0 29.58"/>
+    <instance id="east-course-06" ref="east-floor" position="0 0 33.30"/>
+    <instance id="east-course-07" ref="east-floor" position="0 0 37.02"/>
+    <instance id="east-course-08" ref="east-floor" position="0 0 40.74"/>
+    <instance id="east-course-09" ref="east-floor" position="0 0 44.46"/>
+    <instance id="east-course-10" ref="east-floor" position="0 0 48.18"/>
+    <instance id="east-course-11" ref="east-floor" position="0 0 51.90"/>
+    <instance id="east-course-12" ref="east-floor" position="0 0 55.62"/>
+    <instance id="east-course-13" ref="east-floor" position="0 0 59.34"/>
+    <instance id="east-course-14" ref="east-floor" position="0 0 63.06"/>
+    <instance id="east-course-15" ref="east-floor" position="0 0 66.78"/>
+    <instance id="east-course-16" ref="east-floor" position="0 0 70.50"/>
+    <instance id="east-course-17" ref="east-floor" position="0 0 74.22"/>
+    <instance id="east-course-18" ref="east-floor" position="0 0 77.94"/>
+    <instance id="east-course-19" ref="east-floor" position="0 0 81.66"/>
+    <instance id="east-course-20" ref="east-floor" position="0 0 85.38"/>
+    <instance id="east-course-21" ref="east-floor" position="0 0 89.10"/>
+    <instance id="east-course-22" ref="east-floor" position="0 0 92.82"/>
+    <instance id="east-course-23" ref="east-floor" position="0 0 96.54"/>
+    <instance id="east-course-24" ref="east-floor" position="0 0 100.26"/>
+    <instance id="east-course-25" ref="east-floor" position="0 0 103.98"/>
+    <instance id="east-course-26" ref="east-floor" position="0 0 107.70"/>
+    <instance id="east-course-27" ref="east-floor" position="0 0 111.42"/>
+    <instance id="east-course-28" ref="east-floor" position="0 0 115.14"/>
+    <instance id="east-course-29" ref="east-floor" position="0 0 118.86"/>
+    <instance id="east-course-30" ref="east-floor" position="0 0 122.58"/>
+    <instance id="east-course-31" ref="east-floor" position="0 0 126.30"/>
+    <instance id="east-course-32" ref="east-floor" position="0 0 130.02"/>
+    <instance id="east-course-33" ref="east-floor" position="0 0 133.74"/>
+    <instance id="east-course-34" ref="east-floor" position="0 0 137.46"/>
+    <instance id="east-course-35" ref="east-floor" position="0 0 141.18"/>
+    <instance id="east-course-36" ref="east-floor" position="0 0 144.90"/>
+  </group>
+</architecture>

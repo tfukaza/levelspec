@@ -1,0 +1,156 @@
+{
+  "format": "itemspec",
+  "version": 2,
+  "id": "kowloon-shopfront",
+  "parameters": {
+    "graphicsDetail": {"type": "integer", "default": 0, "min": 0, "max": 3},
+    "variantBudget": {"type": "integer", "default": -1, "min": -1, "max": 64},
+    "width": {"type": "number", "default": 3.0, "min": 1.5, "max": 20, "unit": "m"},
+    "height": {"type": "number", "default": 3.35, "min": 2.4, "max": 6, "unit": "m"},
+    "kind": {"type": "choice", "default": "shutter", "choices": ["shutter", "gate", "door", "shop", "service", "open"]},
+    "trade": {"type": "choice", "default": "provisions", "choices": ["provisions", "grocer", "greengrocer", "hardware", "herbalist", "roast"]},
+    "depth": {"type": "number", "default": 3.1, "min": 0, "max": 20, "unit": "m"},
+    "stock": {"type": "boolean", "default": true},
+    "clutter": {"type": "choice", "default": "none", "choices": ["none", "auto", "crates", "cartons", "mixed"]},
+    "clutterSide": {"type": "choice", "default": "auto", "choices": ["auto", "left", "right"]},
+    "clutterLeft": {"type": "number", "default": 0.3, "min": 0, "max": 40, "unit": "m"},
+    "clutterRight": {"type": "number", "default": 0.3, "min": 0, "max": 40, "unit": "m"},
+    "gateColor": {"type": "color", "default": "#647a6b"},
+    "gateBars": {"type": "number", "default": 1, "min": 0.5, "max": 3},
+    "gateBacking": {"type": "number", "default": 0, "min": 0, "max": 2},
+    "doorPanels": {"type": "integer", "default": 0, "min": 0, "max": 4},
+    "seed": {"type": "integer", "default": 0, "min": 0, "max": 100000000},
+    "signs": {"type": "boolean", "default": true},
+    "awning": {"type": "boolean", "default": false},
+    "awningKind": {"type": "choice", "default": "awning", "choices": ["awning", "tarp", "striped"]},
+    "awningColor": {"type": "color", "default": "#3f7f5f"},
+    "awningOverhang": {"type": "number", "default": -0.15, "min": -1, "max": 2, "unit": "m"},
+    "awningSag": {"type": "number", "default": 0.28, "min": 0, "max": 0.8, "unit": "m"},
+    "awningStripes": {"type": "integer", "default": 0, "min": 0, "max": 60},
+    "lamp": {"type": "boolean", "default": true},
+    "entryDetails": {"type": "boolean", "default": false},
+    "detailSeed": {"type": "integer", "default": 0, "min": 0, "max": 100000000},
+    "lampStyle": {"type": "choice", "default": "bulkhead", "choices": ["bulkhead", "round"]},
+    "awningLower": {"type": "number", "default": 0, "min": 0, "max": 1.2, "unit": "m"},
+    "shutterColor": {"type": "color", "default": "#5a6f68"},
+    "doorColor": {"type": "color", "default": "#2f4f43"},
+    "door": {"type": "choice", "default": "auto", "choices": ["auto", "single", "double", "glazed", "steel"]},
+    "transom": {"type": "choice", "default": "auto", "choices": ["auto", "glazed", "mesh", "none"]},
+    "opening": {"type": "number", "default": 0, "min": 0, "max": 6, "unit": "m"},
+    "shutterHead": {"type": "number", "default": 0.22, "min": 0.1, "max": 1, "unit": "m"},
+    "shutterHeadRust": {"type": "number", "default": 0, "min": 0, "max": 1},
+    "wall": {"type": "number", "default": 0, "min": 0, "max": 1, "unit": "m"}
+  },
+  "derived": {
+    "open": "(kind == 5) * (width >= 1.9) * (depth >= 2.4)",
+    "cluttered": "select(clutter == 1, (kind != 5) * (kind != 2) * (width >= 2.4) * (random(seed, 23) < 0.3), clutter > 1)",
+    "clutterWidth": "clamp(width * 0.6, 1.2, 2.2)",
+    "clutterOnRight": "select(clutterSide == 0, random(seed, 22) < 0.5, clutterSide == 2)",
+    "flatSign": "signs * (1 - awning) * (kind != 2) * (kind != 4)",
+    "awningWidth": "width + awningOverhang * 2",
+    "awningZ": "height - 0.62 - awningLower",
+    "awningBands": "select(awningStripes > 0, awningStripes * 2, 2 * max(2, round(awningWidth / 0.36)))"
+  },
+  "parts": [
+    {
+      "id": "bay",
+      "when": "1 - open",
+      "generator": {"kind": "native", "name": "kowloon/ground-bay",
+        "parameters": {"graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"}, "kind": {"choose": ["shutter", "gate", "door", "shop", "service", "shutter"], "by": "kind"}, "width": {"parameter": "width"}, "height": {"parameter": "height"},
+                       "seed": {"parameter": "seed"}, "signs": false, "shutter": {"parameter": "shutterColor"}, "frame": {"parameter": "doorColor"}, "gate": {"parameter": "gateColor"},
+                       "gateBars": {"parameter": "gateBars"}, "gateBacking": {"parameter": "gateBacking"}, "panels": {"parameter": "doorPanels"},
+                       "door": {"parameter": "door"}, "transom": {"parameter": "transom"}, "opening": {"parameter": "opening"}, "lamp": {"parameter": "lampStyle"},
+                       "head": {"parameter": "shutterHead"}, "headRust": {"parameter": "shutterHeadRust"}}}
+    },
+    {
+      "id": "backing",
+      "when": "1 - open",
+      "generator": {"kind": "box", "size": ["width + 0.3", 0.02, "height - 0.4"]},
+      "placement": {"position": ["-(width + 0.3) / 2", 0.3, 0]},
+      "slots": {"side": "recess"}
+    },
+    {
+      "id": "room",
+      "when": "open",
+      "generator": {"kind": "native", "name": "kowloon/shop-room",
+        "parameters": {"graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"}, "catalogStock": true, "trade": {"parameter": "trade"}, "width": {"parameter": "width"}, "height": {"expr": "height - 0.5"},
+                       "depth": {"parameter": "depth"}, "storey": {"expr": "height + 0.05"}, "wall": {"parameter": "wall"}, "seed": {"parameter": "seed"},
+                       "hangClear": {"expr": "select(awning, min(0.74 + awningLower, height - 2.1), 0)"}}}
+    },
+    {
+      "id": "stock",
+      "when": "open * stock * (trade != 5)",
+      "generator": {"kind": "native", "name": "kowloon/street-stock",
+        "parameters": {"graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"}, "catalogStock": true, "width": {"parameter": "width"},
+          "clearEntry": {"choose": [false, true], "by": "(graphicsDetail == 3) * entryDetails"},
+          "seed": {"parameter": "seed"}, "detailSeed": {"expr": "detailSeed"}}}
+    },
+    {
+      "id": "clutter",
+      "when": "cluttered * (trade != 5)",
+      "generator": {"kind": "native", "name": "kowloon/street-stock",
+        "parameters": {"graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"}, "catalogStock": true, "width": {"derived": "clutterWidth"}, "seed": {"expr": "seed + 5"},
+                       "kind": {"choose": ["crates", "crates", "crates", "cartons", "mixed"], "by": "select(clutter == 1, 2 + random(seed, 24) * 3, clutter)"}}},
+      "placement": {"position": ["select(clutterOnRight, width / 2 + min(clutterRight, clutterWidth * 0.6) - clutterWidth / 2, -width / 2 - min(clutterLeft, clutterWidth * 0.6) + clutterWidth / 2)", 0, 0]}
+    },
+    {
+      "id": "sign",
+      "when": "flatSign",
+      "generator": {"kind": "item", "entry": "@kowloon/signs/sign.item.json",
+        "parameters": {"graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"}, "mount": "flat", "width": {"expr": "min(width * 0.62, 2.6)"}, "height": 0.3,
+                       "scheme": {"choose": ["green", "red", "ivory", "blue", "black", "yellow"], "by": "random(seed, 21) * 6"},
+                       "horizontal": true, "seed": {"parameter": "seed"}}},
+      "placement": {"position": [0, 0, "height - 0.49"]}
+    },
+    {
+      "id": "awning",
+      "when": "awning * (awningKind == 0)",
+      "generator": {"kind": "native", "name": "kowloon/awning",
+        "parameters": {"graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"}, "width": {"derived": "awningWidth"}, "depth": 0.85, "drop": 0.3, "color": {"parameter": "awningColor"}, "seed": {"parameter": "seed"}}},
+      "placement": {"position": [0, 0, {"derived": "awningZ"}]}
+    },
+    {
+      "id": "tarp",
+      "when": "awning * (awningKind >= 1)",
+      "generator": {"kind": "native", "name": "kowloon/sagging-tarp",
+        "parameters": {"graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"}, "width": {"derived": "awningWidth"}, "depth": {"expr": "select(awningKind == 2, 1.5, 1.35)"}, "drop": {"expr": "select(awningKind == 2, 0.42, 0.46)"},
+                       "sag": {"expr": "select(awningKind == 2, awningSag * 0.25, awningSag)"}, "tilt": {"expr": "select(awningKind == 2, 0, 0.12)"},
+                       "valance": {"expr": "select(awningKind == 2, 0.24, 0.16)"}, "scallops": {"expr": "select(awningKind == 2, awningBands / 2, 0)"},
+                       "color": {"parameter": "awningColor"}, "hem": "#c9bca0",
+                       "stripes": {"expr": "select(awningKind == 2, awningBands, 0)"}, "stripe": "#c9bca0",
+                       "frame": {"choose": [false, true], "by": "awningKind - 1"},
+                       "poles": {"expr": "select(awningKind == 2, 0, select(awningWidth > 4.2, 3, 2))"}, "stand": {"derived": "awningZ"},
+                       "seed": {"parameter": "seed"}}},
+      "placement": {"position": [0, 0, {"derived": "awningZ"}]}
+    },
+    {
+      "id": "entry-details",
+      "when": "(graphicsDetail == 3) * entryDetails * (1 - flatSign) * (opening > 0) * (height >= 3.2) * (height - opening >= 0.41) * (kind != 0) * (random(detailSeed, 149) < select(kind == 2, 0.94, 0.62))",
+      "generator": {"kind": "native", "name": "kowloon/entry-details", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "height": {"parameter": "height"},
+        "lamp": {"choose": [false, true], "by": "random(detailSeed, 151) < select(open, 0.45, 0.76)"},
+        "seed": {"parameter": "detailSeed"}
+      }},
+      "slots": {"paint": "paint", "metal": "metal", "pane": "pane", "lettering": "lettering"}
+    },
+    {
+      "id": "lamp",
+      "when": "lamp",
+      "generator": {"kind": "native", "name": "kowloon/wall-lamp", "parameters": {"graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"}, "style": {"parameter": "lampStyle"}}},
+      "placement": {"position": ["width / 2 + 0.05", 0, "height - 0.9"]}
+    }
+  ],
+  "features": [
+    {"name": "foot", "part": "bay", "points": [["-width / 2", -0.06, 0.02], ["width / 2", -0.06, 0.02]]},
+    {"name": "drip", "part": "awning", "points": [["-awningWidth / 2", 0, {"derived": "awningZ"}], ["awningWidth / 2", 0, {"derived": "awningZ"}]], "when": "awning * (awningKind == 0)", "zone": {"length": 1.4}},
+    {"name": "drip", "part": "tarp", "points": [["-awningWidth / 2", 0, {"derived": "awningZ"}], ["awningWidth / 2", 0, {"derived": "awningZ"}]], "when": "awning * (awningKind >= 1)", "zone": {"length": 1.4}}
+  ],
+  "layers": {
+    "metal": [
+      {"entry": "@kowloon/layers/wear/foot.material.ts", "parameters": {"reach": 0.45, "strength": 0.8, "chips": 0.4}, "seed": 31, "follow": {"foot": "foot"}}
+    ],
+    "paint": [
+      {"entry": "@kowloon/layers/wear/foot.material.ts", "parameters": {"color": [0.16, 0.1, 0.06], "reach": 0.32, "strength": 0.9, "chips": 1}, "seed": 32, "follow": {"foot": "foot"}}
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Industrial Courtyard benchmark</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <h1>Industrial Courtyard benchmark</h1>
+    <p id="build"></p>
+    <form id="settings">
+      <span><label for="scene">Scene</label> <select id="scene"></select></span>
+      <span><label for="tier">Graphics</label> <select id="tier"></select></span>
+      <span><label for="renderer">Renderer</label> <select id="renderer"><option value="webgl">WebGL</option><option value="webgpu">WebGPU</option></select></span>
+      <label>Width <input id="width" type="number" min="64" max="7680" step="1" required></label>
+      <label>Height <input id="height" type="number" min="64" max="7680" step="1" required></label>
+      <label>Render scale <input id="scale" type="number" min="0.5" max="1.5" step="any" placeholder="Preset"></label>
+      <label>Seconds per lap <input id="seconds" type="number" min="1" max="120" step="any" required></label>
+      <span><label for="mode">Mode</label> <select id="mode"><option value="uncapped">Uncapped</option><option value="paced">Display paced</option></select></span>
+      <label>GPU samples <input id="gpuSamples" type="number" min="0" max="240" step="1" required></label>
+      <button id="run" class="primary" type="submit" disabled>Run flythrough</button>
+      <button id="download" type="button" disabled>Download JSON</button>
+      <details>
+        <summary>Lighting and screen effects</summary>
+        <div id="effects" class="fields">
+          <span><label for="casters">Shadow casters</label> <select id="casters"><option value="static">Static</option><option value="dynamic">Dynamic</option></select></span>
+        </div>
+      </details>
+      <details>
+        <summary>Post-processing profile</summary>
+        <div class="fields">
+          <span><label for="post">Profile</label> <select id="post">
+            <option value="saved">Configured default</option><option value="off">Off</option><option value="custom">Custom</option>
+          </select></span>
+          <span><label for="aa">Anti-aliasing</label> <select id="aa"></select></span>
+          <label>Brightness <input id="brightness" type="number" min="0" max="2" step="any" required></label>
+          <label>Contrast <input id="contrast" type="number" min="0" max="2" step="any" required></label>
+          <label>Saturation <input id="saturation" type="number" min="0" max="2" step="any" required></label>
+          <label>Shadow lift <input id="shadowLift" type="number" min="0" max="1" step="any" required></label>
+        </div>
+      </details>
+    </form>
+    <output id="status" role="status">Loading benchmark settings…</output>
+  </header>
+  <main id="view" aria-label="Courtyard flythrough"></main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

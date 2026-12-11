@@ -1,0 +1,16 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "tokyo-dark-ribbon-corner-cover",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/tokyo-office/dark-ribbon-kit/corner-cover.geometry.json"
+        }
+      }
+    ]
+  }
+}

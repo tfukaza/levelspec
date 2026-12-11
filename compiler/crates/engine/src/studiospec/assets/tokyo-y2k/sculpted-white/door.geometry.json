@@ -1,0 +1,113 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-sculpted-white-door",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 1.1, "min": 0.85, "max": 1.65, "unit": "m"},
+    "height": {"type": "number", "default": 2.2, "min": 1.95, "max": 2.8, "unit": "m"},
+    "depth": {"type": "number", "default": 0.18, "min": 0.11, "max": 0.32, "unit": "m"},
+    "swing": {"type": "choice", "default": "Open", "choices": ["Open", "Closed", "Frame only"]},
+    "visionPanel": {"type": "boolean", "default": true},
+    "plasterTint": {"type": "color", "role": "finish", "default": "#e8e1d2"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "jamb": "0.064",
+    "headZ": "height - jamb",
+    "leafWidth": "width - 2 * jamb - 0.016",
+    "leafHeight": "headZ - 0.028",
+    "leafDepth": "0.052",
+    "leafOpen": "swing == 0",
+    "pivotX": "jamb + 0.008 + leafOpen * leafDepth",
+    "pivotY": "(depth - leafDepth) / 2",
+    "pullX": "leafWidth - 0.103"
+  },
+  "parts": [
+    {
+      "id": "molded-jamb",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": ["jamb", "depth", "headZ"], "bevel": "0.018 * renderDetail", "bevelSegments": 2, "bevelAxis": "z"},
+      "placement": {"position": ["side * (width - jamb)", 0, 0]},
+      "slots": {"side": "plaster", "top": "plaster", "bottom": "plaster"}
+    },
+    {
+      "id": "molded-head",
+      "generator": {"kind": "box", "size": ["width", "depth", "jamb"], "bevel": "0.018 * renderDetail", "bevelSegments": 2, "bevelAxis": "x"},
+      "placement": {"position": [0, 0, "headZ"]},
+      "slots": {"side": "plaster", "top": "plaster", "bottom": "plaster"}
+    },
+    {
+      "id": "molded-leaf",
+      "when": "(swing < 2) * visionPanel",
+      "generator": {
+        "kind": "panel", "width": "leafWidth", "height": "leafHeight", "thickness": "leafDepth",
+        "bevel": "0.009 * renderDetail", "bevelSegments": 2,
+        "openings": [{
+          "id": "vision-panel", "mode": "through", "width": "leafWidth * 0.37", "height": "leafHeight * 0.27",
+          "u": {"from": "center", "offset": 0}, "v": {"from": "start", "offset": "leafHeight * 0.55"},
+          "frame": {"border": 0.018, "depth": 0.032}, "glazing": {"thickness": 0.008}
+        }]
+      },
+      "placement": {"position": ["pivotX", "pivotY", 0.017], "rotation": [0, 0, "90 * leafOpen"]},
+      "slots": {"front": "leaf", "back": "leaf", "edge": "leaf", "reveal": "leaf", "frame": "alloy", "glazing": "infill"}
+    },
+    {
+      "id": "solid-leaf",
+      "when": "(swing < 2) * (1 - visionPanel)",
+      "generator": {"kind": "panel", "width": "leafWidth", "height": "leafHeight", "thickness": "leafDepth", "bevel": "0.009 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["pivotX", "pivotY", 0.017], "rotation": [0, 0, "90 * leafOpen"]},
+      "slots": {"front": "leaf", "back": "leaf", "edge": "leaf"}
+    },
+    {
+      "id": "pivot-barrel",
+      "when": "swing < 2",
+      "repeat": [{"name": "hinge", "count": 3}],
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.011},
+        "points": [[0, 0, -0.037], [0, 0, 0.037]], "up": [1, 0, 0], "segments": "select(renderDetail, 12, 8)", "capped": true
+      },
+      "placement": {"position": ["jamb + 0.004", "pivotY + 0.010", "0.23 + hinge * (leafHeight - 0.44) / 2"]},
+      "slots": {"body": "alloy", "end": "alloy"}
+    },
+    {
+      "id": "satin-pull",
+      "when": "swing < 2",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.011},
+        "points": [
+          [0, "side * leafDepth", 0.95], [0, "side * leafDepth + (2 * side - 1) * 0.048", 0.95],
+          [0, "side * leafDepth + (2 * side - 1) * 0.048", 1.21], [0, "side * leafDepth", 1.21]
+        ],
+        "up": [1, 0, 0], "segments": "select(renderDetail, 12, 8)", "bendRadius": 0.019, "bendSegments": 3, "capped": true
+      },
+      "placement": {
+        "position": ["pivotX + (1 - leafOpen) * pullX", "pivotY + leafOpen * pullX", 0.017],
+        "rotation": [0, 0, "90 * leafOpen"]
+      },
+      "slots": {"body": "alloy", "end": "alloy"}
+    }
+  ],
+  "slots": {
+    "plaster": {"entry": "@standard/tokyo-y2k/sculpted-white/chalk-plaster.material.ts", "parameters": {"tint": {"parameter": "plasterTint"}}},
+    "leaf": {"entry": "@standard/tokyo-y2k/sculpted-white/chalk-plaster.material.ts", "parameters": {"tint": {"parameter": "plasterTint"}, "roughness": 0.47}},
+    "alloy": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.53, 0.55, 0.58], "roughness": 0.39}},
+    "infill": {"entry": "@standard/tokyo-y2k/sculpted-white/opal-screen.material.ts"}
+  },
+  "attachments": [
+    {"name": "hinge-side", "position": [0, 0, 0], "direction": [-1, 0, 0]},
+    {"name": "latch-side", "position": ["width", 0, 0], "direction": [1, 0, 0]},
+    {"name": "threshold", "position": ["width / 2", 0, 0], "direction": [0, 0, -1]},
+    {"name": "head", "position": ["width / 2", 0, "height"], "direction": [0, 0, 1]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", 0, "height / 2"], "axis": [1, 0, 0]},
+    {"id": "height", "parameter": "height", "at": ["width / 2", 0, "height"], "axis": [0, 0, 1]},
+    {"id": "depth", "parameter": "depth", "at": ["width / 2", "depth", "height / 2"], "axis": [0, 1, 0]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

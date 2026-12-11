@@ -1,0 +1,16 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "tokyo-y2k-media-grid-opal",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/tokyo-y2k/furniture/media-grid-opal.geometry.json"
+        }
+      }
+    ]
+  }
+}

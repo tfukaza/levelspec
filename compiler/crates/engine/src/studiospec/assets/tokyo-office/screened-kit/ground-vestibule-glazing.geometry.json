@@ -1,0 +1,28 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-screened-ground-vestibule-glazing",
+  "bakedLighting": "surface",
+  "attachments": [
+    {"name": "vestibule-sill", "position": [0.1215, -4.933, 0.165], "direction": [0, -1, 0]}
+  ],
+  "parts": [
+    {
+      "id": "vestibule-door-glass",
+      "repeat": [{"name": "leaf", "count": 2}],
+      "generator": {"kind": "panel", "width": 0.575, "height": 2.203, "thickness": 0.018},
+      "placement": {"position": ["-.476 + leaf * .62", -4.933, 0.165]},
+      "slots": {"front": "vestibule-clear-glass"}
+    }
+  ],
+  "slots": {
+    "vestibule-clear-glass": {"entry": "@standard/tokyo-office/storefront-glass.material.ts", "mapping": "metric", "parameters": {"tint": [0.159, 0.183, 0.19], "clarity": 0.889, "cleanRoughness": 0.113, "residue": 0.01, "waviness": 0, "probeBrightness": 0.76, "probeFilterStrength": 0.87}}
+  },
+  "collision": "none",
+  "decals": [
+    {"id": "glass-safety-vestibule-door-glass-0-1-1", "image": "@standard/tokyo-office/frontage/glass-safety-dots-4.png", "size": [0.32, 0.064], "on": {"part": "vestibule-door-glass-0"}, "u": {"from": "start", "offset": 0.126}, "v": {"from": "start", "offset": 0.878}},
+    {"id": "glass-safety-vestibule-door-glass-0-1-2", "image": "@standard/tokyo-office/frontage/glass-safety-dots-4.png", "size": [0.32, 0.064], "on": {"part": "vestibule-door-glass-0"}, "u": {"from": "start", "offset": 0.126}, "v": {"from": "start", "offset": 1.438}},
+    {"id": "glass-safety-vestibule-door-glass-1-1-1", "image": "@standard/tokyo-office/frontage/glass-safety-dots-4.png", "size": [0.32, 0.064], "on": {"part": "vestibule-door-glass-1"}, "u": {"from": "start", "offset": 0.126}, "v": {"from": "start", "offset": 0.878}},
+    {"id": "glass-safety-vestibule-door-glass-1-1-2", "image": "@standard/tokyo-office/frontage/glass-safety-dots-4.png", "size": [0.32, 0.064], "on": {"part": "vestibule-door-glass-1"}, "u": {"from": "start", "offset": 0.126}, "v": {"from": "start", "offset": 1.438}}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-roof-access",
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "housing-bearing", "position": [3, 1.58, 0.27], "direction": [0, 0, -1]}
+  ],
+  "parts": [
+    {
+      "id": "roof-access-bulkhead",
+      "generator": {"kind": "box", "size": [3.44, 3.31, 2.42], "bevel": 0.035},
+      "placement": {"position": [3, 1.58, 0.27]},
+      "slots": {"side": "fibre-cement", "top": "fibre-cement", "bottom": "fibre-cement"}
+    },
+    {
+      "id": "roof-access-lid",
+      "generator": {"kind": "box", "size": [3.64, 3.43, 0.18], "bevel": 0.022},
+      "placement": {"position": [2.9, 1.52, 2.67]},
+      "slots": {"side": "stair-steel", "top": "stair-steel", "bottom": "stair-steel"}
+    }
+  ],
+  "slots": {
+    "fibre-cement": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.525, 0.57, 0.574], "panelWidth": 1.53, "panelHeight": 1.31, "jointWidth": 0.021, "roughness": 0.63, "contrast": 0.37}},
+    "stair-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.298, 0.338, 0.351], "roughness": 0.6, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "collision": "none"
+}

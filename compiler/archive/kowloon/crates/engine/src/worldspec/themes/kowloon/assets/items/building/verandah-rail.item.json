@@ -1,0 +1,30 @@
+{
+  "format": "itemspec",
+  "version": 2,
+  "id": "kowloon-verandah-rail",
+  "parameters": {
+    "width": {"type": "number", "default": 6, "min": 0.001, "max": 30, "unit": "m"},
+    "depth": {"type": "number", "default": 1.2, "min": 0.5, "max": 3, "unit": "m"},
+    "seed": {"type": "integer", "default": 3, "min": 0, "max": 30000000}
+  },
+  "parts": [
+    {
+      "id": "rail", "generator": {"kind": "box", "size": ["width", 0.075, 0.795]},
+      "placement": {"position": [0, "-depth", 0]},
+      "slots": {"side": "shared-trim", "top": "shared-trim", "bottom": "shared-trim"}
+    },
+    {
+      "id": "support", "when": "width >= 0.85",
+      "generator": {"kind": "native", "name": "kowloon/balcony", "parameters": {
+        "supportsOnly": true, "width": {"parameter": "width"}, "depth": {"parameter": "depth"},
+        "thickness": 0.21, "brackets": 2.5, "color": "#c5c0b3"
+      }},
+      "placement": {"position": ["width / 2", 0, 0]},
+      "slots": {"concrete": "shared-trim"}
+    }
+  ],
+  "features": [
+    {"name": "ledge", "part": "rail", "points": [[0, "-depth", 0.70], ["width", "-depth", 0.70]],
+     "zone": {"length": 0.75, "seed": {"parameter": "seed"}}}
+  ]
+}

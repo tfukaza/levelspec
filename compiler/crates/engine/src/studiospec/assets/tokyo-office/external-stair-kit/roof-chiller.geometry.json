@@ -1,0 +1,49 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-roof-chiller",
+  "bakedLighting": "probes",
+  "parameters": {
+    "serviceDetail": {"type": "boolean", "role": "geometry", "default": true}
+  },
+  "lods": [
+    {"distance": 95, "parameters": {"serviceDetail": false}}
+  ],
+  "attachments": [
+    {"name": "curb-bearing", "position": [0, 0, 0], "direction": [0, 0, -1]}
+  ],
+  "parts": [
+    {
+      "id": "roof-chillers",
+      "generator": {"kind": "box", "size": [2.79, 2.67, 1.43], "bevel": 0.035},
+      "placement": {"position": [0, 0, 0]},
+      "slots": {"side": "roof-plant", "top": "roof-plant", "bottom": "roof-plant"}
+    },
+    {
+      "id": "chiller-recessed-intake-face",
+      "generator": {"kind": "panel", "width": 2.67, "height": 1.43, "thickness": 0.17, "openings": [{"id": "air-intake", "mode": "recess", "depth": 0.104, "width": 2.32, "height": 0.92, "u": {"from": "start", "offset": 0.17}, "v": {"from": "start", "offset": 0.22}, "seat": true}]},
+      "placement": {"position": [2.96, 0, 0], "rotation": [0, 0, 90]},
+      "slots": {"front": "roof-plant", "edge": "roof-plant", "reveal": "louvre"}
+    },
+    {
+      "id": "chiller-folded-louvre-blades",
+      "repeat": [{"name": "blade", "count": 7}],
+      "when": "serviceDetail",
+      "generator": {"kind": "box", "size": [0.071, 2.284, 0.029], "bevel": 0.004, "bevelAxis": "y"},
+      "placement": {"position": [2.872, 0.188, ".254 + blade * .124"], "rotation": [0, -16, 0]},
+      "slots": {"side": "louvre", "top": "louvre", "bottom": "louvre"}
+    },
+    {
+      "id": "roof-chiller-tops",
+      "generator": {"kind": "box", "size": [2.73, 2.49, 0.145], "bevel": 0.025},
+      "placement": {"position": [0.11, 0.1, 1.38]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    }
+  ],
+  "slots": {
+    "roof-plant": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.476, 0.518, 0.513], "panelWidth": 0.73, "panelHeight": 0.62, "jointWidth": 0.018, "roughness": 0.59, "contrast": 0.37}},
+    "louvre": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.206, 0.244, 0.248], "panelWidth": 0.43, "panelHeight": 0.15, "jointWidth": 0.027, "roughness": 0.74, "contrast": 0.37}},
+    "rail-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.354, 0.391, 0.398], "roughness": 0.57, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "collision": "none"
+}

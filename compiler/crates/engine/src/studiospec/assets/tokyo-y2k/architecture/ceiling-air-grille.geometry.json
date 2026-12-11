@@ -1,0 +1,78 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-ceiling-air-grille",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": {"type": "number", "default": 0.6, "min": 0.24, "max": 0.9, "unit": "m"},
+    "depth": {"type": "number", "default": 0.6, "min": 0.24, "max": 0.9, "unit": "m"},
+    "louvers": {"type": "integer", "default": 0, "min": 0, "max": 48},
+    "fasteners": {"type": "boolean", "default": true},
+    "trimTint": {"type": "color", "role": "finish", "default": "#d7d3ca"},
+    "airTint": {"type": "color", "role": "finish", "default": "#4d575a"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "rim": "0.022",
+    "throatWidth": "width - 2 * rim",
+    "throatDepth": "depth - 2 * rim",
+    "bladeCount": "select(louvers > 0, min(louvers, floor(throatDepth / 0.013)), floor(throatDepth / 0.020))",
+    "pitch": "throatDepth / bladeCount",
+    "chord": "min(0.018, pitch * 0.81)"
+  },
+  "parts": [
+    {
+      "id": "formed-rim-and-backed-throat",
+      "generator": {
+        "kind": "panel", "width": "width", "height": "depth", "thickness": 0.024,
+        "bevel": "0.0014 * renderDetail", "bevelSegments": 2,
+        "openings": [{
+          "id": "air-throat", "mode": "recess", "depth": 0.0225,
+          "width": "throatWidth", "height": "throatDepth",
+          "u": {"fraction": 0.5}, "v": {"fraction": 0.5}
+        }]
+      },
+      "placement": {"position": ["-width / 2", "depth / 2", -0.024], "rotation": [90, 0, 0]},
+      "slots": {"front": "enamel", "back": "throat", "edge": "enamel", "reveal": "throat"}
+    },
+    {
+      "id": "fixed-45-degree-airfoil",
+      "repeat": [{"name": "blade", "count": "bladeCount"}],
+      "generator": {"kind": "box", "size": ["throatWidth", "chord", 0.0024], "bevel": "0.00055 * renderDetail", "bevelSegments": 2, "bevelAxis": "x"},
+      "placement": {
+        "position": ["-throatWidth / 2", "-throatDepth / 2 + (blade + 0.5) * pitch - (chord - 0.0024) * 0.3535533906", "-0.008 - (chord + 0.0024) * 0.3535533906"],
+        "rotation": [45, 0, 0]
+      },
+      "slots": {"top": "enamel", "side": "enamel", "bottom": "enamel"}
+    },
+    {
+      "id": "countersunk-face-screw",
+      "when": "fasteners",
+      "repeat": [{"name": "side", "count": 2}, {"name": "end", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.0035}, "points": [[0, 0, -0.0245], [0, 0, -0.0238]], "up": [1, 0, 0], "segments": "select(renderDetail, 20, 8)", "capped": true},
+      "placement": {"position": ["(2 * side - 1) * (width / 2 - rim / 2)", "(2 * end - 1) * (depth / 2 - rim / 2)", 0]},
+      "slots": {"body": "hardware", "end": "hardware"}
+    },
+    {
+      "id": "screw-drive",
+      "when": "fasteners",
+      "repeat": [{"name": "side", "count": 2}, {"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": [0.0036, 0.0007, 0.0005]},
+      "placement": {"position": ["(2 * side - 1) * (width / 2 - rim / 2) - 0.0018", "(2 * end - 1) * (depth / 2 - rim / 2) - 0.00035", -0.0246]},
+      "slots": {"top": "throat", "bottom": "throat", "side": "throat"}
+    }
+  ],
+  "slots": {
+    "enamel": {"entry": "@standard/tokyo-y2k/blue-glass/enamel.material.ts", "parameters": {"tint": {"parameter": "trimTint"}, "roughness": 0.66}},
+    "throat": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts", "parameters": {"tint": {"parameter": "airTint"}}},
+    "hardware": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.49, 0.49, 0.44], "roughness": 0.51, "metalness": 0.52, "brushDepth": 0}}
+  },
+  "attachments": [{"name": "finished-ceiling", "position": [0, 0, 0], "direction": [0, 0, 1]}],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width / 2", 0, 0], "axis": [1, 0, 0]},
+    {"id": "depth", "parameter": "depth", "at": [0, "depth / 2", 0], "axis": [0, 1, 0]}
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0, "fasteners": false}}
+  ]}

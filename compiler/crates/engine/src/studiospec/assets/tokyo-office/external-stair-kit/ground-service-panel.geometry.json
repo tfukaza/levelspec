@@ -1,0 +1,35 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-ground-service-panel",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "attachments": [
+    {"name": "cabinet-seat", "position": [1.509, -6.24, 0.665], "direction": [0, -1, 0]},
+    {"name": "drain-frame-seat", "position": [-2.615, -7.059, 0.083], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "electrical-enclosure-pressed-leaf",
+      "generator": {"kind": "box", "size": [0.893, 0.061, 0.84], "bevel": "0.008 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [1.549, -6.212, 0.703]},
+      "slots": {"side": "service-door", "top": "service-door", "bottom": "service-door"}
+    },
+    {
+      "id": "external-stair-ground-service-hardware",
+      "generator": {"kind": "geometry", "entry": "@standard/tokyo-office/frontage/external-stair-ground-service-hardware.geometry.json", "parameters": {"renderDetail":{"parameter":"renderDetail"}}}
+    }
+  ],
+  "slots": {
+    "service-door": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.326, 0.35, 0.356], "panelWidth": 1.1, "panelHeight": 2.2, "jointWidth": 0, "roughness": 0.59, "contrast": 0.3}}
+  },
+  "collision": "none",
+  "decals": [
+    {"id": "electrical-equipment-warning", "image": "@standard/tokyo-office/frontage/external-stair-equipment-lettering.png", "size": [0.685, 0.47], "on": {"part": "electrical-enclosure-pressed-leaf"}, "u": {"from": "start", "offset": 0.106}, "v": {"from": "start", "offset": 0.226}}
+  ],
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

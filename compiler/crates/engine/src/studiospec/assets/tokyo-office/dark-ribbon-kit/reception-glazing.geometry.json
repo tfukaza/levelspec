@@ -1,0 +1,38 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-dark-ribbon-reception-glazing",
+  "bakedLighting": "probes",
+  "decals": [
+    {"id": "entry-leaf-0-lower", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "lobby-double-door-glazing-0"}, "u": {"from": "start", "offset": 0.0425}, "v": {"from": "start", "offset": 0.811}},
+    {"id": "entry-leaf-0-upper", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "lobby-double-door-glazing-0"}, "u": {"from": "start", "offset": 0.0425}, "v": {"from": "start", "offset": 1.371}},
+    {"id": "entry-fixed-lite-0-lower", "image": "@standard/tokyo-office/frontage/glass-safety-dots-4.png", "size": [0.32, 0.064], "on": {"part": "entry-sidelite-glass-0"}, "u": {"from": "start", "offset": 0.0575}, "v": {"from": "start", "offset": 0.81}},
+    {"id": "entry-fixed-lite-0-upper", "image": "@standard/tokyo-office/frontage/glass-safety-dots-4.png", "size": [0.32, 0.064], "on": {"part": "entry-sidelite-glass-0"}, "u": {"from": "start", "offset": 0.0575}, "v": {"from": "start", "offset": 1.37}},
+    {"id": "entry-leaf-1-lower", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "lobby-double-door-glazing-1"}, "u": {"from": "start", "offset": 0.0425}, "v": {"from": "start", "offset": 0.811}},
+    {"id": "entry-leaf-1-upper", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "lobby-double-door-glazing-1"}, "u": {"from": "start", "offset": 0.0425}, "v": {"from": "start", "offset": 1.371}},
+    {"id": "entry-fixed-lite-1-lower", "image": "@standard/tokyo-office/frontage/glass-safety-dots-4.png", "size": [0.32, 0.064], "on": {"part": "entry-sidelite-glass-1"}, "u": {"from": "start", "offset": 0.0575}, "v": {"from": "start", "offset": 0.81}},
+    {"id": "entry-fixed-lite-1-upper", "image": "@standard/tokyo-office/frontage/glass-safety-dots-4.png", "size": [0.32, 0.064], "on": {"part": "entry-sidelite-glass-1"}, "u": {"from": "start", "offset": 0.0575}, "v": {"from": "start", "offset": 1.37}},
+    {"id": "reception-screen-0-lower", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "full-height-reception-glazing"}, "u": {"from": "start", "offset": 0.291}, "v": {"from": "start", "offset": 0.753}},
+    {"id": "reception-screen-0-upper", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "full-height-reception-glazing"}, "u": {"from": "start", "offset": 0.291}, "v": {"from": "start", "offset": 1.313}},
+    {"id": "reception-screen-1-lower", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "full-height-reception-glazing"}, "u": {"from": "start", "offset": 1.954}, "v": {"from": "start", "offset": 0.753}},
+    {"id": "reception-screen-1-upper", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "full-height-reception-glazing"}, "u": {"from": "start", "offset": 1.954}, "v": {"from": "start", "offset": 1.313}},
+    {"id": "reception-screen-2-lower", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "full-height-reception-glazing"}, "u": {"from": "start", "offset": 3.6735}, "v": {"from": "start", "offset": 0.753}},
+    {"id": "reception-screen-2-upper", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "full-height-reception-glazing"}, "u": {"from": "start", "offset": 3.6735}, "v": {"from": "start", "offset": 1.313}},
+    {"id": "reception-screen-3-lower", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "full-height-reception-glazing"}, "u": {"from": "start", "offset": 5.309}, "v": {"from": "start", "offset": 0.753}},
+    {"id": "reception-screen-3-upper", "image": "@standard/tokyo-office/frontage/glass-safety-dots-12.png", "size": [0.96, 0.064], "on": {"part": "full-height-reception-glazing"}, "u": {"from": "start", "offset": 5.309}, "v": {"from": "start", "offset": 1.313}}
+  ],
+  "attachments": [
+    {"name": "door-rail", "position": [-5.67, -7.616, 0.353], "direction": [0, 0, -1]},
+    {"name": "display-sill", "position": [-2.111, -8.225, 0.439], "direction": [0, 0, -1]}
+  ],
+  "parts": [
+    {"id": "lobby-double-door-glazing", "repeat": [{"name": "leaf", "count": 2}], "generator": {"kind": "panel", "width": 1.045, "height": 2.367, "thickness": 0.018}, "placement": {"position": ["-5.161 + leaf * 1.125", -7.554, 0.381]}, "slots": {"front": "entrance-clear-glass"}},
+    {"id": "entry-sidelite-glass", "repeat": [{"name": "side", "count": 2}], "generator": {"kind": "box", "size": [0.435, 0.025, 2.4]}, "placement": {"position": ["-5.642 + side * 2.687", -7.553, 0.382]}, "slots": {"side": "entrance-clear-glass", "top": "entrance-clear-glass", "bottom": "entrance-clear-glass"}},
+    {"id": "full-height-reception-glazing", "generator": {"kind": "panel", "width": 6.532, "height": 2.342, "thickness": 0.04}, "placement": {"position": [-2.111, -8.225, 0.439]}, "slots": {"front": "reception-clear-glass", "back": "reception-clear-glass", "edge": "reception-clear-glass", "reveal": "reception-clear-glass"}}
+  ],
+  "slots": {
+    "entrance-clear-glass": {"entry": "@standard/tokyo-office/storefront-glass.material.ts", "mapping": "metric", "parameters": {"tint": [0.178, 0.201, 0.184], "clarity": 0.79, "cleanRoughness": 0.19, "residue": 0.015, "waviness": 0, "probeBrightness": 0.62}},
+    "reception-clear-glass": {"entry": "@standard/tokyo-office/storefront-glass.material.ts", "mapping": "metric", "parameters": {"tint": [0.175, 0.194, 0.169], "clarity": 0.76, "cleanRoughness": 0.19, "residue": 0.015, "waviness": 0, "probeBrightness": 0.62}}
+  },
+  "collision": "none"
+}

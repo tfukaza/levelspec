@@ -1,0 +1,70 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-park-planting-guard",
+  "parameters": {
+    "width": {"type": "number", "default": 1.2, "min": 0.8, "max": 1.8, "unit": "m"},
+    "height": {"type": "number", "default": 0.45, "min": 0.34, "max": 0.6, "unit": "m"},
+    "railTint": {"type": "color", "role": "finish", "default": "#4c524c"},
+    "tubeSegments": {"type": "integer", "default": 20, "min": 8, "max": 32},
+    "bendSegments": {"type": "integer", "default": 8, "min": 3, "max": 16},
+    "hardware": {"type": "boolean", "default": true}
+  },
+  "derived": {
+    "tubeRadius": "0.024",
+    "shoeRadius": "0.07",
+    "shoeThickness": "0.009",
+    "shoeCenter": "width / 2 - shoeRadius",
+    "bendZ": "height - tubeRadius"
+  },
+  "parts": [
+    {
+      "id": "bent-steel-rail",
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": "tubeRadius"},
+        "points": [["-shoeCenter", 0, "shoeThickness"], ["-shoeCenter", 0, "bendZ"],
+          ["shoeCenter", 0, "bendZ"], ["shoeCenter", 0, "shoeThickness"]],
+        "bendRadius": 0.104, "segments": "tubeSegments", "bendSegments": "bendSegments", "capped": true
+      },
+      "slots": {"body": "powder-coated-steel", "end": "powder-coated-steel"}
+    },
+    {
+      "id": "ground-shoes",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "pipe", "length": "shoeThickness", "radius": "shoeRadius",
+        "segments": "tubeSegments", "capped": true},
+      "placement": {"position": ["(2 * end - 1) * shoeCenter", 0, 0]},
+      "slots": {"surface": "powder-coated-steel"}
+    },
+    {
+      "id": "shoe-anchor-bolts",
+      "when": "hardware",
+      "repeat": [{"name": "end", "count": 2}, {"name": "side", "count": 2}, {"name": "pair", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.008, "radius": 0.0082, "segments": 6, "capped": true},
+      "placement": {"position": ["(2 * end - 1) * shoeCenter + (2 * side - 1) * 0.034",
+        "(2 * pair - 1) * 0.034", "shoeThickness - 0.0005"]},
+      "slots": {"surface": "galvanized-bolts"}
+    }
+  ],
+  "slots": {
+    "powder-coated-steel": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "uv",
+      "parameters": {"tint": {"parameter": "railTint"}, "roughness": 0.54, "metalness": 0.36,
+        "brushDepth": 0.000012, "brushFrequency": [9, 108, 108], "edgeSpecular": 0.6}
+    },
+    "galvanized-bolts": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {"tint": [0.30, 0.31, 0.30], "roughness": 0.44, "metalness": 0.71,
+        "brushDepth": 0.000012, "brushFrequency": [108, 108, 9]}
+    }
+  },
+  "attachments": [
+    {"name": "grade", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "left-mount", "position": ["-shoeCenter", 0, 0], "direction": [0, 0, -1]},
+    {"name": "right-mount", "position": ["shoeCenter", 0, 0], "direction": [0, 0, -1]}
+  ],
+  "collision": "bounds",
+  "lods": [{"distance": 16, "parameters": {"tubeSegments": 8, "bendSegments": 3, "hardware": false}}]
+}

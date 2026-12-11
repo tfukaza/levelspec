@@ -1,0 +1,93 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "pipe",
+  "parameters": {
+    "roughness": {
+      "type": "number",
+      "role": "finish",
+      "default": 0.45,
+      "min": 0,
+      "max": 1
+    },
+    "length": {
+      "type": "number",
+      "role": "geometry",
+      "default": 2,
+      "min": 0.05,
+      "max": 100,
+      "unit": "m"
+    },
+    "radius": {
+      "type": "number",
+      "role": "geometry",
+      "default": 0.1,
+      "min": 0.02,
+      "max": 5,
+      "unit": "m"
+    },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "slots": {
+    "surface": {
+      "entry": "@standard/metal/workpiece.material.ts",
+      "parameters": {
+        "roughness": {
+          "parameter": "roughness"
+        }
+      },
+      "seed": 0
+    }
+  },
+  "collision": "mesh",
+  "parts": [
+    {
+      "id": "pipe",
+      "generator": {
+        "kind": "pipe",
+        "length": {
+          "parameter": "length"
+        },
+        "wallThickness": 0.01,
+        "radius": {
+          "parameter": "radius"
+        },
+        "segments": "select(renderDetail, 24, 8)",
+        "capped": true
+      }
+    }
+  ],
+  "attachments": [
+    {
+      "name": "start",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "name": "end",
+      "position": [
+        0,
+        0,
+        {
+          "parameter": "length"
+        }
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

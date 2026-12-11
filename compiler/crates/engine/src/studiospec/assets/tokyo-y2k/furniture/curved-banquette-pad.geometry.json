@@ -1,0 +1,73 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-curved-banquette-pad",
+  "parameters": {
+    "radius": {"type": "number", "default": 2.30, "min": 1.30, "max": 8, "unit": "m"},
+    "span": {"type": "number", "default": 29.79, "min": 1.2, "max": 150, "unit": "deg"},
+    "segments": {"type": "integer", "default": 16, "min": 2, "max": 64},
+    "seatDepth": {"type": "number", "default": 0.65, "min": 0.56, "max": 0.82, "unit": "m"},
+    "seatHeight": {"type": "number", "default": 0.43, "min": 0.39, "max": 0.49, "unit": "m"},
+    "backHeight": {"type": "number", "default": 0.81, "min": 0.70, "max": 0.98, "unit": "m"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {"deckZ": "seatHeight - 0.087", "backPadBottom": "seatHeight - 0.025", "backPadTop": "backHeight - 0.058"},
+  "parts": [
+    {
+      "id": "rolled-seat-cushion",
+      "placement": {"position": [0, "-radius", 0]},
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": "span", "segments": "segments",
+        "uvMapping": "surface-meters",
+        "section": [
+          ["-seatDepth + 0.050", "deckZ - 0.007"],
+          [-0.157, "deckZ - 0.007"], [-0.129, "deckZ + 0.007"],
+          [-0.127, "seatHeight - 0.039"], [-0.147, "seatHeight - 0.021"],
+          [-0.198, "seatHeight - 0.005"],
+          ["-seatDepth + 0.065", "seatHeight"], ["-seatDepth + 0.034", "seatHeight - 0.007"],
+          ["-seatDepth + 0.015", "seatHeight - 0.022"], ["-seatDepth + 0.008", "seatHeight - 0.042"],
+          ["-seatDepth + 0.014", "seatHeight - 0.063"], ["-seatDepth + 0.028", "deckZ + 0.004"]
+        ],
+        "bevel": "0.003 * renderDetail"
+      },
+      "slots": {"side": "upholstery", "end": "upholstery"}
+    },
+    {
+      "id": "inclined-back-pad",
+      "placement": {"position": [0, "-radius", 0]},
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": "span", "segments": "segments",
+        "uvMapping": "surface-meters",
+        "section": [
+          [-0.168, "backPadBottom"], [-0.122, "backPadBottom"], [-0.106, "backPadBottom + 0.026"],
+          [-0.104, "backPadTop - 0.019"], [-0.117, "backPadTop - 0.003"],
+          [-0.138, "backPadTop"], [-0.159, "backPadTop - 0.006"], [-0.177, "backPadTop - 0.026"],
+          [-0.199, "backPadBottom + 0.054"],
+          [-0.197, "backPadBottom + 0.021"], [-0.187, "backPadBottom + 0.007"]
+        ],
+        "bevel": "0.003 * renderDetail"
+      },
+      "slots": {"side": "upholstery", "end": "upholstery"}
+    },
+    {
+      "id": "seat-edge-welt",
+      "placement": {"position": ["radius * 0.00087266452", "-radius * 0.99999961923", 0], "rotation": [0, 0, 0.05]},
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": "span - 0.10", "segments": "segments",
+        "uvMapping": "surface-meters",
+        "section": [
+          ["-seatDepth + 0.011", "seatHeight - 0.053"],
+          ["-seatDepth + 0.015", "seatHeight - 0.051"],
+          ["-seatDepth + 0.014", "seatHeight - 0.047"],
+          ["-seatDepth + 0.008", "seatHeight - 0.049"],
+          ["-seatDepth + 0.008", "seatHeight - 0.051"]
+        ]
+      },
+      "slots": {"side": "seam", "end": "seam"}
+    }
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0, "segments": 2}}
+  ]
+}

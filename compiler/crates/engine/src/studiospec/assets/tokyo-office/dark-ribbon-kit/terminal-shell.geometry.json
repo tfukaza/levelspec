@@ -1,0 +1,125 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-dark-ribbon-terminal-shell",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": {"type": "number", "default": 13.66, "min": 13.66, "max": 22.21, "unit": "m"},
+    "depth": {"type": "number", "default": 16.88, "min": 16.88, "max": 22.08, "unit": "m"},
+    "floors": {"type": "integer", "default": 7, "min": 3, "max": 9},
+    "roofHeight": {"type": "number", "default": 27.84, "min": 14.84, "max": 34.34, "unit": "m"},
+    "stockRoofPlant": {"type": "boolean", "default": true},
+    "cornerWrap": {"type": "points", "default": [[0, 0], [0.4, 0], [0.4, 0.056], [0.056, 0.056], [0.056, 0.4], [0, 0.4]]},
+    "copingPlan": {"type": "points", "default": [[-0.07, -0.13], [13.73, -0.13], [13.73, 16.95], [-0.07, 16.95]]},
+    "roofWell": {"type": "grid", "default": [[[0.30, 0.30], [13.36, 0.30], [13.36, 16.58], [0.30, 16.58]]]}
+  },
+  "derived": {
+    "wallHeight": "roofHeight - 0.19"
+  },
+  "parts": [
+    {
+      "id": "street-elevation",
+      "generator": {"kind": "panel", "width": "width", "height": "wallHeight", "thickness": 0.38, "openings": [
+        {"id": "entry-portal", "width": 3.34, "height": 2.56, "u": {"from": "start", "offset": 1.08}, "v": {"from": "start", "offset": 0.14}},
+        {"id": "reception", "width": 6.71, "height": 2.52, "u": {"from": "start", "offset": 4.63}, "v": {"from": "start", "offset": 0.16}, "glazing": {"thickness": 0.04}},
+        {"id": "ribbon", "width": "width - 1.71", "height": 1.91, "u": {"from": "start", "offset": 0.85}, "v": {"from": "start", "offset": "3.68 + floor * 3.25"}, "glazing": {"thickness": 0.04}, "repeat": {"name": "floor", "count": "floors"}}
+      ]},
+      "placement": {"position": [0, 0, 0.19]},
+      "slots": {"front": "graphite", "reveal": "dark-return", "glazing": "vision"}
+    },
+    {
+      "id": "east-elevation",
+      "generator": {"kind": "panel", "width": "depth", "height": "wallHeight", "thickness": 0.41, "openings": [
+        {"id": "service", "width": 1.48, "height": 1.15, "u": {"from": "start", "offset": 10.84}, "v": {"from": "start", "offset": "4.19 + floor * 3.25"}, "glazing": {"thickness": 0.04}, "repeat": {"name": "floor", "count": "floors"}}
+      ]},
+      "placement": {"position": ["width", 0, 0.19], "rotation": [0, 0, 90]},
+      "slots": {"front": "rear-cladding", "reveal": "dark-return", "glazing": "vision"}
+    },
+    {
+      "id": "rear-elevation",
+      "generator": {"kind": "panel", "width": "width", "height": "wallHeight", "thickness": 0.38, "openings": [
+        {"id": "rear-service", "width": 3.24, "height": 2.54, "u": {"from": "start", "offset": 1.19}, "v": {"from": "start", "offset": 0.2}, "glazing": {"thickness": 0.04}},
+        {"id": "rear-office", "width": 5.91, "height": 2.48, "u": {"from": "start", "offset": 5.09}, "v": {"from": "start", "offset": 0.25}, "glazing": {"thickness": 0.04}},
+        {"id": "ribbon", "width": "width - 2.71", "height": 1.79, "u": {"from": "start", "offset": 1.10}, "v": {"from": "start", "offset": "3.80 + floor * 3.25"}, "glazing": {"thickness": 0.04}, "repeat": {"name": "floor", "count": "floors"}}
+      ]},
+      "placement": {"position": ["width", "depth", 0.19], "rotation": [0, 0, 180]},
+      "slots": {"front": "rear-cladding", "reveal": "dark-return", "glazing": "vision"}
+    },
+    {
+      "id": "west-elevation",
+      "generator": {"kind": "panel", "width": "depth", "height": "wallHeight", "thickness": 0.41, "openings": [
+        {"id": "utility", "width": 0.95, "height": 2.18, "u": {"from": "start", "offset": 4.06}, "v": {"from": "start", "offset": 0.32}, "glazing": {"thickness": 0.04}},
+        {"id": "service", "width": 1.54, "height": 1.13, "u": {"from": "start", "offset": 7.81}, "v": {"from": "start", "offset": "4.20 + floor * 3.25"}, "glazing": {"thickness": 0.04}, "repeat": {"name": "floor", "count": "floors"}}
+      ]},
+      "placement": {"position": [0, "depth", 0.19], "rotation": [0, 0, 270]},
+      "slots": {"front": "graphite", "reveal": "dark-return", "glazing": "vision"}
+    },
+    {
+      "id": "corner-wrapping",
+      "repeat": [{"name": "east", "count": 2}, {"name": "rear", "count": 2}],
+      "generator": {"kind": "prism", "footprint": {"points": "cornerWrap"}, "height": "wallHeight"},
+      "placement": {"position": ["-0.048 + east * (width + 0.096)", "-0.028 + rear * (depth + 0.056)", 0.19], "rotation": [0, 0, "90 * east + 270 * rear - 180 * east * rear"]},
+      "slots": {"side": "dark-return"}
+    },
+    {
+      "id": "foundation-skirt",
+      "generator": {"kind": "box", "size": ["width + 0.16", "depth + 0.12", 0.19]},
+      "placement": {"position": [-0.08, -0.06, 0]},
+      "slots": {"side": "stone", "top": "stone"}
+    },
+    {
+      "id": "lobby-backing",
+      "generator": {"kind": "panel", "width": 10.5, "height": 2.75, "thickness": 0.12},
+      "placement": {"position": [1.05, 3.5, 0.19]},
+      "slots": {"front": "dark-return"}
+    },
+    {
+      "id": "entry-canopy",
+      "generator": {"kind": "box", "size": [3.89, 1.32, 0.20]},
+      "placement": {"position": [0.83, -0.99, 2.92]},
+      "slots": {"side": "graphite", "top": "graphite", "bottom": "dark-return"}
+    },
+    {
+      "id": "roof-deck",
+      "generator": {"kind": "box", "size": ["width - 0.58", "depth - 0.58", 0.18]},
+      "placement": {"position": [0.29, 0.29, "roofHeight - 0.19"]},
+      "slots": {"top": "rear-cladding"}
+    },
+    {
+      "id": "parapet",
+      "generator": {"kind": "prism", "footprint": {"points": "copingPlan", "holes": "roofWell"}, "height": 0.47},
+      "placement": {"position": [0, 0, "roofHeight - 0.02"]},
+      "slots": {"side": "graphite"}
+    },
+    {
+      "id": "olive-coping",
+      "generator": {"kind": "prism", "footprint": {"points": "copingPlan", "holes": "roofWell"}, "height": 0.148},
+      "placement": {"position": [0, 0, "roofHeight + 0.45"]},
+      "slots": {"side": "olive-cap", "top": "olive-cap"}
+    },
+    {
+      "id": "roof-overrun",
+      "generator": {"kind": "box", "size": [3.06, 2.76, 0.82]},
+      "placement": {"position": [1.75, 12.52, "roofHeight - 0.01"]},
+      "slots": {"side": "zinc", "top": "zinc"}
+    },
+    {
+      "id": "roof-vent-pair",
+      "when": "stockRoofPlant",
+      "repeat": [{"name": "vent", "count": 2}],
+      "generator": {"kind": "box", "size": [0.44, 0.44, 0.58]},
+      "placement": {"position": ["8.039 + vent * 1.66", 12.84, "roofHeight - 0.01"]},
+      "slots": {"side": "zinc", "top": "zinc"}
+    }
+  ],
+  "slots": {
+    "graphite": {"entry": "@standard/tokyo-office/terminal-elevation.material.ts", "parameters": {"tint": [0.084, 0.10, 0.11], "roughness": 0.64}},
+    "rear-cladding": {"entry": "@standard/tokyo-office/terminal-elevation.material.ts", "parameters": {"tint": [0.13, 0.145, 0.148], "roughness": 0.68}},
+    "dark-return": {"entry": "@standard/tokyo-office/terminal-elevation.material.ts", "parameters": {"tint": [0.052, 0.062, 0.065], "roughness": 0.66}},
+    "vision": {"entry": "@standard/tokyo-office/terminal-elevation.material.ts", "parameters": {"tint": [0.13, 0.188, 0.21], "roughness": 0.32}},
+    "stone": {"entry": "@standard/tokyo-office/terminal-elevation.material.ts", "parameters": {"tint": [0.40, 0.38, 0.34], "roughness": 0.78}},
+    "olive-cap": {"entry": "@standard/tokyo-office/terminal-elevation.material.ts", "parameters": {"tint": [0.158, 0.176, 0.055], "roughness": 0.65}},
+    "zinc": {"entry": "@standard/tokyo-office/terminal-elevation.material.ts", "parameters": {"tint": [0.39, 0.413, 0.413], "roughness": 0.66}}
+  },
+  "collision": "none"
+}

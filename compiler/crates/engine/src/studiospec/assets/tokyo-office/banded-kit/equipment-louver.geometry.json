@@ -1,0 +1,167 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-banded-equipment-louver",
+  "bakedLighting": "probes",
+  "parameters": {
+    "bladeSection": {
+      "type": "points",
+      "default": [
+        [
+          0,
+          0
+        ],
+        [
+          0.017,
+          0
+        ],
+        [
+          0.025,
+          0.017
+        ],
+        [
+          0.155,
+          0.086
+        ],
+        [
+          0.155,
+          0.061
+        ],
+        [
+          0.167,
+          0.061
+        ],
+        [
+          0.167,
+          0.114
+        ],
+        [
+          0.012,
+          0.031
+        ]
+      ]
+    },
+    "sillSection": {
+      "type": "points",
+      "default": [
+        [
+          0,
+          0
+        ],
+        [
+          0.018,
+          0
+        ],
+        [
+          0.075,
+          0.027
+        ],
+        [
+          0.075,
+          0.049
+        ],
+        [
+          0.017,
+          0.028
+        ],
+        [
+          0,
+          0.014
+        ]
+      ]
+    },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "attachments": [
+    {"name": "recess-seat", "position": [0, 0, 0], "direction": [0, -1, 0]}
+  ],
+  "parts": [
+    {
+      "id": "drainable-perimeter",
+      "generator": {"kind": "panel", "width": 6.4, "height": 1.9, "thickness": 0.175, "bevel": "0.006 * renderDetail", "openings": [{"id": "free-air", "width": 6.23, "height": 1.73, "u": {"from": "start", "offset": 0.085}, "v": {"from": "start", "offset": 0.09}}]},
+      "slots": {"front": "entry-metal", "back": "frame", "edge": "frame", "reveal": "frame"}
+    },
+    {
+      "id": "folded-louver-blades",
+      "repeat": [{"name": "blade", "count": 14}],
+      "generator": {"kind": "prism", "footprint": {"points": "bladeSection"}, "height": 6.25},
+      "placement": {"position": [0.075, 0.028, "0.112 + blade * .121"], "rotation": [90, 0, 90]},
+      "slots": {"side": "frame", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "plenum-return",
+      "generator": {"kind": "box", "size": [6.46, 0.046, 1.956], "bevel": "0.007 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-0.03, 0.284, -0.028]},
+      "slots": {"side": "roof", "top": "roof", "bottom": "roof"}
+    },
+    {
+      "id": "angled-sill-drip",
+      "generator": {"kind": "prism", "footprint": {"points": "sillSection"}, "height": 6.4},
+      "placement": {"position": [0, -0.028, 0.025], "rotation": [90, 0, 90]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    }
+  ],
+  "slots": {
+    "entry-metal": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.115,
+          0.135,
+          0.132
+        ],
+        "roughness": 0.53,
+        "metalness": 0.5,
+        "brushDepth": 1.6e-05,
+        "brushFrequency": [
+          44,
+          44,
+          8
+        ],
+        "probeBrightness": 0.57,
+        "edgeSpecular": 1.35,
+        "edgeBounce": 0.2
+      }
+    },
+    "frame": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.23,
+          0.27,
+          0.28
+        ],
+        "roughness": 0.5,
+        "metalness": 0.5,
+        "brushDepth": 2.3e-05,
+        "brushFrequency": [
+          60,
+          60,
+          8
+        ]
+      }
+    },
+    "roof": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.12,
+          0.15,
+          0.16
+        ],
+        "panelWidth": 2.18,
+        "panelHeight": 1.8,
+        "jointWidth": 0.043,
+        "roughness": 0.83,
+        "contrast": 0.23
+      }
+    }
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

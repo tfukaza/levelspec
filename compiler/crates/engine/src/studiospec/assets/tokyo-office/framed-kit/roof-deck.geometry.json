@@ -1,0 +1,77 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-roof-deck",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type":"number","default":14.45,"min":11.67,"max":23,"unit":"m"},
+    "depth": {"type":"number","default":10.45,"min":9.35,"max":18.05,"unit":"m"},
+    "facadeTint": {"type":"color","role":"finish","default":"#d6d3cc"}
+  },
+  "features": [
+    {
+      "name": "mechanical-curb-sediment",
+      "part": "flat-roof-slab",
+      "face": "top",
+      "points": [[4.405,7.085,0.27],[4.425,6.845,0.27],[5.245,6.855,0.27]],
+      "normal": [0,0,1],
+      "width": 0.004
+    },
+    {
+      "name": "lobby-unit-curb-sediment",
+      "part": "flat-roof-slab",
+      "face": "top",
+      "points": [[4.975,2.895,0.27],[4.955,2.425,0.27],[5.445,2.305,0.27]],
+      "normal": [0,0,1],
+      "width": 0.004
+    }
+  ],
+  "layers": {
+    "roof": [
+      {
+        "entry": "@standard/layers/grime/contact-deposit.material.ts",
+        "follow": {"contact":["mechanical-curb-sediment","lobby-unit-curb-sediment"]},
+        "parameters": {"amount":0.48,"near":0.037,"far":0.55,"patchScale":0.4,"color":[0.079,0.071,0.055],"roughness":0.91}
+      }
+    ]
+  },
+  "densities": {"roof":21},
+  "parts": [
+    {
+      "id": "flat-roof-slab",
+      "generator": {"kind":"box","size":["width","depth",0.27],"bevel":0.022},
+      "slots": {"side":"enamel","top":"roof"}
+    }
+  ],
+  "slots": {
+    "enamel": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": {"parameter":"facadeTint"},
+        "panelWidth": 1.22,
+        "panelHeight": 3.36,
+        "jointWidth": 0.025,
+        "roughness": 0.58,
+        "contrast": 0.29
+      }
+    },
+    "roof": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [0.256,0.276,0.272],
+        "panelWidth": 1.58,
+        "panelHeight": 1.65,
+        "jointWidth": 0.024,
+        "roughness": 0.83,
+        "contrast": 0.22
+      }
+    }
+  },
+  "attachments": [
+    {"name":"deck-bearing","position":[0,0,0],"direction":[0,0,-1]},
+    {"name":"parapet-bearing","position":[0,0,0.27],"direction":[0,0,1]}
+  ],
+  "collision": "none"
+}

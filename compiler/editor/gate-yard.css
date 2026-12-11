@@ -1,0 +1,14 @@
+@import "./ui.css";
+
+body { display: flex; flex-direction: column; min-height: 100dvh; }
+h1 { font-size: 16px; margin: 0 12px 0 0; }
+h2 { font-size: 14px; margin: 0; }
+header label { display: inline-flex; align-items: center; gap: 4px; }
+main { flex: 1; display: flex; flex-direction: column; }
+#viewport { flex: 1; position: relative; min-height: 280px; }
+#viewport canvas { position: absolute; inset: 0; display: block; }
+#actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 32px; margin: 0; padding: 12px; border: 0; border-top: 1px solid var(--ui-line); }
+legend { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+#actions section { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+#actions h2, #actions output { grid-column: span 2; }
+#actions output { color: var(--ui-muted); }

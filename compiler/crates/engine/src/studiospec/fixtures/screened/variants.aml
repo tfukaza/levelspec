@@ -1,0 +1,9 @@
+<architecture version="1" id="screened-service-variants" validation="premap"
+              lighting-profile="@standard/painterly-day.lighting.ts">
+  <material id="sidewalk" color="#a5a59f" roughness="0.86"
+            recipe="@standard/tile/honed-stone-pavers.material.ts" recipe-mapping="metric"/>
+  <profile id="site" points="-20 -21; 43 -21; 43 16; -20 16"/>
+  <slab id="site-pavement" profile="site" thickness="0.2" material="sidewalk"/>
+  <object id="screened-reference" src="@standard/tokyo-office/screened-service-midrise.prefab.json"/>
+  <object id="screened-tall" src="tall.prefab.json" position="22 0 0" rotation="0 0 15"/>
+</architecture>

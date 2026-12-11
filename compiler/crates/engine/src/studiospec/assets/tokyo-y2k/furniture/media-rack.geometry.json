@@ -1,0 +1,97 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-media-rack",
+  "parameters": {
+    "width": {"type": "number", "default": 1.55, "min": 1.22, "max": 2.0, "unit": "m"},
+    "height": {"type": "number", "default": 1.52, "min": 1.17, "max": 2.4, "unit": "m"},
+    "depth": {"type": "number", "default": 0.37, "min": 0.30, "max": 0.51, "unit": "m"},
+    "rows": {"type": "integer", "default": 3, "min": 3, "max": 5},
+    "accentDoors": {"type": "boolean", "default": true},
+    "detail": {"type": "integer", "default": 2, "min": 0, "max": 2},
+    "shellTint": {"type": "color", "role": "finish", "default": "#eeece5"},
+    "doorTint": {"type": "color", "role": "finish", "default": "#8b1f34"}
+  },
+  "derived": {
+    "base": "0.056",
+    "outer": "0.037",
+    "divider": "0.025",
+    "bayWidth": "(width - 2 * outer - 2 * divider) / 3",
+    "bayHeight": "(height - base - 2 * outer - (rows - 1) * divider) / rows",
+    "shelfPitch": "bayHeight + divider",
+    "middleRow": "floor(rows / 2)",
+    "doorFront": "-depth / 2 + 0.017",
+    "doorGap": "0.004"
+  },
+  "parts": [
+    {
+      "id": "recessed-plinth",
+      "generator": {"kind": "box", "size": ["width - 0.075", "depth - 0.072", "base + 0.001"], "bevel": 0.003},
+      "placement": {"position": ["-width / 2 + 0.0375", "-depth / 2 + 0.036", 0]},
+      "slots": {"side": "plinth", "top": "plinth", "bottom": "plinth"}
+    },
+    {
+      "id": "outer-stile",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": ["outer", "depth", "height - base"], "bevel": "0.0015 * detail", "bevelSegments": "select(detail == 2, 2, 1)"},
+      "placement": {"position": ["-width / 2 + side * (width - outer)", "-depth / 2", "base"]},
+      "slots": {"side": "shell", "top": "shell", "bottom": "shell"}
+    },
+    {
+      "id": "outer-shelf",
+      "repeat": [{"name": "level", "count": 2}],
+      "generator": {"kind": "box", "size": ["width - 2 * outer + 0.002", "depth - 0.002", "outer"], "bevel": "0.0015 * detail", "bevelAxis": "x", "bevelSegments": "select(detail == 2, 2, 1)"},
+      "placement": {"position": ["-width / 2 + outer - 0.001", "-depth / 2 + 0.001", "base + level * (height - base - outer)"]},
+      "slots": {"side": "shell", "top": "shell", "bottom": "shell"}
+    },
+    {
+      "id": "inner-stile",
+      "repeat": [{"name": "column", "count": 2}],
+      "generator": {"kind": "box", "size": ["divider", "depth - 0.008", "height - base - 2 * outer + 0.002"], "bevel": "0.001 * detail", "bevelAxis": "z", "bevelSegments": "select(detail == 2, 2, 1)"},
+      "placement": {"position": ["-width / 2 + outer + bayWidth + column * (bayWidth + divider)", "-depth / 2 + 0.004", "base + outer - 0.001"]},
+      "slots": {"side": "shell", "top": "shell", "bottom": "shell"}
+    },
+    {
+      "id": "inner-shelf",
+      "repeat": [{"name": "column", "count": 3}, {"name": "tier", "count": "rows - 1"}],
+      "generator": {"kind": "box", "size": ["bayWidth + 0.003", "depth - 0.010", "divider"], "bevel": "0.001 * detail", "bevelAxis": "x", "bevelSegments": "select(detail == 2, 2, 1)"},
+      "placement": {"position": ["-width / 2 + outer + column * (bayWidth + divider) - 0.0015", "-depth / 2 + 0.005", "base + outer + bayHeight + tier * shelfPitch"]},
+      "slots": {"side": "shell", "top": "shell", "bottom": "shell"}
+    },
+    {
+      "id": "lacquer-door",
+      "repeat": [{"name": "door", "count": 2}],
+      "when": "accentDoors",
+      "generator": {"kind": "box", "size": ["bayWidth - 2 * doorGap", 0.018, "bayHeight - 2 * doorGap"], "bevel": "0.001 + 0.001 * detail", "bevelSegments": "select(detail == 2, 2, 1)"},
+      "placement": {"position": ["-width / 2 + outer + door * 2 * (bayWidth + divider) + doorGap", "doorFront", "base + outer + door * middleRow * shelfPitch + doorGap"]},
+      "slots": {"side": "ruby", "top": "ruby", "bottom": "ruby"}
+    },
+    {
+      "id": "door-pull",
+      "repeat": [{"name": "door", "count": 2}],
+      "when": "accentDoors * detail",
+      "generator": {"kind": "box", "size": [0.051, 0.008, 0.012], "bevel": 0.002, "bevelSegments": "select(detail == 2, 2, 1)"},
+      "placement": {"position": ["-width / 2 + outer + door * 2 * (bayWidth + divider) + doorGap + (bayWidth - 2 * doorGap - 0.051) / 2", "doorFront - 0.007", "base + outer + door * middleRow * shelfPitch + bayHeight - 0.065"]},
+      "slots": {"side": "steel", "top": "steel", "bottom": "steel"}
+    }
+  ],
+  "slots": {
+    "shell": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "shellTint"}, "roughness": 0.43}},
+    "ruby": {"entry": "@standard/tokyo-y2k/graphic-pop/lacquer.material.ts", "parameters": {"tint": {"parameter": "doorTint"}, "roughness": 0.29}},
+    "plinth": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts", "parameters": {"tint": [0.060, 0.063, 0.072]}},
+    "steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [16, 310, 310]}}
+  },
+  "attachments": [
+    {"name": "floor", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "display-top", "position": [0, 0, "height"], "direction": [0, 0, 1]},
+    {"name": "middle-bay", "position": [0, 0, "base + outer + middleRow * shelfPitch"], "direction": [0, 0, 1]},
+    {"name": "back", "position": [0, "depth / 2", "height - outer"], "direction": [0, 1, 0]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width / 2", 0, "height / 2"], "axis": [1, 0, 0], "scale": 2},
+    {"id": "height", "parameter": "height", "at": [0, 0, "height"], "axis": [0, 0, 1]},
+    {"id": "depth", "parameter": "depth", "at": [0, "-depth / 2", "height / 2"], "axis": [0, -1, 0], "scale": 2}
+  ],
+  "lods": [{"distance": 14, "parameters": {"detail": 1}}, {"distance": 29, "parameters": {"detail": 0}}],
+  "collision": "mesh"
+}

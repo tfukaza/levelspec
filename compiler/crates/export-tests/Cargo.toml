@@ -1,0 +1,24 @@
+[package]
+name = "levelspec-export-acceptance"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+simplify = ["superspec-export/simplify"]
+
+[dev-dependencies]
+superspec-aml = { path = "../aml" }
+superspec-engine = { path = "../engine" }
+superspec-export = { path = "../../../node_modules/superspec/crates/export" }
+superspec-codec = { path = "../../../node_modules/superspec/crates/codec" }
+superspec-geometry = { path = "../../../node_modules/superspec/crates/geometry" }
+superspec-model = { path = "../../../node_modules/superspec/crates/model" }
+superspec-types = { path = "../../../node_modules/superspec/crates/types" }
+serde_json.workspace = true
+base64.workspace = true
+
+[lints]
+workspace = true

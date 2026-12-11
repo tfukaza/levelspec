@@ -1,0 +1,60 @@
+{
+  "lighting": "@standard/photographic-day.lighting.ts",
+  "finishes": {
+    "office-timber": {"color": "#a77b54", "roughness": 0.56, "texel_density": 128, "recipe": {"entry": "@standard/wood/photographic.material.ts", "mapping": "anchored"}},
+    "industrial-office-concrete": {"color": "#b9bcba", "roughness": 0.81, "recipe": {"entry": "@standard/concrete/photographic.material.ts", "mapping": "metric", "parameters": {"tint": [0.54, 0.55, 0.535], "baseContrastReduction": 0.66}}},
+    "industrial-service-concrete": {"color": "#d4d1c9", "roughness": 0.81, "recipe": {"entry": "@standard/concrete/photographic.material.ts", "mapping": "metric", "parameters": {"tint": [0.67, 0.655, 0.61], "baseContrastReduction": 0.66}}},
+    "bench-wood": {"recipe": {"entry": "@standard/wood/photographic.material.ts"}, "color": "#925f42", "roughness": 0.62},
+    "floor-concrete": {
+      "color": "#8e939a",
+      "roughness": 0.82,
+      "recipe": {"entry": "@standard/concrete/photographic.material.ts", "mapping": "metric", "parameters": {"tint": [0.29, 0.31, 0.34], "mottleScale": 0.8, "roughness": 0.82}}
+    },
+    "gallery-concrete": {
+      "color": "#bbbdbf",
+      "roughness": 0.81,
+      "recipe": {"entry": "@standard/concrete/photographic.material.ts", "mapping": "metric"}
+    },
+    "gallery-edge-concrete": {
+      "color": "#bbbdbf",
+      "roughness": 0.81,
+      "recipe": {"entry": "@standard/concrete/photographic.material.ts", "mapping": "metric"}
+    },
+    "garden-kerb-concrete": {
+      "color": "#bbbdbf",
+      "roughness": 0.81,
+      "recipe": {"entry": "@standard/concrete/photographic.material.ts", "mapping": "metric"}
+    },
+    "paving-tile": {
+      "color": "#969998",
+      "roughness": 0.79,
+      "recipe": {"entry": "@standard/tile/photographic.material.ts", "mapping": "metric", "parameters": {"tint": [0.33, 0.36, 0.37], "roughness": 0.79}}
+    },
+    "power-wall-concrete": {
+      "color": "#d7d7d5",
+      "roughness": 0.7,
+      "recipe": {"entry": "@standard/concrete/photographic.material.ts", "mapping": "metric", "parameters": {"tint": [0.77, 0.78, 0.8], "roughness": 0.7}}
+    },
+    "service-metal": {"recipe": {"entry": "@standard/metal/photographic.material.ts"}, "color": "#353a3f", "roughness": 0.49, "metalness": 0.65},
+    "wall-concrete": {
+      "color": "#bbbdbf",
+      "roughness": 0.81,
+      "recipe": {"entry": "@standard/concrete/photographic.material.ts", "mapping": "metric"}
+    }
+  },
+  "item_parameters": {
+    "@standard/concrete/circular-pillar.geometry.json": {"finish": "Photographic"},
+    "@standard/concrete/curved-wall.geometry.json": {"finish": "Photographic"},
+    "@standard/concrete/wall-panel.geometry.json": {"finish": "Photographic"},
+    "@standard/concrete/slab.geometry.json": {"finish": "Photographic"},
+    "@standard/wood/bench.geometry.json": {"finish": "Photographic"},
+    "@standard/power/courtyard-socket.geometry.json": {"finish": "Photographic"},
+    "@standard/power/courtyard-plug-body.geometry.json": {"finish": "Photographic"}
+  },
+  "plants": {
+    "courtyard-tree": "@standard/trees/industrial-courtyard/photographic.tree.json",
+    "courtyard-mature-tree": "@standard/trees/industrial-courtyard/photographic.tree.json",
+    "courtyard-young-tree": "@standard/trees/industrial-courtyard/photographic-young.tree.json",
+    "courtyard-grass": "@standard/grass/painted.grass.json"
+  }
+}

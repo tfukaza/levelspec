@@ -1,0 +1,139 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-blue-glass-service-spine",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 3, "min": 1.2, "max": 4.8, "unit": "m"},
+    "depth": {"type": "number", "default": 0.30, "min": 0.22, "max": 0.35, "unit": "m"},
+    "worktopHeight": {"type": "number", "default": 0.74, "min": 0.62, "max": 0.93, "unit": "m"},
+    "roundedEnd": {"type": "boolean", "default": true},
+    "lightSill": {"type": "boolean", "default": true},
+    "wireTrim": {"type": "boolean", "default": true},
+    "enamelTint": {"type": "color", "role": "finish", "default": "#d9e4e7"},
+    "accentTint": {"type": "color", "role": "finish", "default": "#628da7"},
+    "sillGlow": {"type": "number", "role": "finish", "default": 0.85, "min": 0, "max": 3},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "radius": "depth / 2",
+    "straightWidth": "width - roundedEnd * radius",
+    "toeKick": "0.052",
+    "capThickness": "0.037",
+    "caseHeight": "worktopHeight - toeKick - capThickness",
+    "sillBase": "worktopHeight - 0.124",
+    "sillWidth": "straightWidth - 0.13",
+    "sillHeight": "0.058",
+    "wireInset": "0.042",
+    "wireSlotDepth": "0.030"
+  },
+  "parts": [
+    {
+      "id": "recessed-toe-kick",
+      "generator": {"kind": "box", "size": ["width - 0.10 - roundedEnd * radius", "depth - 0.065", "toeKick"], "bevelAxis": "z", "bevel": "0.005 * renderDetail"},
+      "placement": {"position": [0.05, 0.047, 0]},
+      "slots": {"side": "shadow", "top": "shadow", "bottom": "shadow"}
+    },
+    {
+      "id": "powder-enamel-case",
+      "generator": {
+        "kind": "panel", "width": "straightWidth", "height": "caseHeight", "thickness": "depth",
+        "openings": [{
+          "id": "linear-sill-seat", "when": "lightSill", "mode": "recess", "depth": 0.036,
+          "width": "sillWidth", "height": "sillHeight",
+          "u": {"from": "start", "offset": 0.065}, "v": {"from": "start", "offset": "sillBase - toeKick"}
+        }]
+      },
+      "placement": {"position": [0, 0, "toeKick"]},
+      "slots": {"front": "case", "back": "case", "edge": "case", "reveal": "shadow"}
+    },
+    {
+      "id": "rounded-enamel-end",
+      "when": "roundedEnd",
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": 180, "segments": "select(renderDetail, 22, 11)",
+        "section": [[0, 0], [0, "caseHeight"], ["0.001 - radius", "caseHeight"], ["0.001 - radius", 0]],
+        "uvMapping": "surface-meters"
+      },
+      "placement": {"position": ["straightWidth", 0, "toeKick"]},
+      "slots": {"side": "case"}
+    },
+    {
+      "id": "worktop-cap",
+      "generator": {
+        "kind": "panel", "width": "straightWidth", "height": "depth", "thickness": "capThickness",
+        "openings": [{
+          "id": "cable-channel-seat", "when": "wireTrim", "mode": "recess", "depth": 0.014,
+          "width": "straightWidth - 0.17", "height": "wireSlotDepth",
+          "u": {"from": "start", "offset": 0.085}, "v": {"from": "end", "offset": "wireInset"}
+        }]
+      },
+      "placement": {"position": [0, 0, "worktopHeight"], "rotation": [-90, 0, 0]},
+      "slots": {"front": "top", "back": "case", "edge": "top", "reveal": "shadow"}
+    },
+    {
+      "id": "rounded-worktop-cap",
+      "when": "roundedEnd",
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": 180, "segments": "select(renderDetail, 22, 11)",
+        "section": [[0, 0], [0, "capThickness"], ["0.001 - radius", "capThickness"], ["0.001 - radius", 0]],
+        "uvMapping": "surface-meters"
+      },
+      "placement": {"position": ["straightWidth", 0, "worktopHeight - capThickness"]},
+      "slots": {"side": "top"}
+    },
+    {
+      "id": "blue-sill-liner",
+      "when": "lightSill",
+      "generator": {"kind": "box", "size": ["sillWidth - 0.007", 0.018, "sillHeight - 0.007"]},
+      "placement": {"position": [0.0685, 0.019, "sillBase + 0.0035"]},
+      "slots": {"side": "accent", "top": "accent", "bottom": "accent"}
+    },
+    {
+      "id": "opal-light-sill",
+      "when": "lightSill",
+      "generator": {"kind": "box", "size": ["sillWidth - 0.046", 0.013, 0.015], "bevelAxis": "x", "bevel": "0.0025 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [0.088, 0.008, "sillBase + 0.031"]},
+      "slots": {"side": "diffuser", "top": "diffuser", "bottom": "diffuser"}
+    },
+    {
+      "id": "satin-sill-edge",
+      "when": "lightSill",
+      "generator": {"kind": "box", "size": ["sillWidth - 0.012", 0.016, 0.008], "bevelAxis": "x", "bevel": "0.0015 * renderDetail"},
+      "placement": {"position": [0.071, 0.006, "sillBase + 0.006"]},
+      "slots": {"side": "edge", "top": "edge", "bottom": "edge"}
+    },
+    {
+      "id": "cable-channel-lid",
+      "when": "wireTrim",
+      "generator": {"kind": "box", "size": ["straightWidth - 0.185", "wireSlotDepth - 0.007", 0.011], "bevelAxis": "x", "bevel": "0.0015 * renderDetail"},
+      "placement": {"position": [0.0925, "depth - wireInset - wireSlotDepth + 0.0035", "worktopHeight - 0.014"]},
+      "slots": {"side": "edge", "top": "edge", "bottom": "edge"}
+    }
+  ],
+  "slots": {
+    "case": {"entry": "@standard/tokyo-y2k/blue-glass/enamel.material.ts", "parameters": {"tint": {"parameter": "enamelTint"}}},
+    "top": {"entry": "@standard/tokyo-y2k/blue-glass/enamel.material.ts", "parameters": {"tint": {"parameter": "enamelTint"}, "roughness": 0.44}},
+    "accent": {"entry": "@standard/tokyo-y2k/blue-glass/laminated-glass.material.ts", "parameters": {"tint": {"parameter": "accentTint"}}},
+    "shadow": {"entry": "@standard/window/seal.material.ts"},
+    "diffuser": {"entry": "@standard/tokyo-y2k/blue-glass/opal-diffuser.material.ts", "parameters": {"glow": {"parameter": "sillGlow"}}},
+    "edge": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [16, 310, 310]}}
+  },
+  "attachments": [
+    {"name": "back-wall", "position": ["width / 2", "depth", "worktopHeight / 2"], "direction": [0, 1, 0]},
+    {"name": "worktop", "position": ["width / 2", "depth / 2", "worktopHeight"], "direction": [0, 0, 1]},
+    {"name": "rail-left", "position": [0.112, 0, "worktopHeight - 0.045"], "direction": [0, -1, 0]},
+    {"name": "rail-right", "position": ["straightWidth - 0.112", 0, "worktopHeight - 0.045"], "direction": [0, -1, 0]},
+    {"name": "light-center", "position": ["straightWidth / 2", 0.008, "sillBase + 0.0385"], "direction": [0, -0.8660254, -0.5]},
+    {"name": "cable-entry", "position": ["straightWidth / 2", "depth - wireInset - wireSlotDepth / 2", "worktopHeight"], "direction": [0, 0, 1]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", "depth / 2", "worktopHeight"], "axis": [1, 0, 0]},
+    {"id": "depth", "parameter": "depth", "at": ["width / 2", "depth", "worktopHeight"], "axis": [0, 1, 0]},
+    {"id": "worktop-height", "parameter": "worktopHeight", "at": ["width / 2", "depth / 2", "worktopHeight"], "axis": [0, 0, 1]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

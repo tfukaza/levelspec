@@ -1,0 +1,111 @@
+@import "./fonts/geist.css";
+
+:root {
+  color-scheme: light;
+  --ui-font: Geist, system-ui, sans-serif;
+  --ui-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --ui-bg: #f8f8f8;
+  --ui-panel: #fff;
+  --ui-canvas: #ededed;
+  --ui-hover: #e9e9e9;
+  --ui-selected: #262626;
+  --ui-selected-hover: #404040;
+  --ui-text: #232323;
+  --ui-muted: #555;
+  --ui-line: #d0d0d0;
+  --ui-control-line: #858585;
+  --ui-focus: #4b4b4b;
+  --ui-radius: 3px;
+  --ui-control-height: 26px;
+  --ui-toolbar-height: 42px;
+  --ui-gap: 6px;
+  --ui-gutter: 12px;
+  --ui-shadow: 0 3px 14px #0002;
+  font: 13px/1.4 var(--ui-font);
+  color: var(--ui-text);
+  background: var(--ui-bg);
+  accent-color: var(--ui-selected);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+[hidden]:not([hidden="until-found"]) { display: none; }
+:where(button, input, select, textarea) { font: inherit; color: inherit; }
+:where(button, .button, select, textarea, input:is([type="number"], [type="text"], [type="search"], [type="color"])) {
+  min-height: var(--ui-control-height);
+  min-width: 0;
+  padding: 3px 7px;
+  border: 1px solid var(--ui-control-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-panel);
+}
+:where(button, .button, select, summary) { cursor: pointer; }
+:where(.button) { position: relative; display: inline-flex; align-items: center; text-decoration: none; }
+:where(input[type="file"]) { max-width: 100%; }
+:where(input[type="file"])::file-selector-button {
+  font: inherit;
+  color: inherit;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-control-line);
+  border-radius: var(--ui-radius);
+  min-height: var(--ui-control-height);
+  padding: 3px 7px;
+  cursor: pointer;
+}
+:where(.button > input[type="file"]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+:where(button:not(:disabled):hover, .button:hover),
+:where(input[type="file"]:hover)::file-selector-button {
+  background: var(--ui-hover);
+}
+:where(.quiet) { background: transparent; }
+:where(.compact) { font-size: 12px; }
+:where(.primary, button[aria-pressed="true"]) {
+  color: var(--ui-panel);
+  border-color: var(--ui-selected);
+  background: var(--ui-selected);
+}
+:where(.primary:not(:disabled):hover, button[aria-pressed="true"]:not(:disabled):hover) {
+  background: var(--ui-selected-hover);
+}
+:where(button:disabled) { opacity: .48; cursor: default; }
+:where(:focus-visible, .button:has(> input:focus-visible)) {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+:where(textarea, pre, code) { font-family: var(--ui-mono); }
+:where(a) { color: var(--ui-text); }
+:where([data-state="error"], [data-state="stale"], [aria-invalid="true"]) { font-weight: 650; }
+:where(textarea:invalid, [aria-invalid="true"]) { border-color: var(--ui-selected); }
+
+.ui-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-gap);
+  min-height: var(--ui-toolbar-height);
+  padding: 5px var(--ui-gutter);
+  border-bottom: 1px solid var(--ui-line);
+  background: var(--ui-bg);
+}
+.ui-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+}
+.ui-nav a { padding: 3px 6px; color: var(--ui-muted); text-decoration: none; border-radius: var(--ui-radius); }
+.ui-nav a:hover { color: var(--ui-text); background: var(--ui-hover); }
+.ui-nav a[aria-current="page"] { color: var(--ui-panel); background: var(--ui-selected); }
+
+/* Keep in sync with editor/mobile-review.ts. */
+@media (max-width: 640px), (max-width: 1024px) and (pointer: coarse) {
+  :root { --ui-control-height: 32px; --ui-gutter: 8px; }
+  .ui-nav a { padding-block: 6px; }
+  .desktop-tools { display: none !important; }
+}

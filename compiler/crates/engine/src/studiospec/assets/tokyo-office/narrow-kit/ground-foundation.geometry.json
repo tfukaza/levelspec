@@ -1,0 +1,38 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-narrow-ground-foundation",
+  "bakedLighting": "surface",
+  "derived": {
+    "foundation_top": "0.23",
+    "foundation_bottom": "-0.04",
+    "foundation_front": "-5.43"
+  },
+  "attachments": [
+    {"name": "street-footing", "position": [0, -5.43, 0.23], "direction": [0, -1, 0]},
+    {"name": "wall-bearing", "position": [0, 0, 0.23], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "foundation",
+      "generator": {"kind": "box", "size": [13.65, 10.86, "foundation_top - foundation_bottom"], "bevel": 0.035},
+      "placement": {"position": [-6.825, "foundation_front", "foundation_bottom"]},
+      "slots": {"side": "weathered-footing", "top": "footing"}
+    }
+  ],
+  "slots": {
+    "footing": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.42, 0.415, 0.389], "roughness": 0.79, "chipCoverage": 0.018, "baseContrastReduction": 0.82, "edgeShine": 0.9, "edgeWidth": 0.024, "edgeRoughness": 0.31, "edgeSpecular": 2.6, "edgeDiffuse": 0.18, "edgeBounce": 1.55, "edgeScreenWidth": 1.95, "edgeWidthVariation": 0, "hueAmount": 0.085, "grainPigment": 0.017, "weatherColorVariation": 0.13, "middlePigmentContrast": 0.033, "farPigmentContrast": 0.023, "stainStrength": 0.045}},
+    "weathered-footing": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.42, 0.415, 0.389], "roughness": 0.79, "chipCoverage": 0.018, "baseContrastReduction": 0.82, "edgeShine": 0.9, "edgeWidth": 0.024, "edgeRoughness": 0.31, "edgeSpecular": 2.6, "edgeDiffuse": 0.18, "edgeBounce": 1.55, "edgeScreenWidth": 1.95, "edgeWidthVariation": 0, "hueAmount": 0.085, "grainPigment": 0.017, "weatherColorVariation": 0.13, "middlePigmentContrast": 0.033, "farPigmentContrast": 0.023, "stainStrength": 0.045}}
+  },
+  "collision": "none",
+  "densities": {"weathered-footing": 128},
+  "features": [
+    {"name": "plinth-pavement-front", "part": "foundation", "face": "side", "points": [[4.56, "foundation_front", 0.012], [5.38, "foundation_front", 0.012], [6.78, "foundation_front", 0.012]], "normal": [0, -1, 0], "width": 0.006, "zone": {"length": 0.082, "depth": 0.019, "down": [0, 0, 1], "seed": 17}},
+    {"name": "plinth-pavement-return", "part": "foundation", "face": "side", "points": [[6.825, -5.385, 0.012], [6.825, -4.82, 0.012], [6.825, -4.14, 0.012]], "normal": [1, 0, 0], "width": 0.006, "zone": {"length": 0.102, "depth": 0.019, "down": [0, 0, 1], "seed": 23}},
+    {"name": "plinth-coping-drip-front", "part": "foundation", "face": "side", "points": [[5.83, "foundation_front", "foundation_top - 0.038"], [6.47, "foundation_front", "foundation_top - 0.038"]], "normal": [0, -1, 0], "width": 0.006, "zone": {"length": 0.17, "depth": 0.018, "seed": 3}},
+    {"name": "plinth-coping-drip-return", "part": "foundation", "face": "side", "points": [[6.825, -5.27, "foundation_top - 0.038"], [6.825, -4.83, "foundation_top - 0.038"]], "normal": [1, 0, 0], "width": 0.006, "zone": {"length": 0.141, "depth": 0.018, "seed": 7}}
+  ],
+  "layers": {
+    "weathered-footing": [{"entry": "@standard/layers/runoff/dirty-water.material.ts", "follow": {"zone": ["plinth-pavement-front", "plinth-pavement-return"]}, "parameters": {"amount": 0.44, "reach": 0.09, "spread": 0.053, "spacing": 0.43, "sourceWidth": 0.32, "sway": 0.012, "lipAmount": 0.63, "filamentAmount": 0.1, "color": [0.43, 0.38, 0.31]}}, {"entry": "@standard/layers/runoff/dirty-water.material.ts", "follow": {"zone": ["plinth-coping-drip-front", "plinth-coping-drip-return"]}, "parameters": {"amount": 0.49, "reach": 0.15, "spread": 0.052, "spacing": 0.32, "sourceWidth": 0.08, "sway": 0.016, "lipAmount": 0.55, "filamentAmount": 0.17, "color": [0.39, 0.35, 0.29]}}]
+  }
+}

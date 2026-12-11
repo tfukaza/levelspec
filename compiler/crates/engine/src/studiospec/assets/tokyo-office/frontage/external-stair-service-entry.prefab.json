@@ -1,0 +1,16 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "external-stair-service-entry",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/tokyo-office/frontage/external-stair-service-entry.geometry.json"
+        }
+      }
+    ]
+  }
+}

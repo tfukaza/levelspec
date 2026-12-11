@@ -1,0 +1,71 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-narrow-ground-canopy",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "attachments": [
+    {"name": "facade-mount", "position": [2.615, -5.3, 3.398], "direction": [0, 1, 0]},
+    {"name": "front-drip", "position": [2.615, -6.155, 3.305], "direction": [0, -1, 0]}
+  ],
+  "parts": [
+    {
+      "id": "cantilevered-folded-aluminum-canopy",
+      "generator": {"kind": "box", "size": [3.89, 1.11, 0.204], "bevel": "0.016 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [0.67, -6.14, 3.294]},
+      "slots": {"side": "canopy-shell", "top": "canopy-shell", "bottom": "steel-soffit"}
+    },
+    {
+      "id": "canopy-formed-metal-drip",
+      "generator": {"kind": "box", "size": [3.864, 0.024, 0.046], "bevel": "0.006 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [0.683, -6.155, 3.305]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "aluminum-soffit-liner",
+      "generator": {"kind": "box", "size": [3.735, 0.91, 0.032], "bevel": "0.012 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": [0.741, -6.096, 3.274]},
+      "slots": {"side": "steel-soffit", "top": "steel-soffit", "bottom": "weathered-aluminum-soffit"}
+    },
+    {
+      "id": "canopy-linear-recessed-light",
+      "generator": {"kind": "box", "size": [2.17, 0.07, 0.027], "bevel": "0.008 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [1.53, -5.87, 3.259]},
+      "slots": {"side": "soffit-light", "top": "soffit-light", "bottom": "soffit-light"}
+    },
+    {
+      "id": "canopy-rear-embedded-connection",
+      "generator": {"kind": "box", "size": [3.65, 0.26, 0.142], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [0.79, -5.328, 3.327]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "canopy-drip-end-returns",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": [0.024, 0.833, 0.05], "bevel": "0.003 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["0.686 + end * 3.84", -6.14, 3.299]},
+      "slots": {"side": "canopy-shell", "top": "canopy-shell", "bottom": "canopy-shell"}
+    }
+  ],
+  "slots": {
+    "entry-metal": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.185, 0.198, 0.199], "roughness": 0.48, "metalness": 0.5, "brushDepth": 0.000016, "brushFrequency": [44, 44, 8]}},
+    "canopy-shell": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.345, 0.367, 0.365], "roughness": 0.31, "metalness": 0.5, "brushDepth": 0.000014, "brushFrequency": [58, 58, 7]}},
+    "soffit-light": {"entry": "builtin:batten-opal-glass"},
+    "weathered-aluminum-soffit": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.33, 0.337, 0.331], "roughness": 0.58, "metalness": 0.42, "brushDepth": 0.000016, "brushFrequency": [44, 44, 8]}},
+    "steel-soffit": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.33, 0.337, 0.331], "roughness": 0.58, "metalness": 0.42, "brushDepth": 0.000016, "brushFrequency": [44, 44, 8]}}
+  },
+  "collision": "none",
+  "densities": {"weathered-aluminum-soffit": 82},
+  "features": [
+    {"name": "folded-drip-left-corner-dust", "part": "aluminum-soffit-liner", "face": "bottom", "points": [[0.82, -5.94, 3.274], [0.9, -5.98, 3.274], [1.14, -5.98, 3.274]], "normal": [0, 0, -1], "width": 0.004},
+    {"name": "folded-drip-right-corner-dust", "part": "aluminum-soffit-liner", "face": "bottom", "points": [[4.4, -5.96, 3.274], [4.28, -5.99, 3.274], [4.06, -5.96, 3.274]], "normal": [0, 0, -1], "width": 0.004}
+  ],
+  "layers": {
+    "weathered-aluminum-soffit": [{"entry": "@standard/layers/grime/feature.material.ts", "follow": {"follow": ["folded-drip-left-corner-dust", "folded-drip-right-corner-dust"]}, "parameters": {"amount": 0.23, "near": 0.014, "far": 0.15, "color": [0.11, 0.104, 0.09], "roughness": 0.8}}]
+  },
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-graphic-pop-floor",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": { "type": "number", "default": 3, "min": 1.2, "max": 6, "unit": "m" },
+    "depth": { "type": "number", "default": 3, "min": 1.2, "max": 6, "unit": "m" },
+    "thickness": { "type": "number", "default": 0.16, "min": 0.05, "max": 0.45, "unit": "m" },
+    "finish": {
+      "type": "choice",
+      "role": "finish",
+      "default": "checker",
+      "choices": ["checker", "ivory"]
+    },
+    "tileSize": { "type": "number", "default": 0.5, "min": 0.25, "max": 0.75, "unit": "m", "role": "finish" },
+    "patternU": { "type": "number", "default": 0, "min": -12, "max": 12, "unit": "m", "role": "finish" },
+    "patternV": { "type": "number", "default": 0, "min": -12, "max": 12, "unit": "m", "role": "finish" },
+    "tileTint": { "type": "color", "role": "finish", "default": "#9e2335" }
+  },
+  "parts": [
+    {
+      "id": "floor-slab",
+      "generator": { "kind": "panel", "width": "width", "height": "depth", "thickness": "thickness" },
+      "placement": {
+        "rotation": [-90, 0, 0]
+      },
+      "slots": { "front": "surface", "back": "substrate", "edge": "substrate" }
+    }
+  ],
+  "slots": {
+    "substrate": {
+      "entry": "@standard/tokyo-y2k/graphic-pop/lacquer.material.ts",
+      "parameters": {
+        "tint": [0.855, 0.815, 0.775],
+        "roughness": 0.53
+      }
+    },
+    "surface": {
+      "parameter": "finish",
+      "cases": {
+        "checker": {
+          "entry": "@standard/tokyo-y2k/graphic-pop/checker-vinyl.material.ts",
+          "parameters": {
+            "pitch": { "parameter": "tileSize" },
+            "offsetU": { "parameter": "patternU" },
+            "offsetV": { "parameter": "patternV" },
+            "red": { "parameter": "tileTint" }
+          },
+          "mapping": "uv"
+        },
+        "ivory": {
+          "entry": "@standard/tokyo-y2k/graphic-pop/lacquer.material.ts",
+          "parameters": {
+            "tint": [0.855, 0.815, 0.775],
+            "roughness": 0.46
+          }
+        }
+      }
+    }
+  },
+  "attachments": [
+    {
+      "name": "left",
+      "position": [0, "depth / 2", 0],
+      "direction": [-1, 0, 0]
+    },
+    {
+      "name": "right",
+      "position": ["width", "depth / 2", 0],
+      "direction": [1, 0, 0]
+    },
+    {
+      "name": "front",
+      "position": ["width / 2", 0, 0],
+      "direction": [0, -1, 0]
+    },
+    {
+      "name": "back",
+      "position": ["width / 2", "depth", 0],
+      "direction": [0, 1, 0]
+    },
+    {
+      "name": "walking-surface",
+      "position": ["width / 2", "depth / 2", 0],
+      "direction": [0, 0, 1]
+    }
+  ],
+  "handles": [
+    {
+      "id": "width",
+      "parameter": "width",
+      "at": ["width", "depth / 2", 0],
+      "axis": [1, 0, 0]
+    },
+    {
+      "id": "depth",
+      "parameter": "depth",
+      "at": ["width / 2", "depth", 0],
+      "axis": [0, 1, 0]
+    }
+  ],
+  "collision": "bounds"
+}

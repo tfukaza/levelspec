@@ -1,0 +1,146 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-storefront-fixed-glazing",
+  "bakedLighting": "surface",
+  "parameters": {
+    "sidelightSillExtrusion": {"type":"points","default":[[0,0],[0.147,0],[0.147,0.09],[0.133,0.09],[0.133,0.07],[0.102,0.07],[0.102,0.09],[0,0.09]]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "densities": {
+    "threshold-saddle": 384,
+    "entry-glass": 168
+  },
+  "attachments": [
+    {"name":"sidelight-sill-bearing","position":[0,0,0],"direction":[0,0,1]},
+    {"name":"door-opening-west","position":[4.095,0.061,0.012],"direction":[0,-1,0]},
+    {"name":"door-opening-east","position":[6.275,0.061,0.012],"direction":[0,-1,0]}
+  ],
+  "parts": [
+    {
+      "id": "fixed-glass-transom",
+      "generator": {"kind":"panel","width":9.46,"height":1.074,"thickness":0.022},
+      "placement": {"position":[0.045,0.12,2.318]},
+      "slots": {"front":"entry-glass"}
+    },
+    {
+      "id": "west-facade-glazing-low-bronze-kickrail",
+      "generator": {"kind":"prism","footprint":{"points":"sidelightSillExtrusion"},"height":4.077},
+      "placement": {"position":[0.015,0.011,0.043],"rotation":[90,0,90]},
+      "slots": {"side":"entry-metal","top":"entry-metal","bottom":"entry-metal"}
+    },
+    {
+      "id": "east-facade-glazing-low-bronze-kickrail",
+      "generator": {"kind":"prism","footprint":{"points":"sidelightSillExtrusion"},"height":3.26},
+      "placement": {"position":[6.278,0.011,0.043],"rotation":[90,0,90]},
+      "slots": {"side":"entry-metal","top":"entry-metal","bottom":"entry-metal"}
+    },
+    {
+      "id": "west-blackened-bronze-threshold-saddle",
+      "generator": {"kind":"box","size":[4.092,0.147,0.047],"bevel":"0.007 * renderDetail","bevelAxis":"x"},
+      "slots": {"side":"threshold-saddle","top":"threshold-saddle","bottom":"threshold-saddle"}
+    },
+    {
+      "id": "east-blackened-bronze-threshold-saddle",
+      "generator": {"kind":"box","size":[3.262,0.147,0.047],"bevel":"0.007 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[6.278,0,0]},
+      "slots": {"side":"threshold-saddle","top":"threshold-saddle","bottom":"threshold-saddle"}
+    },
+    {
+      "id": "west-sidelight-glazing-setting-blocks",
+      "repeat": [{"name":"block","count":3}],
+      "generator": {"kind":"box","size":[0.085,0.024,0.008]},
+      "placement": {"position":["0.455 + block * 1.35",0.12,0.112]},
+      "slots": {"side":"gasket","top":"gasket"}
+    },
+    {
+      "id": "east-sidelight-glazing-setting-blocks",
+      "repeat": [{"name":"block","count":3}],
+      "generator": {"kind":"box","size":[0.085,0.024,0.008]},
+      "placement": {"position":["6.555 + block * 1.098",0.12,0.112]},
+      "slots": {"side":"gasket","top":"gasket"}
+    },
+    {
+      "id": "west-sidelight-sill-compression-gaskets",
+      "repeat": [{"name":"leaf","count":2}],
+      "generator": {"kind":"box","size":[4.066,0.009,0.014]},
+      "placement": {"position":[0.028,"0.11 + leaf * .027",0.116]},
+      "slots": {"side":"gasket","top":"gasket"}
+    },
+    {
+      "id": "east-sidelight-sill-compression-gaskets",
+      "repeat": [{"name":"leaf","count":2}],
+      "generator": {"kind":"box","size":[3.252,0.009,0.014]},
+      "placement": {"position":[6.284,"0.11 + leaf * .027",0.116]},
+      "slots": {"side":"gasket","top":"gasket"}
+    },
+    {
+      "id": "glazing-lobby-wide-transom",
+      "generator": {"kind":"box","size":[9.55,0.085,0.083],"bevel":"0.012 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0.012,0.06,2.333]},
+      "slots": {"side":"entry-metal","top":"entry-metal","bottom":"entry-metal"}
+    },
+    {
+      "id": "glazing-lobby-thin-head-angle",
+      "generator": {"kind":"box","size":[9.55,0.085,0.071],"bevel":"0.012 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0.009,0.049,3.327]},
+      "slots": {"side":"entry-metal","top":"entry-metal","bottom":"entry-metal"}
+    },
+    {
+      "id": "lobby-west-pressure-caps",
+      "repeat": [{"name":"mullion","count":4}],
+      "generator": {"kind":"box","size":[0.062,0.107,3.27],"bevel":"0.009 * renderDetail","bevelAxis":"z"},
+      "placement": {"position":["0.02 + mullion * 1.35",0.056,0.105]},
+      "slots": {"side":"entry-metal","top":"entry-metal"}
+    },
+    {
+      "id": "lobby-east-pressure-caps",
+      "repeat": [{"name":"mullion","count":4}],
+      "generator": {"kind":"box","size":[0.062,0.107,3.27],"bevel":"0.009 * renderDetail","bevelAxis":"z"},
+      "placement": {"position":["6.281 + mullion * 1.098",0.056,0.105]},
+      "slots": {"side":"entry-metal","top":"entry-metal"}
+    },
+    {
+      "id": "glazed-entry-clearstorey-opaque-filler",
+      "generator": {"kind":"box","size":[9.55,0.085,0.272],"bevel":"0.01 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0.01,0.196,3.142]},
+      "slots": {"side":"entry-metal","top":"entry-metal","bottom":"entry-metal"}
+    },
+    {
+      "id": "west-sidelight",
+      "generator": {"kind":"panel","width":4.062,"height":2.198,"thickness":0.022},
+      "placement": {"position":[0.045,0.12,0.12]},
+      "slots": {"front":"entry-glass"}
+    },
+    {
+      "id": "east-sidelight",
+      "generator": {"kind":"panel","width":3.242,"height":2.198,"thickness":0.022},
+      "placement": {"position":[6.263,0.12,0.12]},
+      "slots": {"front":"entry-glass"}
+    }
+  ],
+  "decals": [
+    {"id":"west-screen-bay-0-lower","image":"@standard/tokyo-office/frontage/glass-safety-dots-12.png","size":[0.96,0.064],"on":{"part":"west-sidelight"},"u":{"from":"start","offset":0.201},"v":{"from":"start","offset":0.775}},
+    {"id":"west-screen-bay-0-upper","image":"@standard/tokyo-office/frontage/glass-safety-dots-12.png","size":[0.96,0.064],"on":{"part":"west-sidelight"},"u":{"from":"start","offset":0.201},"v":{"from":"start","offset":1.335}},
+    {"id":"west-screen-bay-1-lower","image":"@standard/tokyo-office/frontage/glass-safety-dots-12.png","size":[0.96,0.064],"on":{"part":"west-sidelight"},"u":{"from":"start","offset":1.551},"v":{"from":"start","offset":0.775}},
+    {"id":"west-screen-bay-1-upper","image":"@standard/tokyo-office/frontage/glass-safety-dots-12.png","size":[0.96,0.064],"on":{"part":"west-sidelight"},"u":{"from":"start","offset":1.551},"v":{"from":"start","offset":1.335}},
+    {"id":"west-screen-bay-2-lower","image":"@standard/tokyo-office/frontage/glass-safety-dots-12.png","size":[0.96,0.064],"on":{"part":"west-sidelight"},"u":{"from":"start","offset":2.901},"v":{"from":"start","offset":0.775}},
+    {"id":"west-screen-bay-2-upper","image":"@standard/tokyo-office/frontage/glass-safety-dots-12.png","size":[0.96,0.064],"on":{"part":"west-sidelight"},"u":{"from":"start","offset":2.901},"v":{"from":"start","offset":1.335}},
+    {"id":"east-screen-bay-0-lower","image":"@standard/tokyo-office/frontage/glass-safety-dots-12.png","size":[0.96,0.064],"on":{"part":"east-sidelight"},"u":{"from":"start","offset":0.118},"v":{"from":"start","offset":0.775}},
+    {"id":"east-screen-bay-0-upper","image":"@standard/tokyo-office/frontage/glass-safety-dots-12.png","size":[0.96,0.064],"on":{"part":"east-sidelight"},"u":{"from":"start","offset":0.118},"v":{"from":"start","offset":1.335}},
+    {"id":"east-screen-bay-1-lower","image":"@standard/tokyo-office/frontage/glass-safety-dots-12.png","size":[0.96,0.064],"on":{"part":"east-sidelight"},"u":{"from":"start","offset":1.216},"v":{"from":"start","offset":0.775}},
+    {"id":"east-screen-bay-1-upper","image":"@standard/tokyo-office/frontage/glass-safety-dots-12.png","size":[0.96,0.064],"on":{"part":"east-sidelight"},"u":{"from":"start","offset":1.216},"v":{"from":"start","offset":1.335}},
+    {"id":"east-screen-bay-2-lower","image":"@standard/tokyo-office/frontage/glass-safety-dots-8.png","size":[0.64,0.064],"on":{"part":"east-sidelight"},"u":{"from":"start","offset":2.427},"v":{"from":"start","offset":0.775}},
+    {"id":"east-screen-bay-2-upper","image":"@standard/tokyo-office/frontage/glass-safety-dots-8.png","size":[0.64,0.064],"on":{"part":"east-sidelight"},"u":{"from":"start","offset":2.427},"v":{"from":"start","offset":1.335}}
+  ],
+  "slots": {
+    "entry-glass": {"entry":"@standard/tokyo-office/storefront-glass.material.ts","mapping":"object","parameters":{"tint":[0.168,0.199,0.186],"clarity":0.75,"residue":0.018,"waviness":0,"cleanRoughness":0.13,"probeBrightness":0.5}},
+    "entry-metal": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.127,0.142,0.139],"roughness":0.5,"metalness":0.5,"brushDepth":0.000016,"brushFrequency":[44,44,8],"probeBrightness":0.7,"edgeSpecular":1.62,"edgeBounce":0.29}},
+    "threshold-saddle": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.235,0.224,0.194],"roughness":0.52,"metalness":0.62,"brushDepth":0,"edgeSpecular":1.25,"edgeBounce":0.16,"probeBrightness":0.57}},
+    "gasket": {"entry":"@standard/window/seal.material.ts","parameters":{"coarseAtDistance":true}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

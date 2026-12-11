@@ -1,0 +1,121 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-luminous-display-tower",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 0.86, "min": 0.65, "max": 1.24, "unit": "m"},
+    "depth": {"type": "number", "default": 0.335, "min": 0.31, "max": 0.39, "unit": "m"},
+    "height": {"type": "number", "default": 1.97, "min": 1.72, "max": 2.36, "unit": "m"},
+    "shelfCount": {"type": "integer", "default": 4, "min": 2, "max": 5},
+    "shelfOffset": {"type": "number", "default": 0, "min": -0.05, "max": 0.05, "unit": "m"},
+    "curveSegments": {"type": "integer", "default": 16, "min": 8, "max": 20},
+    "showCleats": {"type": "boolean", "default": true},
+    "shellTint": {"type": "color", "role": "finish", "default": "#e9edef"},
+    "deckTint": {"type": "color", "role": "finish", "default": "#d2e4f1"},
+    "backTint": {"type": "color", "role": "finish", "default": "#b2c6dc"},
+    "lightOutput": {"type": "number", "role": "finish", "default": 8, "min": 0, "max": 8}
+  },
+  "derived": {
+    "wall": "0.082",
+    "floorGap": "0.024",
+    "corner": "depth / 2 + 0.012",
+    "postLeft": "wall / 2",
+    "postRight": "width - wall / 2",
+    "loopBottom": "floorGap + wall / 2",
+    "loopTop": "height - wall / 2",
+    "backInset": "wall - 0.004",
+    "shelfPitch": "(height - floorGap - 2 * wall - 0.29) / (shelfCount + 1)",
+    "shelfStart": "floorGap + wall + 0.145 + shelfPitch + shelfOffset",
+    "shelfFront": "0.026",
+    "shelfDepth": "depth - 0.116 - shelfFront",
+    "lightStart": "0.181",
+    "lightEnd": "height - 0.194",
+    "lightFaceY": "depth - 0.082",
+    "lightLeft": "wall + 0.034",
+    "lightRight": "width - wall - 0.034",
+    "lightMid": "(lightStart + lightEnd) / 2"
+  },
+  "parts": [
+    {
+      "id": "molded-capsule-surround",
+      "generator": {
+        "kind": "route", "section": {"kind": "rect", "width": "wall", "height": "depth"}, "up": [0, 1, 0],
+        "points": [["width / 2", "depth / 2", "loopBottom"], ["postLeft", "depth / 2", "loopBottom"],
+                   ["postLeft", "depth / 2", "loopTop"], ["postRight", "depth / 2", "loopTop"],
+                   ["postRight", "depth / 2", "loopBottom"], ["width / 2", "depth / 2", "loopBottom"]],
+        "bendRadius": "corner", "bendSegments": "curveSegments", "capped": false
+      },
+      "slots": {"body": "capsule"}
+    },
+    {
+      "id": "recessed-floor-plinth",
+      "generator": {"kind": "box", "size": ["width - 0.21", "depth - 0.065", "floorGap + 0.003"], "bevelAxis": "z", "bevel": 0.014, "bevelSegments": 2},
+      "placement": {"position": [0.105, 0.036, 0]},
+      "slots": {"side": "plinth", "top": "plinth", "bottom": "plinth"}
+    },
+    {
+      "id": "opaque-blue-light-well",
+      "generator": {"kind": "panel", "width": "width - 2 * backInset", "height": "height - floorGap - 2 * backInset", "thickness": 0.021},
+      "placement": {"position": ["backInset", "depth - 0.024", "floorGap + backInset"]},
+      "slots": {"front": "light-well", "back": "light-well", "edge": "light-well"}
+    },
+    {
+      "id": "thick-removable-display-deck",
+      "repeat": [{"name": "deck", "count": "shelfCount"}],
+      "generator": {"kind": "box", "size": ["width - 2 * wall + 0.002", "shelfDepth", 0.038], "bevel": 0.006, "bevelSegments": 2},
+      "placement": {"position": ["wall - 0.001", "shelfFront", "shelfStart + deck * shelfPitch"]},
+      "slots": {"side": "decks", "top": "decks", "bottom": "decks"}
+    },
+    {
+      "id": "stud-mounted-shelf-cleat",
+      "when": "showCleats",
+      "repeat": [{"name": "deck", "count": "shelfCount"}, {"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.029, "shelfDepth - 0.062", 0.019], "bevel": 0.003},
+      "placement": {"position": ["wall - 0.001 + side * (width - 2 * wall - 0.027)", "shelfFront + 0.032", "shelfStart + deck * shelfPitch - 0.017"]},
+      "slots": {"side": "cleats", "top": "cleats", "bottom": "cleats"}
+    },
+    {
+      "id": "recessed-cove-shield",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.055, 0.023, "lightEnd - lightStart + 0.010"], "bevelAxis": "z", "bevel": 0.004, "bevelSegments": 2},
+      "placement": {"position": ["wall - 0.001 + side * (width - 2 * wall - 0.053)", "depth - 0.117", "lightStart - 0.005"]},
+      "slots": {"side": "shield", "top": "shield", "bottom": "shield"}
+    },
+    {
+      "id": "reversed-neutral-white-cove-lens",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "panel", "width": 0.042, "height": "lightEnd - lightStart", "thickness": 0.012},
+      "placement": {
+        "position": ["lightLeft + side * (lightRight - lightLeft) - 0.019184 + (2 * side - 1) * 0.004881",
+                     "lightFaceY - 0.010963 - (2 * side - 1) * 0.008541", "lightStart"],
+        "rotation": [0, 0, "(2 * side - 1) * 24"]
+      },
+      "slots": {"front": "shield", "back": "diffuser", "edge": "shield"}
+    }
+  ],
+  "slots": {
+    "capsule": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "shellTint"}, "roughness": 0.26}},
+    "decks": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "deckTint"}, "roughness": 0.32}},
+    "light-well": {"entry": "@standard/tokyo-y2k/blue-glass/enamel.material.ts", "parameters": {"tint": {"parameter": "backTint"}, "roughness": 0.66}},
+    "shield": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": [0.23, 0.32, 0.47], "roughness": 0.29}},
+    "cleats": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts"},
+    "plinth": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts", "parameters": {"tint": [0.052, 0.064, 0.079]}},
+    "diffuser": {"entry": "@standard/tokyo-y2k/furniture/white-shelf-diffuser.material.ts", "parameters": {"output": {"parameter": "lightOutput"}}}
+  },
+  "attachments": [
+    {"name": "floor", "position": ["width / 2", "depth / 2", 0], "direction": [0, 0, -1]},
+    {"name": "wall", "position": ["width / 2", "depth", "height / 2"], "direction": [0, 1, 0]},
+    {"name": "left-cove", "position": ["lightLeft", "lightFaceY", "lightMid"], "direction": [0.406736643, 0.913545458, 0]},
+    {"name": "right-cove", "position": ["lightRight", "lightFaceY", "lightMid"], "direction": [-0.406736643, 0.913545458, 0]},
+    {"name": "receiver", "position": ["width / 2", "depth - 0.024", "lightMid"], "direction": [0, -1, 0]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", 0, "height / 2"], "axis": [1, 0, 0]},
+    {"id": "depth", "parameter": "depth", "at": ["width / 2", "depth", "height / 2"], "axis": [0, 1, 0]},
+    {"id": "height", "parameter": "height", "at": ["width / 2", 0, "height"], "axis": [0, 0, 1]},
+    {"id": "shelfOffset", "parameter": "shelfOffset", "at": ["width / 2", "shelfFront", "shelfStart + 0.038"], "axis": [0, 0, 1]}
+  ],
+  "lods": [{"distance": 16, "parameters": {"curveSegments": 8, "showCleats": false}}],
+  "collision": "mesh"
+}

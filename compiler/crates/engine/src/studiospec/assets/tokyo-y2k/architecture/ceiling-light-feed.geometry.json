@@ -1,0 +1,132 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-ceiling-light-feed",
+  "bakedLighting": "probes",
+  "parameters": {
+    "length": {"type": "number", "default": 0.73, "min": 0.50, "max": 1.35, "unit": "m"},
+    "returnLength": {"type": "number", "default": 0.61, "min": 0.32, "max": 0.9, "unit": "m"},
+    "conduitTint": {"type": "color", "role": "finish", "default": "#8c9ea6"},
+    "coverTint": {"type": "color", "role": "finish", "default": "#bac9d0"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "bent-conduit",
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.006},
+        "points": [[0, 0, -0.0115], ["length", 0, -0.0115], ["length", "returnLength - 0.054", -0.0115]],
+        "bendRadius": 0.05, "bendSegments": "select(renderDetail, 16, 4)", "segments": "select(renderDetail, 20, 8)", "up": [0, 0, 1], "capped": true
+      },
+      "slots": {"body": "conduit", "end": "conduit"}
+    },
+    {
+      "id": "fixture-strain-relief",
+      "when": "renderDetail",
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.008},
+        "points": [[0, 0, -0.0115], [0.023, 0, -0.0115]], "up": [0, 0, 1], "segments": "select(renderDetail, 20, 8)", "capped": true
+      },
+      "slots": {"body": "gasket", "end": "gasket"}
+    },
+    {
+      "id": "box-compression-nut",
+      "when": "renderDetail",
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.009},
+        "points": [["length", "returnLength - 0.068", -0.0115], ["length", "returnLength - 0.054", -0.0115]],
+        "up": [0, 0, 1], "segments": "select(renderDetail, 12, 8)", "capped": true
+      },
+      "slots": {"body": "metal", "end": "metal"}
+    },
+    {
+      "id": "straight-saddle",
+      "when": "renderDetail",
+      "repeat": [{"name": "clip", "count": 2}],
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.009}, "wallThickness": 0.003,
+        "points": [[-0.0075, 0, -0.0115], [0.0075, 0, -0.0115]], "up": [0, 0, 1], "segments": "select(renderDetail, 20, 8)", "capped": true
+      },
+      "placement": {"position": ["length * (0.25 + 0.45 * clip)", 0, 0]},
+      "slots": {"body": "metal", "end": "metal"}
+    },
+    {
+      "id": "straight-saddle-feet",
+      "when": "renderDetail",
+      "repeat": [{"name": "clip", "count": 2}],
+      "generator": {"kind": "box", "size": [0.015, 0.031, 0.004], "bevel": "0.001 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["length * (0.25 + 0.45 * clip) - 0.0075", -0.0155, -0.004]},
+      "slots": {"top": "metal", "side": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "return-saddle",
+      "when": "renderDetail",
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.009}, "wallThickness": 0.003,
+        "points": [[0, -0.0075, -0.0115], [0, 0.0075, -0.0115]], "up": [0, 0, 1], "segments": "select(renderDetail, 20, 8)", "capped": true
+      },
+      "placement": {"position": ["length", "returnLength * 0.56", 0]},
+      "slots": {"body": "metal", "end": "metal"}
+    },
+    {
+      "id": "return-saddle-feet",
+      "when": "renderDetail",
+      "generator": {"kind": "box", "size": [0.031, 0.015, 0.004], "bevel": "0.001 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["length - 0.0155", "returnLength * 0.56 - 0.0075", -0.004]},
+      "slots": {"top": "metal", "side": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "junction-body",
+      "when": "renderDetail",
+      "generator": {"kind": "box", "size": [0.104, 0.112, 0.020], "bevel": "0.003 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["length - 0.052", "returnLength - 0.056", -0.020]},
+      "slots": {"top": "cover", "side": "cover", "bottom": "cover"}
+    },
+    {
+      "id": "weather-seal",
+      "when": "renderDetail",
+      "generator": {"kind": "box", "size": [0.098, 0.106, 0.002], "bevel": "0.001 * renderDetail", "bevelAxis": "z", "bevelSegments": 2},
+      "placement": {"position": ["length - 0.049", "returnLength - 0.053", -0.022]},
+      "slots": {"top": "gasket", "side": "gasket", "bottom": "gasket"}
+    },
+    {
+      "id": "removable-junction-cover",
+      "when": "renderDetail",
+      "generator": {"kind": "box", "size": [0.104, 0.112, 0.005], "bevel": "0.002 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["length - 0.052", "returnLength - 0.056", -0.027]},
+      "slots": {"top": "cover", "side": "cover", "bottom": "cover"}
+    },
+    {
+      "id": "cover-fastener",
+      "when": "renderDetail",
+      "repeat": [{"name": "column", "count": 2}, {"name": "row", "count": 2}],
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.0027},
+        "points": [[0, 0, -0.028], [0, 0, -0.0259]], "up": [0, 1, 0], "segments": "select(renderDetail, 16, 8)", "capped": true
+      },
+      "placement": {"position": ["length - 0.039 + 0.078 * column", "returnLength - 0.042 + 0.084 * row", 0]},
+      "slots": {"body": "metal", "end": "metal"}
+    },
+    {
+      "id": "closed-junction-enclosure",
+      "when": "1 - renderDetail",
+      "generator": {"kind": "box", "size": [0.104, 0.112, 0.028]},
+      "placement": {"position": ["length - 0.052", "returnLength - 0.056", -0.028]},
+      "slots": {"top": "cover", "side": "cover", "bottom": "cover"}
+    }
+  ],
+  "slots": {
+    "conduit": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "conduitTint"}, "roughness": 0.48}},
+    "cover": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "coverTint"}, "roughness": 0.57}},
+    "metal": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.38, 0.43, 0.47], "roughness": 0.48, "brushDepth": 0}},
+    "gasket": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts", "parameters": {"tint": [0.08, 0.10, 0.12]}}
+  },
+  "attachments": [
+    {"name": "fixture-entry", "position": [0, 0, -0.0115], "direction": [-1, 0, 0]},
+    {"name": "ceiling-side", "position": ["length", "returnLength", 0], "direction": [0, 0, 1]}
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

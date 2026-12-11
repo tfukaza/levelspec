@@ -1,0 +1,11 @@
+export function nativeHelpCommands(help: string): Set<string>;
+export function nativeExecutableCandidates(name: string, host?: string): string[];
+export function nativeExecutableWithCommand(name: string, command: string, configured?: string): Promise<string | undefined>;
+export function nativeExecutable(name: string, configured?: string): string;
+export function studioExecutable(): string;
+export function nativeTargetDirectory(): string;
+export function readCatalogDigests(executable: string, keys: string[], signal?: AbortSignal): Promise<Record<string, string>>;
+export function matchesCatalogInputs(executable: string, inputs?: Record<string, string>, signal?: AbortSignal): Promise<boolean>;
+type ReviewPair = { rust: string; studio: string; build: string };
+export function reviewNativePair(options?: { signal?: AbortSignal; rebuilt?: boolean; preferred?: string }): Promise<ReviewPair>;
+export function recoverLinkedReviewPair(since: number, signal?: AbortSignal, profile?: string): Promise<ReviewPair>;

@@ -1,0 +1,87 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-blue-glass-wall",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 3, "min": 1.2, "max": 6, "unit": "m"},
+    "height": {"type": "number", "default": 2.7, "min": 2.2, "max": 3.3, "unit": "m"},
+    "depth": {"type": "number", "default": 0.32, "min": 0.30, "max": 0.55, "unit": "m"},
+    "raked": {"type": "boolean", "default": false},
+    "panes": {"type": "integer", "default": 3, "min": 1, "max": 6},
+    "detail": {"type": "integer", "default": 2, "min": 0, "max": 2},
+    "tint": {"type": "color", "role": "finish", "default": "#466f9a"},
+    "frit": {"type": "number", "role": "finish", "default": 0.72, "min": 0, "max": 1}
+  },
+  "derived": {
+    "track": "0.052",
+    "trackDepth": "0.062",
+    "panePitch": "width / panes",
+    "paneRise": "height - 2 * track",
+    "paneHeight": "paneRise / select(raked, 0.9975640503, 1)",
+    "setback": "paneRise * 0.06992681194 * raked",
+    "baseY": "(depth - setback) / 2"
+  },
+  "parts": [
+    {
+      "id": "stainless-track",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": ["width", "trackDepth", "track"], "bevelAxis": "x", "bevel": "min(detail, 1) * 0.004", "bevelSegments": "1 + (detail == 2)"},
+      "placement": {"position": [0, "baseY + end * setback - trackDepth / 2", "end * (height - track)"]},
+      "slots": {"side": "horizontal-steel", "top": "horizontal-steel", "bottom": "horizontal-steel"}
+    },
+    {
+      "id": "raked-laminate",
+      "repeat": [{"name": "pane", "count": "panes"}],
+      "generator": {"kind": "panel", "width": "panePitch - 0.012", "height": "paneHeight + 0.004", "thickness": 0.012},
+      "placement": {"position": ["pane * panePitch + 0.006", "baseY - 0.006", "track - 0.002"], "rotation": ["-4 * raked", 0, 0]},
+      "slots": {"front": "laminate", "edge": "laminate-edge"}
+    },
+    {
+      "id": "dry-seal",
+      "repeat": [{"name": "joint", "count": "panes + 1"}],
+      "generator": {"kind": "box", "size": [0.015, 0.023, "paneHeight + 0.004"]},
+      "placement": {"position": ["clamp(joint * panePitch - 0.0075, 0, width - 0.015)", "baseY - 0.0115", "track - 0.002"], "rotation": ["-4 * raked", 0, 0]},
+      "slots": {"side": "seal", "top": "seal", "bottom": "seal"}
+    },
+    {
+      "id": "laminate-clamp",
+      "repeat": [{"name": "joint", "count": "panes + 1"}, {"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": [0.062, 0.021, 0.074], "bevelAxis": "z", "bevel": "0.003 * min(detail, 1)", "bevelSegments": "1 + (detail == 2)"},
+      "placement": {"position": ["clamp(joint * panePitch - 0.031, 0, width - 0.062)", "baseY - 0.032 + end * (setback - 0.003)", "0.025 + end * (height - 0.124)"]},
+      "slots": {"side": "vertical-steel", "top": "vertical-steel", "bottom": "vertical-steel"}
+    },
+    {
+      "id": "flush-clamp-bolt",
+      "when": "detail >= 1",
+      "repeat": [{"name": "joint", "count": "panes + 1"}, {"name": "end", "count": 2}, {"name": "bolt", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.0055}, "points": [[0, 0, 0], [0, -0.005, 0]], "segments": "6 + 4 * (detail == 2)", "capped": true},
+      "placement": {"position": ["clamp(joint * panePitch - 0.031, 0, width - 0.062) + 0.016 + 0.03 * bolt", "baseY - 0.03 + end * (setback - 0.003)", "0.074 + end * (height - 0.152)"]},
+      "slots": {"body": "bolt", "end": "bolt"}
+    }
+  ],
+  "slots": {
+    "laminate": {"entry": "@standard/tokyo-y2k/blue-glass/laminated-glass.material.ts", "parameters": {"tint": {"parameter": "tint"}, "frit": {"parameter": "frit"}}},
+    "laminate-edge": {"entry": "@standard/tokyo-y2k/blue-glass/laminated-glass.material.ts", "parameters": {"tint": [0.07, 0.24, 0.36], "etch": 0.32}},
+    "seal": {"entry": "@standard/window/seal.material.ts"},
+    "horizontal-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [16, 310, 310]}},
+    "vertical-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts"},
+    "bolt": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"tint": [0.22, 0.27, 0.31]}}
+  },
+  "attachments": [
+    {"name": "left", "position": [0, 0, 0], "direction": [-1, 0, 0]},
+    {"name": "right", "position": ["width", 0, 0], "direction": [1, 0, 0]},
+    {"name": "head-track", "position": ["width / 2", "baseY + setback", "height"], "direction": [0, 0, 1]},
+    {"name": "sill-track", "position": ["width / 2", "baseY", 0], "direction": [0, 0, -1]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", 0, 0], "axis": [1, 0, 0]},
+    {"id": "height", "parameter": "height", "at": ["width / 2", "baseY + setback", "height"], "axis": [0, 0, 1]}
+  ],
+  "densities": {"laminate": 208},
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"detail": 1}},
+    {"parameters": {"detail": 0}}
+  ]
+}

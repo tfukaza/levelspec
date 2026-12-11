@@ -1,0 +1,71 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-narrow-ground-podium",
+  "bakedLighting": "surface",
+  "parameters": {
+    "facadeTint": {"type": "color", "role": "finish", "default": "#b8c0bf"}
+  },
+  "derived": {
+    "foundation_top": "0.23"
+  },
+  "attachments": [
+    {"name": "upper-bearing", "position": [0, 0, 3.75], "direction": [0, 0, 1]},
+    {"name": "front-storefront-seat", "position": [-3.46, -5.3, 0.45], "direction": [0, -1, 0]},
+    {"name": "east-storefront-seat", "position": [6.7, -4.72, 0.46], "direction": [1, 0, 0]}
+  ],
+  "parts": [
+    {
+      "id": "street-wall",
+      "generator": {"kind": "panel", "width": 13.4, "height": 3.52, "thickness": 0.42, "openings": [{"id": "street-lobby", "width": 8.75, "height": 2.85, "u": {"from": "start", "offset": 3.24}, "v": {"from": "start", "offset": 0.22}}, {"id": "mail-and-entry-communications-pocket", "mode": "recess", "depth": 0.142, "width": 0.565, "height": 0.527, "u": {"from": "start", "offset": 2.441}, "v": {"from": "start", "offset": 0.797}, "seat": true}, {"id": "electric-meter-recess", "mode": "recess", "depth": 0.191, "width": 0.582, "height": 0.682, "u": {"from": "start", "offset": 0.478}, "v": {"from": "start", "offset": 0.517}, "seat": true}], "miters": [0.9523809523809524, 0.8333333333333333]},
+      "placement": {"position": [-6.7, -5.3, 0.23]},
+      "slots": {"front": "stone", "reveal": "stone", "edge": "stone", "back": "stone"}
+    },
+    {
+      "id": "east-wall",
+      "generator": {"kind": "panel", "width": 10.6, "height": 3.52, "thickness": 0.35, "openings": [{"id": "return-lobby", "width": 9.26, "height": 2.65, "u": {"from": "start", "offset": 0.58}, "v": {"from": "start", "offset": 0.23}}], "miters": [1.2, 1.142857142857143]},
+      "placement": {"position": [6.7, -5.3, 0.23], "rotation": [0, 0, 90]},
+      "slots": {"front": "return-spandrel", "reveal": "return-spandrel", "edge": "return-spandrel", "back": "return-spandrel"}
+    },
+    {
+      "id": "back-wall",
+      "generator": {"kind": "panel", "width": 13.4, "height": 3.52, "thickness": 0.4, "openings": [{"id": "back-service-door", "width": 1.33, "height": 2.29, "u": {"from": "start", "offset": 10.1}, "v": {"from": "start", "offset": 0.23}, "frame": {"border": 0.078, "depth": 0.13}}], "miters": [0.8749999999999999, 1]},
+      "placement": {"position": [6.7, 5.3, 0.23], "rotation": [0, 0, 180]},
+      "slots": {"front": "stone", "reveal": "stone", "frame": "frame", "edge": "stone", "back": "stone"}
+    },
+    {
+      "id": "west-wall",
+      "generator": {"kind": "panel", "width": 10.6, "height": 3.52, "thickness": 0.4, "openings": [{"id": "secondary-door", "width": 1.05, "height": 2.35, "u": {"from": "start", "offset": 1.09}, "v": {"from": "start", "offset": 0.23}, "frame": {"border": 0.055, "depth": 0.1}}], "miters": [1, 1.0499999999999998]},
+      "placement": {"position": [-6.7, 5.3, 0.23], "rotation": [0, 0, 270]},
+      "slots": {"front": "stone", "reveal": "stone", "frame": "frame", "edge": "stone", "back": "stone"}
+    },
+    {
+      "id": "lobby-corner-concrete-pier",
+      "generator": {"kind": "box", "size": [0.57, 0.578, 3.522]},
+      "placement": {"position": [5.778, -5.238, "foundation_top - 0.002"]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "lobby-street-spandrel-structural-lintel",
+      "generator": {"kind": "box", "size": [9.67, 0.304, 0.389]},
+      "placement": {"position": [-3.59, -5.015, 3.3]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    }
+  ],
+  "slots": {
+    "stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": {"parameter": "facadeTint"}, "panelWidth": 2.18, "panelHeight": 3.2, "jointWidth": 0.025, "roughness": 0.66, "contrast": 0.23, "phase": [0, 0.18]}},
+    "frame": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.18, 0.206, 0.221], "roughness": 0.5, "metalness": 0.5, "brushDepth": 0.000023, "brushFrequency": [60, 60, 8]}},
+    "return-spandrel": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.235, 0.325, 0.368], "panelWidth": 1.71, "panelHeight": 3.2, "jointWidth": 0.023, "roughness": 0.52, "contrast": 0.29}}
+  },
+  "collision": "none",
+  "features": [
+    {"name": "pier-foot-wash", "part": "street-wall", "points": [[-4.04, -5.3, 0.282], [-3.48, -5.3, 0.282]], "normal": [0, -1, 0], "width": 0.006}
+  ],
+  "layers": {
+    "stone": [{"entry": "@standard/layers/grime/feature.material.ts", "follow": {"follow": "pier-foot-wash"}, "parameters": {"amount": 0.18, "near": 0.004, "far": 0.084, "color": [0.16, 0.148, 0.133], "roughness": 0.86}}]
+  },
+  "decals": [
+    {"id": "ground-display-sill-runoff", "image": "@standard/tokyo-office/sill-runoff.png", "size": [0.54, 0.144], "on": {"part": "street-wall"}, "u": {"from": "start", "offset": 3.312}, "v": {"from": "start", "offset": 0.051}},
+    {"id": "solid-pier-spall", "image": "@standard/tokyo-office/cast-concrete-spall.png", "size": [0.21, 0.087], "on": {"part": "street-wall"}, "u": {"from": "start", "offset": 3}, "v": {"from": "start", "offset": 0.11}}
+  ]
+}

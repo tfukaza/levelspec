@@ -1,0 +1,25 @@
+{
+  "format": "itemspec", "version": 2, "id": "kowloon-passage-drain",
+  "parameters": {
+    "modules": { "type": "integer", "min": 1, "max": 32, "default": 3 },
+    "moduleLength": { "type": "number", "unit": "m", "min": 0.3, "max": 2, "default": 0.8 },
+    "bedWidth": { "type": "number", "unit": "m", "min": 0.215, "max": 0.6, "default": 0.224 }
+  },
+  "parts": [{
+    "id": "casting",
+    "generator": { "kind": "native", "name": "kowloon/passage-drain", "parameters": {
+      "modules": { "parameter": "modules" },
+      "moduleLength": { "parameter": "moduleLength" },
+      "bedWidth": { "parameter": "bedWidth" }
+    } }
+  }],
+  "slots": {
+    "bedding": { "entry": "builtin:drain-bedding-mortar" },
+    "trough": { "entry": "builtin:drain-trough-shadow" },
+    "frame": { "entry": "builtin:drain-dark-iron" },
+    "iron": { "entry": "builtin:aged-cast-iron" },
+    "worn": { "entry": "builtin:worn-cast-iron" }
+  },
+  "attachments": [{ "name": "floor", "position": [0, 0, 0], "direction": [0, 0, 1] }],
+  "collision": "none"
+}

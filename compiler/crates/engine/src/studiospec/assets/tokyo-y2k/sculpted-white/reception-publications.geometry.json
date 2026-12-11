@@ -1,0 +1,67 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-reception-publications",
+  "bakedLighting": "probes",
+  "parameters": {
+    "coverTint": {"type": "color", "role": "finish", "default": "#a85746"},
+    "underCoverTint": {"type": "color", "role": "finish", "default": "#9aa29c"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "bound-spine",
+      "repeat": [{"name": "book", "count": 2}],
+      "generator": {"kind": "box", "size": ["0.212 - book * 0.027", 0.017, "0.023 - book * 0.007"], "bevel": "0.0018 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["-0.106 + book * 0.025", "-0.144 + book * 0.014", "book * 0.023"], "rotation": [0, 0, "book * 7"]},
+      "slots": {"side": "bottom-cover", "top": "bottom-cover", "bottom": "bottom-cover"}
+    },
+    {
+      "id": "page-block",
+      "repeat": [{"name": "book", "count": 2}],
+      "generator": {"kind": "box", "size": ["0.208 - book * 0.027", "0.267 - book * 0.030", "0.020 - book * 0.007"], "bevel": "0.0008 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["-0.104 + book * 0.025", "-0.130 + book * 0.014", "0.0015 + book * 0.023"], "rotation": [0, 0, "book * 7"]},
+      "slots": {"side": "paper", "top": "paper", "bottom": "paper"}
+    },
+    {
+      "id": "gray-back-cover",
+      "generator": {"kind": "box", "size": [0.212, 0.282, 0.0015], "bevel": "0.0014 * renderDetail", "bevelSegments": 2, "bevelAxis": "z"},
+      "placement": {"position": [-0.106, -0.144, 0]},
+      "slots": {"side": "bottom-cover", "top": "bottom-cover", "bottom": "bottom-cover"}
+    },
+    {
+      "id": "gray-front-cover",
+      "generator": {"kind": "box", "size": [0.212, 0.282, 0.0015], "bevel": "0.0014 * renderDetail", "bevelSegments": 2, "bevelAxis": "z"},
+      "placement": {"position": [-0.106, -0.144, 0.0215]},
+      "slots": {"side": "bottom-cover", "top": "bottom-cover", "bottom": "bottom-cover"}
+    },
+    {
+      "id": "color-back-cover",
+      "generator": {"kind": "box", "size": [0.185, 0.252, 0.0015], "bevel": "0.0014 * renderDetail", "bevelSegments": 2, "bevelAxis": "z"},
+      "placement": {"position": [-0.081, -0.130, 0.023], "rotation": [0, 0, 7]},
+      "slots": {"side": "color-cover", "top": "color-cover", "bottom": "color-cover"}
+    },
+    {
+      "id": "color-front-cover",
+      "generator": {"kind": "box", "size": [0.185, 0.252, 0.0015], "bevel": "0.0014 * renderDetail", "bevelSegments": 2, "bevelAxis": "z"},
+      "placement": {"position": [-0.081, -0.130, 0.0375], "rotation": [0, 0, 7]},
+      "slots": {"side": "color-cover", "top": "color-cover", "bottom": "color-cover"}
+    },
+    {
+      "id": "two-color-overprint",
+      "generator": {"kind": "glb", "asset": "./reception-publications-print.glb"},
+      "placement": {"position": [-0.081, -0.130, 0.0391], "rotation": [0, 0, 7]},
+      "slots": {"material/0": "paper"}
+    }
+  ],
+  "slots": {
+    "paper": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": [0.730, 0.694, 0.578], "roughness": 0.54}},
+    "bottom-cover": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "underCoverTint"}, "roughness": 0.39}},
+    "color-cover": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "coverTint"}, "roughness": 0.41}}
+  },
+  "attachments": [{"name": "support", "position": [0, 0, 0], "direction": [0, 0, -1]}],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

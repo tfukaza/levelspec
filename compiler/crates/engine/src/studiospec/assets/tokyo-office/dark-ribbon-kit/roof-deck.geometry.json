@@ -1,0 +1,30 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-dark-ribbon-roof-deck",
+  "bakedLighting": "probes",
+  "parameters": {
+    "width": {"type": "number", "default": 13.08, "min": 13.08, "max": 21.63, "unit": "m"},
+    "depth": {"type": "number", "default": 16.3, "min": 16.3, "max": 21.5, "unit": "m"}
+  },
+  "features": [
+    {"name": "roof-hatch-foot-sediment", "part": "roof-membrane", "face": "top", "points": [[1.74, 12.3, 0.18], [2.46, 12.28, 0.18], [2.79, 12.16, 0.18]], "normal": [0, 0, 1], "width": 0.004}
+  ],
+  "layers": {
+    "weathered-membrane": [{"entry": "@standard/layers/grime/contact-deposit.material.ts", "follow": {"contact": "roof-hatch-foot-sediment"}, "parameters": {"amount": 0.53, "near": 0.04, "far": 0.56, "patchScale": 0.48, "color": [0.075, 0.069, 0.057], "roughness": 0.91}}]
+  },
+  "densities": {
+    "weathered-membrane": 22
+  },
+  "attachments": [
+    {"name": "roof-surface", "position": [0, 0, 0.18], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {"id": "roof-membrane", "generator": {"kind": "box", "size": ["width", "depth", 0.18]}, "placement": {"position": [0, 0, 0]}, "slots": {"side": "roof-membrane", "top": "weathered-membrane", "bottom": "roof-membrane"}}
+  ],
+  "slots": {
+    "roof-membrane": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.237, 0.26, 0.256], "panelWidth": 3.57, "panelHeight": 2.42, "jointWidth": 0.023, "roughness": 0.79, "contrast": 0.36}},
+    "weathered-membrane": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.237, 0.26, 0.256], "panelWidth": 3.57, "panelHeight": 2.42, "jointWidth": 0.023, "roughness": 0.79, "contrast": 0.36}}
+  },
+  "collision": "none"
+}

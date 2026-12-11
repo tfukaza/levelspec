@@ -1,0 +1,16 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "tokyo-y2k-portable-disc-player",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/tokyo-y2k/furniture/portable-disc-player.geometry.json"
+        }
+      }
+    ]
+  }
+}

@@ -7,6 +7,9 @@ publish = false
 
 [dependencies]
 levelspec-aml = { path = "../../crates/aml" }
-superspec-engine = { path = "../../../superspec/crates/engine" }
-superspec-geometry = { path = "../../../superspec/crates/geometry" }
-superspec-types = { path = "../../../superspec/crates/types" }
+superspec-engine = { path = "../../compiler/crates/engine" }
+superspec-geometry = { path = "../../node_modules/superspec/crates/geometry" }
+superspec-types = { path = "../../node_modules/superspec/crates/types" }
+
+[lints]
+workspace = true

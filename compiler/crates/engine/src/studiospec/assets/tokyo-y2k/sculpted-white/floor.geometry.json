@@ -1,0 +1,43 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-sculpted-white-floor",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 3, "min": 0.4, "max": 6, "unit": "m"},
+    "depth": {"type": "number", "default": 3, "min": 0.4, "max": 6, "unit": "m"},
+    "thickness": {"type": "number", "default": 0.15, "min": 0.04, "max": 0.35, "unit": "m"},
+    "rubberTint": {"type": "color", "role": "finish", "default": "#a49f98"},
+    "finish": {"type": "choice", "role": "finish", "default": "Coin emboss", "choices": ["Coin emboss", "Fine grid", "Smooth", "Polished resin"]}
+  },
+  "parts": [
+    {
+      "id": "slab",
+      "generator": {"kind": "box", "size": ["width", "depth", "thickness"]},
+      "placement": {"position": [0, 0, "-thickness"]},
+      "slots": {"top": "rubber", "side": "edge", "bottom": "edge"}
+    }
+  ],
+  "slots": {
+    "rubber": {"parameter": "finish", "cases": {
+      "Coin emboss": {"entry": "@standard/tokyo-y2k/sculpted-white/mineral-rubber.material.ts", "parameters": {"tint": {"parameter": "rubberTint"}}},
+      "Fine grid": {"entry": "@standard/tokyo-y2k/sculpted-white/mineral-rubber.material.ts", "parameters": {"tint": {"parameter": "rubberTint"}, "emboss": 0, "seams": 1}},
+      "Smooth": {"entry": "@standard/tokyo-y2k/sculpted-white/mineral-rubber.material.ts", "parameters": {"tint": {"parameter": "rubberTint"}, "emboss": 0}},
+      "Polished resin": {"entry": "@standard/tokyo-y2k/polished-resin-floor.material.ts", "mapping": "metric", "parameters": {"tint": {"parameter": "rubberTint"}}}
+    }},
+    "edge": {"entry": "@standard/tokyo-y2k/sculpted-white/chalk-plaster.material.ts", "parameters": {"tint": [0.32, 0.31, 0.29]}}
+  },
+  "attachments": [
+    {"name": "left", "position": [0, "depth / 2", 0], "direction": [-1, 0, 0]},
+    {"name": "right", "position": ["width", "depth / 2", 0], "direction": [1, 0, 0]},
+    {"name": "front", "position": ["width / 2", 0, 0], "direction": [0, -1, 0]},
+    {"name": "back", "position": ["width / 2", "depth", 0], "direction": [0, 1, 0]},
+    {"name": "walking-surface", "position": ["width / 2", "depth / 2", 0], "direction": [0, 0, 1]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", "depth / 2", 0], "axis": [1, 0, 0]},
+    {"id": "depth", "parameter": "depth", "at": ["width / 2", "depth", 0], "axis": [0, 1, 0]},
+    {"id": "thickness", "parameter": "thickness", "at": ["width / 2", 0, "-thickness"], "axis": [0, 0, -1]}
+  ],
+  "collision": "bounds"
+}

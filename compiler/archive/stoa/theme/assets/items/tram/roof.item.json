@@ -1,0 +1,16 @@
+{
+  "format": "itemspec",
+  "version": 1,
+  "id": "stoa-08-roof",
+  "collision": "none",
+  "parts": [
+    {
+      "id": "model",
+      "generator": {
+        "kind": "glb",
+        "asset": "stoa-08-ultra.glb",
+        "scene": 7
+      }
+    }
+  ]
+}

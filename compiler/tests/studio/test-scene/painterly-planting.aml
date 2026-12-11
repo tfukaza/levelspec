@@ -1,0 +1,30 @@
+<architecture version="1" id="painterly-planting" name="Painterly Planting Test"
+              units="meters" validation="premap" theme="standard-painterly"
+              lighting-profile="@standard/painterly-day.lighting.ts">
+  <material id="paving" color="#aaa49a" roughness="0.87"/>
+  <material id="planter" color="#7c7870" roughness="0.92"/>
+  <material id="soil" color="#464433" roughness="0.98"/>
+  <material id="plaster" color="#cbc2a9" roughness="0.86"/>
+  <box id="ground" position="-8 -4 -0.2" width="16" depth="12" height="0.2" material="paving"/>
+  <box id="back-wall" position="-8 6 0" width="16" depth="0.25" height="2.3" material="plaster"/>
+
+  <box id="upper-bed" position="-6.8 1 0" width="13.6" depth="4" height="0.25" material="planter"/>
+  <box id="upper-soil" position="-6.65 1.15 0.25" width="13.3" depth="3.7" height="0.03" material="soil"/>
+  <foliage id="maple" src="@standard/trees/painterly/umbrella-maple.tree.json" position="-4.05 3 0.28"
+            wind-strength="1.15" wind-speed="1.4"/>
+  <foliage id="aspen" src="@standard/trees/painterly/columnar-aspen.tree.json" position="0 3.45 0.28"/>
+  <foliage id="pine" src="@standard/trees/painterly/terrace-pine.tree.json" position="4.05 3 0.28"/>
+
+  <box id="lower-bed" position="-6.8 -1.95 0" width="13.6" depth="2.4" height="0.24" material="planter"/>
+  <box id="lower-soil" position="-6.59 -1.74 0.24" width="13.18" depth="1.98" height="0.04" material="soil"/>
+  <object id="boxwood" src="@standard/plants/boxwood.prefab.json" position="-5.3 -0.68 0.28"/>
+  <foliage id="fescue" src="@standard/trees/painterly/fescue-tussock.tree.json" position="-3.2 -0.7 0.28"/>
+  <foliage id="fescue-edge" src="@standard/trees/painterly/fescue-tussock.tree.json" position="-3.73 -1.19 0.28" rotation="0 0 105"/>
+  <foliage id="dogwood" src="@standard/trees/painterly/dogwood-thicket.tree.json" position="-0.75 -0.5 0.28"/>
+  <foliage id="rosette-west" src="@standard/trees/painterly/woodland-rosette.tree.json" position="1.05 -0.65 0.28" rotation="0 0 22"/>
+  <foliage id="rosette-middle" src="@standard/trees/painterly/woodland-rosette.tree.json" position="1.65 -1.1 0.28" rotation="0 0 146"/>
+  <foliage id="rosette-east" src="@standard/trees/painterly/woodland-rosette.tree.json" position="2.25 -0.56 0.28" rotation="0 0 262"/>
+  <foliage id="oatgrass" src="@standard/trees/painterly/oatgrass-tussock.tree.json" position="4.4 -0.65 0.28"/>
+  <foliage id="oatgrass-edge" src="@standard/trees/painterly/oatgrass-tussock.tree.json" position="5.03 -1.13 0.28" rotation="0 0 92"/>
+  <foliage id="lawn" src="@standard/grass/painted.grass.json" position="4.8 -2.72 0.01" width="2.25" depth="0.65"/>
+</architecture>

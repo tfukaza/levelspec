@@ -1,0 +1,119 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-modular-sector-table",
+  "parameters": {
+    "size": {"type":"choice","default":"Standard","choices":["Compact","Standard","Large"]},
+    "height": {"type":"number","default":0.4,"min":0.3,"max":0.53,"unit":"m"},
+    "topThickness": {"type":"number","default":0.03,"min":0.024,"max":0.043,"unit":"m"},
+    "edgeBreak": {"type":"number","default":0.0025,"min":0.0012,"max":0.005,"unit":"m"},
+    "detail": {"type":"integer","default":2,"min":0,"max":2},
+    "topFinish": {"type":"choice","role":"finish","default":"Enamel","choices":["Enamel","Satin steel"]},
+    "topTint": {"type":"color","role":"finish","default":"#dce3e5"},
+    "frameTint": {"type":"color","role":"finish","default":"#b9c4cc"},
+    "compactOutline": { "type": "points", "default": [
+      [-0.23,-0.23], [0.23,-0.23], [0.22927633,-0.20420759], [0.22710762,-0.17849634],
+      [0.22350067,-0.15294714], [0.21846684,-0.12764037], [0.21202197,-0.10265566], [0.20418633,-0.07807163],
+      [0.19498458,-0.05396562], [0.18444568,-0.03041348], [0.17260277,-0.00748931], [0.15949313,0.01473476],
+      [0.145158,0.0361888], [0.12964248,0.05680531], [0.1129954,0.07651943], [0.09526912,0.09526912],
+      [0.07651943,0.1129954], [0.05680531,0.12964248], [0.0361888,0.145158], [0.01473476,0.15949313],
+      [-0.00748931,0.17260277], [-0.03041348,0.18444568], [-0.05396562,0.19498458], [-0.07807163,0.20418633],
+      [-0.10265566,0.21202197], [-0.12764037,0.21846684], [-0.15294714,0.22350067], [-0.17849634,0.22710762],
+      [-0.20420759,0.22927633], [-0.23,0.23]
+    ] },
+    "standardOutline": { "type": "points", "default": [
+      [-0.28,-0.28], [0.28,-0.28], [0.27911902,-0.24860055], [0.27647884,-0.21729989],
+      [0.27208777,-0.18619651], [0.26595963,-0.15538828], [0.2581137,-0.12497211], [0.24857466,-0.09504373],
+      [0.23737254,-0.06569728], [0.22454257,-0.03702511], [0.21012512,-0.00911742], [0.19416555,0.01793796],
+      [0.17671409,0.04405593], [0.15782563,0.06915429], [0.13755961,0.09315408], [0.1159798,0.1159798],
+      [0.09315408,0.13755961], [0.06915429,0.15782563], [0.04405593,0.17671409], [0.01793796,0.19416555],
+      [-0.00911742,0.21012512], [-0.03702511,0.22454257], [-0.06569728,0.23737254], [-0.09504373,0.24857466],
+      [-0.12497211,0.2581137], [-0.15538828,0.26595963], [-0.18619651,0.27208777], [-0.21729989,0.27647884],
+      [-0.24860055,0.27911902], [-0.28,0.28]
+    ] },
+    "largeOutline": { "type": "points", "default": [
+      [-0.34,-0.34], [0.34,-0.34], [0.33893023,-0.3018721], [0.3357243,-0.26386416],
+      [0.33039229,-0.22609577], [0.32295098,-0.18868576], [0.31342378,-0.15175185], [0.30184066,-0.11541024],
+      [0.28823808,-0.07977527], [0.27265883,-0.04495906], [0.25515193,-0.01107116], [0.23577246,0.02178181],
+      [0.21458139,0.05349648], [0.19164541,0.08397307], [0.16703667,0.11311567], [0.14083261,0.14083261],
+      [0.11311567,0.16703667], [0.08397307,0.19164541], [0.05349648,0.21458139], [0.02178181,0.23577246],
+      [-0.01107116,0.25515193], [-0.04495906,0.27265883], [-0.07977527,0.28823808], [-0.11541024,0.30184066],
+      [-0.15175185,0.31342378], [-0.18868576,0.32295098], [-0.22609577,0.33039229], [-0.26386416,0.3357243],
+      [-0.3018721,0.33893023], [-0.34,0.34]
+    ] }
+  },
+  "derived": {
+    "radius": "select(size == 0, 0.46, select(size == 1, 0.56, 0.68))",
+    "underside": "height - topThickness",
+    "plateZ": "underside - 0.009"
+  },
+  "parts": [
+    {
+      "id": "compact-quarter-deck",
+      "when": "size == 0",
+      "generator": {"kind":"prism","footprint":{"points":"compactOutline"},"height":"topThickness","bevel":"edgeBreak","bevelSegments":2},
+      "placement": {"position":[0,0,"underside"]},
+      "slots": {"side":"top","top":"top","bottom":"underside"}
+    },
+    {
+      "id": "standard-quarter-deck",
+      "when": "size == 1",
+      "generator": {"kind":"prism","footprint":{"points":"standardOutline"},"height":"topThickness","bevel":"edgeBreak","bevelSegments":2},
+      "placement": {"position":[0,0,"underside"]},
+      "slots": {"side":"top","top":"top","bottom":"underside"}
+    },
+    {
+      "id": "large-quarter-deck",
+      "when": "size == 2",
+      "generator": {"kind":"prism","footprint":{"points":"largeOutline"},"height":"topThickness","bevel":"edgeBreak","bevelSegments":2},
+      "placement": {"position":[0,0,"underside"]},
+      "slots": {"side":"top","top":"top","bottom":"underside"}
+    },
+    {
+      "id": "splayed-stainless-post",
+      "repeat": [{"name":"leg","count":3}],
+      "generator": {"kind":"route","section":{"kind":"round","radius":0.015},"points":[[0,0,0.01],["-0.18 * (radius * select(leg == 1, 0.27, select(leg == 2, -0.363, -0.32)) + 0.0755868 * radius)","-0.18 * (radius * select(leg == 2, 0.27, select(leg == 1, -0.363, -0.32)) + 0.0755868 * radius)","plateZ + 0.001"]],"segments":"8 + 5 * detail","capped":true},
+      "placement": {"position":["radius * select(leg == 1, 0.27, select(leg == 2, -0.363, -0.32))","radius * select(leg == 2, 0.27, select(leg == 1, -0.363, -0.32))",0]},
+      "slots": {"body":"frame","end":"frame"}
+    },
+    {
+      "id": "rubber-foot",
+      "repeat": [{"name":"leg","count":3}],
+      "generator": {"kind":"pipe","radius":0.019,"length":0.013,"segments":"8 + 4 * detail","capped":true},
+      "placement": {"position":["radius * select(leg == 1, 0.27, select(leg == 2, -0.363, -0.32))","radius * select(leg == 2, 0.27, select(leg == 1, -0.363, -0.32))",0]},
+      "slots": {"surface":"glide"}
+    },
+    {
+      "id": "underside-mount",
+      "repeat": [{"name":"leg","count":3}],
+      "generator": {"kind":"box","size":[0.067,0.058,0.01],"bevel":0.002},
+      "placement": {"position":["(radius * select(leg == 1, 0.27, select(leg == 2, -0.363, -0.32))) + (-0.18 * (radius * select(leg == 1, 0.27, select(leg == 2, -0.363, -0.32)) + 0.0755868 * radius)) - 0.0335","(radius * select(leg == 2, 0.27, select(leg == 1, -0.363, -0.32))) + (-0.18 * (radius * select(leg == 2, 0.27, select(leg == 1, -0.363, -0.32)) + 0.0755868 * radius)) - 0.029","plateZ"]},
+      "slots": {"side":"plate","top":"plate","bottom":"plate"}
+    },
+    {
+      "id": "visible-mount-fastener",
+      "repeat": [{"name":"leg","count":3},{"name":"screw","count":2}],
+      "when": "detail == 2",
+      "generator": {"kind":"pipe","radius":0.0044,"length":0.002,"segments":"8 + 3 * detail","capped":true},
+      "placement": {"position":["(radius * select(leg == 1, 0.27, select(leg == 2, -0.363, -0.32))) + (-0.18 * (radius * select(leg == 1, 0.27, select(leg == 2, -0.363, -0.32)) + 0.0755868 * radius)) - 0.022 + screw * 0.044","(radius * select(leg == 2, 0.27, select(leg == 1, -0.363, -0.32))) + (-0.18 * (radius * select(leg == 2, 0.27, select(leg == 1, -0.363, -0.32)) + 0.0755868 * radius)) + 0.018","plateZ - 0.0015"]},
+      "slots": {"surface":"plate"}
+    }
+  ],
+  "slots": {
+    "top": {"parameter":"topFinish","cases":{"Enamel":{"entry":"@standard/tokyo-y2k/furniture/shelf-enamel.material.ts","parameters":{"tint":{"parameter":"topTint"},"roughness":0.37}},"Satin steel":{"entry":"@standard/tokyo-y2k/blue-glass/satin-steel.material.ts","parameters":{"tint":{"parameter":"topTint"},"grainFrequency":[16,280,280]}}}},
+    "underside": {"entry":"@standard/tokyo-y2k/furniture/shelf-enamel.material.ts","parameters":{"tint":[0.128,0.16,0.187],"roughness":0.52}},
+    "frame": {"entry":"@standard/tokyo-y2k/blue-glass/satin-steel.material.ts","parameters":{"tint":{"parameter":"frameTint"},"grainFrequency":[310,310,16]}},
+    "plate": {"entry":"@standard/tokyo-y2k/blue-glass/satin-steel.material.ts","parameters":{"tint":{"parameter":"frameTint"},"grainFrequency":[16,310,310]}},
+    "glide": {"entry":"@standard/tokyo-y2k/furniture/grip-rubber.material.ts"}
+  },
+  "attachments": [
+    {"name":"floor","position":[0,0,0],"direction":[0,0,-1]},
+    {"name":"tabletop","position":["-0.0755868 * radius","-0.0755868 * radius","height"],"direction":[0,0,1]},
+    {"name":"layout-center","position":["-radius / 2","-radius / 2",0],"direction":[0,0,-1]},
+    {"name":"seam-x","position":["-radius / 2",0,"height"],"direction":[-1,0,0]},
+    {"name":"seam-y","position":[0,"-radius / 2","height"],"direction":[0,-1,0]}
+  ],
+  "handles": [{"id":"height","parameter":"height","at":[0,0,"height"],"axis":[0,0,1]}],
+  "lods": [{"distance":12,"parameters":{"detail":1}},{"distance":27,"parameters":{"detail":0}}],
+  "collision": "mesh"
+}

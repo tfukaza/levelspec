@@ -1,0 +1,73 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-blue-glass-door",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 1.1, "min": 0.78, "max": 1.5, "unit": "m"},
+    "height": {"type": "number", "default": 2.2, "min": 1.95, "max": 2.6, "unit": "m"},
+    "depth": {"type": "number", "default": 0.155, "min": 0.11, "max": 0.32, "unit": "m"},
+    "leaf": {"type": "boolean", "default": true},
+    "openAngle": {"type": "number", "default": 0, "min": -105, "max": 105, "unit": "deg"},
+    "tint": {"type": "color", "role": "finish", "default": "#96bdcf"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "jamb": "0.033",
+    "header": "0.045",
+    "pivotX": "jamb + 0.022",
+    "baseGap": "0.008",
+    "leafWidth": "width - pivotX - jamb - 0.004",
+    "leafHeight": "height - baseGap - header - 0.005"
+  },
+  "parts": [
+    {
+      "id": "stainless-jamb",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": ["jamb", "depth", "height - header"], "bevelAxis": "z", "bevel": "0.003 * renderDetail"},
+      "placement": {"position": ["side * (width - jamb)", 0, 0]},
+      "slots": {"side": "jamb-steel", "top": "jamb-steel", "bottom": "jamb-steel"}
+    },
+    {
+      "id": "stainless-head",
+      "generator": {"kind": "box", "size": ["width", "depth", "header"], "bevelAxis": "x", "bevel": "0.003 * renderDetail"},
+      "placement": {"position": [0, 0, "height - header"]},
+      "slots": {"side": "header-steel", "top": "header-steel", "bottom": "header-steel"}
+    },
+    {
+      "id": "pivot-buttons",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.019}, "points": [[0, 0, 0], [0, 0, 0.012]], "segments": "select(renderDetail, 12, 8)", "capped": true},
+      "placement": {"position": ["pivotX", "depth / 2", "end * (height - header - 0.010)"]},
+      "slots": {"body": "jamb-steel", "end": "jamb-steel"}
+    },
+    {
+      "id": "pivot-leaf",
+      "when": "leaf",
+      "generator": {"kind": "geometry", "entry": "./door-leaf.geometry.json", "parameters": {"width": {"derived": "leafWidth"}, "height": {"derived": "leafHeight"}, "renderDetail": {"parameter":"renderDetail"}}},
+      "placement": {"position": ["pivotX", "depth / 2", "baseGap"], "rotation": [0, 0, "-openAngle"]},
+      "slots": {"leaf-glass": "laminated-leaf", "shoe": "header-steel", "pull": "jamb-steel", "mount": "pull-mount"}
+    }
+  ],
+  "slots": {
+    "laminated-leaf": {"entry": "@standard/tokyo-y2k/blue-glass/laminated-glass.material.ts", "parameters": {"tint": {"parameter": "tint"}}},
+    "header-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [16, 310, 310]}},
+    "jamb-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts"},
+    "pull-mount": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [310, 16, 310]}}
+  },
+  "attachments": [
+    {"name": "threshold", "position": ["width / 2", 0, 0], "direction": [0, 0, -1]},
+    {"name": "head", "position": ["width / 2", 0, "height"], "direction": [0, 0, 1]},
+    {"name": "left", "position": [0, 0, "height / 2"], "direction": [-1, 0, 0]},
+    {"name": "right", "position": ["width", 0, "height / 2"], "direction": [1, 0, 0]},
+    {"name": "pivot", "position": ["pivotX", "depth / 2", 0], "direction": [0, 0, 1]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", 0, "height / 2"], "axis": [1, 0, 0]},
+    {"id": "height", "parameter": "height", "at": ["width / 2", 0, "height"], "axis": [0, 0, 1]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

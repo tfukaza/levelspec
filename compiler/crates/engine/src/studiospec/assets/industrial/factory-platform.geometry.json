@@ -1,0 +1,61 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-factory-platform",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 4, "min": 1.2, "max": 6, "unit": "m"},
+    "depth": {"type": "number", "default": 4, "min": 1.2, "max": 6, "unit": "m"},
+    "rise": {"type": "number", "default": 2.3, "min": 1.2, "max": 4.8, "unit": "m"},
+    "supportInsetX": {"type": "number", "default": 0.22, "min": 0.16, "max": 0.4, "unit": "m"},
+    "supportInsetY": {"type": "number", "default": 0.16, "min": 0.15, "max": 0.4, "unit": "m"},
+    "joint": {"type": "boolean", "default": false},
+    "deckFinish": {"type": "choice", "role": "finish", "default": "steel-troweled", "choices": ["steel-troweled", "service-yard"]},
+    "concreteTint": {"type": "color", "role": "finish", "default": "#9c9b94"},
+    "steelTint": {"type": "color", "role": "finish", "default": "#303236"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "deck",
+      "generator": {
+        "kind": "geometry",
+        "entry": "@standard/industrial/factory-floor.geometry.json",
+        "parameters": {
+          "width": {"parameter": "width"}, "depth": {"parameter": "depth"}, "joint": {"parameter": "joint"},
+          "finish": {"parameter": "deckFinish"}, "concreteTint": {"parameter": "concreteTint"}
+        }
+      }
+    },
+    {
+      "id": "support",
+      "repeat": [{"name": "column", "count": 2}, {"name": "row", "count": 2}],
+      "generator": {
+        "kind": "geometry",
+        "entry": "@standard/industrial/factory-column.geometry.json",
+        "parameters": {"length": {"expr": "rise - 0.17"}, "steelTint": {"parameter": "steelTint"}, "renderDetail": {"parameter":"renderDetail"}}
+      },
+      "placement": {"position": [
+        "supportInsetX + column * (width - 2 * supportInsetX)",
+        "supportInsetY + row * (depth - 2 * supportInsetY)",
+        "-rise"
+      ]}
+    }
+  ],
+  "attachments": [
+    {"name": "left", "position": [0, "depth / 2", 0], "direction": [-1, 0, 0]},
+    {"name": "right", "position": ["width", "depth / 2", 0], "direction": [1, 0, 0]},
+    {"name": "front", "position": ["width / 2", 0, 0], "direction": [0, -1, 0]},
+    {"name": "back", "position": ["width / 2", "depth", 0], "direction": [0, 1, 0]},
+    {"name": "ground", "position": ["width / 2", "depth / 2", "-rise"], "direction": [0, 0, -1]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", "depth / 2", 0], "axis": [1, 0, 0]},
+    {"id": "depth", "parameter": "depth", "at": ["width / 2", "depth", 0], "axis": [0, 1, 0]},
+    {"id": "rise", "parameter": "rise", "at": ["supportInsetX", "supportInsetY", "-rise"], "axis": [0, 0, -1]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

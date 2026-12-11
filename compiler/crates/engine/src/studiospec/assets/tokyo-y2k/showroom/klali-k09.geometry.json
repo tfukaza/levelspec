@@ -1,0 +1,365 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "klali-k09",
+  "parameters": {
+    "modelScene": {"type": "integer", "default": 0, "min": 0, "max": 1},
+    "frameColor": {
+      "type": "color",
+      "role": "finish",
+      "default": "#3a3c40"
+    },
+    "upperColor": {
+      "type": "color",
+      "role": "finish",
+      "default": "#7a7c80"
+    },
+    "indicatorGlow": {
+      "type": "number",
+      "role": "finish",
+      "default": 1.6,
+      "min": 0,
+      "max": 8
+    },
+    "brushDepth": {
+      "type": "number",
+      "role": "finish",
+      "default": 0.000035,
+      "min": 0,
+      "max": 0.00025,
+      "unit": "m"
+    }
+  },
+  "slots": {
+    "material/0": {
+      "entry": "@standard/tokyo-y2k/showroom/k09-finish.material.ts",
+      "seed": 2903,
+      "parameters": {
+        "tint": {
+          "parameter": "frameColor"
+        },
+        "roughness": 0.62,
+        "stipple": 0.22,
+        "relief": {
+          "parameter": "brushDepth"
+        }
+      }
+    },
+    "material/1": {
+      "entry": "@standard/tokyo-y2k/showroom/k09-finish.material.ts",
+      "seed": 3613,
+      "parameters": {
+        "tint": [
+          0.022,
+          0.023,
+          0.026
+        ],
+        "roughness": 0.74,
+        "stipple": 0.4,
+        "dots": 1,
+        "relief": {
+          "parameter": "brushDepth"
+        }
+      }
+    },
+    "material/2": {
+      "entry": "@standard/tokyo-y2k/showroom/k09-finish.material.ts",
+      "seed": 4217,
+      "parameters": {
+        "tint": {
+          "parameter": "upperColor"
+        },
+        "roughness": 0.5,
+        "metalness": 0.55,
+        "edgePolish": 0.35,
+        "relief": {
+          "parameter": "brushDepth"
+        }
+      }
+    },
+    "material/3": {
+      "entry": "@standard/tokyo-y2k/showroom/k09-finish.material.ts",
+      "seed": 5333,
+      "parameters": {
+        "tint": [
+          0.028,
+          0.03,
+          0.034
+        ],
+        "roughness": 0.48,
+        "metalness": 0.7,
+        "edgePolish": 0.28,
+        "relief": {
+          "parameter": "brushDepth"
+        }
+      }
+    },
+    "material/4": {
+      "entry": "@standard/tokyo-y2k/showroom/k09-finish.material.ts",
+      "seed": 6389,
+      "parameters": {
+        "tint": [
+          0.31,
+          0.32,
+          0.34
+        ],
+        "roughness": 0.34,
+        "metalness": 0.93,
+        "edgePolish": 0.38,
+        "relief": {
+          "parameter": "brushDepth"
+        }
+      }
+    },
+    "material/5": {
+      "entry": "@standard/tokyo-y2k/showroom/k09-finish.material.ts",
+      "seed": 7411,
+      "parameters": {
+        "tint": [
+          0.36,
+          0.365,
+          0.375
+        ],
+        "roughness": 0.56,
+        "relief": 0
+      }
+    },
+    "material/6": {
+      "entry": "@standard/tokyo-y2k/showroom/k09-finish.material.ts",
+      "seed": 8429,
+      "parameters": {
+        "tint": [
+          0.16,
+          0.36,
+          0.33
+        ],
+        "roughness": 0.3,
+        "glow": {
+          "parameter": "indicatorGlow"
+        },
+        "relief": 0
+      }
+    },
+    "material/7": {
+      "entry": "@standard/tokyo-y2k/showroom/k09-finish.material.ts",
+      "seed": 9437,
+      "parameters": {
+        "tint": [
+          0.012,
+          0.012,
+          0.013
+        ],
+        "roughness": 0.82,
+        "relief": 0
+      }
+    },
+    "material/8": {
+      "entry": "@standard/tokyo-y2k/showroom/k09-finish.material.ts",
+      "seed": 10453,
+      "parameters": {
+        "tint": [
+          0.024,
+          0.025,
+          0.028
+        ],
+        "roughness": 0.7,
+        "stipple": 0.3,
+        "relief": {
+          "parameter": "brushDepth"
+        }
+      }
+    },
+    "material/9": {
+      "entry": "@standard/tokyo-y2k/showroom/k09-finish.material.ts",
+      "seed": 11467,
+      "parameters": {
+        "tint": [
+          0.075,
+          0.077,
+          0.082
+        ],
+        "roughness": 0.6,
+        "relief": 0
+      }
+    },
+    "material/10": {
+      "entry": "@standard/tokyo-y2k/showroom/k09-finish.material.ts",
+      "seed": 12479,
+      "parameters": {
+        "tint": [
+          0.058,
+          0.06,
+          0.064
+        ],
+        "roughness": 0.52,
+        "stipple": 0.15,
+        "edgePolish": 0.2,
+        "relief": {
+          "parameter": "brushDepth"
+        }
+      }
+    },
+    "material/11": {
+      "entry": "@standard/tokyo-y2k/showroom/k09-finish.material.ts",
+      "seed": 13487,
+      "parameters": {
+        "tint": [
+          0.265,
+          0.27,
+          0.285
+        ],
+        "roughness": 0.52,
+        "metalness": 0.35,
+        "relief": 0
+      }
+    },
+    "material/12": {
+      "entry": "@standard/tokyo-y2k/showroom/k09-finish.material.ts",
+      "seed": 14503,
+      "parameters": {
+        "tint": [
+          0.55,
+          0.38,
+          0.13
+        ],
+        "roughness": 0.35,
+        "metalness": 1,
+        "edgePolish": 0.3,
+        "relief": 0
+      }
+    },
+    "material/13": {
+      "entry": "@standard/tokyo-y2k/showroom/k09-finish.material.ts",
+      "seed": 15511,
+      "parameters": {
+        "tint": [
+          0.6,
+          0.34,
+          0.21
+        ],
+        "roughness": 0.32,
+        "metalness": 1,
+        "edgePolish": 0.3,
+        "relief": 0
+      }
+    }
+  },
+  "attachments": [
+    {
+      "name": "muzzle",
+      "position": [
+        0.093498,
+        0,
+        0.0168
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "eject",
+      "position": [
+        0.0128,
+        -0.01275,
+        0.019517
+      ],
+      "direction": [
+        -0.29994,
+        -0.79984,
+        0.519896
+      ]
+    },
+    {
+      "name": "grip",
+      "position": [
+        -0.054987,
+        0,
+        -0.05542
+      ],
+      "direction": [
+        -0.500651,
+        0,
+        -0.865649
+      ]
+    },
+    {
+      "name": "support",
+      "position": [
+        -0.054987,
+        0.0142,
+        -0.05542
+      ],
+      "direction": [
+        -0.500651,
+        0,
+        -0.865649
+      ]
+    },
+    {
+      "name": "trigger",
+      "position": [
+        0.010543,
+        0,
+        -0.029698
+      ],
+      "direction": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "magazine",
+      "position": [
+        -0.0093,
+        0,
+        0.009593
+      ],
+      "direction": [
+        -0.489694,
+        0,
+        -0.871894
+      ]
+    },
+    {
+      "name": "sight-rear",
+      "position": [
+        -0.067684,
+        0,
+        0.032912
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "sight-front",
+      "position": [
+        0.072663,
+        0,
+        0.032912
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "collision": "none",
+  "parts": [
+    {
+      "id": "model",
+      "generator": {
+        "kind": "glb",
+        "scene": {"parameter": "modelScene"},
+        "asset": "./k09.glb"
+      }
+    }
+  ],
+  "lods": [{"parameters": {"modelScene": 1}}]
+}

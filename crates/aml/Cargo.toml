@@ -7,8 +7,8 @@ license = "MIT"
 publish = false
 
 [dependencies]
-superspec-aml = { path = "../../../superspec/crates/aml" }
-superspec-profiles = { path = "../../../superspec/crates/profiles" }
+superspec-aml = { path = "../../compiler/crates/aml" }
+superspec-profiles = { path = "../../compiler/crates/profiles" }
 
 [lints.rust]
 unsafe_code = "forbid"

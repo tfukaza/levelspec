@@ -1,0 +1,169 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-banded-street-entry",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "start", "position": [0, 0, 0], "direction": [-1, 0, 0]},
+    {"name": "end", "position": [7.32, 0, 0], "direction": [1, 0, 0]},
+    {"name": "vestibule-seat", "position": [2.9, 0.038, 0], "direction": [0, -1, 0]}
+  ],
+  "parts": [
+    {
+      "id": "street-plinth",
+      "generator": {"kind": "panel", "width": 7.32, "height": 4.65, "thickness": 0.32, "openings": [
+        {"id": "lobby-reveal", "width": 3.25, "height": 3.12, "u": {"from": "start", "offset": 2.92}, "v": {"from": "start", "offset": 0.11}},
+        {"id": "office-directory-seat", "width": 1.24, "height": 0.7, "u": {"from": "start", "offset": 0.83}, "v": {"from": "start", "offset": 1.16}}
+      ]},
+      "placement": {"position": [0, 0, 0]},
+      "slots": {"front": "street-plinth", "back": "plinth", "edge": "plinth", "reveal": "plinth"}
+    },
+    {
+      "id": "facilities-directory-face",
+      "generator": {"kind": "box", "size": [1.186, 0.069, 0.656], "bevel": "0.005 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [0.857, 0.011, 1.182]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    }
+  ],
+  "slots": {
+    "entry-metal": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.115,
+          0.135,
+          0.132
+        ],
+        "roughness": 0.53,
+        "metalness": 0.5,
+        "brushDepth": 1.6e-05,
+        "brushFrequency": [
+          44,
+          44,
+          8
+        ],
+        "probeBrightness": 0.57,
+        "edgeSpecular": 1.35,
+        "edgeBounce": 0.2
+      }
+    },
+    "plinth": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.46,
+          0.455,
+          0.422
+        ],
+        "panelWidth": 1.02,
+        "panelHeight": 0.76,
+        "jointWidth": 0.017,
+        "roughness": 0.81,
+        "contrast": 0.32
+      }
+    },
+    "street-plinth": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.46,
+          0.455,
+          0.422
+        ],
+        "panelWidth": 1.02,
+        "panelHeight": 0.76,
+        "jointWidth": 0.022,
+        "roughness": 0.81,
+        "contrast": 0.39
+      }
+    }
+  },
+  "features": [
+    {"name": "stained-plinth-grade-joint", "part": "street-plinth", "points": [[5.44, 0.0, 0.037], [7.02, 0.0, 0.037]], "normal": [0, -1, 0], "width": 0.006},
+    {"name": "lower-leader-wall-return-runoff", "part": "street-plinth", "face": "front", "points": [[2.06, 0.0, 0.27], [2.3, 0.0, 0.27]], "normal": [0, -1, 0], "zone": {"length": 0.24}}
+  ],
+  "layers": {
+    "street-plinth": [
+      {
+        "entry": "@standard/layers/grime/feature.material.ts",
+        "follow": {
+          "follow": "stained-plinth-grade-joint"
+        },
+        "parameters": {
+          "amount": 0.19,
+          "near": 0.004,
+          "far": 0.123,
+          "color": [
+            0.16,
+            0.148,
+            0.133
+          ],
+          "roughness": 0.86
+        }
+      },
+      {
+        "entry": "@standard/layers/runoff/dirty-water.material.ts",
+        "follow": {
+          "zone": "lower-leader-wall-return-runoff"
+        },
+        "parameters": {
+          "amount": 0.57,
+          "color": [
+            0.42,
+            0.37,
+            0.3
+          ],
+          "colorVariation": 0.42,
+          "reach": 0.24,
+          "sourceWidth": 0.12,
+          "spacing": 0.29,
+          "lipAmount": 0.35
+        }
+      }
+    ]
+  },
+  "decals": [
+    {
+      "id": "left-portal-splash",
+      "image": "@standard/tokyo-office/splash-residue.png",
+      "size": [1.05, 0.42],
+      "on": {"part": "street-plinth"},
+      "u": {"from": "start", "offset": 1.69},
+      "v": {"from": "start", "offset": 0.034}
+    },
+    {
+      "id": "outer-pier-splash",
+      "image": "@standard/tokyo-office/splash-residue.png",
+      "size": [0.64, 0.32],
+      "on": {"part": "street-plinth"},
+      "u": {"from": "start", "offset": 6.32},
+      "v": {"from": "start", "offset": 0.028}
+    },
+    {
+      "id": "plinth-arris-spall",
+      "image": "@standard/tokyo-office/cast-concrete-spall.png",
+      "size": [0.17, 0.097],
+      "on": {"part": "street-plinth"},
+      "u": {"from": "start", "offset": 6.46},
+      "v": {"from": "start", "offset": 0.382}
+    },
+    {
+      "id": "facilities-directory-lettering",
+      "image": "@standard/tokyo-office/frontage/banded-entry-directory-lettering.png",
+      "size": [1.1, 0.582],
+      "on": {"part": "facilities-directory-face"},
+      "u": {"from": "start", "offset": 0.042},
+      "v": {"from": "start", "offset": 0.036}
+    }
+  ],
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

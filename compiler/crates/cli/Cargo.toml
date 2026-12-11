@@ -1,0 +1,49 @@
+[package]
+name = "levelspec-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+default-run = "levelspec-compiler"
+
+[features]
+contracts = ["superspec-engine/contracts", "dep:superspec-graphics"]
+
+[[bin]]
+name = "levelspec-compiler"
+path = "src/main.rs"
+
+[[bin]]
+name = "superspec-contracts"
+path = "src/bin/superspec-contracts.rs"
+required-features = ["contracts"]
+
+[dependencies]
+levelspec-interchange = { path = "../interchange" }
+tiny_http = "=0.12.0"
+superspec-profiles = { path = "../profiles" }
+superspec-catalog = { path = "../catalog" }
+superspec-aml = { path = "../aml" }
+superspec-engine = { path = "../engine", features = ["authoring"] }
+superspec-codec = { path = "../../../node_modules/superspec/crates/codec" }
+superspec-geometry = { path = "../../../node_modules/superspec/crates/geometry" }
+superspec-graphics = { path = "../../../node_modules/superspec/crates/graphics", optional = true }
+superspec-lightingspec = { path = "../../../node_modules/superspec/crates/lightingspec", features = ["authoring"] }
+superspec-export = { path = "../../../node_modules/superspec/crates/export", features = ["simplify"] }
+superspec-model = { path = "../../../node_modules/superspec/crates/model" }
+superspec-types = { path = "../../../node_modules/superspec/crates/types" }
+serde.workspace = true
+serde_json.workspace = true
+ctrlc = "3.5"
+sha2 = "=0.10.9"
+reqwest = { version = "=0.12.24", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+base64.workspace = true
+crc32fast = "1.5"
+flate2 = "1.1"
+tempfile = "3.23"
+
+[build-dependencies]
+sha2 = "=0.10.9"
+
+[lints]
+workspace = true

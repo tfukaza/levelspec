@@ -1,0 +1,124 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-reception-desk",
+  "parameters": {
+    "width": {"type": "number", "default": 2.36, "min": 1.85, "max": 3.2, "unit": "m"},
+    "height": {"type": "number", "default": 1.07, "min": 0.97, "max": 1.18, "unit": "m"},
+    "workHeight": {"type": "number", "default": 0.75, "min": 0.71, "max": 0.84, "unit": "m"},
+    "detail": {"type": "integer", "default": 2, "min": 0, "max": 3},
+    "fasciaFinish": {"type": "choice", "role": "finish", "default": "satin-silver", "choices": ["satin-silver", "opal"]},
+    "ledgeTint": {"type": "color", "role": "finish", "default": "#e9e7df"},
+    "beadedLedge": {"type": "boolean", "default": false},
+    "operatorService":{"type":"boolean","default":true}
+  },
+  "derived": {
+    "halfTurnSin": "0.642787609687",
+    "halfTurnCos": "0.766044443119",
+    "radius": "width / (2 * halfTurnSin) - 0.052",
+    "frontOffset": "-0.42",
+    "arcX": "-radius * halfTurnSin",
+    "arcY": "frontOffset + radius * (1 - halfTurnCos)",
+    "dentEnd": "height - 0.031"
+  },
+  "parts": [
+    {
+      "id": "recessed-kick",
+      "generator": {"kind": "arc", "radius": "radius", "turn": 80, "segments": "12 + 8 * detail", "section": [[-0.104, 0], [-0.054, 0], [-0.054, 0.048], [-0.104, 0.048]], "bevel": 0.002, "bevelSegments": 2, "uvMapping": "surface-meters"},
+      "placement": {"position": ["arcX", "arcY", 0], "rotation": [0, 0, -40]},
+      "slots": {"side": "plinth", "end": "plinth"}
+    },
+    {
+      "id": "formed-fascia",
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": 80, "segments": "12 + 8 * detail",
+        "section": [[-0.089, 0.045], [-0.026, 0.045], [-0.009, 0.078], [0.038, "dentEnd - 0.037"], [0.042, "dentEnd"], [-0.089, "dentEnd"]],
+        "bevel": 0.012, "bevelSegments": 2, "uvMapping": "surface-meters"
+      },
+      "placement": {"position": ["arcX", "arcY", 0], "rotation": [0, 0, -40]},
+      "slots": {"side": "fascia", "end": "fascia"}
+    },
+    {
+      "id": "public-ledge",
+      "generator": {"kind": "arc", "radius": "radius", "turn": 80, "segments": "12 + 8 * detail", "section": [[-0.218, "dentEnd - 0.002"], [0.052, "dentEnd - 0.002"], [0.052, "height"], [-0.218, "height"]], "bevel": 0.007, "bevelSegments": 2, "uvMapping": "surface-meters"},
+      "placement": {"position": ["arcX", "arcY", 0], "rotation": [0, 0, -40]},
+      "slots": {"side": "opal", "end": "opal"}
+    },
+    {
+      "id": "rolled-ledge-edge",
+      "when": "beadedLedge",
+      "generator": {
+        "kind": "arc", "radius": "radius", "turn": 80, "segments": "12 + 8 * detail",
+        "section": [[0.040, "dentEnd + 0.006"], [0.052, "dentEnd + 0.006"], [0.055, "dentEnd + 0.009"], [0.055, "dentEnd + 0.015"], [0.052, "dentEnd + 0.018"], [0.040, "dentEnd + 0.018"]],
+        "bevel": 0.001, "bevelSegments": 2, "uvMapping": "surface-meters"
+      },
+      "placement": {"position": ["arcX", "arcY", 0], "rotation": [0, 0, -40]},
+      "slots": {"side": "edge", "end": "edge"}
+    },
+    {
+      "id": "operator-worktop",
+      "generator": {"kind": "arc", "radius": "radius", "turn": 80, "segments": "12 + 8 * detail", "section": [[-0.630, "workHeight - 0.035"], [-0.078, "workHeight - 0.035"], [-0.078, "workHeight"], [-0.630, "workHeight"]], "bevel": 0.005, "bevelSegments": 2, "uvMapping": "surface-meters"},
+      "placement": {"position": ["arcX", "arcY", 0], "rotation": [0, 0, -40]},
+      "slots": {"side": "opal", "end": "opal"}
+    },
+    {
+      "id": "concealed-bracket",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "arc", "radius": "radius", "turn": 6, "segments": "2 + detail", "section": [[-0.080, "workHeight - 0.259"], [-0.080, "workHeight - 0.033"], [-0.498, "workHeight - 0.033"], [-0.373, "workHeight - 0.105"], [-0.194, "workHeight - 0.131"]], "bevel": 0.003, "bevelSegments": 2},
+      "placement": {"position": ["radius * select(side, 0.469471563, -0.559192903)", "frontOffset + radius * (1 - select(side, 0.882947593, 0.829037573))", 0], "rotation": [0, 0, "-34 + side * 62"]},
+      "slots": {"side": "bracket", "end": "bracket"}
+    },
+    {
+      "id":"operator-cable-box-housing",
+      "when":"operatorService",
+      "generator":{"kind":"box","size":[0.344,0.082,0.067],"bevelAxis":"x","bevel":0.004,"bevelSegments":2},
+      "placement":{"position":[-0.172,0.033,"workHeight - 0.10"]},
+      "slots":{"side":"service-box","top":"service-box","bottom":"service-box"}
+    },
+    {
+      "id":"operator-connector-plate",
+      "when":"operatorService",
+      "generator":{
+        "kind":"panel","width":0.328,"height":0.046,"thickness":0.012,
+        "openings":[
+          {"id":"data-coupler","mode":"recess","seat":true,"depth":0.009,"width":0.025,"height":0.014,"u":{"from":"start","offset":0.099},"v":{"fraction":0.5}},
+          {"id":"lead-out","mode":"recess","seat":true,"depth":0.009,"width":0.057,"height":0.017,"u":{"from":"start","offset":0.170},"v":{"fraction":0.5}}
+        ]
+      },
+      "placement":{"position":[0.164,0.125,"workHeight - 0.088"],"rotation":[0,0,180]},
+      "slots":{"front":"bracket","edge":"bracket","back":"bracket","reveal":"plinth"}
+    },
+    {
+      "id":"operator-plate-fasteners",
+      "repeat":[{"name":"end","count":2}],
+      "when":"operatorService * (detail >= 2)",
+      "generator":{"kind":"route","section":{"kind":"round","radius":0.004},"points":[[0,0,0],[0,0.0015,0]],"segments":12,"capped":true},
+      "placement":{"position":["(2 * end - 1) * 0.139",0.1245,"workHeight - 0.065"]},
+      "slots":{"body":"bracket","end":"plinth"}
+    }
+  ],
+  "slots": {
+    "fascia": {"parameter": "fasciaFinish", "cases": {
+      "satin-silver": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [15, 88, 320], "tint": [0.59, 0.62, 0.65]}},
+      "opal": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "ledgeTint"}, "roughness": 0.39}}
+    }},
+    "opal": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "ledgeTint"}, "roughness": 0.39}},
+    "edge": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [14, 88, 220], "tint": [0.40, 0.37, 0.29]}},
+    "bracket": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts"},
+    "plinth": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts", "parameters": {"tint": [0.066, 0.071, 0.078]}},
+    "service-box":{"entry":"@standard/tokyo-y2k/furniture/shelf-enamel.material.ts","parameters":{"tint":[0.2,0.23,0.25],"roughness":0.5}}
+  },
+  "attachments": [
+    {"name": "floor", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "display-ledge", "position": [0, "frontOffset + 0.06", "height"], "direction": [0, 0, 1]},
+    {"name": "operator-worktop", "position": [0, "frontOffset + 0.37", "workHeight"], "direction": [0, 0, 1]},
+    {"name": "operator", "position": [0, 0.42, 0], "direction": [0, 1, 0]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width / 2", "arcY", "height"], "axis": [1, 0, 0], "scale": 2},
+    {"id": "public-height", "parameter": "height", "at": [0, "frontOffset", "height"], "axis": [0, 0, 1]},
+    {"id": "work-height", "parameter": "workHeight", "at": [0, "frontOffset + 0.63", "workHeight"], "axis": [0, 0, 1]}
+  ],
+  "lods": [{"distance": 16, "parameters": {"detail": 1}}, {"distance": 31, "parameters": {"detail": 0}}],
+  "collision": "mesh"
+}

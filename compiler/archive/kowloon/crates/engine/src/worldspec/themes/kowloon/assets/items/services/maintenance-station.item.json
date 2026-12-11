@@ -1,0 +1,28 @@
+{
+  "format": "itemspec",
+  "version": 2,
+  "id": "maintenance-station",
+  "parameters": {
+    "radius": { "type": "number", "unit": "m", "min": 0.018, "max": 0.24, "default": 0.055 },
+    "reach": { "type": "number", "unit": "m", "min": 0.04, "max": 1, "default": 0.16 },
+    "markX": { "type": "number", "unit": "m", "min": -1.5, "max": 1.5, "default": 0.43 },
+    "markZ": { "type": "number", "unit": "m", "min": -1.5, "max": 1.5, "default": 0.1 },
+    "variant": { "type": "integer", "min": 0, "max": 1, "default": 0 }
+  },
+  "parts": [{
+    "id": "station",
+    "generator": { "kind": "native", "name": "kowloon/maintenance-station", "parameters": {
+      "radius": { "parameter": "radius" }, "reach": { "parameter": "reach" },
+      "markX": { "parameter": "markX" }, "markZ": { "parameter": "markZ" },
+      "variant": { "parameter": "variant" }
+    } }
+  }],
+  "slots": {
+    "seat": { "entry": "builtin:maintenance-seat" },
+    "zinc": { "entry": "builtin:maintenance-zinc" },
+    "hardware": { "entry": "builtin:maintenance-hardware" },
+    "ink": { "entry": "builtin:maintenance-ink" },
+    "docket": { "entry": "builtin:maintenance-docket" }
+  },
+  "collision": "none"
+}

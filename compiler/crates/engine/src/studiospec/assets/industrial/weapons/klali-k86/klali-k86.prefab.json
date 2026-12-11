@@ -1,0 +1,16 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "klali-k86",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/industrial/weapons/klali-k86/klali-k86.geometry.json"
+        }
+      }
+    ]
+  }
+}

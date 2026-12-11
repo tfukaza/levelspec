@@ -1,0 +1,187 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-sculpted-white-ceiling",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 3, "min": 0.8, "max": 6, "unit": "m"},
+    "depth": {"type": "number", "default": 3, "min": 0.8, "max": 6, "unit": "m"},
+    "thickness": {"type": "number", "default": 0.14, "min": 0.06, "max": 0.35, "unit": "m"},
+    "leftReveal": {"type": "number", "default": 0, "min": 0, "max": 0.012, "unit": "m"},
+    "rightReveal": {"type": "number", "default": 0, "min": 0, "max": 0.012, "unit": "m"},
+    "frontReveal": {"type": "number", "default": 0, "min": 0, "max": 0.012, "unit": "m"},
+    "backReveal": {"type": "number", "default": 0, "min": 0, "max": 0.012, "unit": "m"},
+    "pendants": {"type": "integer", "default": 3, "min": 0, "max": 5},
+    "pendantLine": {"type": "number", "default": 0.5, "min": 0.18, "max": 0.82},
+    "pendantCenter": {"type": "number", "default": 0.5, "min": 0.34, "max": 0.66},
+    "pendantSpan": {"type": "number", "default": 1, "min": 0.44, "max": 1},
+    "surfaceFeed": {"type": "boolean", "default": false},
+    "drop": {"type": "number", "default": 0.25, "min": 0.11, "max": 0.55, "unit": "m"},
+    "diskRadius": {"type": "number", "default": 0.23, "min": 0.09, "max": 0.34, "unit": "m"},
+    "segments": {"type": "integer", "default": 24, "min": 8, "max": 40},
+    "plasterTint": {"type": "color", "role": "finish", "default": "#e8e1d2"},
+    "illumination": {"type": "number", "role": "finish", "default": 0.58, "min": 0, "max": 1},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "lineSpan": "min(pendantSpan, 2 * min(pendantCenter, 1 - pendantCenter)) * width",
+    "lineStart": "pendantCenter * width - lineSpan / 2",
+    "pitch": "lineSpan / max(1, pendants)",
+    "radius": "min(diskRadius, pitch * 0.44, depth * 0.44)",
+    "revealFloor": "0.009 * (leftReveal + rightReveal + frontReveal + backReveal > 0)",
+    "lampRow": "depth * pendantLine",
+    "lastCanopy": "lineStart + (pendants - 0.5) * pitch",
+    "feedOffsetX": "min(0.15, width - lastCanopy - 0.045)",
+    "feedOffsetY": "min(0.22, depth - lampRow - 0.04)"
+  },
+  "parts": [
+    {
+      "id": "soffit",
+      "generator": {"kind": "box", "size": ["width", "depth", "thickness - revealFloor"]},
+      "placement": {"position": [0, 0, "revealFloor"]},
+      "slots": {"side": "plaster", "top": "plaster", "bottom": "plaster"}
+    },
+    {
+      "id": "skimmed-gypsum-lining",
+      "when": "revealFloor > 0",
+      "generator": {"kind": "box", "size": ["width - leftReveal - rightReveal", "depth - frontReveal - backReveal", "revealFloor"]},
+      "placement": {"position": ["leftReveal", "frontReveal", 0]},
+      "slots": {"side": "plaster", "top": "plaster", "bottom": "plaster"}
+    },
+    {
+      "id": "pendant-feed-between-canopies",
+      "when": "surfaceFeed * (pitch > 0.12)",
+      "repeat": [{"name": "span", "count": "max(0, pendants - 1)"}],
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.0045},
+        "points": [[0, 0, 0], ["pitch - 0.084", 0, 0]], "up": [0, 0, 1], "segments": "select(renderDetail, 16, 8)", "capped": true
+      },
+      "placement": {"position": ["lineStart + (span + 0.5) * pitch + 0.042", "lampRow", -0.007]},
+      "slots": {"body": "conduit", "end": "conduit"}
+    },
+    {
+      "id": "pendant-feed-saddles",
+      "when": "renderDetail * surfaceFeed * (pitch > 0.12)",
+      "repeat": [{"name": "span", "count": "max(0, pendants - 1)"}, {"name": "saddle", "count": 2}],
+      "generator": {"kind": "box", "size": [0.009, 0.016, 0.014], "bevel": "0.002 * renderDetail"},
+      "placement": {"position": ["lineStart + (span + 0.5 + (saddle + 1) / 3) * pitch - 0.0045", "lampRow - 0.008", -0.014]},
+      "slots": {"side": "plaster", "top": "plaster", "bottom": "plaster"}
+    },
+    {
+      "id": "pendant-feed-swept-elbow",
+      "when": "surfaceFeed * (pendants > 0) * (feedOffsetX > 0.065)",
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.0045},
+        "points": [[0.042, 0, 0], ["feedOffsetX", 0, 0], ["feedOffsetX", "feedOffsetY - 0.022", 0]],
+        "bendRadius": 0.016, "bendSegments": "select(renderDetail, 10, 5)", "up": [0, 0, 1], "segments": "select(renderDetail, 16, 8)", "capped": true
+      },
+      "placement": {"position": ["lastCanopy", "lampRow", -0.007]},
+      "slots": {"body": "conduit", "end": "conduit"}
+    },
+    {
+      "id": "pendant-feed-ceiling-cover",
+      "when": "surfaceFeed * (pendants > 0) * (feedOffsetX > 0.065)",
+      "generator": {"kind": "box", "size": [0.060, 0.048, 0.014], "bevel": "0.003 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": ["lastCanopy + feedOffsetX - 0.030", "lampRow + feedOffsetY - 0.024", -0.014]},
+      "slots": {"side": "conduit", "top": "plaster", "bottom": "plaster"}
+    },
+    {
+      "id": "pendant-canopy",
+      "when": "renderDetail",
+      "repeat": [{"name": "lamp", "count": "pendants"}],
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.045},
+        "points": [[0, 0, -0.015], [0, 0, 0]], "up": [1, 0, 0], "segments": "segments", "capped": true
+      },
+      "placement": {"position": ["lineStart + (lamp + 0.5) * pitch", "depth * pendantLine", 0]},
+      "slots": {"body": "plaster", "end": "plaster"}
+    },
+    {
+      "id": "pendant-drop",
+      "when": "renderDetail",
+      "repeat": [{"name": "lamp", "count": "pendants"}],
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.006},
+        "points": [[0, 0, "-drop + 0.030"], [0, 0, -0.015]], "up": [1, 0, 0], "segments": 8, "capped": true
+      },
+      "placement": {"position": ["lineStart + (lamp + 0.5) * pitch", "depth * pendantLine", 0]},
+      "slots": {"body": "alloy", "end": "alloy"}
+    },
+    {
+      "id": "disk-shell",
+      "when": "renderDetail",
+      "repeat": [{"name": "lamp", "count": "pendants"}],
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": "radius"},
+        "points": [[0, 0, "-drop"], [0, 0, "-drop + 0.030"]], "up": [1, 0, 0], "segments": "segments", "capped": true
+      },
+      "placement": {"position": ["lineStart + (lamp + 0.5) * pitch", "depth * pendantLine", 0]},
+      "slots": {"body": "plaster", "end": "plaster"}
+    },
+    {
+      "id": "opal-disk",
+      "when": "renderDetail",
+      "repeat": [{"name": "lamp", "count": "pendants"}],
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": "radius - 0.014"},
+        "points": [[0, 0, "-drop - 0.005"], [0, 0, "-drop + 0.001"]], "up": [1, 0, 0], "segments": "segments", "capped": true
+      },
+      "placement": {"position": ["lineStart + (lamp + 0.5) * pitch", "depth * pendantLine", 0]},
+      "slots": {"body": "opal", "end": "opal"}
+    },
+    {
+      "id": "terminal-pendant-canopy",
+      "when": "1 - renderDetail",
+      "repeat": [{"name": "lamp", "count": "pendants"}],
+      "generator": {"kind": "pipe", "radius": 0.045, "length": 0.015, "segments": 8, "capped": true},
+      "placement": {"position": ["lineStart + (lamp + 0.5) * pitch", "lampRow", -0.015]},
+      "slots": {"surface": "plaster"}
+    },
+    {
+      "id": "terminal-pendant-stem",
+      "when": "1 - renderDetail",
+      "repeat": [{"name": "lamp", "count": "pendants"}],
+      "generator": {"kind": "pipe", "radius": 0.006, "length": "drop - 0.045", "segments": 8, "capped": false},
+      "placement": {"position": ["lineStart + (lamp + 0.5) * pitch", "lampRow", "-drop + 0.030"]},
+      "slots": {"surface": "alloy"}
+    },
+    {
+      "id": "terminal-disk-shell",
+      "when": "1 - renderDetail",
+      "repeat": [{"name": "lamp", "count": "pendants"}],
+      "generator": {"kind": "pipe", "radius": "radius", "length": 0.030, "segments": "segments", "capped": true},
+      "placement": {"position": ["lineStart + (lamp + 0.5) * pitch", "lampRow", "-drop"]},
+      "slots": {"surface": "plaster"}
+    },
+    {
+      "id": "terminal-opal-disk",
+      "when": "1 - renderDetail",
+      "repeat": [{"name": "lamp", "count": "pendants"}],
+      "generator": {"kind": "pipe", "radius": "radius - 0.014", "length": 0.006, "segments": "segments", "capped": true},
+      "placement": {"position": ["lineStart + (lamp + 0.5) * pitch", "lampRow", "-drop - 0.005"]},
+      "slots": {"surface": "opal"}
+    }
+  ],
+  "slots": {
+    "plaster": {"entry": "@standard/tokyo-y2k/sculpted-white/chalk-plaster.material.ts", "parameters": {"tint": {"parameter": "plasterTint"}}},
+    "conduit": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": [0.48, 0.445, 0.376], "roughness": 0.55}},
+    "alloy": {"entry": "@standard/tokyo-y2k/painted-gloss.material.ts", "parameters": {"tint": [0.53, 0.55, 0.58], "roughness": 0.43, "metalness": 0.76, "glaze": 0.72}},
+    "opal": {"entry": "@standard/tokyo-y2k/sculpted-white/opal-diffuser.material.ts", "parameters": {"output": {"parameter": "illumination"}}}
+  },
+  "attachments": [
+    {"name": "left", "position": [0, "depth / 2", 0], "direction": [-1, 0, 0]},
+    {"name": "right", "position": ["width", "depth / 2", 0], "direction": [1, 0, 0]},
+    {"name": "front", "position": ["width / 2", 0, 0], "direction": [0, -1, 0]},
+    {"name": "back", "position": ["width / 2", "depth", 0], "direction": [0, 1, 0]},
+    {"name": "soffit", "position": ["width / 2", "depth / 2", 0], "direction": [0, 0, -1]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", "depth / 2", 0], "axis": [1, 0, 0]},
+    {"id": "depth", "parameter": "depth", "at": ["width / 2", "depth", 0], "axis": [0, 1, 0]},
+    {"id": "drop", "parameter": "drop", "at": ["width / 2", "depth / 2", "-drop"], "axis": [0, 0, -1]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0, "segments": 8}}
+  ]
+}

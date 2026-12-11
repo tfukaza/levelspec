@@ -1,0 +1,135 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-upper-stair-course",
+  "bakedLighting": "probes",
+  "parameters": {
+    "firstCourse": {"type": "boolean", "role": "geometry", "default": false},
+    "serviceDetail": {"type": "boolean", "role": "geometry", "default": true}
+  },
+  "derived": {
+    "bankSpacing": "9.53",
+    "flightStartX": "-6.15",
+    "halfLandingX": "-3.4",
+    "outsideRailY": "-8.11",
+    "groundRailLandingZ": "3.505",
+    "groundRailRadius": ".027"
+  },
+  "lods": [
+    {"distance": 125, "parameters": {"serviceDetail": false}}
+  ],
+  "attachments": [
+    {"name": "west-approach", "position": [-6.15, -7.67, 0.44], "direction": [1, 0, 0]},
+    {"name": "west-turn", "position": [-3.4, -7.14, 2.565], "direction": [0, 0, 1]},
+    {"name": "west-arrival", "position": [-6.15, -6.65, 4.69], "direction": [-1, 0, 0]}
+  ],
+  "parts": [
+    {
+      "id": "outbound-stair-flights",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "geometry", "entry": "@standard/tokyo-office/stair.geometry.json", "parameters": {
+        "run": 2.75, "rise": 2.125, "steps": 11, "width": 0.96, "thickness": 0.15, "endThickness": 0.17,
+        "underside": "sloped", "bodyFinish": "steel"
+      }},
+      "placement": {"position": ["-6.15 + bank * bankSpacing", -7.67, 0.44], "rotation": [0, 0, -90]},
+      "slots": {"body": "stair-steel", "tread": "stair-steel"}
+    },
+    {
+      "id": "return-stair-flights",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "geometry", "entry": "@standard/tokyo-office/stair.geometry.json", "parameters": {
+        "run": 2.75, "rise": 2.125, "steps": 11, "width": 0.96, "thickness": 0.15, "endThickness": 0.17,
+        "underside": "sloped", "bodyFinish": "steel"
+      }},
+      "placement": {"position": ["-3.40 + bank * bankSpacing", -6.65, 2.565], "rotation": [0, 0, 90]},
+      "slots": {"body": "stair-steel", "tread": "stair-steel"}
+    },
+    {
+      "id": "stair-midpoint-plates",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "box", "size": [1.055, 2.16, 0.16]},
+      "placement": {"position": ["-3.40 + bank * bankSpacing", -8.22, "2.405 + .13 * 0"]},
+      "slots": {"side": "stair-steel", "top": "stair-steel", "bottom": "stair-steel"}
+    },
+    {
+      "id": "stair-center-slot-guards",
+      "repeat": [{"name": "bank", "count": 2}, {"name": "flight", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.021}, "points": [["-6.02 + bank * bankSpacing", "-7.211 + flight * .102", ".42 + (2.125 + .13 * 0) * ((1 - flight) / (11 + 0) + 2 * flight)"], ["-6.02 + bank * bankSpacing", "-7.211 + flight * .102", "1.56 + (2.125 + .13 * 0) * (.13 / 2.75 + flight * (2 - .26 / 2.75))"], ["-3.53 + bank * bankSpacing", "-7.211 + flight * .102", "1.56 + (2.125 + .13 * 0) * (1 - .13 / 2.75 + flight * .26 / 2.75)"], ["-3.53 + bank * bankSpacing", "-7.211 + flight * .102", ".42 + (2.125 + .13 * 0) * (1 + flight / (11 + 0))"]], "bendRadius": 0.055, "segments": "select(serviceDetail, 8, 6)", "bendSegments": 4, "capped": false},
+      "slots": {"body": "rail-steel", "end": "rail-steel"},
+      "when": "(1 - firstCourse) + flight"
+    },
+    {
+      "id": "stair-center-slot-balusters",
+      "repeat": [{"name": "bank", "count": 2}, {"name": "flight", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.017}, "points": [["-4.82 + bank * bankSpacing", "-7.211 + flight * .102", ".42 + (2.125 + .13 * 0) * (flight + (6 + flight * 0) / (11 + 0))"], ["-4.82 + bank * bankSpacing", "-7.211 + flight * .102", "1.56 + (2.125 + .13 * 0) * (1.33 / 2.75 + flight * (2 - 2 * 1.33 / 2.75))"]], "segments": "select(serviceDetail, 8, 6)", "capped": false},
+      "slots": {"body": "rail-steel", "end": "rail-steel"},
+      "when": "(1 - firstCourse) + flight"
+    },
+    {
+      "id": "stair-center-slot-infill",
+      "repeat": [{"name": "bank", "count": 2}, {"name": "flight", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.014}, "points": [["-6.02 + bank * bankSpacing", "-7.211 + flight * .102", "1.01 + (2.125 + .13 * 0) * (.13 / 2.75 + flight * (2 - .26 / 2.75))"], ["-3.53 + bank * bankSpacing", "-7.211 + flight * .102", "1.01 + (2.125 + .13 * 0) * (1 - .13 / 2.75 + flight * .26 / 2.75)"]], "segments": 8, "capped": false},
+      "slots": {"body": "rail-steel", "end": "rail-steel"},
+      "when": "serviceDetail * ((1 - firstCourse) + flight)"
+    },
+    {
+      "id": "outside-outbound-rail-to-column",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": "groundRailRadius"}, "points": [["-6.43 + bank * bankSpacing", "outsideRailY", ".42"], ["-6.43 + bank * bankSpacing", "outsideRailY", "1.38"], ["flightStartX + bank * bankSpacing", "outsideRailY", "1.38"], ["halfLandingX + bank * bankSpacing", "outsideRailY", "groundRailLandingZ + .13 * 0"], ["-2.51 + bank * bankSpacing", -8.11, 3.505]], "bendRadius": 0.08, "segments": "select(serviceDetail, 8, 6)", "bendSegments": 4, "capped": true},
+      "slots": {"body": "rail-steel", "end": "rail-steel"},
+      "when": "1 - firstCourse"
+    },
+    {
+      "id": "outside-return-rail-from-column",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": "groundRailRadius"}, "points": [["-2.41 + bank * bankSpacing", -8.05, 3.505], ["-2.41 + bank * bankSpacing", -6.21, "3.505 + .13 * 0"], ["-3.40 + bank * bankSpacing", -6.21, "3.505 + .13 * 0"], ["-6.15 + bank * bankSpacing", -6.21, "5.63 + .26 * 0"], ["-6.40 + bank * bankSpacing", "-6.21 - .11 * 0", "5.63 + .26 * 0"], ["-6.40 + bank * bankSpacing", "-6.21 - .11 * 0", "4.67 + .26 * 0"]], "bendRadius": 0.08, "segments": "select(serviceDetail, 8, 6)", "bendSegments": 4, "capped": true},
+      "slots": {"body": "rail-steel", "end": "rail-steel"},
+      "when": "1 - firstCourse"
+    },
+    {
+      "id": "outbound-column-weld-collar",
+      "repeat": [{"name": "bank", "count": 2}],
+      "when": "serviceDetail * (1 - firstCourse)",
+      "generator": {"kind": "pipe", "length": 0.008, "radius": 0.047, "wallThickness": 0.018, "segments": 10, "capped": true},
+      "placement": {"position": ["-2.518 + bank * bankSpacing", -8.11, 3.505], "rotation": [0, 90, 0]},
+      "slots": {"surface": "rail-steel"}
+    },
+    {
+      "id": "return-column-weld-collar",
+      "repeat": [{"name": "bank", "count": 2}],
+      "when": "serviceDetail * (1 - firstCourse)",
+      "generator": {"kind": "pipe", "length": 0.008, "radius": 0.038, "wallThickness": 0.01, "segments": 10, "capped": true},
+      "placement": {"position": ["-2.41 + bank * bankSpacing", -8.05, 3.505], "rotation": [-90, 0, 0]},
+      "slots": {"surface": "rail-steel"}
+    },
+    {
+      "id": "stair-half-landing-inner-baluster",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "box", "size": [0.038, 0.038, 0.96]},
+      "placement": {"position": ["-2.459 + bank * bankSpacing", -6.246, "2.545 + .13 * 0"]},
+      "slots": {"side": "rail-steel"},
+      "when": "serviceDetail"
+    },
+    {
+      "id": "outbound-flight-guard-posts",
+      "repeat": [{"name": "bank", "count": 2}, {"name": "post", "count": 2}],
+      "generator": {"kind": "box", "size": [0.035, 0.035, 0.96]},
+      "placement": {"position": ["-5.98 + bank * bankSpacing + post * 2.32", -8.128, ".422 + (2.125 + .13 * 0) * (.17 + post * 2.32) / 2.75"]},
+      "slots": {"side": "rail-steel"},
+      "when": "serviceDetail * (1 - firstCourse)"
+    },
+    {
+      "id": "return-flight-guard-posts",
+      "repeat": [{"name": "bank", "count": 2}, {"name": "post", "count": 2}],
+      "generator": {"kind": "box", "size": [0.035, 0.035, 0.96]},
+      "placement": {"position": ["-3.61 + bank * bankSpacing - post * 2.32", -6.228, ".422 + (2.125 + .13 * 0) * (1 + (.21 + post * 2.32) / 2.75)"]},
+      "slots": {"side": "rail-steel"},
+      "when": "serviceDetail"
+    }
+  ],
+  "slots": {
+    "stair-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.298, 0.338, 0.351], "roughness": 0.6, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "rail-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.354, 0.391, 0.398], "roughness": 0.57, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "collision": "none"
+}

@@ -1,0 +1,144 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-opal-swivel-chair",
+  "parameters": {
+    "seatHeight": {"type": "number", "role": "geometry", "default": 0.455, "min": 0.405, "max": 0.52, "unit": "m"},
+    "armrests": {"type": "boolean", "role": "geometry", "default": false},
+    "meshScene": {"type": "integer", "role": "geometry", "default": 0, "min": 0, "max": 2},
+    "shellTint": {"type": "color", "role": "finish", "default": "#dedfd9"},
+    "linerTint": {"type": "color", "role": "finish", "default": "#31475f"}
+  },
+  "parts": [
+    {
+      "id": "swivel-base",
+      "when": "meshScene < 2",
+      "generator": {"kind": "glb", "asset": "./opal-swivel-base.glb", "scene": "meshScene"},
+      "slots": {"material/2": "metal", "material/3": "trim"}
+    },
+    {
+      "id": "lift-shroud",
+      "when": "meshScene < 2",
+      "generator": {"kind": "pipe", "radius": 0.031, "length": 0.16, "segments": "24 - 12 * meshScene", "capped": true},
+      "placement": {"position": [0, 0, 0.105]},
+      "slots": {"surface": "trim"}
+    },
+    {
+      "id": "lift-piston",
+      "when": "meshScene < 2",
+      "generator": {"kind": "pipe", "radius": 0.018, "length": "seatHeight - 0.325", "segments": "24 - 12 * meshScene", "capped": true},
+      "placement": {"position": [0, 0, 0.255]},
+      "slots": {"surface": "metal"}
+    },
+    {
+      "id": "tilt-housing",
+      "when": "meshScene < 2",
+      "generator": {"kind": "box", "size": [0.172, 0.207, 0.038], "bevel": 0.011, "bevelSegments": 2},
+      "placement": {"position": [-0.086, -0.089, "seatHeight - 0.108"]},
+      "slots": {"side": "trim", "top": "trim", "bottom": "trim"}
+    },
+    {
+      "id": "tilt-pivot-cap",
+      "when": "meshScene == 0",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "pipe", "radius": 0.008, "length": 0.008, "segments": 12, "capped": true},
+      "placement": {"position": ["side * 0.178 - 0.093", 0.064, "seatHeight - 0.0985"], "rotation": [0, 90, 0]},
+      "slots": {"surface": "metal"}
+    },
+    {
+      "id": "seat-height-lever",
+      "when": "meshScene == 0",
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.0048},
+        "points": [[0.072, -0.031, -0.098], [0.109, -0.031, -0.104], [0.150, -0.055, -0.109]],
+        "bendRadius": 0.018, "bendSegments": 3, "segments": 12, "up": [0, 0, 1], "capped": true
+      },
+      "placement": {"position": [0, 0, "seatHeight"]},
+      "slots": {"body": "metal", "end": "metal"}
+    },
+    {
+      "id": "seat-height-paddle",
+      "when": "meshScene == 0",
+      "generator": {"kind": "box", "size": [0.039, 0.034, 0.015], "bevel": 0.0035, "bevelSegments": 2},
+      "placement": {"position": [0.139, -0.071, "seatHeight - 0.115"]},
+      "slots": {"side": "trim", "top": "trim", "bottom": "trim"}
+    },
+    {
+      "id": "continuous-shell-and-liners",
+      "when": "meshScene < 2",
+      "generator": {"kind": "glb", "asset": "./opal-swivel-shell.glb", "scene": "meshScene"},
+      "placement": {"position": [0, 0, "seatHeight"]},
+      "slots": {"material/0": "shell", "material/1": "upholstery"}
+    },
+    {
+      "id": "optional-arms",
+      "when": "armrests * (meshScene < 2)",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {
+        "kind": "route",
+        "section": {"kind": "round", "radius": 0.016},
+        "points": [["side * 0.35 - 0.175", 0.04, -0.065], ["side * 0.53 - 0.265", 0.04, -0.065],
+          ["side * 0.53 - 0.265", 0.083, 0.176], ["side * 0.53 - 0.265", -0.146, 0.176]],
+        "up": [0, 1, 0], "bendRadius": 0.026, "segments": "16 - 8 * meshScene", "bendSegments": 4, "capped": true
+      },
+      "placement": {"position": [0, 0, "seatHeight"]},
+      "slots": {"body": "metal", "end": "metal"}
+    },
+    {
+      "id": "arm-pad-carrier",
+      "when": "armrests * (meshScene < 2)",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.056, 0.233, "0.017 + 0.010 * meshScene"], "bevel": "0.006 + 0.005 * meshScene", "bevelSegments": 2},
+      "placement": {"position": ["side * 0.53 - 0.293", -0.156, "seatHeight + 0.166"]},
+      "slots": {"side": "shell", "top": "shell", "bottom": "shell"}
+    },
+    {
+      "id": "arm-contact-pad",
+      "when": "armrests * (meshScene == 0)",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.052, 0.225, 0.014], "bevel": 0.006, "bevelSegments": 2},
+      "placement": {"position": ["side * 0.53 - 0.291", -0.152, "seatHeight + 0.179"]},
+      "slots": {"side": "arm-contact", "top": "arm-contact", "bottom": "arm-contact"}
+    },
+    {
+      "id": "arm-pad-mounting-saddle",
+      "when": "armrests * (meshScene == 0)",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.043, 0.051, 0.010], "bevel": 0.003, "bevelSegments": 2},
+      "placement": {"position": ["side * 0.53 - 0.2865", -0.089, "seatHeight + 0.160"]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "terminal-base",
+      "when": "meshScene == 2",
+      "generator": {"kind": "glb", "asset": "./opal-swivel-terminal-base.glb"},
+      "slots": {"material/2": "terminal-metal"}
+    },
+    {
+      "id": "terminal-seat",
+      "when": "meshScene == 2",
+      "generator": {"kind": "glb", "asset": "./opal-swivel-terminal-seat.glb", "scene": "armrests"},
+      "placement": {"position": [0, 0, "seatHeight"]},
+      "slots": {"material/0": "terminal-shell", "material/1": "terminal-liner", "material/2": "terminal-metal"}
+    }
+  ],
+  "slots": {
+    "shell": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "shellTint"}, "roughness": 0.29}},
+    "upholstery": {"entry": "@standard/tokyo-y2k/furniture/woven-upholstery.material.ts", "parameters": {"tint": {"parameter": "linerTint"}}},
+    "arm-contact": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts", "parameters": {"tint": {"parameter": "shellTint"}}},
+    "metal": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts"},
+    "trim": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts"},
+    "terminal-shell": {"entry": "@standard/tokyo-y2k/furniture/distance-furniture.material.ts", "parameters": {"tint": {"parameter": "shellTint"}}},
+    "terminal-liner": {"entry": "@standard/tokyo-y2k/furniture/distance-furniture.material.ts", "parameters": {"tint": {"parameter": "linerTint"}, "roughness": 0.69, "brightness": 0}},
+    "terminal-metal": {"entry": "@standard/tokyo-y2k/furniture/distance-furniture.material.ts", "parameters": {"tint": [0.42, 0.48, 0.54], "roughness": 0.2785, "metalness": 0.82, "brightness": 1.13, "filterStrength": 0.91}}
+  },
+  "densities": {"terminal-shell": 16, "terminal-liner": 16, "terminal-metal": 16},
+  "lods": [{"distance": 12, "parameters": {"meshScene": 1}}, {"distance": 24, "parameters": {"meshScene": 2}}],
+  "attachments": [
+    {"name": "floor", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "seat", "position": [0, -0.06, "seatHeight"], "direction": [0, 0, 1]},
+    {"name": "front", "position": [0, -0.26, "seatHeight - 0.056"], "direction": [0, -1, 0]}
+  ],
+  "handles": [{"id": "seat-height", "parameter": "seatHeight", "at": [0, -0.06, "seatHeight"], "axis": [0, 0, 1]}],
+  "collision": "bounds"
+}

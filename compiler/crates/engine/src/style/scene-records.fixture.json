@@ -1,0 +1,63 @@
+[
+  {
+    "name": "style metadata keeps its strings and rejects numeric values",
+    "kind": "style",
+    "record": { "version": 1, "meta": { "label": 17, "tags": ["illustration", 3] } },
+    "findings": ["meta.label", "meta.tags[1]"]
+  },
+  {
+    "name": "style tags are a list when stated",
+    "kind": "style",
+    "record": { "version": 1, "meta": { "label": "Rustwater", "tags": null } },
+    "findings": ["meta.tags"]
+  },
+  {
+    "name": "authored style metadata and independent camera edges",
+    "kind": "style",
+    "record": { "version": 1, "meta": { "label": "Rustwater", "tags": ["illustration"] }, "occlusion": null, "indirect": { "filter": null, "strokeDetail": null }, "edges": { "light": true, "contours": { "color": null } } }
+  },
+  {
+    "name": "camera filter selects a patch from one level",
+    "kind": "style",
+    "record": { "version": 1, "camera": { "grassBlur": { "radiusPixels": 1.2, "patch": "rustwater/lawn", "minLevel": 3 } } }
+  },
+  {
+    "name": "zero disables an authored camera filter",
+    "kind": "style",
+    "record": { "version": 1, "camera": { "grassBlur": { "radiusPixels": 0 } } }
+  },
+  {
+    "name": "camera filter keeps its kernel and patch selection bounded",
+    "kind": "style",
+    "record": { "version": 1, "camera": { "grassBlur": { "radiusPixels": 17, "patch": "" } } },
+    "findings": ["camera.grassBlur.radiusPixels", "camera.grassBlur.patch"]
+  },
+  {
+    "name": "optional lighting fields normalize as absent",
+    "kind": "lighting",
+    "record": { "version": 1, "style": null, "sky": null, "bake": null, "lights": [{ "angularRadius": null, "position": null }] }
+  },
+  {
+    "name": "local lights need a non-directional kind",
+    "kind": "lighting",
+    "record": { "version": 1, "lights": [{ "id": "lamp", "role": "local", "position": [0, 0, 2] }] },
+    "findings": ["lights[0].kind"]
+  },
+  {
+    "name": "a shadow sample reserve survives reading the portable record",
+    "kind": "lighting",
+    "record": { "version": 1, "bake": { "maxSamples": 128, "shadowMaxSamples": 384 } }
+  },
+  {
+    "name": "the shadow sample cap must cover the ordinary cap",
+    "kind": "lighting",
+    "record": { "version": 1, "bake": { "maxSamples": 128, "shadowMaxSamples": 64 } },
+    "findings": ["bake.shadowMaxSamples"]
+  },
+  {
+    "name": "old look fields are refused by the physical lighting record",
+    "kind": "lighting",
+    "record": { "version": 1, "exposure": 1.5, "lights": [{ "shadow": { "darkness": 0.5 } }], "castShadowFilter": "painted" },
+    "findings": ["castShadowFilter", "lights[0].shadow"]
+  }
+]

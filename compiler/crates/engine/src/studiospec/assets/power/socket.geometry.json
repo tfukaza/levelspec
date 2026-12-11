@@ -1,0 +1,40 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-power-socket",
+  "collision": "none",
+  "parts": [
+    {
+      "id": "model",
+      "generator": {
+        "kind": "glb",
+        "asset": "@standard/power/socket.glb",
+        "scene": {
+          "parameter": "modelScene"
+        }
+      }
+    }
+  ],
+  "parameters": {
+    "modelScene": {
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "max": 2
+    }
+  },
+  "lods": [
+    {
+      "distance": 8,
+      "parameters": {
+        "modelScene": 1
+      }
+    },
+    {
+      "distance": 22,
+      "parameters": {
+        "modelScene": 2
+      }
+    }
+  ]
+}

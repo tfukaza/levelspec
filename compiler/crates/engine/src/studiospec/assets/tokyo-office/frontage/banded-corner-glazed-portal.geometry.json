@@ -1,0 +1,97 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-banded-corner-glazed-portal",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "paired-burnished-swing-doors",
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/glazed-entry-frame.geometry.json", "parameters": {"width": 1.79, "height": 2.22, "detailed": true}},
+      "placement": {"position": [12.14, -11.119, 0.15]},
+      "slots": {"frame": "entry-metal", "hardware": "stainless", "seal": "gasket"}
+    },
+    {
+      "id": "fixed-glass-transom",
+      "generator": {"kind": "panel", "width": 3.03, "height": 0.586, "thickness": 0.022},
+      "placement": {"position": [11.66, -11.096, 2.366]},
+      "slots": {"front": "entry-glass"}
+    },
+    {
+      "id": "west-bronze-deep-sill-channel",
+      "generator": {"kind": "box", "size": [0.516, 0.085, 0.068], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [11.64, -11.17, 0.147]},
+      "slots": {"side": "stainless", "top": "stainless", "bottom": "stainless"}
+    },
+    {
+      "id": "east-bronze-deep-sill-channel",
+      "generator": {"kind": "box", "size": [0.786, 0.085, 0.068], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [13.914, -11.17, 0.147]},
+      "slots": {"side": "stainless", "top": "stainless", "bottom": "stainless"}
+    }
+  ],
+  "slots": {
+    "entry-glass": {
+      "entry": "@standard/tokyo-office/storefront-glass.material.ts",
+      "mapping": "object",
+      "parameters": {
+        "tint": [
+          0.17,
+          0.21,
+          0.21
+        ],
+        "clarity": 0.75,
+        "residue": 0.018,
+        "waviness": 0,
+        "cleanRoughness": 0.13,
+        "probeBrightness": 0.5
+      }
+    },
+    "entry-metal": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.115,
+          0.135,
+          0.132
+        ],
+        "roughness": 0.48,
+        "metalness": 0.5,
+        "brushDepth": 1.6e-05,
+        "brushFrequency": [
+          44,
+          44,
+          8
+        ]
+      }
+    },
+    "gasket": {
+      "entry": "@standard/window/seal.material.ts", "parameters": {"coarseAtDistance": true}
+    },
+    "stainless": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.6,
+          0.62,
+          0.61
+        ],
+        "roughness": 0.37,
+        "metalness": 0.73,
+        "brushDepth": 1.6e-05,
+        "brushFrequency": [
+          44,
+          44,
+          8
+        ]
+      }
+    }
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

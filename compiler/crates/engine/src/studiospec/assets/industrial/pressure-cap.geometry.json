@@ -1,0 +1,40 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "office-pressure-cap",
+  "parameters": {
+    "captureDetail": {"type": "boolean", "default": false, "captureDefault": true},
+    "length": {"type": "number", "default": 3, "min": 0.001, "unit": "m"},
+    "width": {"type": "number", "default": 0.055, "min": 0.018, "unit": "m"},
+    "detailed": {"type": "boolean", "default": true}
+  },
+  "parts": [
+    {
+      "id": "lip",
+      "when": "captureDetail * detailed",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.0025,0.004, "length"]},
+      "placement": {"position": ["side * (width + 0.001) - width / 2 - 0.00175",-0.01,0]},
+      "slots": {"top": "metal", "side": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "compression-seal",
+      "when": "detailed",
+      "generator": {"kind": "box", "size": ["width + 0.012", 0.014, "length"]},
+      "placement": {"position": ["-width / 2 - 0.006", -0.013, 0]},
+      "slots": {"side": "seal", "top": "seal", "bottom": "seal"}
+    },
+    {
+      "id": "snap-cap",
+      "generator": {"kind": "box", "size": ["width", 0.086, "length"], "bevelAxis": "z", "bevel": "detailed * 0.004", "bevelSegments": 2},
+      "placement": {"position": ["-width / 2", -0.039, 0]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    }
+  ],
+  "slots": {
+    "metal": {"entry": "@standard/window/frame.material.ts", "parameters": {"tint": [0.118, 0.119, 0.114], "metalness": 0.68, "roughness": 0.32}},
+    "seal": {"entry": "@standard/window/seal.material.ts"}
+  },
+  "lods": [{"distance": 16, "parameters": {"detailed": false}}],
+  "collision": "none"
+}

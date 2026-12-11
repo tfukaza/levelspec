@@ -1,0 +1,35 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-upper-riser-slim-course",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "coupling-start", "position": [-0.95, -6.96, 0], "direction": [0, 0, -1]},
+    {"name": "coupling-end", "position": [-0.95, -6.96, 4.25], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "slim-jacket-course",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.081}, "points": [["-.95 + branch * 2.72", -6.96, 0], ["-.95 + branch * 2.72", -6.96, 4.25]], "bendRadius": 0, "segments": "select(renderDetail, 10, 6)", "bendSegments": 6, "capped": true},
+      "slots": {"body": "duct-jacket", "end": "duct-jacket"},
+      "repeat": [{"name": "branch", "count": 2}]
+    },
+    {
+      "id": "slim-jacket-coupling",
+      "repeat": [{"name": "branch", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.08, "radius": 0.096, "wallThickness": 0.014, "segments": "select(renderDetail, 10, 6)", "capped": true},
+      "placement": {"position": ["-.95 + branch * 2.72", -6.96, -0.04]},
+      "slots": {"surface": "duct-jacket"}
+    }
+  ],
+  "slots": {
+    "duct-jacket": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.615, 0.659, 0.666], "roughness": 0.41, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

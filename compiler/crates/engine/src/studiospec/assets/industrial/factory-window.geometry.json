@@ -1,0 +1,148 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-factory-window",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type": "number", "default": 4, "min": 1.2, "max": 6, "unit": "m"},
+    "height": {"type": "number", "default": 1.8, "min": 0.9, "max": 3.2, "unit": "m"},
+    "lights": {"type": "integer", "default": 4, "min": 2, "max": 6},
+    "frameTint": {"type": "color", "role": "finish", "default": "#303236"},
+    "glass": {"type": "choice", "role": "finish", "default": "clear", "choices": ["clear", "amber"]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "rim": "0.087",
+    "bar": "0.054",
+    "bead": "0.014",
+    "paneWidth": "(width - 2 * rim - (lights - 1) * bar) / lights",
+    "lowerHeight": "(height - 2 * rim - bar) * 0.34",
+    "upperHeight": "height - 2 * rim - bar - lowerHeight",
+    "upperStart": "rim + lowerHeight + bar",
+    "retainerWidth": "0.008"
+  },
+  "parts": [
+    {
+      "id": "rolled-steel-frame",
+      "generator": {
+        "kind": "panel",
+        "width": "width",
+        "height": "height",
+        "thickness": 0.12,
+        "bevel": "0.0025 * renderDetail",
+        "bevelSegments": 2,
+        "openings": [
+          {
+            "id": "lower-light",
+            "repeat": {"name": "light", "count": "lights"},
+            "width": "paneWidth",
+            "height": "lowerHeight",
+            "u": {"from": "start", "offset": "rim + light * (paneWidth + bar)"},
+            "v": {"from": "start", "offset": "rim"},
+            "frame": {"border": "bead", "depth": 0.048}
+          },
+          {
+            "id": "upper-light",
+            "repeat": {"name": "light", "count": "lights"},
+            "width": "paneWidth",
+            "height": "upperHeight",
+            "u": {"from": "start", "offset": "rim + light * (paneWidth + bar)"},
+            "v": {"from": "start", "offset": "upperStart"},
+            "frame": {"border": "bead", "depth": 0.048}
+          }
+        ]
+      },
+      "placement": {"position": [0, 0.012, 0]},
+      "slots": {"front": "steel", "back": "steel", "edge": "steel", "reveal": "steel", "frame": "gasket"}
+    },
+    {
+      "id": "folded-sill-and-drip",
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/steel-member.geometry.json", "parameters": {
+        "length": {"parameter": "width"}, "section": [[0, 0], [0.014, 0], [0.014, 0.015], [0.14, 0.042], [0.14, 0.054], [0, 0.024]]
+      }},
+      "placement": {"rotation": [90, 0, 90]},
+      "slots": {"steel": "fittings"}
+    },
+    {
+      "id": "weep-cover",
+      "repeat": [{"name": "light", "count": "lights"}],
+      "generator": {"kind": "box", "size": [0.042, 0.007, 0.010], "bevel": "0.001 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": ["rim + light * (paneWidth + bar) + (paneWidth - 0.042) / 2", 0.009, 0.048]},
+      "slots": {"side": "gasket", "top": "gasket", "bottom": "gasket"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "upright-glass-retainer",
+      "repeat": [{"name": "light", "count": "lights"}, {"name": "row", "count": 2}, {"name": "edge", "count": 2}],
+      "generator": {"kind": "box", "size": ["retainerWidth", 0.012, "select(row == 0, lowerHeight, upperHeight)"], "bevel": "0.0011 * renderDetail", "bevelSegments": 2, "bevelAxis": "z"},
+      "placement": {"position": ["rim + light * (paneWidth + bar) + edge * (paneWidth - retainerWidth)", 0.036, "select(row == 0, rim, upperStart)"]},
+      "slots": {"side": "steel", "top": "steel", "bottom": "steel"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "horizontal-glass-retainer",
+      "repeat": [{"name": "light", "count": "lights"}, {"name": "row", "count": 2}, {"name": "edge", "count": 2}],
+      "generator": {"kind": "box", "size": ["retainerWidth", 0.012, "paneWidth - 2 * retainerWidth"], "bevel": "0.0011 * renderDetail", "bevelSegments": 2, "bevelAxis": "z"},
+      "placement": {"position": ["rim + light * (paneWidth + bar) + retainerWidth", 0.036, "select(row == 0, rim, upperStart) + retainerWidth + edge * (select(row == 0, lowerHeight, upperHeight) - retainerWidth)"], "rotation": [0, 90, 0]},
+      "slots": {"side": "steel", "top": "steel", "bottom": "steel"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "masonry-anchor-cover",
+      "repeat": [{"name": "edge", "count": 2}, {"name": "row", "count": 3}],
+      "generator": {"kind": "box", "size": [0.060, 0.008, 0.042], "bevel": "0.0015 * renderDetail", "bevelSegments": 2, "bevelAxis": "y"},
+      "placement": {"position": ["0.0135 + edge * (width - rim)", 0.132, "0.127 + row * (height - 0.296) / 2"]},
+      "slots": {"side": "fittings", "top": "fittings", "bottom": "fittings"},
+      "when": "renderDetail"
+    },
+    {
+      "id": "jamb-fixing",
+      "repeat": [{"name": "edge", "count": 2}, {"name": "row", "count": 3}],
+      "generator": {"kind": "geometry", "entry": "@standard/industrial/factory-hex-fixing.geometry.json", "parameters": {"diameter": 0.014, "renderDetail": {"parameter":"renderDetail"}}},
+      "placement": {"position": ["rim / 2 + edge * (width - rim)", 0.012, "0.148 + row * (height - 0.296) / 2"], "rotation": [90, 0, 0]},
+      "when": "renderDetail"
+    },
+    {
+      "id": "glass-pane",
+      "when": "renderDetail",
+      "repeat": [{"name": "light", "count": "lights"}, {"name": "row", "count": 2}],
+      "generator": {"kind": "panel", "width": "paneWidth - 2 * bead", "height": "select(row == 0, lowerHeight, upperHeight) - 2 * bead", "thickness": 0.006},
+      "placement": {"position": ["rim + light * (paneWidth + bar) + bead", 0.07, "select(row == 0, rim, upperStart) + bead"]},
+      "slots": {"front": "glass"}
+    },
+    {
+      "id": "continuous-glazing-behind-frame",
+      "when": "renderDetail == 0",
+      "generator": {"kind": "panel", "width": "width - 2 * rim", "height": "height - 2 * rim", "thickness": 0.006},
+      "placement": {"position": ["rim", 0.07, "rim"]},
+      "slots": {"front": "glass"}
+    }
+  ],
+  "slots": {
+    "steel": {"entry": "@standard/metal/brushed.material.ts", "mapping": "uv", "seed": 7, "parameters": {
+      "tint": {"parameter": "frameTint"}, "brushed": false, "roughness": 0.64, "metalness": 0.66,
+      "edgeWidth": 0.0056, "edgeRoughness": 0.29, "edgeReflectance": 1.35, "glint": 1.65,
+      "reflection": 0.35, "probeBrightness": 0.55, "probeFilterStrength": 2, "probeVerticalScale": 1.45
+    }},
+    "fittings": {"entry": "@standard/window/frame.material.ts", "parameters": {
+      "tint": [0.0723, 0.0823, 0.0865], "roughness": 0.54, "metalness": 0.58, "brushDepth": 0.000023, "brushFrequency": [45, 50, 9]
+    }},
+    "gasket": {"entry": "@standard/window/seal.material.ts"},
+    "glass": {"parameter": "glass", "cases": {
+      "clear": {"entry": "@standard/window/glass.material.ts", "parameters": {"tint": [0.24, 0.31, 0.33], "clarity": 0.73, "cleanRoughness": 0.15, "residue": 0.11, "waviness": 0.0005}},
+      "amber": {"entry": "@standard/window/glass.material.ts", "parameters": {"tint": [0.58, 0.33, 0.13], "clarity": 0.55, "cleanRoughness": 0.20, "residue": 0.08, "waviness": 0.0005}}
+    }}
+  },
+  "attachments": [
+    {"name": "sill", "position": ["width / 2", 0.07, 0], "direction": [0, 0, -1]},
+    {"name": "head", "position": ["width / 2", 0.07, "height"], "direction": [0, 0, 1]}
+  ],
+  "handles": [
+    {"id": "width", "parameter": "width", "at": ["width", 0, "height / 2"], "axis": [1, 0, 0]},
+    {"id": "height", "parameter": "height", "at": ["width / 2", 0, "height"], "axis": [0, 0, 1]}
+  ],
+  "collision": "bounds",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-screened-ground-office",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "attachments": [
+    {"name": "start", "position": [-4.84, -5.16, 0.19], "direction": [-1, 0, 0]},
+    {"name": "end", "position": [-0.59, -5.16, 0.19], "direction": [1, 0, 0]},
+    {"name": "upper-office-bearing", "position": [-4.84, -5.16, 3.79], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "ground-office-wall",
+      "generator": {"kind": "panel", "width": 4.25, "height": 3.6, "thickness": 0.36, "openings": [{"id": "street-window", "width": 2.46, "height": 2.16, "u": {"from": "start", "offset": 0.7}, "v": {"from": "start", "offset": 0.67}, "frame": {"border": 0.076, "depth": 0.2}, "glazing": {"thickness": 0.04}}, {"id": "recessed-utility-intake", "mode": "recess", "depth": 0.175, "width": 0.58, "height": 0.392, "u": {"from": "start", "offset": 2.578}, "v": {"from": "start", "offset": 0.141}, "seat": true}]},
+      "placement": {"position": [-4.84, -5.16, 0.19]},
+      "slots": {"front": "ground-ceramic-cladding", "edge": "pale-cladding", "reveal": "ground-ceramic-cladding", "glazing": "street-office-glass", "frame": "anodized-sash"}
+    },
+    {
+      "id": "ground-office-wall-plinth-seal-backing",
+      "generator": {"kind": "box", "size": [4.25, 0.307, 0.056]},
+      "placement": {"position": [-4.84, -5.135, 0.142]},
+      "slots": {"side": "base-stone", "top": "base-stone", "bottom": "base-stone"}
+    },
+    {
+      "id": "office-window-drip-sills",
+      "generator": {"kind": "box", "size": [2.59, 0.202, 0.06], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-4.202, -5.244, 0.831]},
+      "slots": {"side": "sill-metal", "top": "sill-metal", "bottom": "sill-metal"}
+    },
+    {
+      "id": "office-frame-head-flashings",
+      "generator": {"kind": "box", "size": [2.64, 0.125, 0.039], "bevel": "0.005 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-4.217, -5.198, 3.011]},
+      "slots": {"side": "sill-metal", "top": "sill-metal", "bottom": "sill-metal"}
+    },
+    {
+      "id": "office-sash-mullions",
+      "generator": {"kind": "box", "size": [0.064, 0.065, 2.13]},
+      "placement": {"position": [-3.28, -5.04, 0.87]},
+      "slots": {"side": "anodized-sash", "top": "anodized-sash", "bottom": "anodized-sash"}
+    },
+    {
+      "id": "office-window-sill-end-dams",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": [0.023, 0.159, 0.023], "bevel": "0.004 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["-4.202 + end * 2.565", -5.228, 0.878]},
+      "slots": {"side": "sill-metal", "top": "sill-metal", "bottom": "sill-metal"}
+    }
+  ],
+  "slots": {
+    "base-stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.205, 0.222, 0.222], "panelWidth": 1.08, "panelHeight": 0.59, "jointWidth": 0.019, "roughness": 0.75, "contrast": 0.37}},
+    "anodized-sash": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.34, 0.37, 0.365], "roughness": 0.51, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "pale-cladding": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.66, 0.66, 0.635], "panelWidth": 1.38, "panelHeight": 1.17, "jointWidth": 0.016, "roughness": 0.58, "contrast": 0.37}},
+    "street-office-glass": {"entry": "@standard/tokyo-office/storefront-glass.material.ts", "mapping": "metric", "parameters": {"tint": [0.16, 0.18, 0.186], "clarity": 0.86, "cleanRoughness": 0.116, "residue": 0.009, "waviness": 0, "probeBrightness": 0.74, "probeFilterStrength": 0.9}},
+    "sill-metal": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.34, 0.355, 0.35], "roughness": 0.4, "metalness": 0.5, "brushDepth": 0.000014, "brushFrequency": [58, 58, 7]}},
+    "ground-ceramic-cladding": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.645, 0.651, 0.621], "panelWidth": 0.345, "panelHeight": 0.294, "jointWidth": 0.009, "roughness": 0.65, "contrast": 0.28, "phase": [0.015, 0.045]}}
+  },
+  "collision": "none",
+  "densities": {"ground-ceramic-cladding": 142},
+  "features": [
+    {"name": "ceramic-bottom-register-silt", "part": "ground-office-wall", "points": [[-4.49, -5.16, 0.245], [-3.3, -5.16, 0.245]], "normal": [0, -1, 0], "width": 0.006}
+  ],
+  "layers": {
+    "ground-ceramic-cladding": [{"entry": "@standard/layers/grime/contact-deposit.material.ts", "follow": {"contact": "ceramic-bottom-register-silt"}, "parameters": {"amount": 0.46, "near": 0.01, "far": 0.18, "patchScale": 0.24, "color": [0.12, 0.107, 0.082], "roughness": 0.86}}]
+  },
+  "decals": [
+    {"id": "left-sill-joint-runoff", "image": "@standard/tokyo-office/sill-runoff.png", "size": [0.38, 0.405], "on": {"part": "ground-office-wall"}, "u": {"from": "start", "offset": 0.653}, "v": {"from": "start", "offset": 0.245}},
+    {"id": "ground-office-intake-identification", "on": {"part": "ground-office-wall"}, "image": "@standard/tokyo-office/frontage/screened-service-intake-lettering.png", "size": [0.42, 0.059], "u": {"from": "start", "offset": 2.64}, "v": {"from": "start", "offset": 0.554}}
+  ],
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

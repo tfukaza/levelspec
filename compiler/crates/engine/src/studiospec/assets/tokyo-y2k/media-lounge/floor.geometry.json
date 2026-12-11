@@ -1,0 +1,149 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-media-lounge-floor",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": { "type": "number", "default": 3, "min": 1.2, "max": 6, "unit": "m" },
+    "depth": { "type": "number", "default": 3, "min": 1.2, "max": 6, "unit": "m" },
+    "thickness": { "type": "number", "default": 0.16, "min": 0.05, "max": 0.45, "unit": "m" },
+    "guideLight": { "type": "boolean", "default": true },
+    "patternU": { "type": "number", "default": 0, "min": -12, "max": 12, "unit": "m", "role": "finish" },
+    "patternV": { "type": "number", "default": 0, "min": -12, "max": 12, "unit": "m", "role": "finish" },
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "rubber-slab",
+      "generator": {
+        "kind": "panel",
+        "width": "width",
+        "height": "depth",
+        "thickness": "thickness",
+        "openings": [
+          {
+            "id": "guide-light-seat",
+            "when": "guideLight",
+            "mode": "recess",
+            "seat": true,
+            "depth": 0.015,
+            "width": 0.054,
+            "height": "depth - 0.12",
+            "u": { "from": "start", "offset": 0.139 },
+            "v": { "from": "start", "offset": 0.06 }
+          }
+        ]
+      },
+      "placement": {
+        "rotation": [-90, 0, 0]
+      },
+      "slots": { "front": "rubber", "back": "shell", "edge": "shell", "reveal": "shell" }
+    },
+    {
+      "id": "guide-carrier",
+      "when": "guideLight",
+      "generator": {
+        "kind": "box",
+        "size": [0.052, "depth - 0.122", 0.011]
+      },
+      "placement": {
+        "position": [0.14, 0.061, -0.013]
+      },
+      "slots": { "top": "metal", "side": "metal", "bottom": "metal" }
+    },
+    {
+      "id": "guide-diffuser",
+      "when": "guideLight",
+      "generator": {
+        "kind": "box",
+        "size": [0.024, "depth - 0.155", 0.003],
+        "bevel": "0.0008 * renderDetail",
+        "bevelAxis": "y"
+      },
+      "placement": {
+        "position": [0.154, 0.0775, -0.003]
+      },
+      "slots": { "top": "guide", "side": "guide", "bottom": "guide" }
+    }
+  ],
+  "slots": {
+    "shell": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.037, 0.046, 0.067],
+        "roughness": 0.51,
+        "metalness": 0.13,
+        "brushDepth": 0.000011
+      }
+    },
+    "metal": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {
+        "tint": [0.35, 0.38, 0.43],
+        "roughness": 0.37,
+        "metalness": 0.67,
+        "brushDepth": 0.000011
+      }
+    },
+    "guide": {
+      "entry": "@standard/tokyo-y2k/media-lounge/opal-guide.material.ts",
+      "parameters": {
+        "tint": [0.16, 0.2, 0.46],
+        "output": 0.47
+      }
+    },
+    "rubber": {
+      "entry": "@standard/tokyo-y2k/media-lounge/coin-rubber.material.ts",
+      "parameters": {
+        "phaseU": { "parameter": "patternU" },
+        "phaseV": { "parameter": "patternV" }
+      },
+      "mapping": "uv"
+    }
+  },
+  "attachments": [
+    {
+      "name": "left",
+      "position": [0, "depth / 2", 0],
+      "direction": [-1, 0, 0]
+    },
+    {
+      "name": "right",
+      "position": ["width", "depth / 2", 0],
+      "direction": [1, 0, 0]
+    },
+    {
+      "name": "front",
+      "position": ["width / 2", 0, 0],
+      "direction": [0, -1, 0]
+    },
+    {
+      "name": "back",
+      "position": ["width / 2", "depth", 0],
+      "direction": [0, 1, 0]
+    },
+    {
+      "name": "walking-surface",
+      "position": ["width / 2", "depth / 2", 0],
+      "direction": [0, 0, 1]
+    }
+  ],
+  "handles": [
+    {
+      "id": "width",
+      "parameter": "width",
+      "at": ["width", "depth / 2", 0],
+      "axis": [1, 0, 0]
+    },
+    {
+      "id": "depth",
+      "parameter": "depth",
+      "at": ["width / 2", "depth", 0],
+      "axis": [0, 1, 0]
+    }
+  ],
+  "collision": "bounds",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

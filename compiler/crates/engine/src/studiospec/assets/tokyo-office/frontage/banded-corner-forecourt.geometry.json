@@ -1,0 +1,156 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-banded-corner-forecourt",
+  "bakedLighting": "surface",
+  "parameters": {
+    "apronZ": {"type": "number", "default": 0.144, "unit": "m"},
+    "tactileX": {"type": "number", "default": 11.915, "unit": "m"},
+    "tactileY": {"type": "number", "default": -11.726, "unit": "m"},
+    "tactileCount": {"type": "integer", "default": 8, "min": 1, "max": 12},
+    "tactileDepth": {"type": "number", "default": 0.101, "min": 0.020, "max": 0.15, "unit": "m"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {"tactile_pitch": "0.3", "tactile_width": "tactile_pitch * tactileCount"},
+  "parts": [
+    {
+      "id": "portal-backed-perimeter-gaskets",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": ["0.024 + side * .007", 0.042, 3.134]},
+      "placement": {"position": ["11.494 + side * 3.231", -11.875, 0.109]},
+      "slots": {"side": "portal-perimeter-seal", "top": "portal-perimeter-seal", "bottom": "portal-perimeter-seal"}
+    },
+    {
+      "id": "tenant-directory-bezel",
+      "generator": {"kind": "panel", "width": 1.262, "height": 0.719, "thickness": 0.058, "openings": [{"id": "engraved-directory-insert", "width": 1.178, "height": 0.65, "u": {"from": "start", "offset": 0.042}, "v": {"from": "start", "offset": 0.035}}]},
+      "placement": {"position": [9.402, -11.899, 1.151]},
+      "slots": {"front": "frame", "back": "frame", "edge": "frame", "reveal": "frame"}
+    },
+    {
+      "id": "tenant-directory-blockwork-backing",
+      "generator": {"kind": "box", "size": [1.249, 0.255, 0.727]},
+      "placement": {"position": [9.405, -11.82, 1.15]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "directory-rosette-fasteners",
+      "repeat": [{"name": "col", "count": 2}, {"name": "row", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.011, "radius": 0.012, "wallThickness": 0, "segments": "select(renderDetail, 14, 8)", "capped": true},
+      "placement": {"position": ["9.452 + col * 1.158", -11.887, "1.201 + row * .613"], "rotation": [90, 0, 0]},
+      "slots": {"surface": "hardware"}
+    },
+    {
+      "id": "portal-trench-cast-channel-backing",
+      "generator": {"kind": "box", "size": [3.2479999999999998, 0.15600000000000003, 0.024], "bevel": "0.005 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [11.481, -12.103, 0.048]},
+      "slots": {"side": "black", "top": "black", "bottom": "black"}
+    },
+    {
+      "id": "portal-trench-frame-bearers",
+      "repeat": [{"name": "rail", "count": 2}],
+      "generator": {"kind": "box", "size": [3.242, 0.021, 0.038], "bevel": "0.004 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [11.484, "-12.102 + rail * 0.133", 0.10599999999999998]},
+      "slots": {"side": "drain", "top": "drain", "bottom": "drain"}
+    },
+    {
+      "id": "portal-trench-cross-bearers",
+      "repeat": [{"name": "support", "count": 9}],
+      "generator": {"kind": "box", "size": [0.028, 0.12000000000000001, 0.05999999999999999], "bevel": "0.004 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["11.514 + support * 0.39475", -12.085, 0.068]},
+      "slots": {"side": "drain", "top": "drain", "bottom": "drain"}
+    },
+    {
+      "id": "portal-trench-walking-grid",
+      "repeat": [{"name": "rail", "count": 5}],
+      "generator": {"kind": "box", "size": [3.206, 0.018, 0.015], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [11.502, "-12.084000000000001 + rail * 0.026500000000000003", 0.127]},
+      "slots": {"side": "hardware", "top": "hardware", "bottom": "hardware"}
+    },
+    {
+      "id": "tactile-warning-bedding",
+      "generator": {"kind": "box", "size": ["tactile_width - 0.001", "tactile_pitch - 0.001", "tactileDepth - 0.0185"]},
+      "placement": {"position": ["tactileX + 0.0005", "tactileY + 0.0005", "apronZ - tactileDepth"]},
+      "slots": {"top": "stone"}
+    },
+    {
+      "id": "tactile-warning-tiles",
+      "repeat": [{"name": "column", "count": "tactileCount"}],
+      "generator": {"kind": "geometry", "entry": "@standard/tokyo-office/frontage/tactile-paving.geometry.json"},
+      "placement": {"position": ["tactileX + tactile_pitch * column", "tactileY", "apronZ"]}
+    },
+    {
+      "id": "bench-grouted-ground-bearers",
+      "repeat": [{"name": "seat", "count": 2}],
+      "generator": {"kind": "box", "size": [0.314, 0.358, 0.007], "bevel": "0.002 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": ["7.49 + seat * 1.68", -12.285, 0]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "street-rest-bench-stone-plinths",
+      "repeat": [{"name": "seat", "count": 2}],
+      "generator": {"kind": "box", "size": [0.314, 0.358, 0.403], "bevel": "0.019 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": ["7.49 + seat * 1.68", -12.285, 0.004]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "bench-support-saddles",
+      "repeat": [{"name": "seat", "count": 2}],
+      "generator": {"kind": "box", "size": [0.387, 0.348, 0.055], "bevel": "0.005 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": ["7.456 + seat * 1.68", -12.275, 0.389]},
+      "slots": {"side": "frame", "top": "frame", "bottom": "frame"}
+    },
+    {
+      "id": "street-rest-bench-oiled-slats",
+      "repeat": [{"name": "slat", "count": 4}],
+      "generator": {"kind": "box", "size": [2.342, 0.094, 0.054], "bevel": "0.012 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [7.307, "-12.313 + slat * .107", 0.433]},
+      "slots": {"side": "oak", "top": "oak", "bottom": "oak"}
+    },
+    {
+      "id": "bench-underside-bracket-bolts",
+      "repeat": [{"name": "col", "count": 2}, {"name": "row", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.011, "radius": 0.012, "wallThickness": 0, "segments": "select(renderDetail, 14, 8)", "capped": true},
+      "placement": {"position": ["7.66 + col * 1.68", -12.275, "0.409 + row * .021"], "rotation": [90, 0, 0]},
+      "slots": {"surface": "hardware"}
+    },
+    {
+      "id": "lower-leader-with-backed-wall-returns",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.041}, "points": [[10.758, -11.817, 4.297], [10.758, -12.039, 4.297], [10.758, -12.039, 0.263], [10.758, -11.814, 0.263]], "bendRadius": 0.088, "segments": "select(renderDetail, 18, 8)", "bendSegments": "select(renderDetail, 7, 4)", "capped": true},
+      "slots": {"body": "hardware", "end": "hardware"}
+    },
+    {
+      "id": "lower-leader-clamp-wall-plates",
+      "repeat": [{"name": "clamp", "count": 2}],
+      "generator": {"kind": "box", "size": [0.124, 0.054, 0.081], "bevel": "0.007 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [10.696, -11.925, "1.05 + clamp * 1.63"]},
+      "slots": {"side": "frame", "top": "frame", "bottom": "frame"}
+    },
+    {
+      "id": "lower-leader-clamp-seat-arms",
+      "repeat": [{"name": "clamp", "count": 2}],
+      "generator": {"kind": "box", "size": [0.049, 0.144, 0.039], "bevel": "0.006 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": [10.734, -12.05, "1.069 + clamp * 1.63"]},
+      "slots": {"side": "frame", "top": "frame", "bottom": "frame"}
+    },
+    {
+      "id": "lower-leader-clamp-bands",
+      "repeat": [{"name": "clamp", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.035, "radius": 0.055, "wallThickness": 0.013, "segments": "select(renderDetail, 14, 8)", "capped": true},
+      "placement": {"position": [10.758, -12.039, "1.07 + clamp * 1.63"]},
+      "slots": {"surface": "hardware"}
+    }
+  ],
+  "slots": {
+    "portal-perimeter-seal": {"entry": "@standard/window/seal.material.ts", "parameters": {"coarseAtDistance": true}},
+    "hardware": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.45, 0.45, 0.4], "roughness": 0.28, "metalness": 0.72, "brushDepth": 0.000034, "brushFrequency": [44, 44, 10]}},
+    "frame": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.15, 0.135, 0.095], "roughness": 0.42, "metalness": 0.57, "brushDepth": 0.000034, "brushFrequency": [44, 44, 10]}},
+    "black": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.06, 0.065, 0.065], "roughness": 0.58, "metalness": 0.46, "brushDepth": 0.000034, "brushFrequency": [44, 44, 10]}},
+    "drain": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.17, 0.19, 0.19], "roughness": 0.48, "metalness": 0.65, "brushDepth": 0.000034, "brushFrequency": [44, 44, 10]}},
+    "stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.41, 0.405, 0.38], "panelWidth": 1.35, "panelHeight": 0.65, "jointWidth": 0.012, "roughness": 0.64, "contrast": 0.33}},
+    "oak": {"entry": "@standard/wood/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.36,0.24,0.135], "finish": 0.72, "fiberLength": 0.29, "width": 0.015, "fiberContrast": 0.17, "coarseAtDistance": true}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

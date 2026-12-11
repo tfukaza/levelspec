@@ -1,0 +1,86 @@
+{
+  "format": "itemspec",
+  "version": 2,
+  "id": "kowloon-parapet",
+  "parameters": {
+    "graphicsDetail": {"type": "integer", "default": 0, "min": 0, "max": 3},
+    "variantBudget": {"type": "integer", "default": -1, "min": -1, "max": 64},
+    "z0": {"type": "number", "default": 0, "min": 0, "max": 200, "unit": "m"},
+    "u0": {"type": "number", "default": 0, "min": -1000, "max": 1000, "unit": "m"},
+    "paint": {"type": "color", "default": "#c0b49e"},
+    "peeling": {"type": "number", "default": 0.15, "min": 0, "max": 1},
+    "width": {"type": "number", "default": 9, "min": 0.1, "max": 40, "unit": "m"},
+    "joinWalls": {"type": "boolean", "default": false},
+    "copingFlush": {"type": "boolean", "default": false},
+    "copingBevel": {"type": "number", "default": 0.02, "min": 0, "max": 0.035, "unit": "m"},
+    "thickness": {"type": "number", "default": 0.25, "min": 0.1, "max": 0.6, "unit": "m"},
+    "height": {"type": "number", "default": 0.95, "min": 0.3, "max": 2, "unit": "m"},
+    "outlet": {"type": "boolean", "default": false},
+    "outletX": {"type": "number", "default": 0.45, "min": 0, "max": 40, "unit": "m"},
+    "ledge": {"type": "boolean", "default": false},
+    "miterStart": {"type": "number", "default": 0, "min": -4, "max": 4},
+    "miterEnd": {"type": "number", "default": 0, "min": -4, "max": 4},
+    "wallMiterStart": {"type": "number", "default": 0, "min": -8, "max": 8},
+    "wallMiterEnd": {"type": "number", "default": 0, "min": -8, "max": 8},
+    "arris": {"type": "number", "default": 0, "min": 0, "max": 0.05, "unit": "m"},
+    "arrisStart": {"type": "number", "default": 0, "min": 0, "max": 2},
+    "arrisEnd": {"type": "number", "default": 0, "min": 0, "max": 2}
+  },
+  "derived": {
+    "copingStart": "select(joinWalls, 0.05 * wallMiterStart, select(copingFlush * (miterStart > 0), 0.05 * miterStart, 0.04))",
+    "copingEnd": "select(joinWalls, 0.05 * wallMiterEnd, select(copingFlush * (miterEnd > 0), 0.05 * miterEnd, 0.04))"
+  },
+  "parts": [
+    {
+      "id": "parapet",
+      "generator": {"kind": "panel", "width": {"parameter": "width"}, "height": {"parameter": "height"}, "thickness": {"parameter": "thickness"},
+        "patternAnchor": ["-u0", "-z0"],
+        "miters": ["wallMiterStart", "wallMiterEnd"],
+        "arris": {"parameter": "arris"}, "arrisStart": {"parameter": "arrisStart"}, "arrisEnd": {"parameter": "arrisEnd"}},
+      "slots": {"front": "wall", "back": "wall", "edge": "wall"},
+      "zones": [
+        {"name": "runoff-coping", "below": "top", "face": "front", "length": {"parameter": "height"}, "u0": {"parameter": "u0"}}
+      ]
+    },
+    {
+      "id": "coping",
+      "generator": {"kind": "box", "size": ["width + copingStart + copingEnd", "thickness + 0.1", 0.08],
+        "bevel": {"parameter": "copingBevel"}, "bevelSegments": 2, "bevelAxis": "x", "miters": ["joinWalls * wallMiterStart", "joinWalls * wallMiterEnd"]},
+      "placement": {"position": ["-copingStart", -0.05, {"parameter": "height"}]},
+      "slots": {"side": "trim", "top": "trim", "bottom": "trim"}
+    },
+    {
+      "id": "ledge",
+      "when": "ledge",
+      "generator": {"kind": "native", "name": "kowloon/cornice",
+        "parameters": {"graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"}, "length": {"parameter": "width"}, "color": "#ffffff", "miterStart": {"parameter": "miterStart"}, "miterEnd": {"parameter": "miterEnd"}}},
+      "slots": {"concrete": "trim"}
+    },
+    {
+      "id": "outlet",
+      "when": "outlet",
+      "generator": {"kind": "native", "name": "kowloon/roof-outlet", "parameters": {"graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"}}},
+      "placement": {"position": [{"parameter": "outletX"}, 0, 0.1]}
+    }
+  ],
+  "features": [
+    {"name": "peel", "part": "parapet", "repeat": {"name": "k", "count": "max(1, floor(width / 2.4))"}, "when": "(random(width, u0, k, 19) < 0.3) * ((k + 0.1 + 0.5 * random(width, u0, k, 10)) * 2.4 < width - 0.3)",
+     "points": [["(k + 0.1 + 0.5 * random(width, u0, k, 10)) * 2.4 + 0",0,"0.04 + 0.2 * random(width, u0, k, 12) + 0"],["min(width - 0.04, (k + 0.1 + 0.5 * random(width, u0, k, 10)) * 2.4 + 0.4 + 0.6 * random(width, u0, k, 11)) - 0",0,"0.04 + 0.2 * random(width, u0, k, 12) + 0"],["min(width - 0.04, (k + 0.1 + 0.5 * random(width, u0, k, 10)) * 2.4 + 0.4 + 0.6 * random(width, u0, k, 11)) - 0",0,"min(height - 0.04, 0.04 + 0.2 * random(width, u0, k, 12) + height * (0.2 + 0.25 * random(width, u0, k, 13))) - 0"],["(k + 0.1 + 0.5 * random(width, u0, k, 10)) * 2.4 + 0",0,"min(height - 0.04, 0.04 + 0.2 * random(width, u0, k, 12) + height * (0.2 + 0.25 * random(width, u0, k, 13))) - 0"],["(k + 0.1 + 0.5 * random(width, u0, k, 10)) * 2.4 + 0",0,"0.04 + 0.2 * random(width, u0, k, 12) + 0"]]},
+    {"name": "peel-inner", "part": "parapet", "repeat": {"name": "k", "count": "max(1, floor(width / 2.4))"}, "when": "(random(width, u0, k, 19) < 0.3) * ((k + 0.1 + 0.5 * random(width, u0, k, 10)) * 2.4 < width - 0.3)",
+     "points": [["(k + 0.1 + 0.5 * random(width, u0, k, 10)) * 2.4 + 0.05",0,"0.04 + 0.2 * random(width, u0, k, 12) + 0.05"],["min(width - 0.04, (k + 0.1 + 0.5 * random(width, u0, k, 10)) * 2.4 + 0.4 + 0.6 * random(width, u0, k, 11)) - 0.05",0,"0.04 + 0.2 * random(width, u0, k, 12) + 0.05"],["min(width - 0.04, (k + 0.1 + 0.5 * random(width, u0, k, 10)) * 2.4 + 0.4 + 0.6 * random(width, u0, k, 11)) - 0.05",0,"min(height - 0.04, 0.04 + 0.2 * random(width, u0, k, 12) + height * (0.2 + 0.25 * random(width, u0, k, 13))) - 0.05"],["(k + 0.1 + 0.5 * random(width, u0, k, 10)) * 2.4 + 0.05",0,"min(height - 0.04, 0.04 + 0.2 * random(width, u0, k, 12) + height * (0.2 + 0.25 * random(width, u0, k, 13))) - 0.05"],["(k + 0.1 + 0.5 * random(width, u0, k, 10)) * 2.4 + 0.05",0,"0.04 + 0.2 * random(width, u0, k, 12) + 0.05"]]},
+    {"name": "peel", "part": "parapet", "repeat": {"name": "k", "count": 2}, "when": "(random(width, u0, k, 29) < 0.3) * (select(k == 0, 0.02, width - 0.6 - 0.4 * random(width, u0, k, 21)) < width - 0.3)",
+     "points": [["select(k == 0, 0.02, width - 0.6 - 0.4 * random(width, u0, k, 21)) + 0",0,"0.02 + 0"],["min(width - 0.04, select(k == 0, 0.02, width - 0.6 - 0.4 * random(width, u0, k, 21)) + 0.3 + 0.25 * random(width, u0, k, 21)) - 0",0,"0.02 + 0"],["min(width - 0.04, select(k == 0, 0.02, width - 0.6 - 0.4 * random(width, u0, k, 21)) + 0.3 + 0.25 * random(width, u0, k, 21)) - 0",0,"min(height - 0.04, 0.02 + height * (0.25 + 0.3 * random(width, u0, k, 23))) - 0"],["select(k == 0, 0.02, width - 0.6 - 0.4 * random(width, u0, k, 21)) + 0",0,"min(height - 0.04, 0.02 + height * (0.25 + 0.3 * random(width, u0, k, 23))) - 0"],["select(k == 0, 0.02, width - 0.6 - 0.4 * random(width, u0, k, 21)) + 0",0,"0.02 + 0"]]},
+    {"name": "peel-inner", "part": "parapet", "repeat": {"name": "k", "count": 2}, "when": "(random(width, u0, k, 29) < 0.3) * (select(k == 0, 0.02, width - 0.6 - 0.4 * random(width, u0, k, 21)) < width - 0.3)",
+     "points": [["select(k == 0, 0.02, width - 0.6 - 0.4 * random(width, u0, k, 21)) + 0.05",0,"0.02 + 0.05"],["min(width - 0.04, select(k == 0, 0.02, width - 0.6 - 0.4 * random(width, u0, k, 21)) + 0.3 + 0.25 * random(width, u0, k, 21)) - 0.05",0,"0.02 + 0.05"],["min(width - 0.04, select(k == 0, 0.02, width - 0.6 - 0.4 * random(width, u0, k, 21)) + 0.3 + 0.25 * random(width, u0, k, 21)) - 0.05",0,"min(height - 0.04, 0.02 + height * (0.25 + 0.3 * random(width, u0, k, 23))) - 0.05"],["select(k == 0, 0.02, width - 0.6 - 0.4 * random(width, u0, k, 21)) + 0.05",0,"min(height - 0.04, 0.02 + height * (0.25 + 0.3 * random(width, u0, k, 23))) - 0.05"],["select(k == 0, 0.02, width - 0.6 - 0.4 * random(width, u0, k, 21)) + 0.05",0,"0.02 + 0.05"]]},
+    {"name": "drip", "part": "outlet", "points": [["outletX - 0.14", 0, 0.1], ["outletX + 0.14", 0, 0.1]], "when": "outlet", "zone": {"length": 1.5}},
+    {"name": "coping", "part": "parapet", "points": [[0, 0, {"parameter": "height"}], [{"parameter": "width"}, 0, {"parameter": "height"}]]}
+  ],
+  "layers": {
+    "wall": [
+      {"entry": "@kowloon/layers/paint/coat.material.ts", "parameters": {"color": {"parameter": "paint"}, "peeling": 0, "patches": 0, "patchScale": 1.3, "unevenness": 0.5, "illustration": 0.72, "brushStrokes": 0.4, "warmTint": [1.03, 0.975, 0.965], "coolTint": [0.95, 0.955, 0.99], "arrisWear": 1, "arrisWidth": 0.08, "peelShare": 0.85, "bareCover": 0.85}, "seed": 1, "follow": {"peel": "peel", "peelInner": "peel-inner"}},
+      {"entry": "@kowloon/layers/ink/edges.material.ts", "parameters": {"inkColor": [0.075, 0.066, 0.055], "inkStrength": 1, "inkWidth": 0.1, "highlight": 0.5, "highlightWidth": 0.016, "halo": 0.32, "haloWidth": 0.14, "fixtureHalo": 0.9, "fixtureWidth": 0.4}, "seed": 9, "follow": {"opening": "opening-edge", "sill": "sill", "fixture": "fixture", "fixing": "fixing"}},
+      {"entry": "@kowloon/layers/streaks/grime.material.ts", "parameters": {"strength": 0.95, "color": [0.33, 0.3, 0.25], "streakLength": 2.2, "period": 5, "variety": 0.6}, "seed": 3, "follow": {"zone": ["drip","ledge","runoff-coping","runoff-sill","runoff-top"]}},
+      {"entry": "@kowloon/layers/streaks/grime.material.ts", "parameters": {"strength": 1.1, "color": [0.29, 0.26, 0.22], "streakLength": 1.4, "shift": 1.7, "period": 3.2, "variety": 0.4, "lip": 0.6}, "seed": 5, "follow": {"zone": ["runoff-coping", "runoff-sill", "runoff-top"]}}
+    ]
+  }
+}

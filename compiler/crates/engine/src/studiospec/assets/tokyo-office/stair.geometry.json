@@ -1,0 +1,118 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-office-stair",
+  "bakedLighting": "surface",
+  "parameters": {
+    "layout": {"type": "choice", "choices": ["straight", "spiral"], "default": "straight"},
+    "width": {"type": "number", "default": 1.8, "unit": "m"},
+    "endWidth": {"type": "number", "default": 0, "unit": "m"},
+    "run": {"type": "number", "default": 0.9, "unit": "m"},
+    "rise": {"type": "number", "default": 0.45, "unit": "m"},
+    "steps": {"type": "integer", "default": 3, "min": 1, "max": 10000},
+    "underside": {"type": "choice", "choices": ["filled", "sloped", "stepped", "separate", "custom"], "default": "filled"},
+    "thickness": {"type": "number", "default": 0.15, "unit": "m"},
+    "endThickness": {"type": "number", "default": 0, "unit": "m"},
+    "innerRadius": {"type": "number", "default": 0.65, "unit": "m"},
+    "outerRadius": {"type": "number", "default": 1.9, "unit": "m"},
+    "startAngle": {"type": "number", "default": 0, "unit": "deg"},
+    "sweepAngle": {"type": "number", "default": 270, "unit": "deg"},
+    "support": {"type": "choice", "choices": ["none", "center-post"], "default": "none"},
+    "leftGuide": {"type": "route", "default": [[0, 0, 0], [0, 0, 0]]},
+    "rightGuide": {"type": "route", "default": [[0, 0, 0], [0, 0, 0]]},
+    "guideLength": {"type": "number", "default": 0, "unit": "m"},
+    "soffitProfile": {"type": "route", "default": [[0, 0, 0], [0, 0, 0]]},
+    "curveTolerance": {"type": "number", "default": 0.003, "unit": "m"},
+    "minimumHeadroom": {"type": "number", "default": 2, "unit": "m"},
+    "treadProfile": {"type": "route", "default": [[0, 0, 0], [0, 0, 0]]},
+    "treadRecess": {"type": "route", "default": [[0, 0, 0], [0, 0, 0]]},
+    "treadFinish": {"type": "choice", "choices": ["cast", "stone", "tile", "steel"], "default": "cast"},
+    "nosing": {"type": "choice", "choices": ["none", "metal"], "default": "none"},
+    "rails": {"type": "choice", "choices": ["none", "left", "right", "both"], "default": "none"},
+    "detail": {"type": "integer", "default": 1, "captureDefault": 2, "min": 0, "max": 2},
+    "endAccent": {"type": "boolean", "default": false},
+    "bodyFinish": {"type": "choice", "role": "finish", "choices": ["concrete", "steel"], "default": "concrete"},
+    "bodyTint": {"type": "color", "role": "finish", "default": [0.43, 0.41, 0.38]},
+    "endTint": {"type": "color", "role": "finish", "default": [0.53, 0.44, 0.24]},
+    "treadTint": {"type": "color", "role": "finish", "default": [0.45, 0.43, 0.39]},
+    "metalTint": {"type": "color", "role": "finish", "default": [0.32, 0.34, 0.35]},
+    "jointPitch": {"type": "number", "role": "finish", "default": 0.45, "unit": "m", "min": 0.075, "max": 3},
+    "jointWidth": {"type": "number", "role": "finish", "default": 0.005, "unit": "m", "min": 0.001, "max": 0.018}
+  },
+  "parts": [{
+    "id": "flight",
+    "generator": {
+      "kind": "native",
+      "name": "stair-flight",
+      "parameters": {
+        "layout": {"parameter": "layout"},
+        "width": {"parameter": "width"}, "endWidth": {"parameter": "endWidth"},
+        "run": {"parameter": "run"}, "rise": {"parameter": "rise"}, "steps": {"parameter": "steps"},
+        "underside": {"parameter": "underside"}, "thickness": {"parameter": "thickness"}, "endThickness": {"parameter": "endThickness"},
+        "innerRadius": {"parameter": "innerRadius"}, "outerRadius": {"parameter": "outerRadius"},
+        "startAngle": {"parameter": "startAngle"}, "sweepAngle": {"parameter": "sweepAngle"},
+        "support": {"parameter": "support"}, "treadProfile": {"parameter": "treadProfile"},
+        "treadRecess": {"parameter": "treadRecess"},
+        "leftGuide": {"parameter": "leftGuide"}, "rightGuide": {"parameter": "rightGuide"}, "guideLength": {"parameter": "guideLength"},
+        "soffitProfile": {"parameter": "soffitProfile"}, "curveTolerance": {"parameter": "curveTolerance"},
+        "minimumHeadroom": {"parameter": "minimumHeadroom"},
+        "treadFinish": {"parameter": "treadFinish"}, "nosing": {"parameter": "nosing"},
+        "rails": {"parameter": "rails"}, "detail": {"parameter": "detail"}, "endAccent": {"parameter": "endAccent"}
+      }
+    },
+    "slots": {"body": "body", "tread": "tread", "nosing": "nosing", "rail": "rail", "accent": "accent"}
+  }],
+  "slots": {
+    "body": {"parameter": "bodyFinish", "cases": {
+      "concrete": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {
+        "tint": {"parameter": "bodyTint"}, "chipCoverage": 0.025, "edgeWidth": 0.008,
+        "edgeShine": 0.31, "edgeDiffuse": 0.027, "edgeBounce": 0.08, "stainStrength": 0.13
+      }},
+      "steel": {"entry": "@standard/metal/brushed.material.ts", "mapping": "metric", "parameters": {
+        "tint": {"parameter": "bodyTint"}, "brushed": false, "metalness": 0.24, "roughness": 0.61,
+        "reflection": 0.28, "glint": 0.55, "edgeScreenWidth": 0.6
+      }}
+    }},
+    "accent": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {
+      "tint": {"parameter": "endTint"}, "jointWidth": 0, "roughness": 0.76, "contrast": 0.14,
+      "edgeWidth": 0.008, "edgeSheen": 0.25, "edgeBounce": 0.08
+    }},
+    "tread": {"parameter": "treadFinish", "cases": {
+      "cast": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": {"parameter": "treadTint"}}},
+      "stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {
+        "tint": {"parameter": "treadTint"}, "jointWidth": 0, "roughness": 0.78, "contrast": 0.16, "edgeWidth": 0.006,
+        "edgeSheen": 0.32, "edgeBounce": 0.09
+      }},
+      "tile": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {
+        "tint": {"parameter": "treadTint"}, "jointWidth": 0, "roughness": 0.67, "contrast": 0.10, "edgeWidth": 0.004,
+        "edgeSheen": 0.36, "edgeBounce": 0.08
+      }},
+      "steel": {"entry": "@standard/metal/brushed.material.ts", "mapping": "metric", "parameters": {
+        "tint": {"parameter": "treadTint"}, "brushed": false, "metalness": 0.36, "roughness": 0.66, "reflection": 0.22, "glint": 0.48
+      }}
+    }},
+    "nosing": {"entry": "@standard/metal/brushed.material.ts", "mapping": "metric", "parameters": {
+      "tint": {"parameter": "metalTint"}, "brushed": false, "roughness": 0.57, "metalness": 0.48,
+      "glint": 0.36, "reflection": 0.22, "probeBrightness": 0.42, "edgeScreenWidth": 0.55
+    }},
+    "rail": {"entry": "@standard/metal/pipe-enamel.material.ts", "mapping": "metric", "parameters": {
+      "tint": {"parameter": "metalTint"}, "roughness": 0.51
+    }}
+  },
+  "layers": {
+    "body": [{"entry": "@standard/layers/grime/contact-deposit.material.ts",
+      "follow": {"contact": ["stair-grade-contact"]},
+      "parameters": {"amount": 0.35, "near": 0.012, "far": 0.095, "patchScale": 0.27, "color": [0.19, 0.17, 0.141], "roughness": 0.88}}]
+  },
+  "surfaceSeams": [
+    {"id": "cut-stone-joints", "when": "treadFinish == 1", "target": {"part": "flight", "face": "tread"},
+      "u": [1, 0, 0], "v": [0, 1, 0], "width": "jointWidth", "pattern": {"kind": "stripes", "pitch": "jointPitch", "phase": "jointPitch / 2"},
+      "color": [0.20, 0.183, 0.16], "roughness": 0.89, "relief": 0.0015},
+    {"id": "tile-grout", "when": "treadFinish == 2", "target": {"part": "flight", "face": "tread"},
+      "u": [1, 0, 0], "v": [0, 1, 0], "width": "jointWidth", "pattern": {"kind": "grid", "pitch": ["jointPitch", "jointPitch"], "phase": ["jointPitch / 2", "jointPitch / 2"]},
+      "color": [0.225, 0.214, 0.191], "roughness": 0.88, "relief": 0.0014}
+  ],
+  "densities": {"tread": 384},
+  "lods": [{"distance": 18, "parameters": {"detail": 0}}],
+  "collision": "none"
+}

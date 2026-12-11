@@ -1,0 +1,119 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-banded-west-service-door",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "opening-seat", "position": [0, 0, 0], "direction": [-1, 0, 0]}
+  ],
+  "parts": [
+    {
+      "id": "inset-steel-surround-and-side-panel",
+      "generator": {"kind": "panel", "width": 2.1, "height": 2.8, "thickness": 0.12, "bevel": "0.004 * renderDetail", "openings": [{"id": "pressed-steel-leaf-seat", "width": 1.38, "height": 2.206, "u": {"from": "start", "offset": 0.09}, "v": {"from": "start", "offset": 0.034}}]},
+      "placement": {"position": [0.155, 0, 0.11], "rotation": [0, 0, 270]},
+      "slots": {"front": "entry-metal", "back": "entry-metal", "reveal": "entry-metal", "edge": "entry-metal"}
+    },
+    {
+      "id": "backed-weather-stop",
+      "generator": {"kind": "panel", "width": 1.425, "height": 2.26, "thickness": 0.045, "openings": [{"id": "leaf", "width": 1.34, "height": 2.178, "u": {"from": "start", "offset": 0.041}, "v": {"from": "start", "offset": 0.041}}]},
+      "placement": {"position": [0.273, -0.065, 0.112], "rotation": [0, 0, 270]},
+      "slots": {"front": "gasket", "back": "gasket", "reveal": "gasket", "edge": "gasket"}
+    },
+    {
+      "id": "west-service-leaf-pressed-steel",
+      "generator": {"kind": "box", "size": [1.36, 0.086, 2.2], "bevel": "0.011 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [0.3, -0.1, 0.145], "rotation": [0, 0, 270]},
+      "slots": {"side": "utility-door", "top": "utility-door"}
+    },
+    {
+      "id": "west-service-leaf-push-plate",
+      "generator": {"kind": "box", "size": [0.09, 0.012, 0.18], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [0.29, -0.22, 1.385], "rotation": [0, 0, 270]},
+      "slots": {"side": "stainless", "top": "stainless"}
+    },
+    {
+      "id": "west-service-leaf-kickplate",
+      "generator": {"kind": "box", "size": [1.25, 0.012, 0.14], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [0.29, -0.155, 0.235], "rotation": [0, 0, 270]},
+      "slots": {"side": "stainless", "top": "stainless"}
+    },
+    {
+      "id": "west-service-leaf-lever",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.011}, "points": [[0, 0, 0], [0, -0.055, 0], [0.13, -0.055, 0]], "bendRadius": 0.021, "segments": 10, "bendSegments": 4, "up": [0, 0, 1], "capped": true},
+      "placement": {"position": [0.299, -0.259, 1.455], "rotation": [0, 0, 270]},
+      "slots": {"body": "stainless", "end": "stainless"}
+    }
+  ],
+  "slots": {
+    "entry-metal": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.115,
+          0.135,
+          0.132
+        ],
+        "roughness": 0.53,
+        "metalness": 0.5,
+        "brushDepth": 1.6e-05,
+        "brushFrequency": [
+          44,
+          44,
+          8
+        ],
+        "probeBrightness": 0.57,
+        "edgeSpecular": 1.35,
+        "edgeBounce": 0.2
+      }
+    },
+    "gasket": {
+      "entry": "@standard/window/seal.material.ts",
+      "parameters": {
+        "coarseAtDistance": true
+      }
+    },
+    "stainless": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.6,
+          0.62,
+          0.61
+        ],
+        "roughness": 0.37,
+        "metalness": 0.73,
+        "brushDepth": 1.6e-05,
+        "brushFrequency": [
+          44,
+          44,
+          8
+        ]
+      }
+    },
+    "utility-door": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": [
+          0.205,
+          0.21,
+          0.197
+        ],
+        "panelWidth": 2.3,
+        "panelHeight": 3,
+        "jointWidth": 0.0,
+        "roughness": 0.65,
+        "contrast": 0.32
+      }
+    }
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

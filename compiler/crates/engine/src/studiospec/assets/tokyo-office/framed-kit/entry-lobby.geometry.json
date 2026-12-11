@@ -1,0 +1,85 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-entry-lobby",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "densities": {
+    "threshold-stone": 64
+  },
+  "attachments": [
+    {"name":"finished-floor","position":[0,0,0],"direction":[0,0,1]},
+    {"name":"front-finished-floor-center","position":[4.74,0,0],"direction":[0,-1,0]}
+  ],
+  "parts": [
+    {
+      "id": "lobby-recess-pane-sidewall-infill",
+      "repeat": [{"name":"wall","count":2}],
+      "generator": {"kind":"box","size":[0.185,4.31,3.36]},
+      "placement": {"position":["-0.08 + wall * 9.37",0.1,0.011]},
+      "slots": {"side":"vestibule","top":"vestibule"}
+    },
+    {
+      "id": "lobby-beveled-wall-base",
+      "generator": {"kind":"box","size":[9.44,0.144,0.142],"bevel":"0.018 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0.015,4.223,-0.006]},
+      "slots": {"side":"entry-metal","top":"entry-metal"}
+    },
+    {
+      "id": "lobby-segmented-limestone-wall",
+      "generator": {"kind":"box","size":[9.48,0.22,3.384]},
+      "placement": {"position":[0,4.338,0.003]},
+      "slots": {"side":"vestibule","top":"vestibule"}
+    },
+    {
+      "id": "lobby-porcelain-tile-floor",
+      "generator": {"kind":"box","size":[9.48,4.6,0.162],"bevel":"0.02 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0,0,-0.162]},
+      "slots": {"side":"threshold-stone","top":"threshold-stone"}
+    },
+    {
+      "id": "lobby-security-divider",
+      "generator": {"kind":"box","size":[2.37,0.15,2.81],"bevel":"0.02 * renderDetail","bevelAxis":"z"},
+      "placement": {"position":[4.31,4.058,-0.005]},
+      "slots": {"side":"wood-veneer","top":"wood-veneer"}
+    },
+    {
+      "id": "lobby-security-desk-body",
+      "generator": {"kind":"box","size":[2.26,0.66,0.97],"bevel":0.045,"bevelAxis":"z"},
+      "placement": {"position":[6.56,2.312,-0.007]},
+      "slots": {"side":"wood-veneer","top":"wood-veneer"}
+    },
+    {
+      "id": "lobby-security-desk-stone-edge",
+      "generator": {"kind":"box","size":[2.31,0.705,0.054],"bevel":"0.013 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[6.535,2.288,0.957]},
+      "slots": {"side":"threshold-stone","top":"threshold-stone"}
+    },
+    {
+      "id": "lobby-linear-diffuser-fitted-battens",
+      "repeat": [{"name":"batten","count":4}],
+      "generator": {"kind":"box","size":[0.94,0.055,0.033],"bevel":"0.008 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":["0.84 + batten * 2.38",0.982,3.077]},
+      "slots": {"side":"soffit-light","top":"soffit-light","bottom":"soffit-light"}
+    },
+    {
+      "id": "lobby-portal-fireside-shadow-lining",
+      "generator": {"kind":"box","size":[9.49,4.3,0.079]},
+      "placement": {"position":[-0.02,0.1,3.095]},
+      "slots": {"side":"vestibule","top":"vestibule","bottom":"vestibule"}
+    }
+  ],
+  "slots": {
+    "vestibule": {"entry":"@standard/tokyo-office/facade-panels.material.ts","mapping":"metric","parameters":{"tint":[0.427,0.382,0.311],"panelWidth":1.46,"panelHeight":2.7,"jointWidth":0.012,"roughness":0.78,"contrast":0.32}},
+    "entry-metal": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.127,0.142,0.139],"roughness":0.5,"metalness":0.5,"brushDepth":0.000016,"brushFrequency":[44,44,8],"probeBrightness":0.7,"edgeSpecular":1.62,"edgeBounce":0.29}},
+    "threshold-stone": {"entry":"@standard/tokyo-office/facade-panels.material.ts","mapping":"metric","parameters":{"tint":[0.425,0.4,0.347],"panelWidth":1.05,"panelHeight":0.66,"jointWidth":0.014,"roughness":0.76,"contrast":0.32}},
+    "wood-veneer": {"entry":"@standard/wood/painterly.material.ts","mapping":"metric","parameters":{"tint":[0.39,0.255,0.142],"finish":0.66,"fiberLength":0.21,"width":0.015,"fiberContrast":0.075,"coarseAtDistance":true}},
+    "soffit-light": {"entry":"builtin:batten-opal-glass"}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-ice-glass-leaf",
+  "parameters": {
+    "width": {"type": "number", "default": 0.965, "min": 0.74, "max": 1.22, "unit": "m"},
+    "height": {"type": "number", "default": 2.123, "min": 1.96, "max": 2.48, "unit": "m"},
+    "glassTint": {"type": "color", "role": "finish", "default": "#91c8ed"},
+    "curveSegments": {"type": "integer", "default": 12, "min": 6, "max": 16},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "kickHeight": "0.102",
+    "etchZ": "height * 0.49",
+    "etchHeight": "0.068",
+    "glassDepth": "0.014",
+    "exposedEdge": "0.003",
+    "paneWidth": "width - exposedEdge",
+    "pullX": "width - 0.088",
+    "pullStart": "height * 0.405",
+    "pullEnd": "height * 0.635"
+  },
+  "parts": [
+    {
+      "id": "bottom-laminated-glass",
+      "generator": {"kind": "box", "size": ["paneWidth", "glassDepth", "etchZ - kickHeight"]},
+      "placement": {"position": [0, "-glassDepth / 2", "kickHeight"]},
+      "slots": {"side": "blue-laminate", "bottom": "blue-laminate"}
+    },
+    {
+      "id": "etched-safety-band",
+      "generator": {"kind": "box", "size": ["paneWidth", "glassDepth", "etchHeight"]},
+      "placement": {"position": [0, "-glassDepth / 2", "etchZ"]},
+      "slots": {"side": "etch"}
+    },
+    {
+      "id": "top-laminated-glass",
+      "generator": {"kind": "box", "size": ["paneWidth", "glassDepth", "height - etchZ - etchHeight"]},
+      "placement": {"position": [0, "-glassDepth / 2", "etchZ + etchHeight"]},
+      "slots": {"side": "blue-laminate", "top": "blue-laminate"}
+    },
+    {
+      "id": "exposed-cut-glass-edge",
+      "generator": {"kind": "box", "size": ["exposedEdge", "glassDepth", "height - kickHeight"]},
+      "placement": {"position": ["paneWidth", "-glassDepth / 2", "kickHeight"]},
+      "slots": {"side": "glass-edge", "top": "glass-edge"}
+    },
+    {
+      "id": "bottom-kick-rail",
+      "generator": {"kind": "box", "size": ["width", 0.042, "kickHeight + 0.004"], "bevelAxis": "x", "bevel": "0.003 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [0, -0.021, 0]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "top-pivot-patch",
+      "generator": {"kind": "box", "size": [0.122, 0.035, 0.059], "bevel": "0.004 * renderDetail", "bevelSegments": 2},
+      "placement": {"position": [0, -0.0175, "height - 0.059"]},
+      "slots": {"side": "rail-steel", "top": "rail-steel", "bottom": "rail-steel"}
+    },
+    {
+      "id": "rubber-pull-grommet",
+      "repeat": [{"name": "side", "count": 2}, {"name": "end", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.017}, "points": [[0, -0.003, 0], [0, 0.003, 0]], "up": [0, 0, 1], "segments": "curveSegments", "capped": true},
+      "placement": {"position": ["pullX", "0.009 * (2 * side - 1)", "pullStart + end * (pullEnd - pullStart)"]},
+      "slots": {"body": "seal", "end": "seal"}
+    },
+    {
+      "id": "return-pull",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {
+        "kind": "route", "section": {"kind": "round", "radius": 0.011}, "up": [1, 0, 0],
+        "points": [[0, "0.010 * (2 * side - 1)", 0], [0, "0.069 * (2 * side - 1)", 0], [0, "0.069 * (2 * side - 1)", "pullEnd - pullStart"], [0, "0.010 * (2 * side - 1)", "pullEnd - pullStart"]],
+        "segments": "curveSegments", "bendRadius": 0.026, "bendSegments": "curveSegments", "capped": true
+      },
+      "placement": {"position": ["pullX", 0, "pullStart"]},
+      "slots": {"body": "pull-steel", "end": "pull-steel"}
+    }
+  ],
+  "slots": {
+    "blue-laminate": {"entry": "@standard/tokyo-y2k/blue-glass/laminated-glass.material.ts", "parameters": {"tint": {"parameter": "glassTint"}, "clarity": 0.79}},
+    "glass-edge": {"entry": "@standard/tokyo-y2k/blue-glass/laminated-glass.material.ts", "parameters": {"tint": {"parameter": "glassTint"}, "clarity": 0.43}},
+    "etch": {"entry": "@standard/tokyo-y2k/blue-glass/laminated-glass.material.ts", "parameters": {"tint": {"parameter": "glassTint"}, "clarity": 0.27, "etch": 0.90}},
+    "rail-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts", "parameters": {"grainFrequency": [16, 310, 310]}},
+    "pull-steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts"},
+    "seal": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts", "parameters": {"tint": [0.04, 0.052, 0.064]}}
+  },
+  "attachments": [
+    {"name": "pivot", "position": [0, 0, 0], "direction": [0, 0, 1]},
+    {"name": "pull", "position": ["pullX", -0.069, "(pullStart + pullEnd) / 2"], "direction": [0, -1, 0]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0, "curveSegments": 6}}
+  ]
+}

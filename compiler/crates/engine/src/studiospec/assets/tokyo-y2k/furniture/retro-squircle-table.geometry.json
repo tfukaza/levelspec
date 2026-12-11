@@ -1,0 +1,122 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-retro-squircle-table",
+  "parameters": {
+    "layout": {"type":"choice","default":"Reception","choices":["Reception","Lounge"]},
+    "height": {"type":"number","default":0.36,"min":0.3,"max":0.52,"unit":"m"},
+    "topThickness": {"type":"number","default":0.033,"min":0.026,"max":0.045,"unit":"m"},
+    "edgeBreak": {"type":"number","default":0.003,"min":0.0014,"max":0.005,"unit":"m"},
+    "detail": {"type":"integer","default":2,"min":0,"max":2},
+    "topFinish": {"type":"choice","role":"finish","default":"Enamel","choices":["Enamel","Satin steel"]},
+    "topTint": {"type":"color","role":"finish","default":"#e5e5e0"},
+    "frameTint": {"type":"color","role":"finish","default":"#b5c0c7"},
+    "receptionOutline": { "type": "points", "default": [
+      [0.56,0], [0.55713482,0.09488734], [0.54852855,0.14279071], [0.53414587,0.18034289],
+      [0.51391688,0.21155855], [0.48771725,0.23793684], [0.45533216,0.26018981], [0.41638948,0.27869557],
+      [0.37022746,0.29366679], [0.31560006,0.30522621], [0.24988375,0.31344489], [0.16605285,0.31836276],
+      [0,0.32], [-0.16605285,0.31836276], [-0.24988375,0.31344489], [-0.31560006,0.30522621],
+      [-0.37022746,0.29366679], [-0.41638948,0.27869557], [-0.45533216,0.26018981], [-0.48771725,0.23793684],
+      [-0.51391688,0.21155855], [-0.53414587,0.18034289], [-0.54852855,0.14279071], [-0.55713482,0.09488734],
+      [-0.56,0], [-0.55713482,-0.09488734], [-0.54852855,-0.14279071], [-0.53414587,-0.18034289],
+      [-0.51391688,-0.21155855], [-0.48771725,-0.23793684], [-0.45533216,-0.26018981], [-0.41638948,-0.27869557],
+      [-0.37022746,-0.29366679], [-0.31560006,-0.30522621], [-0.24988375,-0.31344489], [-0.16605285,-0.31836276],
+      [0,-0.32], [0.16605285,-0.31836276], [0.24988375,-0.31344489], [0.31560006,-0.30522621],
+      [0.37022746,-0.29366679], [0.41638948,-0.27869557], [0.45533216,-0.26018981], [0.48771725,-0.23793684],
+      [0.51391688,-0.21155855], [0.53414587,-0.18034289], [0.54852855,-0.14279071], [0.55713482,-0.09488734]
+    ] },
+    "loungeOutline": { "type": "points", "default": [
+      [0.62,0], [0.61682784,0.09636996], [0.60729947,0.14502182], [0.59137579,0.18316075],
+      [0.5689794,0.21486415], [0.53997267,0.24165461], [0.50411775,0.26425527], [0.46100263,0.28305019],
+      [0.40989469,0.29825533], [0.34941435,0.30999537], [0.27665701,0.31834246], [0.18384423,0.32333717],
+      [0,0.325], [-0.18384423,0.32333717], [-0.27665701,0.31834246], [-0.34941435,0.30999537],
+      [-0.40989469,0.29825533], [-0.46100263,0.28305019], [-0.50411775,0.26425527], [-0.53997267,0.24165461],
+      [-0.5689794,0.21486415], [-0.59137579,0.18316075], [-0.60729947,0.14502182], [-0.61682784,0.09636996],
+      [-0.62,0], [-0.61682784,-0.09636996], [-0.60729947,-0.14502182], [-0.59137579,-0.18316075],
+      [-0.5689794,-0.21486415], [-0.53997267,-0.24165461], [-0.50411775,-0.26425527], [-0.46100263,-0.28305019],
+      [-0.40989469,-0.29825533], [-0.34941435,-0.30999537], [-0.27665701,-0.31834246], [-0.18384423,-0.32333717],
+      [0,-0.325], [0.18384423,-0.32333717], [0.27665701,-0.31834246], [0.34941435,-0.30999537],
+      [0.40989469,-0.29825533], [0.46100263,-0.28305019], [0.50411775,-0.26425527], [0.53997267,-0.24165461],
+      [0.5689794,-0.21486415], [0.59137579,-0.18316075], [0.60729947,-0.14502182], [0.61682784,-0.09636996]
+    ] }
+  },
+  "derived": {
+    "width": "select(layout == 0, 1.12, 1.24)",
+    "depth": "select(layout == 0, 0.64, 0.65)",
+    "underside": "height - topThickness",
+    "mountZ": "underside - 0.011",
+    "trestleX": "width * 0.298",
+    "runout": "depth * 0.338",
+    "topOffset": "runout - 0.038",
+    "shoeY": "runout - 0.100"
+  },
+  "parts": [
+    {
+      "id": "reception-squircle-slab",
+      "when": "layout == 0",
+      "generator": {"kind":"prism","footprint":{"points":"receptionOutline"},"height":"topThickness","bevel":"edgeBreak","bevelSegments":2,"smoothSides":true},
+      "placement": {"position":[0,0,"underside"]},
+      "slots": {"side":"top","top":"top","bottom":"underside"}
+    },
+    {
+      "id": "lounge-squircle-slab",
+      "when": "layout == 1",
+      "generator": {"kind":"prism","footprint":{"points":"loungeOutline"},"height":"topThickness","bevel":"edgeBreak","bevelSegments":2,"smoothSides":true},
+      "placement": {"position":[0,0,"underside"]},
+      "slots": {"side":"top","top":"top","bottom":"underside"}
+    },
+    {
+      "id": "continuous-steel-sled",
+      "repeat": [{"name":"end","count":2}],
+      "generator": {"kind":"route","section":{"kind":"round","radius":0.017},"points":[[0,"-topOffset","mountZ + 0.001"],[0,"-runout",0.029],[0,"runout",0.029],[0,"topOffset","mountZ + 0.001"]],"bendRadius":0.058,"segments":"8 + 6 * detail","bendSegments":"3 + 2 * detail","capped":true},
+      "placement": {"position":["(2 * end - 1) * trestleX",0,0]},
+      "slots": {"body":"frame","end":"frame"}
+    },
+    {
+      "id": "rubber-sled-glide",
+      "repeat": [{"name":"end","count":2},{"name":"side","count":2}],
+      "generator": {"kind":"box","size":[0.042,0.046,0.014],"bevel":0.004},
+      "placement": {"position":["(2 * end - 1) * trestleX - 0.021","(2 * side - 1) * shoeY - 0.023",0]},
+      "slots": {"side":"glide","top":"glide","bottom":"glide"}
+    },
+    {
+      "id": "sled-crosshead",
+      "repeat": [{"name":"end","count":2}],
+      "generator": {"kind":"box","size":[0.088,"2 * topOffset + 0.074",0.013],"bevel":0.003},
+      "placement": {"position":["(2 * end - 1) * trestleX - 0.044","-topOffset - 0.037","mountZ"]},
+      "slots": {"side":"plate","top":"plate","bottom":"plate"}
+    },
+    {
+      "id": "recessed-stiffener",
+      "generator": {"kind":"box","size":["2 * trestleX + 0.026",0.046,0.03],"bevel":0.004},
+      "placement": {"position":["-trestleX - 0.013",-0.023,"underside - 0.029"]},
+      "slots": {"side":"underside","top":"underside","bottom":"underside"}
+    },
+    {
+      "id": "underside-fastener",
+      "repeat": [{"name":"end","count":2},{"name":"side","count":2},{"name":"bank","count":2}],
+      "when": "detail == 2",
+      "generator": {"kind":"pipe","radius":0.0045,"length":0.002,"segments":"8 + 3 * detail","capped":true},
+      "placement": {"position":["(2 * end - 1) * trestleX + (2 * bank - 1) * 0.026","(2 * side - 1) * (topOffset + 0.012)","mountZ - 0.0015"]},
+      "slots": {"surface":"plate"}
+    }
+  ],
+  "slots": {
+    "top": {"parameter":"topFinish","cases":{"Enamel":{"entry":"@standard/tokyo-y2k/furniture/shelf-enamel.material.ts","parameters":{"tint":{"parameter":"topTint"},"roughness":0.37}},"Satin steel":{"entry":"@standard/tokyo-y2k/blue-glass/satin-steel.material.ts","parameters":{"tint":{"parameter":"topTint"},"grainFrequency":[16,280,280]}}}},
+    "underside": {"entry":"@standard/tokyo-y2k/furniture/shelf-enamel.material.ts","parameters":{"tint":[0.128,0.16,0.187],"roughness":0.52}},
+    "frame": {"entry":"@standard/tokyo-y2k/blue-glass/satin-steel.material.ts","parameters":{"tint":{"parameter":"frameTint"},"grainFrequency":[310,310,16]}},
+    "plate": {"entry":"@standard/tokyo-y2k/blue-glass/satin-steel.material.ts","parameters":{"tint":{"parameter":"frameTint"},"grainFrequency":[16,310,310]}},
+    "glide": {"entry":"@standard/tokyo-y2k/furniture/grip-rubber.material.ts"}
+  },
+  "attachments": [
+    {"name":"floor","position":[0,0,0],"direction":[0,0,-1]},
+    {"name":"tabletop","position":[0,0,"height"],"direction":[0,0,1]},
+    {"name":"near-edge","position":[0,"-depth / 2","height"],"direction":[0,-1,0]},
+    {"name":"far-edge","position":[0,"depth / 2","height"],"direction":[0,1,0]},
+    {"name":"table-left","position":["-width / 2",0,"height"],"direction":[-1,0,0]},
+    {"name":"table-right","position":["width / 2",0,"height"],"direction":[1,0,0]}
+  ],
+  "handles": [{"id":"height","parameter":"height","at":[0,0,"height"],"axis":[0,0,1]}],
+  "lods": [{"distance":12,"parameters":{"detail":1}},{"distance":27,"parameters":{"detail":0}}],
+  "collision": "mesh"
+}

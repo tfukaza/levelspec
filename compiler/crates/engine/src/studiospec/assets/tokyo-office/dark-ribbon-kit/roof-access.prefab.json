@@ -1,0 +1,16 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "tokyo-dark-ribbon-roof-access",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "@standard/tokyo-office/dark-ribbon-kit/roof-access.geometry.json"
+        }
+      }
+    ]
+  }
+}

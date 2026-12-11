@@ -1,0 +1,8 @@
+<architecture version="1" id="quayside" theme="modern-industrial"
+              construction-profile="@standard/industrial-site.prefab.json">
+  <floor id="loading" program="industrial" circulation="crossing" path-width="5" seed="7"
+         points="0 0; 35 0; 39 5; 39 19; 30 23; 0 23" gates="0 7; 39 16"/>
+  <profile id="terrace-outline" points="0 0; 22 0; 22 10; 14 10; 14 18; 0 18"/>
+  <floor id="terrace" profile="terrace-outline" position="0 26 1.2" program="garden"
+         paving="quay-stripe" paving-origin="0 -26" paving-angle="0" seed="2"/>
+</architecture>

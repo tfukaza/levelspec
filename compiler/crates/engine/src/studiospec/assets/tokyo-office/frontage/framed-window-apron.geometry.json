@@ -1,0 +1,142 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-window-apron",
+  "bakedLighting": "surface",
+  "parameters": {
+    "leafOutline": {"type": "points", "default": [[0, 0], [0.057, -0.023], [0.122, -0.018], [0.177, 0.004], [0.118, 0.031], [0.055, 0.027]]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "central-directory-formed-bronze-receptor",
+      "generator": {"kind": "panel", "width": 1.631, "height": 1.007, "thickness": 0.079, "openings": [{"id": "satin-directory-inlay", "width": 1.531, "height": 0.912, "u": {"from": "start", "offset": 0.047}, "v": {"from": "start", "offset": 0.045}}]},
+      "placement": {"position": [4.341, -5.201, 1.26]},
+      "slots": {"front": "frame", "back": "frame", "edge": "frame", "reveal": "frame"}
+    },
+    {
+      "id": "directory-recess-fixing-block",
+      "generator": {"kind": "box", "size": [1.625, 0.318, 1.007]},
+      "placement": {"position": [4.342, -5.088, 1.263]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "directory-alignment-pins",
+      "repeat": [{"name": "col", "count": 2}, {"name": "row", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.011, "radius": 0.012, "wallThickness": 0, "segments": "select(renderDetail, 14, 8)", "capped": true},
+      "placement": {"position": ["4.406 + col * 1.484", -5.177, "1.329 + row * .873"], "rotation": [90, 0, 0]},
+      "slots": {"surface": "hardware"}
+    },
+    {
+      "id": "storefront-linear-trench-cast-channel-backing",
+      "generator": {"kind": "box", "size": [9.558, 0.14200000000000002, 0.024], "bevel": "0.005 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-6.429, -5.429, 0.178]},
+      "slots": {"side": "black", "top": "black", "bottom": "black"}
+    },
+    {
+      "id": "storefront-linear-trench-frame-bearers",
+      "repeat": [{"name": "rail", "count": 2}],
+      "generator": {"kind": "box", "size": [9.552, 0.021, 0.038], "bevel": "0.004 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-6.426, "-5.428 + rail * 0.119", 0.29300000000000004]},
+      "slots": {"side": "drain", "top": "drain", "bottom": "drain"}
+    },
+    {
+      "id": "storefront-linear-trench-cross-bearers",
+      "repeat": [{"name": "support", "count": 17}],
+      "generator": {"kind": "box", "size": [0.028, 0.106, 0.11700000000000002], "bevel": "0.004 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["-6.426 + support * 0.59525", -5.411, 0.198]},
+      "slots": {"side": "drain", "top": "drain", "bottom": "drain"}
+    },
+    {
+      "id": "storefront-linear-trench-walking-grid",
+      "repeat": [{"name": "panel", "count": 8}, {"name": "rail", "count": 5}],
+      "generator": {"kind": "box", "size": [1.1825, 0.018, 0.015], "bevel": "0.002 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": ["-6.408 + panel * 1.1905", "-5.41 + rail * 0.023", 0.314]},
+      "slots": {"side": "grate", "top": "grate", "bottom": "grate"}
+    },
+    {
+      "id": "cast-stone-planter-rim-and-walls",
+      "generator": {"kind": "panel", "width": 1.737, "height": 0.437, "thickness": 0.414, "openings": [{"id": "rooting-and-drainage-basin", "width": 1.551, "height": 0.268, "u": {"from": "start", "offset": 0.093}, "v": {"from": "start", "offset": 0.083}}]},
+      "placement": {"position": [5.118, -5.659, 0.416], "rotation": [-90, 0, 0]},
+      "slots": {"front": "stone", "back": "stone", "edge": "stone", "reveal": "stone"}
+    },
+    {
+      "id": "planter-internal-drypack-floor",
+      "generator": {"kind": "box", "size": [1.565, 0.284, 0.062], "bevel": "0.009 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [5.205, -5.589, 0.036]},
+      "slots": {"side": "stone", "top": "stone", "bottom": "stone"}
+    },
+    {
+      "id": "planter-rooting-soil-bed",
+      "generator": {"kind": "box", "size": [1.56, 0.272, 0.299]},
+      "placement": {"position": [5.206, -5.579, 0.083]},
+      "slots": {"side": "soil", "top": "soil", "bottom": "soil"}
+    },
+    {
+      "id": "planter-grounded-sedge-center",
+      "repeat": [{"name": "bunch", "count": 5}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.011}, "points": [["5.32 + bunch * .29", -5.445, 0.357], ["5.36 + bunch * .29", -5.493, 0.489], ["5.38 + bunch * .29", -5.536, 0.577]], "bendRadius": 0.05, "segments": "select(renderDetail, 14, 8)", "bendSegments": "select(renderDetail, 6, 3)", "capped": true},
+      "slots": {"body": "reed", "end": "reed"}
+    },
+    {
+      "id": "planter-grounded-sedge-left",
+      "repeat": [{"name": "bunch", "count": 5}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.009}, "points": [["5.349 + bunch * .29", -5.424, 0.359], ["5.30 + bunch * .29", -5.389, 0.482], ["5.25 + bunch * .29", -5.367, 0.544]], "bendRadius": 0.05, "segments": "select(renderDetail, 14, 8)", "bendSegments": "select(renderDetail, 6, 3)", "capped": true},
+      "slots": {"body": "reed-shadow", "end": "reed-shadow"}
+    },
+    {
+      "id": "planter-grounded-sedge-right",
+      "repeat": [{"name": "bunch", "count": 5}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.01}, "points": [["5.378 + bunch * .29", -5.444, 0.361], ["5.444 + bunch * .29", -5.387, 0.47], ["5.482 + bunch * .29", -5.365, 0.499]], "bendRadius": 0.05, "segments": "select(renderDetail, 14, 8)", "bendSegments": "select(renderDetail, 6, 3)", "capped": true},
+      "slots": {"body": "reed", "end": "reed"}
+    },
+    {
+      "id": "planter-ovate-leaves",
+      "repeat": [{"name": "bunch", "count": 5}, {"name": "row", "count": 3}],
+      "generator": {"kind": "prism", "height": 0.008, "footprint": {"points": "leafOutline"}, "bevel": "0.002 * renderDetail"},
+      "placement": {"position": ["5.34 + bunch * .29 + row * .011", "-5.469 - row * .0125", ".423 + row * .035"], "rotation": ["-24 + row * 18", "-22 - 13 * row", "-86 + row * 104"]},
+      "slots": {"side": "reed-shadow", "top": "reed-shadow", "bottom": "reed-shadow"}
+    },
+    {
+      "id": "arrised-cladding-rainwater-return",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.035}, "points": [[6.975, -5.087, 3.622], [6.975, -5.341, 3.622], [6.975, -5.341, 0.38], [6.975, -5.082, 0.38]], "bendRadius": 0.086, "segments": "select(renderDetail, 16, 8)", "bendSegments": "select(renderDetail, 7, 4)", "capped": true},
+      "slots": {"body": "frame", "end": "frame"}
+    },
+    {
+      "id": "arrised-rainwater-clamp-wall-anchors",
+      "repeat": [{"name": "bracket", "count": 2}],
+      "generator": {"kind": "box", "size": [0.087, 0.061, 0.084], "bevel": "0.006 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [6.932, -5.235, "0.91 + bracket * 1.31"]},
+      "slots": {"side": "hardware", "top": "hardware", "bottom": "hardware"}
+    },
+    {
+      "id": "arrised-rainwater-clamp-seat-arms",
+      "repeat": [{"name": "bracket", "count": 2}],
+      "generator": {"kind": "box", "size": [0.045, 0.142, 0.04], "bevel": "0.005 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": [6.954, -5.356, "0.936 + bracket * 1.31"]},
+      "slots": {"side": "frame", "top": "frame", "bottom": "frame"}
+    },
+    {
+      "id": "arrised-rainwater-clamp-bands",
+      "repeat": [{"name": "bracket", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.036, "radius": 0.048, "wallThickness": 0.013, "segments": "select(renderDetail, 14, 8)", "capped": true},
+      "placement": {"position": [6.975, -5.341, "0.941 + bracket * 1.31"]},
+      "slots": {"surface": "hardware"}
+    }
+  ],
+  "slots": {
+    "hardware": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.45, 0.45, 0.4], "roughness": 0.28, "metalness": 0.72, "brushDepth": 0.000034, "brushFrequency": [44, 44, 10]}},
+    "frame": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.15, 0.135, 0.095], "roughness": 0.42, "metalness": 0.57, "brushDepth": 0.000034, "brushFrequency": [44, 44, 10]}},
+    "black": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.06, 0.065, 0.065], "roughness": 0.58, "metalness": 0.46, "brushDepth": 0.000034, "brushFrequency": [44, 44, 10]}},
+    "stone": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.37, 0.39, 0.37], "panelWidth": 0.55, "panelHeight": 0.59, "jointWidth": 0.013, "roughness": 0.63, "contrast": 0.33}},
+    "soil": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.1, 0.079, 0.057], "panelWidth": 0.65, "panelHeight": 0.65, "jointWidth": 0, "roughness": 0.9, "contrast": 0.33}},
+    "drain": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.21, 0.222, 0.2], "roughness": 0.44, "metalness": 0.64, "brushDepth": 0.000034, "brushFrequency": [44, 44, 10]}},
+    "grate": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.32, 0.318, 0.29], "roughness": 0.48, "metalness": 0.58, "brushDepth": 0, "edgeSpecular": 1.15, "edgeBounce": 0.12}},
+    "reed": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.169, 0.23, 0.09], "panelWidth": 1, "panelHeight": 1, "jointWidth": 0, "roughness": 0.55, "contrast": 0.33}},
+    "reed-shadow": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.09, 0.15, 0.065], "panelWidth": 1, "panelHeight": 1, "jointWidth": 0, "roughness": 0.67, "contrast": 0.33}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

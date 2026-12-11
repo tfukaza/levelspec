@@ -1,0 +1,67 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-upper-stair-landing",
+  "bakedLighting": "probes",
+  "parameters": {
+    "serviceDetail": {"type": "boolean", "role": "geometry", "default": true}
+  },
+  "lods": [
+    {"distance": 125, "parameters": {"serviceDetail": false}}
+  ],
+  "derived": {
+    "bankSpacing": "9.53"
+  },
+  "attachments": [
+    {"name": "west-landing", "position": [-6.67, -7.14, 0.44], "direction": [0, 0, 1]},
+    {"name": "east-landing", "position": [2.86, -7.14, 0.44], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "stair-floor-plates",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "box", "size": [1.045, 2.16, 0.22]},
+      "placement": {"position": ["-7.195 + bank * bankSpacing", -8.22, ".22"]},
+      "slots": {"side": "stair-steel", "top": "stair-steel", "bottom": "stair-steel"}
+    },
+    {
+      "id": "stair-landing-aprons",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "box", "size": [1.045, 0.07, 0.48]},
+      "placement": {"position": ["-7.195 + bank * bankSpacing", -8.29, ".22"]},
+      "slots": {"side": "fibre-cement", "top": "fibre-cement", "bottom": "fibre-cement"}
+    },
+    {
+      "id": "left-landing-grip-to-post",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.023}, "points": [["-7.15 + bank * bankSpacing", -6.12, 0.42], ["-7.15 + bank * bankSpacing", -6.12, 1.53], ["-7.15 + bank * bankSpacing", -7.89, 1.53], ["-7.112 + bank * bankSpacing", -8.05, 1.53]], "bendRadius": 0.055, "segments": 8, "bendSegments": 4, "capped": true},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "edge-landing-grip-from-post",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.023}, "points": [["-7 + bank * bankSpacing", -8.16, 1.53], ["-6.20 + bank * bankSpacing", -8.16, 1.53], ["-6.20 + bank * bankSpacing", -8.16, 0.42]], "bendRadius": 0.055, "segments": 8, "bendSegments": 4, "capped": true},
+      "slots": {"body": "rail-steel", "end": "rail-steel"}
+    },
+    {
+      "id": "left-landing-infill-to-post",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.014}, "points": [["-7.15 + bank * bankSpacing", -6.12, 0.99], ["-7.15 + bank * bankSpacing", -7.89, 0.99], ["-7.112 + bank * bankSpacing", -8.05, 0.99]], "bendRadius": 0.055, "segments": 8, "bendSegments": 4, "capped": true},
+      "slots": {"body": "rail-steel", "end": "rail-steel"},
+      "when": "serviceDetail"
+    },
+    {
+      "id": "edge-landing-infill-from-post",
+      "repeat": [{"name": "bank", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.014}, "points": [["-7 + bank * bankSpacing", -8.16, 0.99], ["-6.20 + bank * bankSpacing", -8.16, 0.99]], "bendRadius": 0.055, "segments": 8, "bendSegments": 4, "capped": true},
+      "slots": {"body": "rail-steel", "end": "rail-steel"},
+      "when": "serviceDetail"
+    }
+  ],
+  "slots": {
+    "stair-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.298, 0.338, 0.351], "roughness": 0.6, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "fibre-cement": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.525, 0.57, 0.574], "panelWidth": 1.53, "panelHeight": 1.31, "jointWidth": 0.021, "roughness": 0.63, "contrast": 0.37}},
+    "rail-steel": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.354, 0.391, 0.398], "roughness": 0.57, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "collision": "none"
+}

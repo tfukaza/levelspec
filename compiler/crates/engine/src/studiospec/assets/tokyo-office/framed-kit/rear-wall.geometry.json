@@ -1,0 +1,66 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-rear-wall",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": {"type":"number","default":14.4,"min":11.62,"max":23,"unit":"m"},
+    "officeFloors": {"type":"integer","default":4,"min":2,"max":9},
+    "course": {"type":"choice","default":"Whole","choices":["Whole","Ground","Storey","Crown"]},
+    "facadeTint": {"type":"color","role":"finish","default":"#d6d3cc"}
+  },
+  "derived": {"height":"select(course == 0, 19.86 + (officeFloors - 4) * 3.36, select(course == 3, 3.06, 3.36))"},
+  "parts": [
+    {
+      "id": "blank-rear-enamel",
+      "generator": {
+        "kind": "panel",
+        "width": "width",
+        "height": "height",
+        "thickness": 0.37,
+        "openings": [
+          {
+            "id": "rear-service-access",
+            "width": 1.77,
+            "height": 2.54,
+            "u": {"from":"start","offset":2.11},
+            "v": {"from":"start","offset":0.14},
+            "when":"course <= 1"
+          },
+          {
+            "id": "rear-return-air",
+            "width": 0.88,
+            "height": 2.36,
+            "u": {"from":"start","offset":4.3},
+            "v": {"from":"start","offset":0.19},
+            "when":"course <= 1"
+          }
+        ],
+        "miters": [1.2432432432432432,1.2432432432432432]
+      },
+      "slots": {"front":"enamel","reveal":"enamel"}
+    }
+  ],
+  "slots": {
+    "enamel": {
+      "entry": "@standard/tokyo-office/facade-panels.material.ts",
+      "mapping": "metric",
+      "parameters": {
+        "tint": {"parameter":"facadeTint"},
+        "panelWidth": 1.22,
+        "panelHeight": 3.36,
+        "jointWidth": 0.025,
+        "roughness": 0.58,
+        "contrast": 0.29
+      }
+    }
+  },
+  "attachments": [
+    {"name":"start","position":[0,0,0],"direction":[-1,0,0]},
+    {"name":"end","position":["width",0,0],"direction":[1,0,0]},
+    {"name":"door-opening","position":[2.11,0,0.14],"direction":[0,-1,0]},
+    {"name":"air-intake","position":[4.3,0,0.19],"direction":[0,-1,0]},
+    {"name":"roof-bearing","position":[0,0,"height"],"direction":[0,0,1]}
+  ],
+  "collision": "none"
+}

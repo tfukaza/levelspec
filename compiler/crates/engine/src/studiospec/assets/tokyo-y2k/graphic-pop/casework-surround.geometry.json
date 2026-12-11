@@ -1,0 +1,315 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-graphic-pop-casework-surround",
+  "bakedLighting": "surface",
+  "parameters": {
+    "bayCount": {"type": "integer", "default": 4, "min": 1, "max": 6},
+    "bayWidth": {"type": "number", "default": 1.55, "min": 1.22, "max": 2.0, "unit": "m"},
+    "rackDepth": {"type": "number", "default": 0.37, "min": 0.30, "max": 0.51, "unit": "m"},
+    "rackHeight": {"type": "number", "default": 2.4, "min": 1.52, "max": 2.4, "unit": "m"},
+    "height": {"type": "number", "default": 2.7, "min": 2.52, "max": 3.6, "unit": "m"},
+    "integratedLight": {"type": "boolean", "default": true},
+    "builtIn": {"type": "boolean", "default": false},
+    "flushPlinth": {"type": "boolean", "default": false},
+    "shelfRows": {"type": "integer", "default": 5, "min": 3, "max": 5},
+    "wideDisplayBay": {"type": "integer", "default": 0, "min": 0, "max": 6},
+    "wideDisplayRow": {"type": "integer", "default": 3, "min": 1, "max": 5},
+    "wideDisplayRows": {"type": "integer", "default": 1, "min": 1, "max": 3},
+    "showcaseDepth": {"type": "number", "default": 0.55, "min": 0.08, "max": 0.55, "unit": "m"},
+    "showcaseSpotPositions": {"type":"grid","default":[
+      [0.2558367,0.4191020,0.7391020],
+      [0.1970612,0.4517551,0.8109388],
+      [0.2166531,0.4974694,0.7717551]
+    ]},
+    "edgeFinish": {"type": "choice", "role": "finish", "default": "ruby", "choices": ["ruby", "aluminum", "ivory"]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1},
+    "geometryMode": {"type": "choice", "default": "detailed", "choices": ["detailed", "distant"]}
+  },
+  "derived": {
+    "terminal": "geometryMode",
+    "jamb": "0.058",
+    "openingStart": "jamb + 0.004",
+    "rackIn": "0.045",
+    "depth": "rackIn + rackDepth + 0.035",
+    "width": "bayCount * bayWidth + 2 * openingStart",
+    "insideWidth": "width - 2 * jamb",
+    "rackY": "rackIn + rackDepth / 2",
+    "fasciaBase": "rackHeight + 0.021",
+    "carcassHeight": "select(builtIn, rackHeight, fasciaBase)",
+    "base": "0.056",
+    "wallScribe": "builtIn * flushPlinth",
+    "scribeSetback": "0.002",
+    "outerShelf": "0.037",
+    "divider": "0.025",
+    "columns": "3 * bayCount",
+    "shelfWidth": "width - 2 * openingStart",
+    "shelfBlankStart": "jamb - 0.0015",
+    "shelfBlankWidth": "width - 2 * shelfBlankStart",
+    "backFace": "select(builtIn, min(depth - 0.018, 0.400), depth - 0.018)",
+    "clearShelfDepth": "backFace - rackIn",
+    "shelfDepth": "clearShelfDepth + 0.004",
+    "clearColumn": "(shelfWidth - (columns - 1) * divider) / columns",
+    "clearTier": "(rackHeight - base - 2 * outerShelf - (shelfRows - 1) * divider) / shelfRows",
+    "columnPitch": "clearColumn + divider",
+    "tierPitch": "clearTier + divider",
+    "wideLastRow": "wideDisplayRow + wideDisplayRows - 1",
+    "wideDisplay": "builtIn * (wideDisplayBay > 0) * (wideDisplayBay <= bayCount) * (wideLastRow <= shelfRows)",
+    "shallowShowcase": "wideDisplay * (showcaseDepth < clearShelfDepth)",
+    "focusedShowcase": "shallowShowcase * (wideDisplayRows > 1)",
+    "wideColumn": "3 * (wideDisplayBay - 1)",
+    "wideRow": "wideDisplayRow - 1",
+    "wideBayDoorRow": "1 + (shelfRows - 3) * ((wideDisplayBay - 1) % 2)",
+    "wideBayDoorCovered": "wideDisplay * (wideBayDoorRow >= wideRow) * (wideBayDoorRow < wideLastRow)",
+    "wideOpeningStart": "openingStart + wideColumn * columnPitch",
+    "wideOpeningWidth": "3 * clearColumn + 2 * divider",
+    "wideOpeningBottom": "base + outerShelf + wideRow * tierPitch",
+    "wideOpeningTop": "wideOpeningBottom + clearTier",
+    "wideLastOpeningTop": "wideOpeningTop + (wideDisplayRows - 1) * tierPitch",
+    "rackOpeningTop": "rackHeight - outerShelf",
+    "distantBuiltIn": "builtIn * terminal",
+    "distantBlockCount": "ceil(bayCount / 2)"
+  },
+  "parts": [
+    {
+      "id": "end-jamb",
+      "repeat": [{"name":"side","count":2}],
+      "generator": {"kind":"box","size":["jamb","depth - 0.018","carcassHeight"],"bevel":"0.004 * (1 - builtIn)","bevelAxis":"z","bevelSegments":2},
+      "placement": {"position":["side * (width - jamb)",0,0]},
+      "slots": {"side":"ivory","top":"ivory","bottom":"ivory"}
+    },
+    {
+      "id": "millwork-back",
+      "generator": {"kind":"box","size":["width","depth - backFace","carcassHeight"]},
+      "placement": {"position":[0,"backFace",0]},
+      "slots": {"side":"backer","top":"backer","bottom":"backer"}
+    },
+    {
+      "id":"continuous-built-in-header",
+      "when":"builtIn",
+      "generator":{"kind":"panel","width":"width","height":"depth","thickness":"height - rackHeight",
+        "openings":[{"id":"concealed-strip-seat","mode":"recess","seat":true,"when":"integratedLight","depth":0.022,
+          "width":"insideWidth - 0.029","height":0.027,"u":{"from":"center","offset":0},"v":{"from":"end","offset":0.021}}]},
+      "placement":{"position":[0,"depth","rackHeight"],"rotation":[90,0,0]},
+      "slots":{"front":"ivory","edge":"ivory","back":"ivory","reveal":"ivory"}
+    },
+    {
+      "id": "matte-top-fascia",
+      "when":"1 - builtIn",
+      "generator": {"kind":"panel","width":"width","height":"height - fasciaBase","thickness":"depth","bevel":"0.003 * renderDetail","bevelSegments":2,
+        "openings":[{"id":"edge-inlay-seat","mode":"recess","depth":0.011,
+          "width":"insideWidth - 0.009","height":0.022,"u":{"from":"center","offset":0},"v":{"from":"start","offset":0.021}}]},
+      "placement": {"position":[0,0,"fasciaBase"]},
+      "slots": {"front":"ivory","edge":"ivory","back":"ivory","reveal":"ivory"}
+    },
+    {
+      "id": "under-fascia-shield",
+      "when":"1 - builtIn",
+      "generator": {"kind":"box","size":["insideWidth",0.015,0.026],"bevel":"0.002 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":["jamb",0.004,"rackHeight + 0.003"]},
+      "slots": {"side":"ivory","top":"ivory","bottom":"ivory"}
+    },
+    {
+      "id": "thin-edge-inlay",
+      "when":"1 - builtIn",
+      "generator": {"kind":"box","size":["insideWidth - 0.014",0.009,0.019],"bevel":"0.0012 * renderDetail","bevelAxis":"x","bevelSegments":2},
+      "placement": {"position":["jamb + 0.007",0.001,"rackHeight + 0.043"]},
+      "slots": {"side":"edge","top":"edge","bottom":"edge"}
+    },
+    {
+      "id": "recessed-light-channel",
+      "when": "integratedLight * (1 - builtIn)",
+      "generator": {"kind":"box","size":["insideWidth - 0.022",0.026,0.011],"bevel":"0.001 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":["jamb + 0.011",0.019,"rackHeight + 0.014"]},
+      "slots": {"side":"channel","top":"channel","bottom":"channel"}
+    },
+    {
+      "id": "recessed-opal-strip",
+      "when": "integratedLight",
+      "generator": {"kind":"box","size":["insideWidth - 0.037",0.016,0.005],"bevel":"0.0008 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":["jamb + 0.0185",0.024,"rackHeight + 0.011"]},
+      "slots": {"side":"opal","top":"opal","bottom":"opal"}
+    },
+    {
+      "id": "receding-toe-datum",
+      "when": "1 - wallScribe",
+      "generator": {"kind":"box","size":["insideWidth - 0.008",0.009,0.053],"bevel":"0.0015 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":["jamb + 0.004","rackIn + 0.025",0.001]},
+      "slots": {"side":"channel","top":"channel","bottom":"channel"}
+    },
+    {
+      "id": "continuous-recessed-plinth",
+      "when": "builtIn - wallScribe",
+      "generator": {"kind":"box","size":["shelfWidth","shelfDepth - 0.035","base"],"bevel":"0.0015 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":["openingStart","rackIn + 0.035",0]},
+      "slots": {"side":"channel","top":"channel","bottom":"channel"}
+    },
+    {
+      "id": "ivory-floor-scribe",
+      "when": "wallScribe",
+      "generator": {"kind":"box","size":["insideWidth","backFace - rackIn - scribeSetback","base"],"bevel":"0.0006 * renderDetail","bevelAxis":"x","bevelSegments":2},
+      "placement": {"position":["jamb","rackIn + scribeSetback",0]},
+      "slots": {"side":"ivory","top":"ivory","bottom":"ivory"}
+    },
+    {
+      "id": "continuous-sill-and-cap",
+      "when": "builtIn - distantBuiltIn",
+      "repeat": [{"name":"end","count":2}],
+      "generator": {"kind":"box","size":["shelfBlankWidth","shelfDepth","outerShelf"],"bevel":"0.0015 * renderDetail","bevelAxis":"x","bevelSegments":2},
+      "placement": {"position":["shelfBlankStart","rackIn","base + end * (rackHeight - outerShelf - base)"]},
+      "slots": {"side":"shelf","top":"shelf","bottom":"shelf"}
+    },
+    {
+      "id": "continuous-intermediate-shelf",
+      "when": "builtIn - distantBuiltIn",
+      "repeat": [{"name":"tier","count":"shelfRows - 1"}],
+      "generator": {"kind":"box","size":["shelfBlankWidth","shelfDepth","divider"],"bevel":"0.001 * renderDetail","bevelAxis":"x","bevelSegments":2},
+      "placement": {"position":["shelfBlankStart","rackIn","base + outerShelf + clearTier + tier * tierPitch"]},
+      "slots": {"side":"shelf","top":"shelf","bottom":"shelf"}
+    },
+    {
+      "id": "even-upright",
+      "when": "(1 - distantBuiltIn) * (builtIn - wideDisplay * (column >= wideColumn) * (column < wideColumn + 2))",
+      "repeat": [{"name":"column","count":"columns - 1"}],
+      "generator": {"kind":"box","size":["divider","shelfDepth - 0.003","rackHeight - base - 2 * outerShelf"],"bevel":"0.0011 * renderDetail","bevelAxis":"z","bevelSegments":2},
+      "placement": {"position":["openingStart + clearColumn + column * columnPitch","rackIn + 0.003","base + outerShelf"]},
+      "slots": {"side":"shelf","top":"shelf","bottom":"shelf"}
+    },
+    {
+      "id": "wide-opening-lower-upright",
+      "when": "wideDisplay * (wideRow > 0) * (1 - distantBuiltIn)",
+      "repeat": [{"name":"post","count":2}],
+      "generator": {"kind":"box","size":["divider","shelfDepth - 0.003","wideOpeningBottom - base - outerShelf"],"bevel":"0.0011 * renderDetail","bevelAxis":"z","bevelSegments":2},
+      "placement": {"position":["openingStart + clearColumn + (wideColumn + post) * columnPitch","rackIn + 0.003","base + outerShelf"]},
+      "slots": {"side":"shelf","top":"shelf","bottom":"shelf"}
+    },
+    {
+      "id": "wide-opening-upper-upright",
+      "when": "wideDisplay * (wideLastRow < shelfRows) * (1 - distantBuiltIn)",
+      "repeat": [{"name":"post","count":2}],
+      "generator": {"kind":"box","size":["divider","shelfDepth - 0.003","rackOpeningTop - wideLastOpeningTop"],"bevel":"0.0011 * renderDetail","bevelAxis":"z","bevelSegments":2},
+      "placement": {"position":["openingStart + clearColumn + (wideColumn + post) * columnPitch","rackIn + 0.003","wideLastOpeningTop"]},
+      "slots": {"side":"shelf","top":"shelf","bottom":"shelf"}
+    },
+    {
+      "id": "lacquer-door-inset",
+      "when": "builtIn - wideBayDoorCovered * (door + 1 == wideDisplayBay)",
+      "repeat": [{"name":"door","count":"bayCount"}],
+      "generator": {"kind":"panel","width":"clearColumn - 0.008","height":"clearTier - 0.008","thickness":0.018,"bevel":"0.0019 * renderDetail","bevelSegments":2,
+        "openings":[{"id":"pull-seat","mode":"recess","when":"1 - distantBuiltIn","depth":0.0165,"width":0.069,"height":0.039,
+          "u":{"from":"center","offset":0},"v":{"from":"start","offset":"clearTier - 0.078"}}]},
+      "placement": {"position":["openingStart + (3 * door + (door + 1) % 2) * columnPitch + 0.004","rackIn + 0.017","base + outerShelf + (1 + (shelfRows - 3) * (door % 2)) * tierPitch + 0.004"]},
+      "slots": {"front":"door","edge":"door","back":"door","reveal":"door"}
+    },
+    {
+      "id": "flush-nickel-door-pull",
+      "when": "(1 - distantBuiltIn) * (builtIn - wideBayDoorCovered * (door + 1 == wideDisplayBay))",
+      "repeat": [{"name":"door","count":"bayCount"}],
+      "generator": {"kind":"geometry","entry":"@standard/tokyo-y2k/furniture/flush-cubby-pull.geometry.json", "parameters": {"renderDetail":{"parameter":"renderDetail"}}},
+      "placement": {"position":["openingStart + (3 * door + (door + 1) % 2) * columnPitch + (clearColumn - 0.065) / 2","rackIn + 0.018","base + outerShelf + (1 + (shelfRows - 3) * (door % 2)) * tierPitch + clearTier - 0.072"]}
+    },
+    {
+      "id": "showcase-back-panel",
+      "when": "shallowShowcase",
+      "repeat": [{"name":"row","count":"wideDisplayRows"}],
+      "generator": {"kind":"box","size":["wideOpeningWidth",0.016,"clearTier"],"bevel":"0.001 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":["wideOpeningStart","rackIn + showcaseDepth","wideOpeningBottom + row * tierPitch"]},
+      "slots": {"side":"showcase-backer","top":"showcase-backer","bottom":"showcase-backer"}
+    },
+    {
+      "id": "cubby-downlight",
+      "when": "(builtIn - distantBuiltIn) * integratedLight * (1 - (column % 3 == (floor(column / 3) + 1) % 2) * (row == 1 + (shelfRows - 3) * (floor(column / 3) % 2)) * (1 - wideBayDoorCovered * (floor(column / 3) + 1 == wideDisplayBay))) * (1 - focusedShowcase * (floor(column / 3) + 1 == wideDisplayBay) * (row >= wideRow) * (row < wideLastRow))",
+      "repeat": [{"name":"column","count":"columns"},{"name":"row","count":"shelfRows"}],
+      "generator": {"kind":"geometry","entry":"./cubby-downlight.geometry.json", "parameters": {"renderDetail":{"parameter":"renderDetail"}}},
+      "placement": {"position":["openingStart + clearColumn / 2 + column * columnPitch",
+        "rackIn + select(wideDisplay * (column >= wideColumn) * (column < wideColumn + 3) * (row >= wideRow) * (row < wideLastRow), min(0.098, showcaseDepth - 0.026), 0.098)",
+        "base + outerShelf + clearTier + row * tierPitch - 0.0075"]}
+    },
+    {
+      "id": "showcase-pinhole-downlight",
+      "when": "integratedLight * (1 - distantBuiltIn)",
+      "repeat": [{"name":"row","count":"focusedShowcase * wideDisplayRows"},{"name":"spot","count":"count(showcaseSpotPositions, row)"}],
+      "generator": {"kind":"geometry","entry":"./cubby-downlight.geometry.json","parameters":{"radius":0.013,"output":0.85, "renderDetail": {"parameter":"renderDetail"}}},
+      "placement": {"position":["wideOpeningStart + clamp(cell(showcaseSpotPositions, row, spot), 0.03, 0.97) * wideOpeningWidth",
+        "rackIn + 0.049","wideOpeningTop + row * tierPitch - 0.0065"]}
+    },
+    {
+      "id": "closed-front-downlight",
+      "when": "integratedLight * (1 - distantBuiltIn) * (builtIn - wideBayDoorCovered * (door + 1 == wideDisplayBay))",
+      "repeat": [{"name":"door","count":"bayCount"}],
+      "generator": {"kind":"geometry","entry":"./cubby-downlight.geometry.json","parameters":{"radius":0.0085, "renderDetail": {"parameter":"renderDetail"}}},
+      "placement": {"position":["openingStart + (3 * door + (door + 1) % 2) * columnPitch + clearColumn / 2","rackIn + 0.009","base + outerShelf + clearTier + (1 + (shelfRows - 3) * (door % 2)) * tierPitch - 0.0075"]}
+    },
+    {
+      "id": "distant-cubby-carcass",
+      "when": "distantBuiltIn",
+      "repeat": [{"name":"block","count":"distantBlockCount"}],
+      "generator": {"kind":"panel","width":"min(6, columns - 6 * block) * columnPitch - divider + select(block == 0, 0.004, divider / 2) + select(block == distantBlockCount - 1, 0.004, divider / 2)","height":"rackHeight - base","thickness":"shelfDepth",
+        "openings":[
+          {"id":"regular-recess","mode":"recess","seat":true,"depth":"clearShelfDepth",
+           "repeat":{"name":"cubby","count":"6 * shelfRows"},
+           "when":"(6 * block + cubby % 6 < columns) * (1 - wideDisplay * (floor((6 * block + cubby % 6) / 3) == wideDisplayBay - 1) * (floor(cubby / 6) >= wideRow) * (floor(cubby / 6) < wideLastRow))",
+           "width":"clearColumn","height":"clearTier",
+           "u":{"from":"start","offset":"select(block == 0, 0.004, divider / 2) + (cubby % 6) * columnPitch"},"v":{"from":"start","offset":"outerShelf + floor(cubby / 6) * tierPitch"}},
+          {"id":"showcase-recess","mode":"recess","seat":true,"depth":"clearShelfDepth",
+           "repeat":{"name":"wideTier","count":"wideDisplay * wideDisplayRows"},"when":"floor(wideColumn / 6) == block",
+           "width":"wideOpeningWidth","height":"clearTier",
+           "u":{"from":"start","offset":"select(block == 0, 0.004, divider / 2) + (wideColumn % 6) * columnPitch"},"v":{"from":"start","offset":"outerShelf + (wideRow + wideTier) * tierPitch"}}
+        ]},
+      "placement": {"position":["openingStart + 6 * block * columnPitch - select(block == 0, 0.004, divider / 2)","rackIn","base"]},
+      "slots": {"front":"distance-shelf","reveal":"distance-shelf","edge":"distance-shelf","back":"distance-backer"}
+    }
+  ],
+  "densities": {"distance-shelf":16,"distance-backer":16},
+  "slots": {
+    "distance-shelf": {"entry":"@standard/tokyo-y2k/furniture/distance-furniture.material.ts","parameters":{"tint":[0.855,0.83,0.78],"roughness":0.54}},
+    "distance-backer": {"entry":"@standard/tokyo-y2k/furniture/distance-furniture.material.ts","parameters":{"tint":[0.79,0.755,0.71],"roughness":0.67}},
+    "ivory":{"parameter":"geometryMode","cases":{
+      "detailed":{"entry":"@standard/tokyo-y2k/graphic-pop/lacquer.material.ts","parameters":{"tint":[0.855,0.815,0.775],"roughness":0.61}},
+      "distant":{"entry":"@standard/tokyo-y2k/furniture/distance-furniture.material.ts","parameters":{"tint":[0.855,0.83,0.78],"roughness":0.54}}
+    }},
+    "backer":{"parameter":"geometryMode","cases":{
+      "detailed":{"entry":"@standard/tokyo-y2k/graphic-pop/lacquer.material.ts","parameters":{"tint":[0.79,0.755,0.71],"roughness":0.67}},
+      "distant":{"entry":"@standard/tokyo-y2k/furniture/distance-furniture.material.ts","parameters":{"tint":[0.79,0.755,0.71],"roughness":0.67}}
+    }},
+    "showcase-backer":{"parameter":"geometryMode","cases":{
+      "detailed":{"entry":"@standard/tokyo-y2k/graphic-pop/lacquer.material.ts","parameters":{"tint":[0.715,0.608,0.587],"roughness":0.52}},
+      "distant":{"entry":"@standard/tokyo-y2k/furniture/distance-furniture.material.ts","parameters":{"tint":[0.715,0.608,0.587],"roughness":0.52}}
+    }},
+    "channel":{"parameter":"geometryMode","cases":{
+      "detailed":{"entry":"@standard/tokyo-y2k/graphic-pop/lacquer.material.ts","parameters":{"tint":[0.062,0.058,0.062],"roughness":0.68}},
+      "distant":{"entry":"@standard/tokyo-y2k/furniture/distance-furniture.material.ts","parameters":{"tint":[0.062,0.058,0.062],"roughness":0.68,"brightness":0}}
+    }},
+    "edge":{"parameter":"edgeFinish","cases":{
+      "ruby":{"entry":"@standard/tokyo-y2k/graphic-pop/lacquer.material.ts","parameters":{"tint":[0.281,0.012,0.028],"roughness":0.31}},
+      "aluminum":{"entry":"@standard/window/frame.material.ts","parameters":{"tint":[0.42,0.44,0.47],"roughness":0.37,"metalness":0.68,"brushDepth":0}},
+      "ivory":{"entry":"@standard/tokyo-y2k/graphic-pop/lacquer.material.ts","parameters":{"tint":[0.855,0.815,0.775],"roughness":0.6}}
+    }},
+    "opal":{"entry":"builtin:opal-diffuser"},
+    "shelf":{"parameter":"geometryMode","cases":{
+      "detailed":{"entry":"@standard/tokyo-y2k/furniture/molded-polymer.material.ts","parameters":{"tint":[0.855,0.839,0.784],"roughness":0.43}},
+      "distant":{"entry":"@standard/tokyo-y2k/furniture/distance-furniture.material.ts","parameters":{"tint":[0.855,0.83,0.78],"roughness":0.54}}
+    }},
+    "door":{"parameter":"geometryMode","cases":{
+      "detailed":{"entry":"@standard/tokyo-y2k/graphic-pop/lacquer.material.ts","parameters":{"tint":[0.257,0.0137,0.0343],"roughness":0.29}},
+      "distant":{"entry":"@standard/tokyo-y2k/furniture/distance-furniture.material.ts","parameters":{"tint":[0.257,0.0137,0.0343],"roughness":0.29,"brightness":0.72}}
+    }}
+  },
+  "attachments": [
+    {"name":"first-bay","position":["openingStart + bayWidth / 2","rackY",0],"direction":[0,0,1]},
+    {"name":"last-bay","position":["width - openingStart - bayWidth / 2","rackY",0],"direction":[0,0,1]},
+    {"name":"opening-left","position":["jamb","rackIn",0],"direction":[1,0,0]},
+    {"name":"opening-right","position":["width - jamb","rackIn",0],"direction":[-1,0,0]},
+    {"name":"toe-datum","position":["width / 2","rackIn + select(wallScribe, scribeSetback, 0.025)",0],"direction":[0,-1,0]},
+    {"name":"light-center","position":["width / 2",0.032,"rackHeight + 0.011"],"direction":[0,0,-1]}
+  ],
+  "handles": [
+    {"id":"height","parameter":"height","at":["width / 2",0,"height"],"axis":[0,0,1]},
+    {"id":"rackHeight","parameter":"rackHeight","at":["width / 2",0,"rackHeight"],"axis":[0,0,1]}
+  ],
+  "collision": "mesh",
+  "lods": [
+    {"parameters": {"renderDetail": 0}},
+    {"parameters": {"renderDetail": 0, "geometryMode": "distant"}}
+  ]
+}

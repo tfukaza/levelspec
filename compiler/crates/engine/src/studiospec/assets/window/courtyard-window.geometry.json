@@ -1,0 +1,60 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-courtyard-window",
+  "batchGroup": "courtyard-window",
+  "parameters": {
+    "width": {"type": "number", "default": 0.825, "min": 0.8, "max": 4.2, "unit": "m"},
+    "height": {"type": "number", "default": 3.3, "min": 2.15, "max": 5, "unit": "m"},
+    "bayCount": {"type": "integer", "default": 3, "min": 1, "max": 12},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "parts": [
+    {
+      "id": "window",
+      "generator": {
+        "kind": "geometry",
+        "entry": "@standard/window/panel.geometry.json",
+        "parameters": {
+          "width": {"parameter": "width"},
+          "height": {"parameter": "height"},
+          "bayCount": {"parameter": "bayCount"},
+          "renderDetail": {"parameter": "renderDetail"}
+        }
+      },
+      "slots": {"frame": "frame", "hardware": "hardware", "gasket": "gasket", "spacer": "spacer", "glass": "glass"}
+    }
+  ],
+  "slots": {
+    "frame": {
+      "entry": "@standard/metal/brushed.material.ts",
+      "parameters": {
+        "tint": [0.022, 0.024, 0.026], "brushed": false, "roughness": 0.64, "metalness": 0.66,
+        "edgeWidth": 0.0056, "edgeRoughness": 0.29, "edgeReflectance": 1.35, "glint": 1.65,
+        "reflection": 0.35, "probeBrightness": 0.55, "probeFilterStrength": 2, "probeVerticalScale": 1.45
+      },
+      "seed": 7
+    },
+    "hardware": {
+      "entry": "@standard/window/frame.material.ts",
+      "parameters": {"tint": [0.032, 0.034, 0.036], "roughness": 0.29, "brushDepth": 0},
+      "seed": 7
+    },
+    "gasket": {"entry": "@standard/window/seal.material.ts", "seed": 7},
+    "spacer": {
+      "entry": "@standard/window/seal.material.ts",
+      "parameters": {"tint": [0.027, 0.029, 0.031], "roughness": 0.39, "metalness": 0.48},
+      "seed": 7
+    },
+    "glass": {
+      "entry": "@standard/window/glass.material.ts",
+      "parameters": {"probeBrightness": 0.85, "probeFilterStrength": 0.35, "probeVerticalScale": 1},
+      "seed": 7
+    }
+  },
+  "densities": {"frame": 256, "hardware": 256, "gasket": 192, "spacer": 192, "glass": 256},
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

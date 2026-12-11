@@ -1,0 +1,17 @@
+<architecture version="1" id="procedural-industrial" units="meters" validation="premap" theme="modern-industrial">
+  <building id="office" width="15" depth="8" floors="2" seed="6"/>
+  <group id="production" subtheme="service" position="19 0 0">
+    <group id="factory-block" position="0 0 0.25">
+      <building id="factory" footprint="0 0; 14 0; 14 11; 0 11" height="5.8" seed="9">
+        <hole points="3 3; 7 3; 7 8; 3 8"/>
+        <hole points="10 4; 10 7; 12 7; 12 4"/>
+      </building>
+    </group>
+    <building id="annex" subtheme="office" position="5 15 0" rotation="0 0 18" height="3.6" front-edge="5"
+              footprint="0 0; 0 8; 4 8; 4 4; 10 3; 9 0"/>
+    <group id="office-yard" subtheme="office" position="-13 13 0">
+      <building id="gatehouse" width="5" depth="2.4"/>
+    </group>
+  </group>
+  <building id="utility" width="0.68" depth="0.75" height="1.4" position="15.5 4 0"/>
+</architecture>

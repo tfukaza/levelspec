@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gate yard · StudioSpec</title><link rel="stylesheet" href="./gate-yard.css"><link rel="icon" href="data:,">
+</head><body>
+  <header class="ui-toolbar">
+    <a href="./index.html">Studio</a><h1>Gate yard</h1>
+    <button type="button" id="play" class="primary" disabled>Play</button>
+    <label>West gate yaw <input id="yaw" type="range" min="-45" max="45" step="5" value="0" disabled></label>
+    <a href="./gate-game.html">Open game</a><output id="status" role="status">Loading scene…</output>
+  </header>
+  <main><div id="viewport"></div><fieldset id="actions" disabled><legend>Gates</legend></fieldset></main>
+  <script type="module" src="./gate-play.ts"></script>
+</body></html>

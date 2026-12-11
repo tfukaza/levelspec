@@ -1,0 +1,36 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-dark-ribbon-roof-coping",
+  "bakedLighting": "probes",
+  "parameters": {
+    "side": {"type": "choice", "default": "Street", "choices": ["Street", "East", "Rear", "West"]},
+    "span": {"type": "number", "default": 13.66, "min": 13.66, "max": 22.21, "unit": "m"},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "derived": {
+    "capX": "select(side % 2 == 1, 0.27, -0.07)",
+    "capY": "select(side == 0, -0.13, select(side == 2, -0.07, -0.08))",
+    "capZ": "select(side == 0, 0.4, 0.46)",
+    "capSpan": "select(side % 2 == 1, span - 0.54, span + 0.14)",
+    "capDepth": "select(side == 0, 0.4, select(side == 2, 0.34, 0.35))",
+    "capHeight": "select(side == 0, .198, .138)",
+    "parapetX": "select(side % 2 == 1, 0.29, 0)",
+    "parapetSpan": "span - 2 * parapetX"
+  },
+  "attachments": [
+    {"name": "coping-bearing", "position": [0, 0, 0], "direction": [0, 0, -1]}
+  ],
+  "parts": [
+    {"id": "folded-parapet", "generator": {"kind": "box", "size": ["parapetSpan", 0.29, 0.48], "bevel": "0.001 * renderDetail", "bevelAxis": "x"}, "placement": {"position": ["parapetX", 0, 0]}, "slots": {"side": "graphite-panel", "top": "graphite-panel", "bottom": "graphite-panel"}},
+    {"id": "olive-cap", "generator": {"kind": "box", "size": ["capSpan", "capDepth", "capHeight"], "bevel": "0.011 * renderDetail", "bevelAxis": "x"}, "placement": {"position": ["capX", "capY", "capZ"]}, "slots": {"side": "olive-cap", "top": "olive-cap", "bottom": "olive-cap"}}
+  ],
+  "slots": {
+    "graphite-panel": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.081, 0.098, 0.109], "panelWidth": 2.17, "panelHeight": 1.08, "jointWidth": 0.017, "roughness": 0.64, "contrast": 0.32}},
+    "olive-cap": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.158, 0.176, 0.055], "panelWidth": 1.25, "panelHeight": 1.05, "jointWidth": 0, "roughness": 0.65, "contrast": 0.68}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

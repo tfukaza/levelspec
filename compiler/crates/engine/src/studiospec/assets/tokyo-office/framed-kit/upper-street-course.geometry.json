@@ -1,0 +1,116 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-upper-street-course",
+  "bakedLighting": "probes",
+  "parameters": {
+    "bays": {"type":"integer","default":7,"min":7,"max":13},
+    "paneSetback": {"type":"number","default":0,"min":0,"max":0.0295,"unit":"m"},
+    "finish": {"type":"choice","role":"finish","default":"Blue","choices":["Blue","Umber"]}
+  },
+  "derived": {
+    "width": "9.66 + (bays - 7) * 1.39"
+  },
+  "parts": [
+    {
+      "id": "continuous-perimeter",
+      "generator": {
+        "kind": "panel",
+        "width": "width",
+        "height": 2.63,
+        "thickness": 0.18,
+        "openings": [{
+          "id": "ribbon-pocket",
+          "width": "width - 0.176",
+          "height": 2.454,
+          "u": {"from":"start","offset":0.088},
+          "v": {"from":"start","offset":0.088}
+        }]
+      },
+      "slots": {"front":"frame","reveal":"frame","edge":"frame"}
+    },
+    {
+      "id": "recessed-bay-glass",
+      "placement": {"position":[0,"paneSetback",0]},
+      "generator": {
+        "kind": "panel",
+        "width": "width",
+        "height": 2.63,
+        "thickness": 0.18,
+        "openings": [
+          {
+            "id": "starter-pane",
+            "width": 1.295,
+            "height": 2.46,
+            "u": {"from":"start","offset":0.085},
+            "v": {"from":"start","offset":0.085},
+            "glazing": {"thickness":0.041}
+          },
+          {
+            "id": "stock-pane",
+            "repeat": {"name":"bay","count":"bays - 2"},
+            "width": 1.365,
+            "height": 2.46,
+            "u": {"from":"start","offset":"1.405 + bay * 1.39"},
+            "v": {"from":"start","offset":0.085},
+            "glazing": {"thickness":0.041}
+          },
+          {
+            "id": "tail-pane",
+            "width": 1.22,
+            "height": 2.46,
+            "u": {"from":"start","offset":"width - 1.305"},
+            "v": {"from":"start","offset":0.085},
+            "glazing": {"thickness":0.041}
+          }
+        ]
+      },
+      "slots": {"glazing":"glass"}
+    }
+  ],
+  "slots": {
+    "frame": {
+      "entry": "@standard/tokyo-office/anodized-frame.material.ts",
+      "mapping": "metric",
+      "parameters": {"tint":[0.251,0.283,0.288],"roughness":0.48,"metalness":0.5,"brushDepth":0.000023,"brushFrequency":[60,60,8]}
+    },
+    "glass": {
+      "parameter": "finish",
+      "cases": {
+        "Blue": {
+          "entry": "@standard/tokyo-office/curtain-wall.material.ts",
+          "mapping": "metric",
+          "parameters": {
+            "tint": [0.074,0.123,0.141],
+            "reflectionTint": [0.32,0.44,0.47],
+            "bayWidth": 1.39,
+            "floorHeight": 3.36,
+            "mullionWidth": 0,
+            "transomWidth": 0,
+            "roughness": 0.39,
+            "contrast": 0.62
+          }
+        },
+        "Umber": {
+          "entry": "@standard/tokyo-office/curtain-wall.material.ts",
+          "mapping": "metric",
+          "parameters": {
+            "tint": [0.104,0.114,0.1],
+            "reflectionTint": [0.325,0.379,0.386],
+            "bayWidth": 1.39,
+            "floorHeight": 3.36,
+            "mullionWidth": 0,
+            "transomWidth": 0,
+            "roughness": 0.4,
+            "contrast": 0.29
+          }
+        }
+      }
+    }
+  },
+  "attachments": [
+    {"name":"start","position":[0,0,0],"direction":[-1,0,0]},
+    {"name":"end","position":["width",0,0],"direction":[1,0,0]}
+  ],
+  "collision": "none"
+}

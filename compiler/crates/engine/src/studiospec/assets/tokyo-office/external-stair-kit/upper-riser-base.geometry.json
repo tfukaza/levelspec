@@ -1,0 +1,32 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-external-stair-upper-riser-base",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "jacket-course-start", "position": [-0.53, -7.03, 3.02], "direction": [0, 0, 1]}
+  ],
+  "parts": [
+    {
+      "id": "ground-riser-shoe",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.154}, "points": [["-.53 + pipe * .41", -6.09, 0.63], ["-.53 + pipe * .41", -7.03, 0.63], ["-.53 + pipe * .41", -7.03, 3.02]], "bendRadius": 0.33, "segments": "select(renderDetail, 16, 8)", "bendSegments": "select(renderDetail, 6, 3)", "capped": true},
+      "slots": {"body": "duct-jacket", "end": "duct-jacket"},
+      "repeat": [{"name": "pipe", "count": 5}]
+    },
+    {
+      "id": "west-auxiliary-riser-shoe",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.15}, "points": [[-0.48, -6.07, 1.09], [-0.48, -6.61, 1.09], [-0.48, -6.61, 3.02]], "bendRadius": 0.19, "segments": "select(renderDetail, 12, 8)", "bendSegments": "select(renderDetail, 5, 3)", "capped": true},
+      "slots": {"body": "duct-jacket", "end": "duct-jacket"}
+    }
+  ],
+  "slots": {
+    "duct-jacket": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.615, 0.659, 0.666], "roughness": 0.41, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

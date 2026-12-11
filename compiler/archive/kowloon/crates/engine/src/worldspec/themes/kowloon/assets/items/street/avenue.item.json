@@ -1,0 +1,56 @@
+{
+  "format": "itemspec",
+  "version": 2,
+  "id": "kowloon-avenue",
+  "parameters": {
+    "length": {
+      "type": "number",
+      "default": 32,
+      "unit": "m"
+    },
+    "width": {
+      "type": "number",
+      "default": 8.2,
+      "unit": "m"
+    }
+  },
+  "parts": [
+    {
+      "id": "avenue",
+      "generator": {
+        "kind": "native",
+        "name": "kowloon/pedestrian-avenue",
+        "parameters": {
+          "length": {
+            "parameter": "length"
+          },
+          "width": {
+            "parameter": "width"
+          },
+          "medianWidth": 1.7,
+          "planterRise": 0.35,
+          "height": 0.105,
+          "slab": 0.75,
+          "course": 0.75,
+          "stagger": false,
+          "bands": 0,
+          "benches": 3,
+          "seed": 7,
+          "medianStart": {
+            "expr": "min(2.5, length / 4)"
+          },
+          "medianEnd": {
+            "expr": "length - min(3.5, length / 4)"
+          },
+          "benchSpacing": 7,
+          "benchFirst": 8,
+          "bins": true,
+          "binColor": "#7d8778",
+          "bollardColor": "#1d1e1c",
+          "bollardSpacing": 1.3
+        }
+      }
+    }
+  ],
+  "collision": "none"
+}

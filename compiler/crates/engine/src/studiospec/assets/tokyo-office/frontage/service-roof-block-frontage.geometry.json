@@ -1,0 +1,223 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-service-roof-block-frontage",
+  "parts": [
+    {
+      "id": "street-transom-head-capture-channel",
+      "generator": {"kind": "box", "size": [7.46, 0.222, 0.19], "bevel": "0.012 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-3.72, -11.145, 4.037]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "canopy-concealed-backing-rig",
+      "generator": {"kind": "box", "size": [7.56, 0.61, 0.231], "bevel": "0.012 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-3.78, -11.92, 4.169]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "recessed-fire-water-inlet-frame",
+      "generator": {"kind": "panel", "width": 0.701, "height": 0.761, "thickness": 0.154, "openings": [{"id": "open-fire-inlet-bay", "width": 0.607, "height": 0.437, "u": {"from": "start", "offset": 0.047}, "v": {"from": "start", "offset": 0.11}}]},
+      "placement": {"position": [-4.855, -11.992, 0.883]},
+      "slots": {"front": "entry-metal", "edge": "entry-metal", "reveal": "entry-metal"}
+    },
+    {
+      "id": "fire-water-inlet-back-plate",
+      "generator": {"kind": "box", "size": [0.597, 0.09, 0.424], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-4.803, -11.842, 0.998]},
+      "slots": {"side": "fire-enamel", "top": "fire-enamel", "bottom": "fire-enamel"}
+    },
+    {
+      "id": "fire-water-inlet-pressure-collars",
+      "repeat": [{"name": "inlet", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.1, "radius": 0.088, "wallThickness": 0, "segments": "select(renderDetail, 20, 8)", "capped": true},
+      "placement": {"position": ["-4.67 + inlet * .315", -11.796, 1.201], "rotation": [90, 0, 0]},
+      "slots": {"surface": "stainless"}
+    },
+    {
+      "id": "fire-water-inlet-capped-couplings",
+      "repeat": [{"name": "inlet", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.047, "radius": 0.071, "wallThickness": 0, "segments": "select(renderDetail, 20, 8)", "capped": true},
+      "placement": {"position": ["-4.67 + inlet * .315", -11.88, 1.201], "rotation": [90, 0, 0]},
+      "slots": {"surface": "fire-cap"}
+    },
+    {
+      "id": "fire-water-inlet-cap-keeper-pins",
+      "repeat": [{"name": "inlet", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.018, "radius": 0.017, "wallThickness": 0, "segments": "select(renderDetail, 20, 8)", "capped": true},
+      "placement": {"position": ["-4.67 + inlet * .315", -11.925, 1.201], "rotation": [90, 0, 0]},
+      "slots": {"surface": "stainless"}
+    },
+    {
+      "id": "fire-water-inlet-safety-plate-fasteners",
+      "repeat": [{"name": "screw", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.008, "radius": 0.009, "wallThickness": 0, "segments": "select(renderDetail, 20, 8)", "capped": true},
+      "placement": {"position": ["-4.738 + screw * .472", -12.002, 1.503], "rotation": [90, 0, 0]},
+      "slots": {"surface": "stainless"}
+    },
+    {
+      "id": "fire-inlet-seated-retaining-ring",
+      "repeat": [{"name": "coupling", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.014, "radius": 0.079, "wallThickness": 0.013, "segments": "select(renderDetail, 20, 8)", "capped": true},
+      "placement": {"position": ["-4.67 + coupling * 0.315", -11.884, 1.201], "rotation": [90, 0, 0]},
+      "slots": {"surface": "stainless"}
+    },
+    {
+      "id": "fire-inlet-sill-corner-anchor-pins",
+      "repeat": [{"name": "screw", "count": 2}],
+      "generator": {"kind": "pipe", "length": 0.009, "radius": 0.009, "wallThickness": 0, "segments": "select(renderDetail, 20, 8)", "capped": true},
+      "placement": {"position": ["-4.79 + screw * 0.569", -11.986, 0.949], "rotation": [90, 0, 0]},
+      "slots": {"surface": "stainless"}
+    },
+    {
+      "id": "fire-water-inlet-service-pocket-sill",
+      "generator": {"kind": "box", "size": [0.649, 0.154, 0.052], "bevel": "0.008 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-4.825, -11.988, 0.897]},
+      "slots": {"side": "stainless", "top": "stainless", "bottom": "stainless"}
+    },
+    {
+      "id": "deep-porch-tread-drain-cast-channel",
+      "generator": {"kind": "prism", "footprint": {"points": "recessedDrainChannelSection"}, "height": 7.234},
+      "placement": {"position": [-3.718, -12.185, 0.421], "rotation": [90, 0, 90]},
+      "slots": {"top": "gasket", "side": "gasket", "bottom": "gasket"}
+    },
+    {
+      "id": "deep-porch-tread-drain-metal-end-seats",
+      "repeat": [{"name": "end", "count": 2}],
+      "generator": {"kind": "box", "size": [0.016, 0.145, 0.03], "bevel": "0.004 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["-3.717 + end * 7.216", -12.177, 0.498]},
+      "slots": {"side": "drain", "top": "drain", "bottom": "drain"}
+    },
+    {
+      "id": "deep-porch-tread-drain-frame-rim",
+      "repeat": [{"name": "rim", "count": 2}],
+      "generator": {"kind": "box", "size": [7.232, 0.018, 0.022], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-3.717, "-12.182 + rim * 0.137", 0.506]},
+      "slots": {"side": "drain", "top": "drain", "bottom": "drain"}
+    },
+    {
+      "id": "deep-porch-tread-drain-cross-webs",
+      "repeat": [{"name": "web", "count": 13}],
+      "generator": {"kind": "box", "size": [0.024, 0.141, 0.016], "bevel": "0.003 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["-3.665 + web * 0.5925", -12.175, 0.5]},
+      "slots": {"side": "drain", "top": "drain", "bottom": "drain"}
+    },
+    {
+      "id": "deep-porch-tread-drain-heel-safe-bars",
+      "repeat": [{"name": "blade", "count": 7}],
+      "generator": {"kind": "box", "size": [7.216, 0.01, 0.015], "bevel": "0.002 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-3.709, "-12.1695 + blade * 0.02", 0.513]},
+      "slots": {"side": "drain", "top": "drain", "bottom": "drain"}
+    },
+    {
+      "id": "main-entry-nosing-grip-strips",
+      "repeat": [{"name": "step", "count": 3}],
+      "generator": {"kind": "box", "size": [7.531, 0.036, 0.005], "bevel": "0.002 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-3.77, "-12.679 + step * .182", ".173 + step * .177"]},
+      "slots": {"side": "gasket", "top": "gasket", "bottom": "gasket"}
+    },
+    {
+      "id": "main-entry-integrated-stair-rail",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.019}, "points": [[3.605, -12.715, 1.012], [3.605, -12.545, 1.057], [3.605, -12.154, 1.41], [3.605, -11.931, 1.41], [3.605, -11.931, 1.324]], "up": [1, 0, 0], "bendRadius": 0.029, "bendSegments": "select(renderDetail, 6, 3)", "segments": "select(renderDetail, 18, 8)", "capped": true},
+      "slots": {"body": "stainless", "end": "stainless"}
+    },
+    {
+      "id": "main-entry-rail-lower-socket",
+      "generator": {"kind": "pipe", "length": 0.015, "radius": 0.052, "wallThickness": 0, "segments": "select(renderDetail, 18, 8)", "capped": true},
+      "placement": {"position": [3.605, -12.665, 0.174]},
+      "slots": {"surface": "stainless"}
+    },
+    {
+      "id": "main-entry-rail-upper-socket",
+      "generator": {"kind": "pipe", "length": 0.015, "radius": 0.052, "wallThickness": 0, "segments": "select(renderDetail, 18, 8)", "capped": true},
+      "placement": {"position": [3.605, -12.019, 0.527]},
+      "slots": {"surface": "stainless"}
+    },
+    {
+      "id": "main-entry-rail-lower-stanchion",
+      "generator": {"kind": "pipe", "length": 0.862, "radius": 0.02, "wallThickness": 0, "segments": "select(renderDetail, 18, 8)", "capped": true},
+      "placement": {"position": [3.605, -12.665, 0.174]},
+      "slots": {"surface": "stainless"}
+    },
+    {
+      "id": "main-entry-rail-upper-stanchion",
+      "generator": {"kind": "pipe", "length": 0.88, "radius": 0.02, "wallThickness": 0, "segments": "select(renderDetail, 18, 8)", "capped": true},
+      "placement": {"position": [3.605, -12.019, 0.529]},
+      "slots": {"surface": "stainless"}
+    },
+    {
+      "id": "service-lobby-counter-face-ash-laminate",
+      "generator": {"kind": "box", "size": [1.675, 0.052, 0.712], "bevel": "0.014 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-3.296, -9.002, 0.61]},
+      "slots": {"side": "lobby-wood", "top": "lobby-wood", "bottom": "lobby-wood"}
+    },
+    {
+      "id": "service-lobby-counter-monitor-stand",
+      "generator": {"kind": "box", "size": [0.181, 0.165, 0.201], "bevel": "0.007 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [-2.578, -8.581, 1.407]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "service-lobby-counter-monitor",
+      "generator": {"kind": "box", "size": [0.425, 0.052, 0.273], "bevel": "0.016 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-2.697, -8.5, 1.561]},
+      "slots": {"side": "gasket", "top": "gasket", "bottom": "gasket"}
+    },
+    {
+      "id": "lobby-rear-wayfinding-frame",
+      "generator": {"kind": "box", "size": [0.977, 0.037, 0.73], "bevel": "0.014 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-1.274, -7.163, 1.488]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "lobby-rear-wayfinding-inset",
+      "generator": {"kind": "box", "size": [0.881, 0.015, 0.632], "bevel": "0.004 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-1.225, -7.172, 1.541]},
+      "slots": {"side": "gasket", "top": "gasket", "bottom": "gasket"}
+    },
+    {
+      "id": "lobby-rear-wayfinding-letterstrips",
+      "repeat": [{"name": "row", "count": 4}],
+      "generator": {"kind": "box", "size": ["0.5 + row * .06", 0.012, 0.021], "bevel": "0.004 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-1.117, -7.184, "1.65 + row * .105"]},
+      "slots": {"side": "stainless", "top": "stainless", "bottom": "stainless"}
+    },
+    {
+      "id": "service-lobby-entry-mat",
+      "generator": {"kind": "box", "size": [2.176, 0.929, 0.014], "bevel": "0.006 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-1.09, -10.789, 0.526]},
+      "slots": {"side": "gasket", "top": "gasket", "bottom": "gasket"}
+    },
+    {
+      "id": "service-lobby-side-wall-baseboards",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "box", "size": [0.034, 3.79, 0.105], "bevel": "0.006 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["-3.501 + side * 7.1", -10.923, 0.527]},
+      "slots": {"side": "entry-metal", "top": "entry-metal", "bottom": "entry-metal"}
+    },
+    {
+      "id": "return-sill-formed-weep-hoods",
+      "repeat": [{"name": "side", "count": 2}, {"name": "outlet", "count": 14}],
+      "generator": {"kind": "box", "size": [0.022, 0.151, 0.038], "bevel": "0.006 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["-7.068 + side * 14.115", "-10.8 + outlet * 1.64", 1.126]},
+      "slots": {"side": "drain", "top": "drain"}
+    }
+  ],
+  "slots": {
+    "gasket": {"entry": "@standard/window/seal.material.ts", "parameters": {"coarseAtDistance": true}},
+    "stainless": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.6, 0.62, 0.61], "roughness": 0.37, "metalness": 0.73, "brushDepth": 0.000016, "brushFrequency": [44, 44, 8]}},
+    "lobby-wood": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.295, 0.202, 0.125], "panelWidth": 0.71, "panelHeight": 2.3, "jointWidth": 0.01, "contrast": 0.2, "roughness": 0.56}},
+    "entry-metal": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.29, 0.321, 0.324], "roughness": 0.48, "metalness": 0.5, "brushDepth": 0.000016, "brushFrequency": [44, 44, 8]}},
+    "drain": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.14, 0.16, 0.162], "roughness": 0.61, "metalness": 0.52, "brushDepth": 0.000016, "brushFrequency": [44, 44, 8]}},
+    "fire-enamel": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.43, 0.071, 0.037], "panelWidth": 0.7, "panelHeight": 0.55, "jointWidth": 0, "roughness": 0.38, "contrast": 0.19}},
+    "fire-cap": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.47, 0.3, 0.115], "roughness": 0.35, "metalness": 0.73, "brushDepth": 0.000016, "brushFrequency": [44, 44, 8]}}
+  },
+  "collision": "none",
+  "parameters": {
+    "recessedDrainChannelSection": {"type": "points", "default": [[0.002, 0], [0.159, 0], [0.159, 0.103], [0.147, 0.103], [0.147, 0.012], [0.014, 0.012], [0.014, 0.103], [0.002, 0.103]]},
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

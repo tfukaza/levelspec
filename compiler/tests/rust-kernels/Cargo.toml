@@ -1,0 +1,25 @@
+[package]
+name = "superspec-kernel-acceptance"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+superspec-aml = { path = "../../crates/aml" }
+superspec-catalog = { path = "../../crates/catalog" }
+superspec-codec = { path = "../../../node_modules/superspec/crates/codec" }
+superspec-engine = { path = "../../crates/engine" }
+superspec-geometry = { path = "../../../node_modules/superspec/crates/geometry" }
+superspec-model = { path = "../../../node_modules/superspec/crates/model" }
+superspec-types = { path = "../../../node_modules/superspec/crates/types" }
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen = "=0.2.130"
+
+[lints]
+workspace = true

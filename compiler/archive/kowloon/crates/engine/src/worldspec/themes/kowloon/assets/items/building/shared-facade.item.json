@@ -1,0 +1,260 @@
+{
+  "format": "itemspec",
+  "version": 2,
+  "id": "kowloon-shared-facade",
+  "parameters": {
+    "graphicsDetail": {"type": "integer", "default": 0, "min": 0, "max": 3},
+    "variantBudget": {"type": "integer", "default": -1, "min": -1, "max": 64},
+    "width": {"type": "number", "default": 9.8, "min": 0.3, "max": 30, "unit": "m"},
+    "floors": {"type": "integer", "default": 4, "min": 2, "max": 12},
+    "startFloor": {"type": "integer", "default": 1, "min": 1, "max": 12},
+    "parapet": {"type": "number", "default": 0.75, "min": 0.3, "max": 2, "unit": "m"},
+    "layout": {"type": "choice", "default": "shophouse", "choices": ["shophouse", "verandah", "postwar"]},
+    "street": {"type": "boolean", "default": true},
+    "downpipes": {"type": "boolean", "default": true},
+    "shop": {"type": "boolean", "default": true},
+    "openShop": {"type": "boolean", "default": true},
+    "trade": {"type": "choice", "default": "provisions", "choices": ["provisions", "grocer", "greengrocer", "hardware", "herbalist", "roast"]},
+    "reverse": {"type": "boolean", "default": false},
+    "continuousBalcony": {"type": "boolean", "default": false},
+    "proceduralBalconies": {"type": "boolean", "default": false},
+    "balconyGrid": {"type": "grid", "default": []},
+    "projection": {"type": "choice", "default": "none", "choices": ["none", "cantilever", "staggered", "overbuild"]},
+    "projectionSeed": {"type": "integer", "default": 3, "min": 0, "max": 100000},
+    "facadeSeed": {"type": "integer", "default": 3, "min": 0, "max": 3100063},
+    "overbuildDepth": {"type": "number", "default": 1.2, "min": 1.2, "max": 1.55, "unit": "m"}
+  },
+  "derived": {
+    "hasGround": "startFloor == 1",
+    "upperBase": "3.35 * hasGround",
+    "upperFloors": "floors - hasGround",
+    "cantilever": "street * (width >= 6) * (projection == 1) * (startFloor <= 2)",
+    "staggered": "street * (width >= 6) * (projection == 2)",
+    "overbuild": "street * (width >= 6) * (projection == 3)",
+    "upperSetback": "-overbuild * overbuildDepth",
+    "upperCount": "floor((width - 1.2 * (cantilever + staggered) + 0.000001) / 2.4)",
+    "groundCount": "hasGround * floor((width + 0.000001) / 3)",
+    "upperFill": "max(0, width - upperCount * 2.4) / 2",
+    "groundFill": "max(0, width - groundCount * 3) / 2",
+    "upperHeight": "upperFloors * 3",
+    "roof": "upperBase + upperHeight",
+    "ultra": "graphicsDetail == 3",
+    "fullDetail": "(graphicsDetail == 0) + ultra",
+    "balconyPattern": "floor(5 * random(facadeSeed, 112))",
+    "singleBalconyFloor": "floor(upperFloors * random(facadeSeed, 113))",
+    "singleBalconyBay": "floor(upperCount * random(facadeSeed, 114))",
+    "balconyStackBay": "floor(upperCount * random(facadeSeed, 115))",
+    "balconyRowFloor": "floor(upperFloors * random(facadeSeed, 116))",
+    "automaticBalconies": "street * (1 - continuousBalcony) * (1 - staggered)",
+    "bandInset": "min(width * 0.1, select(layout == 1, 0.11, 0.17))",
+    "bandDepth": "select(layout == 0, 0.125, select(layout == 1, 0.18, 0.155))",
+    "bandHeight": "select(layout == 0, 0.12, select(layout == 1, 0.18, 0.095))",
+    "serviceSide": "random(facadeSeed, 143) < 0.5",
+    "servicePipe": "ultra * downpipes * (width >= 3.2) * (street + (1 - street) * (random(facadeSeed, 144) < 0.55))",
+    "drainOffset": "servicePipe * overbuild * hasGround * (groundFill >= 0.27)",
+    "serviceX": "select(serviceSide, 0.142, width - 0.142)"
+  },
+  "parts": [
+    {
+      "id": "wall-bay",
+      "repeat": [{"name": "j", "count": "upperFloors"}, {"name": "k", "count": "upperCount"}],
+      "generator": {"kind": "item", "entry": "@kowloon/building/shared-bay.item.json", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"},
+        "form": {"choose": ["blank", "single", "pair", "bank"], "by": "select(street, select((graphicsDetail == 3) * (layout != 2) * (random(projectionSeed, reverse, k, 117) < 0.24), 3, select(layout == 0, 1 + (k % 2 == 0), select(layout == 1, 1 + (k % 3 != 1), select(k == select(reverse, upperCount - 1, 0), 1, 3)))), select((j + k) % 3 == 0, 1, 0))"},
+        "sashSeed": {"expr": "projectionSeed * 32 + 16 * reverse + k"},
+        "balcony": {"choose": [false, true], "by": "select(cell(balconyGrid, j, select(count(balconyGrid, j) == 1, 0, k)) > 0, cell(balconyGrid, j, select(count(balconyGrid, j) == 1, 0, k)) == 2, automaticBalconies * (1 - (cantilever + overbuild) * (j == 0)) * select(proceduralBalconies, (balconyPattern == 1) * (j == singleBalconyFloor) * (k == singleBalconyBay) + (balconyPattern == 2) * (k == balconyStackBay) + (balconyPattern == 3) * (j == balconyRowFloor) + (balconyPattern == 4) * (random(facadeSeed, j, k, 118) < 0.43), select(layout == 1, j < 3, select(layout == 0, (j == 0) * (k == 0), (j == 1) * (k % 2 == 1)))))"},
+        "wrappedAccess": {"choose": [false, true], "by": "ultra * continuousBalcony * (j < 3) * (k % 2 == 0)"},
+        "ledge": {"choose": [false, true], "by": "(1 - ultra) * street * (layout != 1) * (k != 0)"},
+        "aircon": {"choose": [false, true], "by": "select(ultra, random(facadeSeed, k, 150) < select(street, 0.33, 0.07 * (layout == 2)), street * (layout != 1) * ((j * 2 + k) % 4 == 2))"},
+        "patch": {"choose": [false, true], "by": "street * (1 - continuousBalcony * (j < 3)) * ((j == 0) * (k == upperCount - 1) + (j > 0) * (random(projectionSeed, j, k, 91) < 0.27))"},
+        "decalSeed": {"expr": "select(ultra, facadeSeed % 100001, projectionSeed) * 512 + j * 32 + k"},
+        "retrofits": {"choose": [false, true], "by": "max(street, random(facadeSeed, k, 138) < 0.44)"},
+        "suspendedBase": {"choose": [false, true], "by": "(1 - hasGround) * (j == 0)"},
+        "projected": {"choose": [false, true], "by": "staggered * (k % 3 == floor(2 * random(projectionSeed, j, floor(k / 3), 83)))"}
+      }},
+      "placement": {"position": ["upperFill + k * 2.4", "upperSetback - 0.90 * cantilever * (j == 0) - 1.05 * staggered * (k % 3 == floor(2 * random(projectionSeed, j, floor(k / 3), 83)))", "upperBase + j * 3"]}
+    },
+    {
+      "id": "storey-band",
+      "repeat": [{"name": "j", "count": "upperFloors"}],
+      "when": "ultra * street * (hasGround + (1 - hasGround) * (j > 0)) * (width >= 1.4) * (1 - staggered) * (1 - cantilever * (j == 0)) * (1 - continuousBalcony * (j < 3))",
+      "generator": {"kind": "native", "name": "kowloon/cornice", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"},
+        "profile": "storey", "length": {"expr": "width - 2 * bandInset"},
+        "projection": {"derived": "bandDepth"}, "fascia": {"derived": "bandHeight"}, "bevel": 0.007,
+        "color": {"choose": ["#c4baa4", "#c7c4b2", "#ada99c"], "by": "layout"}
+      }},
+      "placement": {"position": ["bandInset", "upperSetback", "upperBase + 0.005 + j * 3"]},
+      "slots": {"concrete": "shared-trim"}
+    },
+    {
+      "id": "stepped-storey-band",
+      "repeat": [{"name": "j", "count": "upperFloors"}, {"name": "k", "count": "upperCount"}],
+      "when": "ultra * staggered * (hasGround + (1 - hasGround) * (j > 0))",
+      "generator": {"kind": "native", "name": "kowloon/cornice", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"},
+        "profile": "storey", "length": 2.33,
+        "projection": {"derived": "bandDepth"}, "fascia": {"derived": "bandHeight"}, "bevel": 0.007,
+        "color": {"choose": ["#c4baa4", "#c7c4b2", "#ada99c"], "by": "layout"}
+      }},
+      "placement": {"position": ["upperFill + k * 2.4 + 0.035", "-1.05 * (k % 3 == floor(2 * random(projectionSeed, j, floor(k / 3), 83)))", "upperBase + 0.005 + j * 3"]},
+      "slots": {"concrete": "shared-trim"}
+    },
+    {
+      "id": "roof-eave",
+      "when": "ultra * street * (width >= 1.4)",
+      "generator": {"kind": "native", "name": "kowloon/cornice", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"},
+        "profile": "storey", "length": {"expr": "width - 2 * bandInset"},
+        "projection": {"expr": "bandDepth + 0.035"}, "fascia": 0.17, "bevel": 0.012,
+        "color": {"choose": ["#c4baa4", "#c7c4b2", "#ada99c"], "by": "layout"}
+      }},
+      "placement": {"position": ["bandInset", "upperSetback", "roof + 0.075"]},
+      "slots": {"concrete": "shared-trim"}
+    },
+    {
+      "id": "cantilever-return",
+      "repeat": [{"name": "side", "count": 2}],
+      "when": "cantilever",
+      "generator": {"kind": "box", "size": [0.25, 0.65, 2.76]},
+      "placement": {"position": ["upperFill + side * (upperCount * 2.4 - 0.25)", -0.65, "upperBase + 0.12"]},
+      "slots": {"side": "shared-wall", "top": "shared-wall", "bottom": "shared-wall"}
+    },
+    {
+      "id": "cantilever-slab",
+      "repeat": [{"name": "top", "count": 2}],
+      "when": "cantilever",
+      "generator": {"kind": "box", "size": ["upperCount * 2.4", "0.94 + 0.06 * ultra", "0.12 + 0.065 * ultra"]},
+      "placement": {"position": ["upperFill", "-0.94 - 0.06 * ultra", "upperBase + top * 2.88 - 0.065 * ultra * max(hasGround, top)"]},
+      "slots": {"side": "shared-trim", "top": "shared-trim", "bottom": "shared-trim"}
+    },
+    {
+      "id": "projection-support",
+      "when": "hasGround * fullDetail * (cantilever + overbuild)",
+      "generator": {"kind": "native", "name": "kowloon/balcony", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "supportsOnly": true, "width": {"expr": "select(overbuild, width - 0.5, upperCount * 2.4)"},
+        "depth": {"expr": "select(overbuild, overbuildDepth - 0.25, 0.94)"},
+        "thickness": {"expr": "0.12 + 0.065 * ultra"}, "brackets": 2.9, "color": "#c5c0b3"
+      }},
+      "placement": {"position": ["width / 2", 0, 3.47]},
+      "slots": {"concrete": "shared-trim"}
+    },
+    {
+      "id": "overbuild-return",
+      "repeat": [{"name": "side", "count": 2}],
+      "when": "overbuild",
+      "generator": {"kind": "box", "size": [0.25, "overbuildDepth - 0.25", "upperHeight + parapet"]},
+      "placement": {"position": ["side * (width - 0.25)", "upperSetback + 0.25", "upperBase"]},
+      "slots": {"side": "shared-wall", "top": "shared-wall", "bottom": "shared-wall"}
+    },
+    {
+      "id": "overbuild-soffit",
+      "when": "overbuild",
+      "generator": {"kind": "box", "size": ["width - 0.5", "overbuildDepth - 0.25", "0.12 + 0.065 * ultra"]},
+      "placement": {"position": [0.25, "upperSetback + 0.25", "upperBase - 0.065 * ultra * hasGround"]},
+      "slots": {"side": "shared-trim", "top": "shared-trim", "bottom": "shared-trim"}
+    },
+    {
+      "id": "overbuild-roof-strip",
+      "when": "overbuild",
+      "generator": {"kind": "box", "size": ["width - 0.5", "overbuildDepth - 0.05", 0.223]},
+      "placement": {"position": [0.25, "upperSetback + 0.25", "roof - 0.22"]},
+      "slots": {"side": "shared-wall", "top": "shared-trim", "bottom": "shared-wall"}
+    },
+    {
+      "id": "shop-bay",
+      "repeat": [{"name": "k", "count": "groundCount"}],
+      "generator": {"kind": "item", "entry": "@kowloon/building/shared-bay.item.json", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "variantBudget": {"parameter": "variantBudget"}, "trade": {"parameter": "trade"},
+        "decalSeed": {"expr": "ultra * (facadeSeed * 31 + k + 1)"},
+        "serviceDetails": {"choose": [false, true], "by": "ultra * (1 - street)"},
+        "form": {"choose": ["ground-blank", "shop", "shutter", "gate", "door"], "by": "select(street, select(shop, select(k == select(reverse, groundCount - 1, 0), select(openShop, 1, 3), select(k % 3 == 1, select(layout == 2, 2, 4), 3)), 4 * (k == 0)), 0)"}
+      }},
+      "placement": {"position": ["groundFill + k * 3", 0, 0]}
+    },
+    {
+      "id": "street-notices",
+      "repeat": [{"name": "k", "count": "max(0, groundCount - 1)"}],
+      "when": "fullDetail * street * shop",
+      "generator": {"kind": "native", "name": "kowloon/wall-notices",
+        "parameters": {"width": 0.38, "height": 1.45, "seed": {"expr": "projectionSeed * 8 + k + 4"}}},
+      "placement": {"position": ["groundFill + (k + 1) * 3", 0, "1.43 + 0.2 * random(projectionSeed, k, 87)"]}
+    },
+    {
+      "id": "rainwater-stack",
+      "when": "servicePipe",
+      "generator": {"kind": "native", "name": "kowloon/downpipe", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"},
+        "height": {"expr": "roof - select(overbuild, upperBase + 0.22, 0.14)"},
+        "radius": 0.041, "standoff": 0.035, "clips": 1.51, "sides": 12, "hopper": true,
+        "color": {"choose": ["#8b8676", "#535854", "#a3a49c"], "by": "floor(3 * random(facadeSeed, 145))"}
+      }},
+      "placement": {"position": ["serviceX", "upperSetback", "select(overbuild, upperBase + 0.07, 0.11)"]}
+    },
+    {
+      "id": "ground-drain",
+      "when": "drainOffset",
+      "generator": {"kind": "native", "name": "kowloon/downpipe", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"},
+        "height": 2.98, "radius": 0.041, "standoff": 0.035, "clips": 1.51, "sides": 12,
+        "color": {"choose": ["#8b8676", "#535854", "#a3a49c"], "by": "floor(3 * random(facadeSeed, 145))"}
+      }},
+      "placement": {"position": ["serviceX", 0, 0.11]}
+    },
+    {
+      "id": "drain-offset",
+      "when": "drainOffset",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.041},
+        "points": [["serviceX", "upperSetback - 0.076", 3.426], ["serviceX", "upperSetback - 0.076", 3.175],
+          ["serviceX", -0.076, 3.145], ["serviceX", -0.076, 3.084]],
+        "up": [1, 0, 0], "bendRadius": 0.055, "segments": 12, "bendSegments": 5, "capped": true},
+      "slots": {"body": "metal", "end": "metal"}
+    },
+    {
+      "id": "service-feed",
+      "when": "servicePipe * (upperFill >= 0.39) * (1 - street) * (random(facadeSeed, 146) < 0.65)",
+      "generator": {"kind": "native", "name": "kowloon/downpipe", "parameters": {
+        "graphicsDetail": {"parameter": "graphicsDetail"}, "height": {"expr": "roof - upperBase - 0.45"},
+        "radius": 0.018, "standoff": 0.03, "clips": 1.66, "sides": 8, "color": "#9b9582"
+      }},
+      "placement": {"position": ["serviceX + select(serviceSide, 0.14, -0.14)", 0, "upperBase + 0.16"]}
+    },
+    {
+      "id": "upper-jamb",
+      "repeat": [{"name": "k", "count": 2}],
+      "when": "upperFill >= 0.001",
+      "generator": {"kind": "panel", "width": "upperFill", "height": "upperHeight", "thickness": 0.25},
+      "placement": {"position": ["k * (width - upperFill)", "upperSetback", "upperBase"]},
+      "slots": {"front": "shared-wall", "edge": "shared-wall"}
+    },
+    {
+      "id": "ground-jamb",
+      "repeat": [{"name": "k", "count": 2}],
+      "when": "hasGround * (groundFill >= 0.001)",
+      "generator": {"kind": "panel", "width": "groundFill", "height": 3.35, "thickness": 0.25},
+      "placement": {"position": ["k * (width - groundFill)", 0, 0]},
+      "slots": {"front": "shared-wall", "edge": "shared-wall"}
+    },
+    {
+      "id": "parapet",
+      "generator": {"kind": "panel", "width": "width", "height": "parapet", "thickness": 0.25},
+      "placement": {"position": [0, "upperSetback", "roof"]},
+      "slots": {"front": "shared-wall", "edge": "shared-wall"}
+    },
+    {
+      "id": "coping",
+      "generator": {"kind": "box", "size": ["width", 0.32, 0.08]},
+      "placement": {"position": [0, "upperSetback - 0.035", "roof + parapet"]},
+      "slots": {"side": "shared-trim", "top": "shared-trim", "bottom": "shared-trim"}
+    }
+  ],
+  "features": [
+    {
+      "name": "drip", "part": "upper-jamb-{side}", "when": "servicePipe * (upperFill >= 0.25) * (side == 1 - serviceSide)",
+      "repeat": {"name": "side", "count": 2},
+      "points": [["serviceX - 0.08", "upperSetback", "roof - 0.05"],
+        ["serviceX + 0.08", "upperSetback", "roof - 0.05"]],
+      "zone": {"length": "1.0 + random(facadeSeed, side, 147) * 0.4", "seed": "facadeSeed"}
+    }
+  ]
+}

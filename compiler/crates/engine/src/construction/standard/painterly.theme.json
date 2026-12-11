@@ -1,0 +1,77 @@
+{
+  "lighting": "@standard/painterly-day.lighting.ts",
+  "finishes": {
+    "office-glass": {"recipe": {"entry": "@standard/window/glass.material.ts", "parameters": {"clarity": 0.79, "tint": [0.095, 0.16, 0.17], "cleanRoughness": 0.09, "probeBrightness": 0.95}}},
+    "office-timber": {"color": "#a77b54", "roughness": 0.56, "texel_density": 128, "recipe": {"entry": "@standard/wood/painterly.material.ts", "mapping": "anchored", "parameters": {"tint": [0.37, 0.20, 0.098], "finish": 0.51, "wearAmount": 0.12, "width": 0.016, "fiberLength": 0.15, "fiberContrast": 0.13}}},
+    "industrial-office-concrete": {
+      "color": "#b9bcba", "roughness": 0.81, "texel_density": 128,
+      "recipe": {
+        "entry": "@standard/concrete/painterly.material.ts", "mapping": "metric",
+        "parameters": {
+          "tint": [0.54, 0.55, 0.535], "baseContrastReduction": 0.66,
+          "edgeWidth": 0.007, "edgeScreenWidth": 0.5,
+          "edgeBend": 0.28, "edgeShine": 0.26, "edgeRoughness": 0.54, "edgeBounce": 0.32,
+          "chipCoverage": 0.035, "chipSize": 0.007, "chipSeverity": 0.06, "chipDarkening": 0.03,
+          "weathering": 0.035, "weatherThreshold": 0.52, "crackDensity": 0.14, "crackStrength": 0.15
+        }
+      }
+    },
+    "industrial-service-concrete": {"color": "#d4d1c9", "roughness": 0.81, "recipe": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.67, 0.655, 0.61], "baseContrastReduction": 0.66}}},
+    "bench-wood": {"recipe": {"entry": "@standard/wood/painterly.material.ts"}, "color": "#925f42", "roughness": 0.62},
+    "floor-concrete": {
+      "color": "#8e939a",
+      "roughness": 0.82,
+      "preview_resolution": 512,
+      "recipe": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.38, 0.37, 0.35], "mottleScale": 0.8, "roughness": 0.77, "baseContrastReduction": 0.35, "detailSize": 0.6}}
+    },
+    "gallery-concrete": {
+      "color": "#bbbdbf",
+      "roughness": 0.81,
+      "preview_resolution": 1024,
+      "recipe": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.45, 0.426, 0.38], "baseContrastReduction": 0.34, "detailSize": 0.6}}
+    },
+    "gallery-edge-concrete": {
+      "color": "#bbbdbf",
+      "roughness": 0.81,
+      "texel_density": 256,
+      "recipe": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.45, 0.426, 0.38], "baseContrastReduction": 0.34, "detailSize": 0.6}}
+    },
+    "garden-kerb-concrete": {
+      "color": "#bbbdbf",
+      "roughness": 0.81,
+      "texel_density": 256,
+      "recipe": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.47, 0.45, 0.403], "baseContrastReduction": 0.54, "edgeWidth": 0.012, "edgeBend": 0.25, "edgeShine": 0.3, "edgeRoughness": 0.52, "edgeScreenWidth": 0.65, "edgeBounce": 0.3, "chipSize": 0.008}}
+    },
+    "paving-tile": {
+      "color": "#969998",
+      "roughness": 0.79,
+      "recipe": {"entry": "@standard/tile/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.33, 0.36, 0.37], "roughness": 0.79}}
+    },
+    "power-wall-concrete": {
+      "color": "#d7d7d5",
+      "roughness": 0.7,
+      "recipe": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.88, 0.85, 0.79], "roughness": 0.7}}
+    },
+    "service-metal": {"recipe": {"entry": "@standard/metal/painterly.material.ts"}, "color": "#353a3f", "roughness": 0.49, "metalness": 0.65},
+    "wall-concrete": {
+      "color": "#bbbdbf",
+      "roughness": 0.81,
+      "recipe": {"entry": "@standard/concrete/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.47, 0.45, 0.403], "baseContrastReduction": 0.54}}
+    }
+  },
+  "item_parameters": {
+    "@standard/concrete/circular-pillar.geometry.json": {"finish": "Painterly"},
+    "@standard/concrete/curved-wall.geometry.json": {"finish": "Painterly"},
+    "@standard/concrete/wall-panel.geometry.json": {"finish": "Painterly"},
+    "@standard/concrete/slab.geometry.json": {"finish": "Painterly"},
+    "@standard/wood/bench.geometry.json": {"finish": "Painterly"},
+    "@standard/power/courtyard-socket.geometry.json": {"finish": "Painterly"},
+    "@standard/power/courtyard-plug-body.geometry.json": {"finish": "Painterly"}
+  },
+  "plants": {
+    "courtyard-tree": "@standard/trees/industrial-courtyard/painterly.tree.json",
+    "courtyard-mature-tree": "@standard/trees/industrial-courtyard/painterly.tree.json",
+    "courtyard-young-tree": "@standard/trees/industrial-courtyard/painterly-young.tree.json",
+    "courtyard-grass": "@standard/grass/painted.grass.json"
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "format": "treespec",
+  "version": 1,
+  "kind": "tree",
+  "id": "poplar",
+  "meta": {
+    "label": "Poplar",
+    "barkColor": "#69614b"
+  },
+  "seed": 5,
+  "trunk": {
+    "height": 7.2,
+    "radius": 0.15,
+    "tip": 0.15,
+    "segments": 12,
+    "wobble": 2
+  },
+  "growth": {
+    "rules": {
+      "level-1": {
+        "parent": "trunk",
+        "shape": {
+          "count": 34,
+          "start": 0.12,
+          "end": 0.98,
+          "angle": [
+            32,
+            14
+          ],
+          "length": [
+            0.3,
+            0.12
+          ],
+          "radius": 0.45,
+          "tip": 0.3,
+          "segments": 6,
+          "gravity": -18,
+          "wobble": 5,
+          "jitter": 0.6,
+          "reach": 0.4
+        }
+      },
+      "level-2": {
+        "parent": "level-1",
+        "shape": {
+          "count": 6,
+          "start": 0.25,
+          "end": 1,
+          "angle": [
+            42,
+            24
+          ],
+          "length": [
+            0.45,
+            0.28
+          ],
+          "radius": 0.55,
+          "tip": 0.35,
+          "segments": 4,
+          "gravity": -10,
+          "wobble": 6,
+          "jitter": 0.7,
+          "reach": 0.6
+        }
+      },
+      "level-3": {
+        "parent": "level-2",
+        "shape": {
+          "count": 3,
+          "start": 0.32,
+          "end": 0.92,
+          "angle": [
+            44,
+            29
+          ],
+          "length": [
+            0.35,
+            0.19
+          ],
+          "radius": 0.45,
+          "tip": 0.3,
+          "segments": 3,
+          "gravity": -13,
+          "wobble": 6,
+          "jitter": 0.61,
+          "reach": 0.25
+        }
+      }
+    }
+  },
+  "envelope": {
+    "kind": "ellipsoid",
+    "center": [
+      0,
+      0,
+      4.6
+    ],
+    "radii": [
+      1.35,
+      1.35,
+      3.9
+    ]
+  },
+  "leaves": {
+    "level": 1,
+    "spacing": 0.044,
+    "start": 0.15,
+    "size": [
+      0.082,
+      0.127
+    ],
+    "aspect": 0.6,
+    "cards": 1,
+    "spread": 0,
+    "angle": 40,
+    "lift": 0.3,
+    "shape": "leaf",
+    "thin": 0.58
+  },
+  "mass": {
+    "radius": 0.19,
+    "dense": 10,
+    "clump": 7,
+    "cell": 0.15,
+    "sprig": 6,
+    "group": 3,
+    "twig": 0.6,
+    "tips": 1,
+    "dab": 0.18,
+    "blend": 0.8,
+    "sparkles": 0,
+    "layers": 1
+  },
+  "lods": [
+    {
+      "radialSegments": 8,
+      "ringStep": 1,
+      "maxLevel": 3,
+      "leafKeep": 1,
+      "leafCards": 1,
+      "distance": 0,
+      "hull": "none"
+    },
+    {
+      "radialSegments": 8,
+      "ringStep": 1,
+      "maxLevel": 2,
+      "leafKeep": 0.68,
+      "leafCards": 1,
+      "distance": 6,
+      "hull": "none"
+    },
+    {
+      "radialSegments": 5,
+      "ringStep": 2,
+      "maxLevel": 1,
+      "leafKeep": 0.45,
+      "leafCards": 1,
+      "distance": 22,
+      "hull": "backing"
+    },
+    {
+      "radialSegments": 4,
+      "ringStep": 4,
+      "maxLevel": 0,
+      "leafKeep": 0.14,
+      "leafCards": 1,
+      "distance": 45,
+      "hull": "backing"
+    }
+  ]
+}

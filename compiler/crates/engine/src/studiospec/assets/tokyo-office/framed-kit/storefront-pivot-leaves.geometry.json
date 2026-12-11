@@ -1,0 +1,72 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-framed-storefront-pivot-leaves",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "surface",
+  "densities": {
+    "entry-glass": 168
+  },
+  "attachments": [
+    {"name":"hinge-side-saddle","position":[0,0,0],"direction":[0,0,1]},
+    {"name":"latch-side-saddle","position":[2.18,0,0],"direction":[0,0,1]},
+    {"name":"head","position":[1.09,0,2.31],"direction":[0,0,1]}
+  ],
+  "parts": [
+    {
+      "id": "deeply-recessed-blackened-bronze-pair",
+      "generator": {"kind":"geometry","entry":"@standard/industrial/glazed-entry-frame.geometry.json","parameters":{"width":2.18,"height":2.31,"detailed":true}},
+      "slots": {"frame":"entry-metal","hardware":"stainless","seal":"gasket"}
+    },
+    {
+      "id": "door-jamb-receptor-gaskets",
+      "repeat": [{"name":"side","count":2}],
+      "generator": {"kind":"box","size":[0.015,0.085,2.208]},
+      "placement": {"position":["-0.009 + side * 2.183",0.005,0.109]},
+      "slots": {"side":"gasket","top":"gasket","bottom":"gasket"}
+    },
+    {
+      "id": "swing-door-rebated-head-closure",
+      "generator": {"kind":"box","size":[2.192,0.054,0.034],"bevel":"0.003 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[-0.006,-0.001,2.304]},
+      "slots": {"side":"entry-metal","top":"entry-metal","bottom":"entry-metal"}
+    },
+    {
+      "id": "west-swing-leaf-glazing",
+      "generator": {"kind":"panel","width":0.959,"height":2.133,"thickness":0.014},
+      "placement": {"position":[0.064,-0.008,0.111]},
+      "slots": {"front":"entry-glass"}
+    },
+    {
+      "id": "east-swing-leaf-glazing",
+      "generator": {"kind":"panel","width":0.959,"height":2.133,"thickness":0.014},
+      "placement": {"position":[1.157,-0.008,0.111]},
+      "slots": {"front":"entry-glass"}
+    },
+    {
+      "id": "automatic-entry-door-head-sensor",
+      "generator": {"kind":"box","size":[0.72,0.07,0.048],"bevel":"0.008 * renderDetail","bevelAxis":"x"},
+      "placement": {"position":[0.76,0.069,2.318]},
+      "slots": {"side":"sensor-case","top":"sensor-case","bottom":"sensor-case"}
+    }
+  ],
+  "decals": [
+    {"id":"entry-swing-0-lower","image":"@standard/tokyo-office/frontage/glass-safety-dots-8.png","size":[0.64,0.064],"on":{"part":"west-swing-leaf-glazing"},"u":{"from":"start","offset":0.1595},"v":{"from":"start","offset":0.772}},
+    {"id":"entry-swing-0-upper","image":"@standard/tokyo-office/frontage/glass-safety-dots-8.png","size":[0.64,0.064],"on":{"part":"west-swing-leaf-glazing"},"u":{"from":"start","offset":0.1595},"v":{"from":"start","offset":1.332}},
+    {"id":"entry-swing-1-lower","image":"@standard/tokyo-office/frontage/glass-safety-dots-8.png","size":[0.64,0.064],"on":{"part":"east-swing-leaf-glazing"},"u":{"from":"start","offset":0.1595},"v":{"from":"start","offset":0.772}},
+    {"id":"entry-swing-1-upper","image":"@standard/tokyo-office/frontage/glass-safety-dots-8.png","size":[0.64,0.064],"on":{"part":"east-swing-leaf-glazing"},"u":{"from":"start","offset":0.1595},"v":{"from":"start","offset":1.332}}
+  ],
+  "slots": {
+    "entry-metal": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.127,0.142,0.139],"roughness":0.5,"metalness":0.5,"brushDepth":0.000016,"brushFrequency":[44,44,8],"probeBrightness":0.7,"edgeSpecular":1.62,"edgeBounce":0.29}},
+    "stainless": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.6,0.62,0.61],"roughness":0.37,"metalness":0.73,"brushDepth":0.000016,"brushFrequency":[44,44,8]}},
+    "gasket": {"entry":"@standard/window/seal.material.ts","parameters":{"coarseAtDistance":true}},
+    "entry-glass": {"entry":"@standard/tokyo-office/storefront-glass.material.ts","mapping":"object","parameters":{"tint":[0.168,0.199,0.186],"clarity":0.75,"residue":0.018,"waviness":0,"cleanRoughness":0.13,"probeBrightness":0.5}},
+    "sensor-case": {"entry":"@standard/tokyo-office/anodized-frame.material.ts","mapping":"metric","parameters":{"tint":[0.17,0.152,0.111],"roughness":0.37,"metalness":0.53,"brushDepth":0.000015,"brushFrequency":[44,44,8]}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-arc-desk",
+  "parameters": {
+    "height": {"type": "number", "default": 0.74, "min": 0.68, "max": 0.84, "unit": "m"},
+    "supportSpan": {"type": "number", "default": 1.31, "min": 1.16, "max": 1.39, "unit": "m"},
+    "cableTray": {"type": "boolean", "default": true},
+    "pedestal": {"type":"choice","default":"None","choices":["None","Left","Right"]},
+    "detail": {"type": "integer", "default": 2, "min": 0, "max": 3},
+    "surfaceTint": {"type": "color", "role": "finish", "default": "#eeeae2"},
+    "inlayTint": {"type": "color", "role": "finish", "default": "#82abba"},
+    "pedestalTint": {"type":"color","role":"finish","default":"#c3cdcf"},
+    "desktopOutline": {"type": "points", "default": [[-0.83, -0.38], [0.83, -0.38], [0.83, 0.38], [-0.83, 0.38]]},
+    "roundedEdges": {"type": "flags", "default": [true, true, true, true]}
+  },
+  "derived": {
+    "topThickness": "0.040",
+    "apronHeight": "0.016",
+    "apronBottom": "height - topThickness - apronHeight",
+    "frameWidth": "0.53",
+    "frameHead": "apronBottom - 0.029",
+    "pedestalX": "select(pedestal == 1, -1, 1) * (supportSpan / 2 - 0.062)",
+    "trayWidth": "select(pedestal == 0, 0.88, supportSpan - 0.56)",
+    "trayCenter": "select(pedestal == 0, 0, -pedestalX * 0.30)"
+  },
+  "parts": [
+    {
+      "id": "opal-worktop",
+      "generator": {"kind": "prism", "footprint": {"points": "desktopOutline", "streets": "roundedEdges", "cut": 0.146, "round": "4 + 4 * detail"}, "height": "topThickness", "bevel": 0.0045, "bevelSegments": 2,"smoothSides":true},
+      "placement": {"position": [0, 0, "height - topThickness"]},
+      "slots": {"top": "opal", "side": "opal", "bottom": "liner"}
+    },
+    {
+      "id": "ice-edge-inlay",
+      "generator": {"kind": "prism", "footprint": {"points": "desktopOutline", "streets": "roundedEdges", "cut": 0.146, "round": "4 + 4 * detail"}, "height": "apronHeight + 0.003", "inset": 0.009, "bevel": 0.002, "bevelSegments": 2,"smoothSides":true},
+      "placement": {"position": [0, 0, "apronBottom"]},
+      "slots": {"top": "blue-inlay", "side": "blue-inlay", "bottom": "blue-inlay"}
+    },
+    {
+      "id": "steel-frame",
+      "repeat": [{"name": "side", "count": 2}],
+      "when":"pedestal != side + 1",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.018}, "points": [[0, "-frameWidth / 2", 0.014], [0, -0.196, "frameHead"], [0, 0.196, "frameHead"], [0, "frameWidth / 2", 0.014]], "bendRadius": 0.051, "segments": "8 + 4 * detail", "bendSegments": "2 + 2 * detail", "capped": true},
+      "placement": {"position": ["(side - 0.5) * supportSpan", 0, 0]},
+      "slots": {"body": "steel", "end": "steel"}
+    },
+    {
+      "id": "frame-fixing-plate",
+      "repeat": [{"name": "side", "count": 2}],
+      "when":"pedestal != side + 1",
+      "generator": {"kind": "box", "size": [0.091, 0.248, 0.014], "bevel": 0.003, "bevelSegments": 2},
+      "placement": {"position": ["(side - 0.5) * supportSpan - 0.0455", -0.124, "apronBottom - 0.013"]},
+      "slots": {"side": "steel", "bottom": "steel"}
+    },
+    {
+      "id": "rubber-glide",
+      "repeat": [{"name": "side", "count": 2}, {"name": "front", "count": 2}],
+      "when":"pedestal != side + 1",
+      "generator": {"kind": "pipe", "radius": 0.022, "length": 0.025, "segments": "8 + 4 * detail", "capped": true},
+      "placement": {"position": ["(side - 0.5) * supportSpan", "(front - 0.5) * frameWidth", 0]},
+      "slots": {"surface": "rubber"}
+    },
+    {
+      "id":"drawer-pedestal",
+      "when":"pedestal != 0",
+      "generator":{"kind":"geometry","entry":"./workstation-drawer-pedestal.geometry.json","parameters":{
+        "height":{"derived":"apronBottom"},"detail":{"parameter":"detail"},"caseTint":{"parameter":"pedestalTint"},
+        "drawerTint":{"parameter":"surfaceTint"},"pullTint":{"parameter":"inlayTint"}}
+      },
+      "placement":{"position":["pedestalX",0.032,0]}
+    },
+    {
+      "id":"tray-base",
+      "when":"cableTray",
+      "generator":{"kind":"box","size":["trayWidth",0.108,0.005],"bevelAxis":"x","bevel":0.0015},
+      "placement":{"position":["trayCenter - trayWidth / 2",0.174,"apronBottom - 0.059"]},
+      "slots":{"side":"liner","top":"liner","bottom":"liner"}
+    },
+    {
+      "id":"tray-formed-lips",
+      "repeat":[{"name":"front","count":2}],
+      "when":"cableTray * detail",
+      "generator":{"kind":"box","size":["trayWidth",0.004,0.028],"bevelAxis":"x","bevel":0.0015},
+      "placement":{"position":["trayCenter - trayWidth / 2","0.174 + front * 0.104","apronBottom - 0.0548"]},
+      "slots":{"side":"liner","top":"liner","bottom":"liner"}
+    },
+    {
+      "id":"tray-hanger-cleats",
+      "repeat":[{"name":"end","count":2}],
+      "when":"cableTray",
+      "generator":{"kind":"box","size":[0.021,0.042,0.058],"bevel":0.002},
+      "placement":{"position":["trayCenter + (2 * end - 1) * (trayWidth / 2 - 0.028) - 0.0105",0.234,"apronBottom - 0.0575"]},
+      "slots":{"side":"steel","top":"steel","bottom":"steel"}
+    }
+  ],
+  "slots": {
+    "opal": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "surfaceTint"}, "roughness": 0.41}},
+    "blue-inlay": {"entry": "@standard/tokyo-y2k/furniture/molded-polymer.material.ts", "parameters": {"tint": {"parameter": "inlayTint"}, "roughness": 0.35}},
+    "steel": {"entry": "@standard/tokyo-y2k/blue-glass/satin-steel.material.ts"},
+    "rubber": {"entry": "@standard/tokyo-y2k/furniture/grip-rubber.material.ts"},
+    "liner":{"entry":"@standard/tokyo-y2k/furniture/shelf-enamel.material.ts","parameters":{"tint":[0.27,0.32,0.36],"roughness":0.54}}
+  },
+  "attachments": [
+    {"name": "floor", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "worktop", "position": [0, 0, "height"], "direction": [0, 0, 1]},
+    {"name": "monitor", "position": [0, 0.085, "height"], "direction": [0, 0, 1]},
+    {"name": "user", "position": [0, -0.38, 0], "direction": [0, -1, 0]}
+  ],
+  "handles": [
+    {"id": "height", "parameter": "height", "at": [0, -0.38, "height"], "axis": [0, 0, 1]},
+    {"id": "support-span", "parameter": "supportSpan", "at": ["supportSpan / 2", 0, 0.4], "axis": [1, 0, 0], "scale": 2}
+  ],
+  "lods": [{"distance": 14, "parameters": {"detail": 1}}, {"distance": 30, "parameters": {"detail": 0}}],
+  "collision": "mesh"
+}

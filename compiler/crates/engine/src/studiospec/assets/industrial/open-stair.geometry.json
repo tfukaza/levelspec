@@ -1,0 +1,91 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "industrial-open-stair",
+  "parameters": {
+    "farEnvelope": {"type":"boolean","default":false},
+    "detail": {"type": "integer", "default": 2, "captureDefault": 3, "min": 0, "max": 3},
+    "rise": {"type": "number", "default": 3.6, "min": 2.3, "max": 5.4, "unit": "m"},
+    "width": {"type": "number", "default": 1.65, "min": 1.1, "max": 2.7, "unit": "m"},
+    "going": {"type": "number", "default": 0.29, "min": 0.25, "max": 0.34, "unit": "m"},
+    "steps": {"type": "integer", "default": 21, "min": 12, "max": 34},
+    "palette": {"type": "choice", "role": "finish", "default": "Painterly", "choices": ["Painterly", "Photographic"]}
+  },
+  "derived": {
+    "riser": "rise / steps",
+    "run": "going * steps",
+    "posts": "ceil(run / select(detail >= 2, 1.05, 2.1)) + 1"
+  },
+  "parts": [
+    {
+      "id": "flight-envelope", "when":"farEnvelope",
+      "generator": {"kind":"native","name":"straight-flight-envelope","parameters":{
+        "run":{"expr":"going * steps"},"width":{"parameter":"width"},"rise":{"parameter":"rise"},
+        "steps":{"expr":"steps"},"railHeight":{"expr":"0.96"},"soffitDepth":0.24
+      }},
+      "placement": {"rotation":[0,0,90], "position":["width",0,0]},
+      "slots": {"body":"cast","tread":"cast","rail":"alloy"}
+    },
+    {
+      "id": "tread-nosing",
+      "when": "(1 - farEnvelope) * (detail == 3)",
+      "repeat": [{"name": "step", "count": "steps"}],
+      "generator": {"kind": "box", "size": ["width - 0.08",0.025,0.002]},
+      "placement": {"position": [0.04, "step * going + 0.028", "(step + 1) * riser"]},
+      "slots": {"top": "alloy", "side": "alloy", "bottom": "alloy"}
+    },
+    {
+      "id": "distant-flight",
+      "when": "(1 - farEnvelope) * (detail == 0)",
+      "generator": {"kind": "route", "section": {"kind": "rect", "width": "width", "height": 0.15}, "points": [[0,0, "riser - 0.075"],[0, "run", "rise - 0.075"]], "up": [0,0,1], "capped": true},
+      "placement": {"position": ["width / 2",0,0]},
+      "slots": {"body": "cast", "end": "cast"}
+    },
+    {
+      "id": "cast-tread",
+      "when": "(1 - farEnvelope) * (detail >= 1)",
+      "repeat": [{"name": "step", "count": "steps"}],
+      "generator": {"kind": "box", "size": ["width", "going", "riser"], "bevel": "0.002 * (detail >= 2)"},
+      "placement": {"position": [0, "step * going", "step * riser"]},
+      "slots": {"top": "cast", "side": "cast", "bottom": "cast"}
+    },
+    {
+      "id": "cast-waist", "when": "1 - farEnvelope",
+      "generator": {"kind": "route", "section": {"kind": "rect", "width": "width - 0.035", "height": 0.24},
+        "points": [[0, "going * 1.8", "riser * 1.8 - 0.13"], [0, "run - 0.08", "rise - 0.13 - riser * 0.08 / going"]],
+        "up": [0, 0, 1], "capped": true},
+      "placement": {"position": ["width / 2", 0, 0]},
+      "slots": {"body": "cast", "end": "cast"}
+    },
+    {
+      "id": "baluster", "when": "1 - farEnvelope",
+      "repeat": [{"name": "side", "count": 2}, {"name": "post", "count": "posts"}],
+      "generator": {"kind": "box", "size": [0.025, 0.025, 0.96]},
+      "placement": {"position": ["0.065 + side * (width - 0.155)", "going * (0.5 + floor(post * (steps - 1) / (posts - 1))) - 0.0125", "riser * (1 + floor(post * (steps - 1) / (posts - 1)))"]},
+      "slots": {"side": "alloy", "top": "alloy", "bottom": "alloy"}
+    },
+    {
+      "id": "handrail", "when": "1 - farEnvelope",
+      "repeat": [{"name": "side", "count": 2}],
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.023},
+        "points": [[0, "going * 0.5", "riser + 0.96"], [0, "run - going * 0.5", "rise + 0.96"]],
+        "segments": "4 + 4 * (detail >= 2) + 4 * (detail == 3)", "capped": true},
+      "placement": {"position": ["0.0775 + side * (width - 0.155)", 0, 0]},
+      "slots": {"body": "alloy", "end": "alloy"}
+    }
+  ],
+  "surfaceSeams": [
+    {"id":"distant-tread-rhythm","when":"farEnvelope","target":{"part":"flight-envelope","face":"tread"},
+     "u":[0,1,0], "v":[1,0,0],"width":"min(0.038, going * 0.16)","pattern":{"kind":"stripes","pitch":"going","phase":0},
+     "color":[0.28,0.27,0.25],"roughness":0.52,"relief":0.006}
+  ],
+  "slots": {
+    "cast": {"parameter": "palette", "cases": {
+      "Painterly": {"entry": "@standard/concrete/painterly.material.ts", "parameters": {"tint": [0.60, 0.57, 0.49], "baseContrastReduction": 0.72, "chipCoverage": 0.025, "edgeWidth": 0.009, "edgeShine": 0.24, "edgeScreenWidth": 0.45}},
+      "Photographic": {"entry": "@standard/concrete/photographic.material.ts", "parameters": {"tint": [0.60, 0.57, 0.49]}}
+    }},
+    "alloy": {"entry": "@standard/metal/brushed.material.ts", "parameters": {"tint": [0.30, 0.31, 0.29], "brush": 0.08, "glint": 0.55}}
+  },
+  "lods": [{"distance": 15, "parameters": {"detail": 1}}, {"distance": 42, "parameters": {"detail": 0}}, {"distance":72,"parameters":{"detail":0,"farEnvelope":true}}],
+  "collision": "none"
+}

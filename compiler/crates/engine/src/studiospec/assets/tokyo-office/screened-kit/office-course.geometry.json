@@ -1,0 +1,50 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-screened-office-course",
+  "parameters": {
+    "renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}
+  },
+  "bakedLighting": "probes",
+  "attachments": [
+    {"name": "lower-course", "position": [-4.84, -5.16, 0], "direction": [0, 0, -1]},
+    {"name": "upper-course", "position": [-4.84, -5.16, 3.6], "direction": [0, 0, 1]},
+    {"name": "office-window", "position": [-2.91, -5.16, 1.75], "direction": [0, -1, 0]}
+  ],
+  "parts": [
+    {
+      "id": "office-bay",
+      "generator": {"kind": "panel", "width": 4.25, "height": 3.6, "thickness": 0.36, "openings": [{"id": "office", "width": 2.46, "height": 2.16, "u": {"from": "start", "offset": 0.7}, "v": {"from": "start", "offset": 0.67}, "frame": {"border": 0.076, "depth": 0.2}, "glazing": {"thickness": 0.04}}]},
+      "placement": {"position": [-4.84, -5.16, 0]},
+      "slots": {"front": "pale-cladding", "edge": "pale-cladding", "reveal": "pale-cladding", "glazing": "office-vision-glass", "frame": "anodized-sash"}
+    },
+    {
+      "id": "office-window-drip-sills",
+      "generator": {"kind": "box", "size": [2.59, 0.202, 0.06], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-4.202, -5.244, 0.641]},
+      "slots": {"side": "sill-metal", "top": "sill-metal", "bottom": "sill-metal"}
+    },
+    {
+      "id": "office-frame-head-flashings",
+      "generator": {"kind": "box", "size": [2.64, 0.125, 0.039], "bevel": "0.005 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [-4.217, -5.198, 2.821]},
+      "slots": {"side": "sill-metal", "top": "sill-metal", "bottom": "sill-metal"}
+    },
+    {
+      "id": "office-sash-mullions",
+      "generator": {"kind": "box", "size": [0.064, 0.065, 2.13]},
+      "placement": {"position": [-3.28, -5.04, 0.68]},
+      "slots": {"side": "anodized-sash", "top": "anodized-sash", "bottom": "anodized-sash"}
+    }
+  ],
+  "slots": {
+    "pale-cladding": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.66, 0.66, 0.635], "panelWidth": 1.38, "panelHeight": 1.17, "jointWidth": 0.016, "roughness": 0.58, "contrast": 0.37}},
+    "office-vision-glass": {"entry": "@standard/tokyo-office/curtain-wall.material.ts", "mapping": "metric", "parameters": {"tint": [0.115, 0.132, 0.142], "bayWidth": 1.43, "floorHeight": 2.16, "mullionWidth": 0, "transomWidth": 0, "roughness": 0.33, "contrast": 0.38, "reflectionTint": [0.36, 0.405, 0.43], "skyReflection": 0.47, "roomDetail": 0.34}},
+    "anodized-sash": {"entry": "@standard/metal/painterly.material.ts", "mapping": "metric", "parameters": {"brushed": false, "tint": [0.34, 0.37, 0.365], "roughness": 0.51, "polish": 0.64, "edgeWidth": 0.008, "glint": 2.35, "edgeScreenWidth": 2, "edgeReflectance": 1.19, "edgeRoughness": 0.24, "coarseAtDistance": true}},
+    "sill-metal": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.34, 0.355, 0.35], "roughness": 0.4, "metalness": 0.5, "brushDepth": 0.000014, "brushFrequency": [58, 58, 7]}}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

@@ -1,0 +1,94 @@
+{"format":"studiospec-geometry","version":1,"id":"tokyo-banded-corner-lobby-fittings",
+  "parameters": {"renderDetail": {"type": "integer", "default": 1, "min": 0, "max": 1}},"bakedLighting":"surface",
+  "parts": [
+    {
+      "id": "rear-door-jambs",
+      "repeat": [{"name": "edge", "count": 2}],
+      "generator": {"kind": "box", "size": [0.05, 0.11, 2.288], "bevel": "0.008 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": ["12.737 + edge * 1.266", -8.139, 0.15]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "rear-door-head",
+      "generator": {"kind": "box", "size": [1.323, 0.11, 0.057], "bevel": "0.008 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [12.733, -8.139, 2.371]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "rear-door-lever",
+      "generator": {"kind": "box", "size": [0.145, 0.068, 0.026], "bevel": "0.008 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [13.745, -8.188, 1.166]},
+      "slots": {"side": "bright-metal", "top": "bright-metal", "bottom": "bright-metal"}
+    },
+    {
+      "id": "under-leaf-gasket",
+      "generator": {"kind": "box", "size": [1.211, 0.059, 0.019]},
+      "placement": {"position": [12.788, -8.129, 0.149]},
+      "slots": {"side": "rubber", "top": "rubber", "bottom": "rubber"}
+    },
+    {
+      "id": "floor-mat",
+      "generator": {"kind": "box", "size": [2.09, 0.86, 0.019], "bevel": "0.008 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [12.011, -10.74, 0.149]},
+      "slots": {"side": "rubber", "top": "rubber", "bottom": "rubber"}
+    },
+    {
+      "id": "brushed-mat-inlay",
+      "repeat": [{"name": "rib", "count": 8}],
+      "generator": {"kind": "box", "size": [0.024, 0.796, 0.005], "bevel": "0.002 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["12.075 + rib * 0.27", -10.708, 0.165]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "stone-wall-base",
+      "repeat": [{"name": "wall", "count": 2}],
+      "generator": {"kind": "box", "size": [0.032, 3.035, 0.134], "bevel": "0.006 * renderDetail", "bevelAxis": "y"},
+      "placement": {"position": ["11.792 + wall * 2.752", -11.06, 0.145]},
+      "slots": {"side": "base", "top": "base", "bottom": "base"}
+    },
+    {
+      "id": "recessed-opal-diffusers",
+      "repeat": [{"name": "line", "count": 2}],
+      "generator": {"kind": "box", "size": [1.45, 0.096, 0.028], "bevel": "0.008 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [12.432, "-10.33 + line * 1.18", 2.956]},
+      "slots": {"side": "opal", "top": "opal", "bottom": "opal"}
+    },
+    {
+      "id": "oak-bench-seat",
+      "generator": {"kind": "box", "size": [0.415, 1.31, 0.082], "bevel": 0.021, "bevelAxis": "y"},
+      "placement": {"position": [11.827, -9.925, 0.569]},
+      "slots": {"side": "oak", "top": "oak", "bottom": "oak"}
+    },
+    {
+      "id": "oak-bench-pedestals",
+      "repeat": [{"name": "foot", "count": 2}],
+      "generator": {"kind": "box", "size": [0.31, 0.11, 0.429], "bevel": "0.011 * renderDetail", "bevelAxis": "z"},
+      "placement": {"position": [11.88, "-9.78 + foot * 0.945", 0.151]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "wayfinding-board",
+      "generator": {"kind": "box", "size": [0.47, 0.04, 0.193], "bevel": "0.009 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [12.061, -8.127, 2.187]},
+      "slots": {"side": "oak", "top": "oak", "bottom": "oak"}
+    },
+    {
+      "id": "wayfinding-inlay",
+      "generator": {"kind": "box", "size": [0.386, 0.015, 0.021], "bevel": "0.003 * renderDetail", "bevelAxis": "x"},
+      "placement": {"position": [12.103, -8.139, 2.225]},
+      "slots": {"side": "bright-metal", "top": "bright-metal", "bottom": "bright-metal"}
+    }
+  ],
+  "slots": {
+    "metal": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.109, 0.115, 0.102], "roughness": 0.37, "metalness": 0.53, "brushDepth": 0.000015, "brushFrequency": [44, 44, 8]}},
+    "bright-metal": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.45, 0.46, 0.41], "roughness": 0.29, "metalness": 0.53, "brushDepth": 0.000015, "brushFrequency": [44, 44, 8]}},
+    "base": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.3, 0.29, 0.26], "panelWidth": 1.65, "panelHeight": 2.4, "jointWidth": 0.012, "roughness": 0.51, "contrast": 0.23}},
+    "oak": {"entry": "@standard/wood/painterly.material.ts", "mapping": "metric", "parameters": {"tint": [0.4,0.28,0.16], "finish": 0.7, "fiberLength": 0.24, "width": 0.016, "fiberContrast": 0.1, "coarseAtDistance": true}},
+    "rubber": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.06, 0.07, 0.07], "panelWidth": 1.65, "panelHeight": 2.4, "jointWidth": 0, "roughness": 0.92, "contrast": 0.23}},
+    "opal": {"entry": "builtin:batten-opal-glass"}
+  },
+  "collision": "none",
+  "lods": [
+    {"parameters": {"renderDetail": 0}}
+  ]
+}

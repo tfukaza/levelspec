@@ -1,0 +1,63 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-narrow-roof-equipment",
+  "bakedLighting": "probes",
+  "parameters": {
+    "serviceDetail": {"type": "boolean", "role": "geometry", "default": true}
+  },
+  "attachments": [
+    {"name": "curb-bearing", "position": [0, 0, 0], "direction": [0, 0, -1]},
+    {"name": "service-cable-entry", "position": [1.84, 0.08, 0.08], "direction": [0, -1, 0]}
+  ],
+  "lods": [
+    {"distance": 110, "parameters": {"serviceDetail": false}}
+  ],
+  "parts": [
+    {
+      "id": "equipment-room-cast-back-and-returns",
+      "generator": {"kind": "box", "size": [2.8, 2.42, 1.85]},
+      "placement": {"position": [0, 0.2, 0]},
+      "slots": {"side": "return-spandrel", "top": "return-spandrel", "bottom": "return-spandrel"}
+    },
+    {
+      "id": "equipment-room-recessed-front",
+      "generator": {"kind": "panel", "width": 2.8, "height": 1.85, "thickness": 0.2, "openings": [{"id": "equipment-room-louver", "mode": "recess", "depth": 0.136, "seat": true, "width": 1.17, "height": 1.06, "u": {"from": "start", "offset": 1.31}, "v": {"from": "start", "offset": 0.3}}]},
+      "placement": {"position": [0, 0, 0]},
+      "slots": {"front": "return-spandrel", "edge": "return-spandrel", "reveal": "louvre"}
+    },
+    {
+      "id": "equipment-room-louver-continuous-frame",
+      "generator": {"kind": "panel", "width": 1.158, "height": 1.048, "thickness": 0.079, "openings": [{"id": "blade-field", "width": 1.102, "height": 0.992, "u": {"from": "start", "offset": 0.028}, "v": {"from": "start", "offset": 0.028}}]},
+      "placement": {"position": [1.316, 0.026, 0.306]},
+      "slots": {"front": "aluminum", "edge": "aluminum", "reveal": "aluminum"}
+    },
+    {
+      "id": "equipment-room-louver-folded-blades",
+      "repeat": [{"name": "blade", "count": 8}],
+      "when": "serviceDetail",
+      "generator": {"kind": "box", "size": [1.11, 0.092, 0.026], "bevel": 0.004, "bevelAxis": "x"},
+      "placement": {"position": [1.34, 0.033, "0.361 + blade * 0.125"], "rotation": [20, 0, 0]},
+      "slots": {"side": "louvre", "top": "louvre", "bottom": "louvre"}
+    },
+    {
+      "id": "equipment-room-louver-far-infill",
+      "when": "1 - serviceDetail",
+      "generator": {"kind": "panel", "width": 1.102, "height": 0.992, "thickness": 0.02},
+      "placement": {"position": [1.344, 0.05, 0.334]},
+      "slots": {"front": "louvre"}
+    },
+    {
+      "id": "step-metal-coping",
+      "generator": {"kind": "box", "size": [2.87, 2.76, 0.13], "bevel": 0.024},
+      "placement": {"position": [0, -0.07, 1.85]},
+      "slots": {"side": "aluminum", "top": "aluminum", "bottom": "aluminum"}
+    }
+  ],
+  "slots": {
+    "return-spandrel": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.235, 0.325, 0.368], "panelWidth": 1.71, "panelHeight": 3.2, "jointWidth": 0.023, "roughness": 0.52, "contrast": 0.29}},
+    "louvre": {"entry": "@standard/tokyo-office/facade-panels.material.ts", "mapping": "metric", "parameters": {"tint": [0.158, 0.194, 0.206], "panelWidth": 2.8, "panelHeight": 0.19, "jointWidth": 0.023, "roughness": 0.61, "contrast": 0.54}},
+    "aluminum": {"entry": "@standard/tokyo-office/anodized-frame.material.ts", "mapping": "metric", "parameters": {"tint": [0.47, 0.53, 0.56], "roughness": 0.45, "metalness": 0.5, "brushDepth": 0.000023, "brushFrequency": [60, 60, 8]}}
+  },
+  "collision": "none"
+}

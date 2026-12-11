@@ -1,0 +1,218 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "tokyo-y2k-graphic-pop-wall",
+  "bakedLighting": "surface",
+  "parameters": {
+    "width": { "type": "number", "default": 3, "min": 1.5, "max": 6, "unit": "m" },
+    "height": { "type": "number", "default": 2.7, "min": 2.1, "max": 4.5, "unit": "m" },
+    "depth": { "type": "number", "default": 0.15, "min": 0.105, "max": 0.32, "unit": "m" },
+    "opening": {
+      "type": "choice",
+      "role": "geometry",
+      "default": "solid",
+      "choices": ["solid", "door", "window"]
+    },
+    "doorWidth": { "type": "number", "default": 1.1, "min": 0.76, "max": 2.25, "unit": "m" },
+    "doorHeight": { "type": "number", "default": 2.2, "min": 1.95, "max": 2.9, "unit": "m" },
+    "windowWidth": { "type": "number", "default": 1.5, "min": 0.65, "max": 3.6, "unit": "m" },
+    "windowHeight": { "type": "number", "default": 1.2, "min": 0.5, "max": 2.1, "unit": "m" },
+    "windowSill": { "type": "number", "default": 0.95, "min": 0.32, "max": 1.5, "unit": "m" },
+    "accent": { "type": "boolean", "default": true },
+    "accentTint": { "type": "color", "role": "finish", "default": "#9e2335" }
+  },
+  "derived": { "clearWidth": "min(select(opening == 1, doorWidth, windowWidth), width - 0.30)", "sill": "select(opening == 2, windowSill, 0)", "clearHeight": "min(select(opening == 1, doorHeight, windowHeight), height - sill - 0.075)", "jamb": "(width - clearWidth) / 2", "headTop": "sill + clearHeight", "insetWidth": "width * 0.38", "insetHeight": "height - 0.46" },
+  "parts": [
+    {
+      "id": "wall-field",
+      "when": "opening != 1",
+      "generator": {
+        "kind": "panel",
+        "width": "width",
+        "height": "height",
+        "thickness": "depth",
+        "openings": [
+          {
+            "id": "vision-cutout",
+            "when": "opening == 2",
+            "mode": "through",
+            "width": "clearWidth",
+            "height": "clearHeight",
+            "u": { "from": "start", "offset": "jamb" },
+            "v": { "from": "start", "offset": "sill" }
+          },
+          {
+            "id": "lacquer-seat",
+            "when": "(opening == 0) * accent",
+            "mode": "recess",
+            "seat": true,
+            "depth": 0.02,
+            "width": "insetWidth",
+            "height": "insetHeight",
+            "u": { "from": "start", "offset": 0.035 },
+            "v": { "from": "start", "offset": 0.23 }
+          }
+        ]
+      },
+      "slots": { "front": "ivory", "back": "ivory", "edge": "ivory", "reveal": "ivory" }
+    },
+    {
+      "id": "lacquer-inlay",
+      "when": "(opening == 0) * accent",
+      "generator": { "kind": "panel", "width": "insetWidth - 0.006", "height": "insetHeight - 0.006", "thickness": 0.012 },
+      "placement": {
+        "position": [0.038, -0.003, 0.233]
+      },
+      "slots": { "front": "ruby", "edge": "ruby" }
+    },
+    {
+      "id": "door-pier",
+      "when": "opening == 1",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": ["jamb", "depth", "clearHeight"]
+      },
+      "placement": {
+        "position": ["side * (width - jamb)", 0, 0]
+      },
+      "slots": { "side": "ivory", "top": "ivory", "bottom": "ivory" }
+    },
+    {
+      "id": "door-header",
+      "when": "opening == 1",
+      "generator": {
+        "kind": "box",
+        "size": ["width", "depth", "height - clearHeight"]
+      },
+      "placement": {
+        "position": [0, 0, "clearHeight"]
+      },
+      "slots": { "side": "ivory", "top": "ivory", "bottom": "ivory" }
+    },
+    {
+      "id": "colored-reveal",
+      "when": "(opening == 1) * accent",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": [0.075, 0.014, "clearHeight"]
+      },
+      "placement": {
+        "position": ["jamb - 0.075 + side * (clearWidth + 0.075)", -0.014, 0]
+      },
+      "slots": { "side": "ruby", "top": "ruby", "bottom": "ruby" }
+    },
+    {
+      "id": "skirting-solid",
+      "when": "opening != 1",
+      "generator": {
+        "kind": "box",
+        "size": ["width", 0.012, 0.065]
+      },
+      "placement": {
+        "position": [0, -0.012, 0]
+      },
+      "slots": { "side": "ink", "top": "ink", "bottom": "ink" }
+    },
+    {
+      "id": "skirting-piers",
+      "when": "opening == 1",
+      "repeat": [
+        {
+          "name": "side",
+          "count": 2
+        }
+      ],
+      "generator": {
+        "kind": "box",
+        "size": ["jamb - 0.078 * accent", 0.012, 0.065]
+      },
+      "placement": {
+        "position": ["side * (width - jamb + 0.078 * accent)", -0.012, 0]
+      },
+      "slots": { "side": "ink", "top": "ink", "bottom": "ink" }
+    }
+  ],
+  "slots": {
+    "ivory": {
+      "entry": "@standard/tokyo-y2k/graphic-pop/lacquer.material.ts",
+      "parameters": {
+        "tint": [0.855, 0.815, 0.775],
+        "roughness": 0.53
+      }
+    },
+    "ruby": {
+      "entry": "@standard/tokyo-y2k/graphic-pop/lacquer.material.ts",
+      "parameters": {
+        "tint": { "parameter": "accentTint" },
+        "roughness": 0.29
+      }
+    },
+    "ink": {
+      "entry": "@standard/tokyo-y2k/graphic-pop/lacquer.material.ts",
+      "parameters": {
+        "tint": [0.034, 0.063, 0.114],
+        "roughness": 0.48
+      }
+    }
+  },
+  "attachments": [
+    {
+      "name": "left",
+      "position": [0, 0, 0],
+      "direction": [-1, 0, 0]
+    },
+    {
+      "name": "right",
+      "position": ["width", 0, 0],
+      "direction": [1, 0, 0]
+    },
+    {
+      "name": "top",
+      "position": ["width / 2", "depth / 2", "height"],
+      "direction": [0, 0, 1]
+    },
+    {
+      "name": "opening-bottom-left",
+      "position": ["jamb", 0, "sill"],
+      "direction": [0, -1, 0]
+    },
+    {
+      "name": "opening-top-right",
+      "position": ["width - jamb", 0, "headTop"],
+      "direction": [0, -1, 0]
+    }
+  ],
+  "handles": [
+    {
+      "id": "width",
+      "parameter": "width",
+      "at": ["width", 0, "height / 2"],
+      "axis": [1, 0, 0]
+    },
+    {
+      "id": "height",
+      "parameter": "height",
+      "at": ["width / 2", 0, "height"],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "depth",
+      "parameter": "depth",
+      "at": ["width / 2", "depth", "height / 2"],
+      "axis": [0, 1, 0]
+    }
+  ],
+  "collision": "mesh"
+}
