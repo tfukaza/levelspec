@@ -2,10 +2,26 @@
 //! Proxy bodies include the parked vehicle, its two lowered forks, and each café stool separately.
 use super::*;
 use superspec_geometry::math::{cos, sin};
+#[derive(serde::Deserialize)]
+#[serde(untagged)]
 enum Body {
-    Box(V3),
-    Round(f64, f64),
+    Box { size: V3 },
+    Round { radius: f64, height: f64 },
 }
+
+#[derive(serde::Deserialize)]
+struct Part {
+    part: String,
+    position: V3,
+    #[serde(flatten)]
+    body: Body,
+}
+
+static BODIES: std::sync::LazyLock<std::collections::BTreeMap<String, Vec<Part>>> =
+    std::sync::LazyLock::new(|| {
+        serde_json::from_str(include_str!("furniture-bodies.json"))
+            .expect("invalid shipped plaza collision bodies")
+    });
 
 pub(super) fn collision(
     source: &Node,
@@ -17,11 +33,13 @@ pub(super) fn collision(
 ) {
     let angle = yaw.to_radians();
     let x = [cos(angle), sin(angle), 0.];
-    let mut emit = |part: &str, local: V3, shape: Body| {
+    for body in BODIES.get(slot).into_iter().flatten() {
+        let part = &body.part;
+        let local = body.position;
         let mut p = add(origin, add(scale(x, local[0]), scale(normal(x), local[1])));
         p[2] += local[2];
-        let (kind, dimensions) = match shape {
-            Body::Box([w, d, h]) => (
+        let (kind, dimensions) = match body.body {
+            Body::Box { size: [w, d, h] } => (
                 "box",
                 vec![
                     ("anchor", text("bottom-center")),
@@ -30,7 +48,7 @@ pub(super) fn collision(
                     ("height", Value::Number(h)),
                 ],
             ),
-            Body::Round(radius, height) => (
+            Body::Round { radius, height } => (
                 "cylinder",
                 vec![
                     ("radius", Value::Number(radius)),
@@ -50,29 +68,5 @@ pub(super) fn collision(
                 ("rotation", vector([0., 0., yaw])),
             ]),
         ));
-    };
-    match slot {
-        "freight-container" => emit("shell", [0.; 3], Body::Box([6.058, 2.438, 2.591])),
-        "pallets" => emit("stack", [0.; 3], Body::Box([2.05, 1.18, 0.462])),
-        "bench" => emit("seat", [0.; 3], Body::Box([1.8, 0.48, 0.46])),
-        "bollard" => emit("post", [0.; 3], Body::Round(0.106, 0.91)),
-        "forklift" => {
-            emit("vehicle", [-0.4975, 0., 0.], Body::Box([2.355, 1.60, 2.26]));
-            for (label, y) in [("left-fork", -0.33), ("right-fork", 0.33)] {
-                emit(label, [1.1375, y, 0.08], Body::Box([1.075, 0.12, 0.045]));
-            }
-        }
-        "cafe-table" => {
-            emit("table", [0.; 3], Body::Round(0.48, 0.78));
-            for (label, x, y) in [
-                ("west", -0.778, 0.),
-                ("east", 0.778, 0.),
-                ("north", 0., 0.778),
-                ("south", 0., -0.778),
-            ] {
-                emit(label, [x, y, 0.], Body::Round(0.197, 0.475));
-            }
-        }
-        _ => {}
     }
 }

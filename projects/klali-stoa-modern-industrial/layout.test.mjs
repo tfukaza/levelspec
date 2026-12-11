@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import survey from "./layout.json" with { type: "json" };
-import { readFloorSurvey } from "./floor-survey.mjs";
+import { readFloorSurvey } from "./floor-survey.ts";
 import { compiledBounds } from "./compiled-bounds.mjs";
 
 // Inspect the standalone boxes and building envelopes emitted by port.mjs.

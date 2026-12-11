@@ -1,19 +1,16 @@
+import { buildingDimensions, dimensionSteps } from "./dimensions.ts";
 import type { BuildInput } from "../../studiospec/src/build.ts";
 import type { ObjectDefinition, Prefab, Vector3 } from "../../studiospec/src/prefab.ts";
 import { collisionOverrides } from "./collision-overrides.ts";
 import { kitModel } from "./kit-model.ts";
 
 export const bandedCornerGenerator = "construction.banded-corner";
+const limits = buildingDimensions["banded-corner"];
 const kit = "@standard/tokyo-office/banded-kit/";
-const modulePitch = 4.08, storey = 3.2, west = -16, street = -12;
+const modulePitch = limits.width.step, storey = 3.2, west = -16, street = -12;
 const mm = (v: number) => Math.round(v * 1000) / 1000;
 type Point = [number,number];
 
-function steps(value: unknown, initial: number, pitch: number) {
-  if (typeof value !== "number" || !Number.isFinite(value)) return -1;
-  const n = Math.round((value-initial)/pitch);
-  return n >= 0 && Math.abs(value-mm(initial+n*pitch)) < 1e-6 ? n : -1;
-}
 function box(id: string, min: Vector3, max: Vector3): ObjectDefinition {
   return {id, components:[{id:"solid",type:"collision.boxes",config:{boxes:[{
     center:min.map((v,i) => (mm(v)+mm(max[i]))/2), size:min.map((v,i) => mm(max[i]-v)),
@@ -53,12 +50,13 @@ export function buildBandedCorner({parameters,context,seed,signal}: BuildInput):
     if (!["width","depth","height","floors","shell","roofUnit","collidable"].includes(key)) throw Error("Unknown Banded Corner parameter "+key);
   }
   const overrides = collisionOverrides(context);
-  const nx=steps(parameters.width ?? 32,32,modulePitch), ny=steps(parameters.depth ?? 24,24,modulePitch);
-  if (nx < 0 || nx > 2) throw Error("Banded Corner widths are 32, 36.08 or 40.16 m.");
-  if (ny < 0 || ny > 2) throw Error("Banded Corner depths are 24, 28.08 or 32.16 m.");
-  const fromHeight = steps(parameters.height,34.35,storey) + 3;
+  const nx = dimensionSteps(parameters.width ?? limits.width.min, limits.width);
+  const ny = dimensionSteps(parameters.depth ?? limits.depth.min, limits.depth);
+  if (nx < 0) throw Error("Banded Corner widths are 32, 36.08 or 40.16 m.");
+  if (ny < 0) throw Error("Banded Corner depths are 24, 28.08 or 32.16 m.");
+  const fromHeight = dimensionSteps(parameters.height, {min:34.35, step:storey}) + 3;
   const floors = parameters.floors ?? (parameters.height === undefined ? [6,5,7][Math.min(0xffffffff,Math.max(0,seed))%3] : fromHeight);
-  if (typeof floors !== "number" || !Number.isSafeInteger(floors) || floors < 3 || (floors+2)*16 >= 100_000
+  if (typeof floors !== "number" || !Number.isSafeInteger(floors) || floors < limits.floors.min || floors > limits.floors.max
     || (parameters.height !== undefined && fromHeight !== floors)) throw Error("Banded Corner needs at least three 3.20 m storeys with an overall height starting at 34.35 m.");
   const shell = parameters.shell ?? "solid", roofUnit = parameters.roofUnit ?? "fan";
   if (shell !== "solid" && shell !== "upper-storeys") throw Error("Expected a solid or upper-storeys shell.");

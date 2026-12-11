@@ -8,7 +8,9 @@ export type RoadFinish = {
   left: number;
   right: number;
   curb: number;
+  walkGates?: Point[];
 };
+export type SharedStreet = Pick<RoadFinish, "gates" | "width" | "centerline" | "walkGates">;
 
 const dimensions = {
   width: "path-width",
@@ -40,7 +42,14 @@ export function writeRoad(road: RoadFinish): string {
   const numeric = Object.entries(dimensions).map(([name, attribute]) => ` ${attribute}="${road[name as keyof typeof dimensions]}"`).join("");
   const line = road.centerline.length ? ` centerline="${coordinates(road.centerline)}"` : "";
   const clear = road.keepClear.length ? ` keep-clear="${coordinates(road.keepClear)}"` : "";
-  return ` circulation="crossing"${numeric} gates="${coordinates(road.gates)}"${line}${clear}`;
+  const walks = road.walkGates?.length ? ` walk-gates="${coordinates(road.walkGates)}"` : "";
+  return ` circulation="crossing"${numeric} gates="${coordinates(road.gates)}"${line}${clear}${walks}`;
+}
+
+/** A shared alignment can cross ordinary plazas that do not have road-specific sidewalk finishes. */
+export function writeSharedStreet(street: SharedStreet): string {
+  const walks = street.walkGates?.length ? ` walk-gates="${coordinates(street.walkGates)}"` : "";
+  return ` circulation="crossing" gates="${coordinates(street.gates)}" centerline="${coordinates(street.centerline)}" path-width="${street.width}"${walks}`;
 }
 
 export function readRoad(element: Element): RoadFinish | undefined {
@@ -48,14 +57,15 @@ export function readRoad(element: Element): RoadFinish | undefined {
   const gates = points(element.getAttribute("gates") ?? "");
   const centerline = points(element.getAttribute("centerline") ?? "");
   const keepClear = points(element.getAttribute("keep-clear") ?? "");
+  const walkGates = points(element.getAttribute("walk-gates") ?? "");
   const sizes = {
     width: Number(element.getAttribute("path-width")),
     left: Number(element.getAttribute("sidewalk-left")),
     right: Number(element.getAttribute("sidewalk-right")),
     curb: Number(element.getAttribute("curb-height")),
   };
-  if (gates?.length !== 2 || !centerline || !keepClear || !Object.values(sizes).every(Number.isFinite)) return;
-  return { gates: [gates[0], gates[1]], centerline, keepClear, ...sizes };
+  if (gates?.length !== 2 || !centerline || !keepClear || !walkGates || !Object.values(sizes).every(Number.isFinite)) return;
+  return { gates: [gates[0], gates[1]], centerline, keepClear, ...sizes, ...(walkGates.length && { walkGates }) };
 }
 
 export const roadControlsMarkup = `

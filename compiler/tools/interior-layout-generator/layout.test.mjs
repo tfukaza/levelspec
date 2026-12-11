@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { generateLayout } from "./layout.mjs";
-import { add, distance, edgeDistance, edges, fittedLoops, insideLoops, scale, segmentDistance } from "./geometry.mjs";
-import { roomTopology } from "./topology.mjs";
+import { generateLayout } from "./layout.ts";
+import { add, distance, edgeDistance, edges, fittedLoops, insideLoops, scale, segmentDistance } from "./geometry.ts";
+import { roomTopology } from "./topology.ts";
 
 const floor = (id, x0, y0, x1, y1, options = {}) => ({
   id, indoors: true, theme: "sculpted-white", elevation: 0, ceiling: "auto",

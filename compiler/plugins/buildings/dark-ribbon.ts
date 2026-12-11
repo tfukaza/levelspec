@@ -1,18 +1,15 @@
+import { buildingDimensions, dimensionSteps } from "./dimensions.ts";
 import type { BuildInput } from "../../studiospec/src/build.ts";
 import type { ObjectDefinition, Prefab, Vector3 } from "../../studiospec/src/prefab.ts";
 import { collisionOverrides } from "./collision-overrides.ts";
 import { kitModel } from "./kit-model.ts";
 
 export const darkRibbonGenerator = "construction.dark-ribbon";
+const limits = buildingDimensions["dark-ribbon-office"];
 const kit = "@standard/tokyo-office/dark-ribbon-kit/";
 const framed = "@standard/tokyo-office/framed-kit/";
 const left = -6.83, front = -8.44, first = 3.27, pitch = 3.25;
 const metres = (value: number) => Math.round(value * 1e6) / 1e6;
-function increments(value: unknown, start: number, step: number, limit: number) {
-  if (typeof value !== "number" || !Number.isFinite(value)) return -1;
-  const n = Math.round((value - start) / step);
-  return n >= 0 && n <= limit && Math.abs(value - metres(start + n*step)) < 1e-6 ? n : -1;
-}
 
 /** The reception stays fixed to the street datum as rear bays, courses and roof move. */
 export function buildDarkRibbon({parameters, context, seed, signal}: BuildInput): Prefab {
@@ -22,13 +19,13 @@ export function buildDarkRibbon({parameters, context, seed, signal}: BuildInput)
   }
   const overrides = collisionOverrides(context);
   if ((parameters.shell ?? "solid") !== "solid") throw Error("Dark Ribbon uses a solid shell with a fitted reception.");
-  const bays = increments(parameters.width ?? 13.66,13.66,1.71,5);
-  const extensions = increments(parameters.depth ?? 16.88,16.88,1.3,4);
+  const bays = dimensionSteps(parameters.width ?? limits.width.min, limits.width);
+  const extensions = dimensionSteps(parameters.depth ?? limits.depth.min, limits.depth);
   if (bays < 0) throw Error("Dark Ribbon widths run from 13.66 to 22.21 m in 1.71 m increments.");
   if (extensions < 0) throw Error("Dark Ribbon depths run from 16.88 to 22.08 m in 1.30 m increments.");
-  const heightFloors = increments(parameters.height,14.84,pitch,6) + 3;
+  const heightFloors = dimensionSteps(parameters.height, {min:14.84, step:pitch, max:34.34}) + 3;
   const floors = parameters.floors ?? (parameters.height === undefined ? [7,6,8][Math.min(0xffffffff,Math.max(0,seed))%3] : heightFloors);
-  if (typeof floors !== "number" || !Number.isInteger(floors) || floors < 3 || floors > 9 ||
+  if (typeof floors !== "number" || !Number.isInteger(floors) || floors < limits.floors.min || floors > limits.floors.max ||
       (parameters.height !== undefined && floors !== heightFloors)) throw Error("Dark Ribbon needs 3 to 9 floors with a matching 3.25 m pitch.");
   const roofUnit = parameters.roofUnit ?? "paired-vents", planter = parameters.planter ?? "reception";
   if (roofUnit !== "paired-vents" && roofUnit !== "mechanical") throw Error("Unknown Dark Ribbon roof unit.");
@@ -36,7 +33,7 @@ export function buildDarkRibbon({parameters, context, seed, signal}: BuildInput)
   if (parameters.collidable !== undefined && typeof parameters.collidable !== "boolean") throw Error("Expected boolean collidable.");
   const distance = parameters.terminalDistance ?? 160;
   if (typeof distance !== "number" || !(distance >= 0 && distance <= 1e6)) throw Error("Expected a terminal LOD distance from 0 to 1,000,000 metres.");
-  const width = metres(13.66 + bays*1.71), depth = metres(16.88 + extensions*1.3);
+  const width = metres(limits.width.min + bays*limits.width.step), depth = metres(limits.depth.min + extensions*limits.depth.step);
   const height = metres(27.84 + (floors-7)*pitch), deck=metres(height-0.01);
   const east = metres(left+width), rear = metres(front+depth);
   const children: ObjectDefinition[] = [];

@@ -80,6 +80,6 @@ export default defineConfig(({ mode }) => {
       material: "editor/material.html", item: "editor/geometry.html",
       play: "editor/play.html", game: "editor/gate-game.html", office: "editor/office.html",
     } } },
-    worker: { format: "es" },
+    worker: { format: "es", plugins: () => [gameplayModules()] },
   };
 });

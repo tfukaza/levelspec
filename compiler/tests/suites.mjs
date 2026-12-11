@@ -113,7 +113,7 @@ export const features = {
   studiospec: {
     summary: "Game objects, prefab compilation, runtime behavior and build plugins",
     owns: ["studiospec/**", "crates/engine/src/studiospec/**", "crates/model/src/prefab.rs", "plugins/buildings/**", "plugins/gates/**", "demos/gate-yard/**", "editor/gate-*", "editor/studio-play.ts", "editor/play.html", "editor/office.*"],
-    smoke: [node(["plugins/buildings/framed-office.test.ts", "plugins/buildings/narrow-stepped.test.ts", "plugins/buildings/banded-corner.test.ts", "plugins/buildings/screened-service.test.ts", "plugins/buildings/dark-ribbon.test.ts", "plugins/buildings/tower-stair.test.ts"]), engine("game_objects", "narrow_game_objects", "banded_game_objects", "screened_game_objects", "dark_ribbon_game_objects", "external_stair_game_objects", "teal_game_objects")],
+    smoke: [node(["../projects/tokyo-office-street/sidewalk.test.ts", "plugins/buildings/framed-office.test.ts", "plugins/buildings/narrow-stepped.test.ts", "plugins/buildings/banded-corner.test.ts", "plugins/buildings/screened-service.test.ts", "plugins/buildings/dark-ribbon.test.ts", "plugins/buildings/tower-stair.test.ts"], {flags:["--preserve-symlinks"]}), engine("game_objects", "narrow_game_objects", "banded_game_objects", "screened_game_objects", "dark_ribbon_game_objects", "external_stair_game_objects", "teal_game_objects")],
     full: [script("tests/browser/studiospec-gate-browser.mjs", { needs: ["cli"] }), script("tests/browser/studiospec-office-browser.mjs", { needs: ["cli"] }),
       script("tests/browser/studiospec-play-browser.mjs", { needs: ["rust-ui"] }),
       script("tests/browser/studiospec-prefab-browser.mjs", { needs: ["rust-ui"] })],
@@ -127,8 +127,8 @@ export const features = {
   "plaza-generator": {
     summary: "SVG site import, deterministic plaza and yard layout, and blueprint downloads",
     owns: ["tools/plaza-generator/**", "crates/engine/tests/plaza_asset.rs", "crates/engine/src/construction/plaza*", "crates/engine/src/construction/plaza/**", "crates/engine/src/construction/assets.rs", "crates/engine/src/construction/assets/**"],
-    smoke: [node(["tools/plaza-generator/layout.test.mjs", "tools/plaza-generator/parcel-road.test.mjs"])],
-    full: [node(["tools/plaza-generator/app.test.mjs"]), engine("plaza_asset"), engineLib("construction::plaza::walk_paths::", "construction::plaza::layers::")],
+    smoke: [node(["tools/plaza-generator/layout.test.mjs", "tools/plaza-generator/parcel-road.test.mjs", "tools/plaza-generator/fitted-plaza.test.mjs"])],
+    full: [node(["tools/plaza-generator/app.test.mjs"]), ts(["tools/plaza-generator/fitted-world.test.mjs"], {needs:["cli","wasm","contracts"]}), engine("plaza_asset"), engineLib("construction::plaza::walk_paths::", "construction::plaza::layers::")],
   },
 
   core: {
@@ -357,13 +357,15 @@ export const features = {
     smoke: [
       cargo("levelspec-cli", ["process_contract", "scene_process", "studio_process", "visibility"]),
       engineLib("studiospec::preview::tests::draft_keeps_catalog_glass_translucent_without_baking_maps"),
-      ts(["tests/browser/camera-sequence.test.ts", "tests/browser/studio-archive.test.ts", "tests/browser/placement-preview.test.ts", "tests/browser/studio-preview.test.ts"], { needs: ["contracts"] }),
+      ts(["tests/browser/level-source-project.test.ts", "tests/browser/camera-sequence.test.ts", "tests/browser/studio-archive.test.ts", "tests/browser/placement-preview.test.ts", "tests/browser/studio-preview.test.ts"], { needs: ["contracts"] }),
     ],
     full: [
       cargo("levelspec-cli", ["preview_process"]),
       { kind: "command", name: "check (tsc)", needs: ["contracts"], run: ["npm", "--ignore-scripts", "run", "check"] },
       script("tests/native-studio.mjs", { flags: ["--experimental-transform-types"], needs: ["cli", "native-viewer", "wasm"], env: { CHECK_WASM_PARITY: "1" } }),
       script("tests/browser/rust-editor-browser.mjs", { needs: ["cli", "rust-ui"] }),
+      script("tests/browser/reference-levels-browser.mjs", { needs: ["rust-ui"] }),
+      script("tests/browser/site-generation-browser.mjs", { needs: ["rust-ui"] }),
       script("tests/browser/level-builder-static-browser.mjs", { needs: ["rust-ui"] }),
       script("tests/browser/level-builder-source-browser.mjs"),
       script("tests/browser/level-building-editor-browser.mjs", { needs: ["rust-ui"] }),

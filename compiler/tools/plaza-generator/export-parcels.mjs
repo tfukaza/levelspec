@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { parcelMapAml } from "./aml-output.mjs";
-import { readParcelManifest } from "./parcel-input.mjs";
+import { parcelMapAml } from "./aml-output.ts";
+import { readParcelManifest } from "./parcel-input.ts";
 
 try {
   const [source, target, ...extra] = process.argv.slice(2);

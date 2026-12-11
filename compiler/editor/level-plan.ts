@@ -822,7 +822,7 @@ export function mountLevelPlan(source: HTMLTextAreaElement, viewport: HTMLElemen
         const label = `${parcel.kind === "roof" ? "Roof" : "Floor"} ${i + 1} · ${parcel.elevation} m`;
         cutoutHost.add(new Option(label, String(i)));
         if (parcel.kind === tool) savedDeck.add(new Option(label, String(i)));
-      } else if (parcel.kind === "plaza" && tool === "plaza") {
+      } else if (parcel.kind === "plaza" && tool === "plaza" && !parcel.fitted) {
         const label = parcel.road ? "Road" : parcel.use === "indoor" ? "Indoor" : "Plaza";
         savedDeck.add(new Option(`${label} ${i + 1} · ${parcel.elevation} m`, String(i)));
       } else if (parcel.kind === "building" && tool === "building") {
@@ -2312,7 +2312,8 @@ export function mountLevelPlan(source: HTMLTextAreaElement, viewport: HTMLElemen
   }
   mobileReview.addEventListener("change", updateReviewMode);
   render();
-  return { sync, selectProperties, replaceSource, setCompanionProps, clearPendingGuide, appearance, showSource: () => sourceVisible(true), orbit, dispose: () => {
+  return { sync, selectProperties, editBuilding: (location: Parameters<typeof inspectBuilding>[0]) => inspectBuilding(location, true),
+    replaceSource, setCompanionProps, clearPendingGuide, appearance, showSource: () => sourceVisible(true), orbit, dispose: () => {
     mobileReview.removeEventListener("change", updateReviewMode);
     overlay.removeFromParent();
     ground.dispose();

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { floorParcelManifest } from './floor-parcels.mjs';
-import { readFloorSurvey } from './floor-survey.mjs';
-import { floorTreatment } from './floor-treatment.mjs';
+import { floorParcelManifest } from './floor-parcels.ts';
+import { readFloorSurvey } from './floor-survey.ts';
+import { floorTreatment } from './floor-treatment.ts';
 
 const survey = readFloorSurvey();
 const manifest = floorParcelManifest(survey);

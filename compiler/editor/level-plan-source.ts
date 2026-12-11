@@ -2,20 +2,14 @@ import { propAssets, propConfigOverrides } from "./level-prop-library.ts";
 import { hexFromLinear } from "#render-engine";
 import type { ParameterValue } from "../browser/runtime/authoring.ts";
 import { printPlant, readPlant, type Plant } from "./level-plan-plants.ts";
-import { readRoad, writeRoad, type RoadFinish } from "./level-plan-road.ts";
+import { readRoad, writeRoad, writeSharedStreet, type RoadFinish, type SharedStreet } from "./level-plan-road.ts";
 import { printLight, printLightMaterial, readLight, readLightMaterial, type CeilingLight, type LightFinish } from "./level-plan-light.ts";
 import { isItemRoute } from "./studio/route-parameter.ts";
 import painterlyTheme from "../crates/engine/src/construction/standard/painterly.theme.json" with { type: "json" };
-import { buildNarrowStepped, narrowSteppedGenerator } from "../plugins/buildings/narrow-stepped.ts";
-import { buildScreenedService, screenedServiceGenerator } from "../plugins/buildings/screened-service.ts";
-import { buildBandedCorner, bandedCornerGenerator } from "../plugins/buildings/banded-corner.ts";
-import { buildDarkRibbon, darkRibbonGenerator } from "../plugins/buildings/dark-ribbon.ts";
-import { buildFramedWindow, framedWindowGenerator } from "../plugins/buildings/framed-window.ts";
-import { buildExternalStair, externalStairGenerator } from "../plugins/buildings/external-stair.ts";
-import { buildTealTower, tealTowerGenerator } from "../plugins/buildings/teal-tower.ts";
+import { proceduralKit, proceduralKitId, proceduralKits, type ProceduralKitId } from "../plugins/buildings/catalog.ts";
+import { buildingDimensionFits, type Shell } from "../plugins/buildings/dimensions.ts";
+export { proceduralKit, proceduralKitId, proceduralKits, buildingDimensionFits };
 import { record } from "../studiospec/src/prefab.ts";
-import type { BuildInput } from "../studiospec/src/build.ts";
-import type { Prefab } from "../studiospec/src/prefab.ts";
 
 export type Point = [number, number];
 export type Point3 = [number, number, number];
@@ -113,64 +107,11 @@ export type Run = {
 export type Platform = Extract<Pad, { kind: "rectangle" }> & { elevation: number };
 export const officeStyles = { "office-glass": "Glass", "office-metal": "Metal", "office-ribbon": "Ribbon windows" } as const;
 export const maxBuildingSeed = 0xffff_ffff;
-type BuildingDimension = { min: number; step?: number; max?: number };
-type Shell = "ground-access" | "upper-storeys";
-type ProceduralKit = {
-  label: string;
-  width: BuildingDimension;
-  depth: BuildingDimension;
-  floors: BuildingDimension;
-  shells?: readonly Shell[];
-};
-
-export const proceduralKits = {
-  "framed-window-office": {
-    label: "Framed Window office", width: { min: 14.4, step: 1.39, max: 22.74 },
-    depth: { min: 10.4, step: 1.3, max: 16.9 }, floors: { min: 2, step: 1, max: 9 },
-    shells: ["ground-access", "upper-storeys"],
-  },
-  "dark-ribbon-office": {
-    label: "Dark Ribbon office", width: { min: 13.66, step: 1.71, max: 22.21 },
-    depth: { min: 16.88, step: 1.3, max: 22.08 }, floors: { min: 3, step: 1, max: 9 },
-  },
-  "banded-corner": {
-    label: "Banded Corner", width: { min: 32, step: 4.08, max: 40.16 },
-    depth: { min: 24, step: 4.08, max: 32.16 }, floors: { min: 3, step: 1 }, shells: ["upper-storeys"],
-  },
-  "screened-service-midrise": {
-    label: "Screened Service Midrise", width: { min: 9.9 }, depth: { min: 10.7 },
-    floors: { min: 6, step: 1, max: 9 }, shells: ["upper-storeys"],
-  },
-  "narrow-stepped-midrise": {
-    label: "Narrow Stepped Midrise", width: { min: 13.4 }, depth: { min: 10.6 },
-    floors: { min: 3, step: 1 }, shells: ["upper-storeys"],
-  },
-  "external-stair-block": {
-    label: "External Stair Block", width: { min: 15.7 }, depth: { min: 12.67 },
-    floors: { min: 3, step: 1 }, shells: ["upper-storeys"],
-  },
-  "teal-tower": {
-    label: "Teal Tower", width: { min: 62, step: 3.06 }, depth: { min: 41.5, step: 1.53 },
-    floors: { min: 4, step: 1 }, shells: ["upper-storeys"],
-  },
-} satisfies Record<string, ProceduralKit>;
-
-type ProceduralKitId = keyof typeof proceduralKits;
-const levelGenerators: Partial<Record<ProceduralKitId, {id: string; build(input: BuildInput): Prefab}>> = {
-  "framed-window-office": {id: framedWindowGenerator, build: buildFramedWindow},
-  "narrow-stepped-midrise": {id: narrowSteppedGenerator, build: buildNarrowStepped},
-  "screened-service-midrise": {id: screenedServiceGenerator, build: buildScreenedService},
-  "banded-corner": {id: bandedCornerGenerator, build: buildBandedCorner},
-  "dark-ribbon-office": {id: darkRibbonGenerator, build: buildDarkRibbon},
-  "external-stair-block": {id: externalStairGenerator, build: buildExternalStair},
-  "teal-tower": {id: tealTowerGenerator, build: buildTealTower},
-};
 export type ProceduralPlacement = { kit: ProceduralKitId; origin: Point; width: number; depth: number; yaw: number; shell?: Shell;
   parameters?: Record<string, unknown>; context?: Record<string,unknown> };
 
 export function proceduralBuildData(kit: ProceduralKitId, parameters: Record<string,unknown>, seed?: number, context?: Record<string,unknown>) {
-  const plugin = levelGenerators[kit];
-  if (!plugin) return;
+  const plugin = proceduralKits[kit];
   const ordered = ["width","depth","floors","height","shell","collidable"];
   parameters = Object.fromEntries([...ordered,...Object.keys(parameters).filter(key=>!ordered.includes(key))]
     .filter(key=>Object.hasOwn(parameters,key)).map(key=>[key,parameters[key]]));
@@ -180,29 +121,9 @@ export function proceduralBuildData(kit: ProceduralKitId, parameters: Record<str
 }
 export function proceduralBuildAttributes(kit: ProceduralKitId, parameters: Record<string,unknown>, seed?: number, context?: Record<string,unknown>) {
   const data = proceduralBuildData(kit, parameters, seed, context);
-  if (data) return {build:attributeText(data.build), prefab:attributeText(data.prefab)};
+  return {build:attributeText(data.build), prefab:attributeText(data.prefab)};
 }
 export const shellLabels: Record<Shell, string> = { "ground-access": "Ground access", "upper-storeys": "Upper storeys" };
-
-export function proceduralKit(id: string): ProceduralKit | undefined {
-  return Object.hasOwn(proceduralKits, id) ? proceduralKits[id as ProceduralKitId] : undefined;
-}
-
-function proceduralAsset(kit: string): string {
-  return `@standard/${kit}.prefab.json`;
-}
-
-export function proceduralKitId(asset: string): ProceduralKitId | undefined {
-  const kits = Object.keys(proceduralKits) as ProceduralKitId[];
-  return kits.find(id => asset === (levelGenerators[id]?.id ?? proceduralAsset(id)));
-}
-
-export function buildingDimensionFits(value: number, { min, step, max }: BuildingDimension): boolean {
-  if (!Number.isFinite(value) || value < min || value > (max ?? 1e7)) return false;
-  if (step === undefined) return value === min;
-  const increments = (value - min) / step;
-  return Math.abs(increments - Math.round(increments)) < 1e-6;
-}
 
 export function proceduralOutline({ kit, origin: [x, y], width, depth, yaw }: ProceduralPlacement): Point[] {
   const angle = yaw * Math.PI / 180;
@@ -219,6 +140,7 @@ export function proceduralOutline({ kit, origin: [x, y], width, depth, yaw }: Pr
 
 export type Parcel = {
   kind: "slab" | "roof" | "plaza" | "building";
+  fitted?: boolean;
   outline: Point[];
   holes?: Point[][];
   thickness?: number;
@@ -230,6 +152,7 @@ export type Parcel = {
   program?: "garden" | "industrial";
   use?: "plaza" | "pedestrian" | "road" | "indoor";
   road?: RoadFinish;
+  sharedStreet?: SharedStreet;
   paving?: "quay-stripe";
   pavingOrigin?: Point;
   pavingAngle?: number;
@@ -469,7 +392,7 @@ export function printLevelPlan(plan: LevelPlan): string {
       const thickness = parcel.thickness === undefined ? "" : ` thickness="${parcel.thickness}"`;
       const physical = parcel.visualOnly ? ' collidable="false"' : "";
       const visibility = parcel.hidden ? ' visible="false"' : "";
-      const road = parcel.road ? writeRoad(parcel.road) : "";
+      const road = parcel.road ? writeRoad(parcel.road) : parcel.sharedStreet ? writeSharedStreet(parcel.sharedStreet) : "";
       const finish = parcel.finish ? ` material="${parcel.finish}"` : "";
       lines.push(`  <floor id="${id}" src="@standard/plaza.prefab.json" points="${points}" elevation="${parcel.elevation}" program="${parcel.program}" density="${parcel.density}"${use}${paving}${origin}${angle}${thickness}${physical}${visibility}${road}${finish}/>`);
     } else {
@@ -479,17 +402,11 @@ export function printLevelPlan(plan: LevelPlan): string {
       if (parcel.procedural) {
         const { kit, origin, width, depth, yaw, shell } = parcel.procedural;
         const rotation = yaw ? ` rotation="0 0 ${yaw}"` : "";
-        if (levelGenerators[kit]) {
-          const parameters = {width,depth,...(parcel.floors !== undefined && {floors:parcel.floors}),
-            ...(parcel.height !== undefined && {height:parcel.height}), ...(shell && {shell}), ...(parcel.visualOnly && {collidable:false}),
-            ...parcel.procedural.parameters};
-          const baked = proceduralBuildAttributes(kit,parameters,parcel.seed,parcel.procedural.context)!;
-          lines.push(`  <object id="${id}" position="${origin.join(" ")} ${parcel.elevation}"${rotation} build="${baked.build}" prefab="${baked.prefab}"/>`);
-          continue;
-        }
-        const floors = parcel.floors === undefined ? "" : ` floors="${parcel.floors}"`;
-        const mode = shell ? ` shell="${shell}"` : "";
-        lines.push(`  <building id="${id}" src="${proceduralAsset(kit)}" position="${origin.join(" ")} ${parcel.elevation}"${rotation} width="${width}" depth="${depth}"${floors}${height}${seed}${mode}${physical}/>`);
+        const parameters = {width,depth,...(parcel.floors !== undefined && {floors:parcel.floors}),
+          ...(parcel.height !== undefined && {height:parcel.height}), ...(shell && {shell}), ...(parcel.visualOnly && {collidable:false}),
+          ...parcel.procedural.parameters};
+        const baked = proceduralBuildAttributes(kit,parameters,parcel.seed,parcel.procedural.context);
+        lines.push(`  <object id="${id}" position="${origin.join(" ")} ${parcel.elevation}"${rotation} build="${baked.build}" prefab="${baked.prefab}"/>`);
         continue;
       }
       const kit = parcel.kit === "industrial" ? ' src="@standard/industrial-office.prefab.json"' : "";
@@ -637,8 +554,7 @@ export function readLevelPlan(source: string): LevelPlan | undefined {
         if (!record(request) || typeof request.generator !== "string" || !record(request.parameters) ||
             (request.context !== undefined && !record(request.context))) return;
         const kit = proceduralKitId(request.generator);
-        const plugin = kit && levelGenerators[kit];
-        if (!kit || !plugin) return;
+        if (!kit) return;
         const p = request.parameters;
         const at = readPoint3(element.getAttribute("position"));
         const turn = element.hasAttribute("rotation") ? readPoint3(element.getAttribute("rotation")) : [0,0,0];
@@ -708,6 +624,10 @@ export function readLevelPlan(source: string): LevelPlan | undefined {
         if (use === "road") {
           parcel.road = readRoad(element);
           if (!parcel.road) return;
+        } else if (element.getAttribute("circulation") === "crossing") {
+          const street = readRoad(element);
+          if (!street) return;
+          parcel.sharedStreet = street;
         }
         if (element.getAttribute("paving") === "quay-stripe") parcel.paving = "quay-stripe";
         const origin = element.getAttribute("paving-origin");

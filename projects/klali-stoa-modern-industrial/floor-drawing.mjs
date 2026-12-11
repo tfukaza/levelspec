@@ -1,4 +1,4 @@
-import { sharedFloorDefinitions } from "./floor-treatment.mjs";
+import { sharedFloorDefinitions } from "./floor-treatment.ts";
 
 const paper = "#f6f3e9";
 const ink = "#263c3b";

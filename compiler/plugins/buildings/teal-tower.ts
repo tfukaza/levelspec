@@ -1,3 +1,4 @@
+import { buildingDimensions } from "./dimensions.ts";
 import type { BuildInput } from "../../studiospec/src/build.ts";
 import type { ObjectDefinition, Prefab, Vector3 } from "../../studiospec/src/prefab.ts";
 import type { ModelGuide, Point2 } from "../../studiospec/src/model-guide.ts";
@@ -6,6 +7,7 @@ import { cleanOutline, entrance, fit, insetWing, paving, sampleWing, wingGuide, 
 import { collisionOverrides } from "./collision-overrides.ts";
 
 export const tealTowerGenerator = "construction.teal-tower";
+const limits = buildingDimensions["teal-tower"];
 const kit = "@standard/tokyo-office/teal-kit/",
   framed = "@standard/tokyo-office/framed-kit/",
   ribbon = "@standard/tokyo-office/dark-ribbon-kit/";
@@ -37,16 +39,16 @@ export function buildTealTower({ parameters, context, seed, signal }: BuildInput
       ].includes(k)
     )
       throw Error("Unknown Teal Tower parameter " + k);
-  const width = tiled(parameters.width ?? 62, 62, 3.06),
-    depth = tiled(parameters.depth ?? 41.5, 41.5, 1.53);
+  const width = tiled(parameters.width ?? limits.width.min, limits.width.min, limits.width.step),
+    depth = tiled(parameters.depth ?? limits.depth.min, limits.depth.min, limits.depth.step);
   const inferred =
     typeof parameters.height === "number" ? Math.round((parameters.height - 176.44) / pitch) + 39 : undefined;
   const floors = parameters.floors ?? inferred ?? 39;
   if (
     typeof floors !== "number" ||
     !Number.isInteger(floors) ||
-    floors < 4 ||
-    floors * 2 >= 100000 ||
+    floors < limits.floors.min ||
+    floors > limits.floors.max ||
     (parameters.height !== undefined &&
       (typeof parameters.height !== "number" ||
         Math.abs(parameters.height - (176.44 + (floors - 39) * pitch)) > 1e-6))

@@ -1,9 +1,11 @@
+import { buildingDimensions } from "./dimensions.ts";
 import type { BuildInput } from "../../studiospec/src/build.ts";
 import type { ObjectDefinition, Prefab, Vector3 } from "../../studiospec/src/prefab.ts";
 import { collisionOverrides } from "./collision-overrides.ts";
 import { externalStairPhysics } from "./external-stair-physics.ts";
 
 export const externalStairGenerator = "construction.external-stair";
+const limits = buildingDimensions["external-stair-block"];
 const kit = "@standard/tokyo-office/external-stair-kit/",
   frontage = "@standard/tokyo-office/frontage/";
 const pitch = 4.25,
@@ -16,7 +18,7 @@ export function buildExternalStair({ parameters, context, seed, signal }: BuildI
   for (const key of Object.keys(parameters))
     if (!["width", "depth", "floors", "height", "shell", "roofUnit", "collidable"].includes(key))
       throw Error("Unknown External Stair parameter " + key);
-  if ((parameters.width ?? 15.7) !== 15.7 || (parameters.depth ?? 12.67) !== 12.67)
+  if ((parameters.width ?? limits.width.min) !== limits.width.min || (parameters.depth ?? limits.depth.min) !== limits.depth.min)
     throw Error("External Stair footprint is 15.70 by 12.67 m.");
   const { height } = parameters,
     inferred = typeof height === "number" ? Math.round((height - 7.53) / pitch) : undefined;
@@ -24,8 +26,8 @@ export function buildExternalStair({ parameters, context, seed, signal }: BuildI
   if (
     typeof floors !== "number" ||
     !Number.isInteger(floors) ||
-    floors < 3 ||
-    floors * 48 >= 100000 ||
+    floors < limits.floors.min ||
+    floors > limits.floors.max ||
     (height !== undefined && height !== metres(7.53 + floors * pitch))
   )
     throw Error("Expected at least three 4.25 m switchback courses and matching height.");

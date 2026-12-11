@@ -119,11 +119,13 @@ export function buildFramedOffice(input: BuildInput): Prefab {
   const { parameters, context, signal } = input;
   signal.throwIfAborted();
   for (const key of Object.keys(parameters)) {
-    if (!["width", "depth", "floors", "height", "shell"].includes(key)) throw Error(`Unknown Framed Window office parameter ${key}.`);
+    if (!["width", "depth", "floors", "height", "shell", "collidable"].includes(key)) throw Error(`Unknown Framed Window office parameter ${key}.`);
   }
   for (const key of Object.keys(context)) {
     if (key !== "interior") throw Error(`Unknown Framed Window office context ${key}.`);
   }
+  if (parameters.collidable !== undefined && typeof parameters.collidable !== "boolean") throw Error("Expected boolean collidable.");
+  const collidable = parameters.collidable !== false;
   const { width, depth, extraBays, floors, shell, roof } = framedDimensions(input);
   const top = metres(roof + 1.17);
   const east = metres(left + width);
@@ -158,8 +160,10 @@ export function buildFramedOffice(input: BuildInput): Prefab {
     decks.definition("decks", [left, front, 0]),
     plant.definition("roof-plant", [0, 0, metres(roof + 0.27)]),
   ];
-  if (shell !== "ground-access") {
+  if (!collidable || shell !== "ground-access") {
     for (const child of children) child.components = child.components!.filter(component => component.type !== "collision.boxes");
+  }
+  if (collidable && shell !== "ground-access") {
     const z = shell === "upper-storeys" ? 3.61 : 0;
     children.push({
       id: "body", components: [{ id: "solid", type: "collision.boxes", config: {

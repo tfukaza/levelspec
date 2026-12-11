@@ -6,6 +6,8 @@ import { World } from "../../studiospec/src/world.ts";
 import { BuildRegistry, ObjectEdit } from "../../studiospec/src/build.ts";
 import { BoxScene } from "../../studiospec/three/box-scene.ts";
 import { buildFramedOffice, framedOfficeGenerator } from "./framed-office.ts";
+import { proceduralKitId, proceduralKits } from "./catalog.ts";
+import { generators } from "../generators.ts";
 import { buildFramedWindow } from "./framed-window.ts";
 import { modelSources } from "../../studiospec/src/model.ts";
 
@@ -136,4 +138,28 @@ test("invalid edits retain the accepted office, with both ends of its modular ra
   }
   assert.equal(installations, 1);
   await build({ width: 14.4, depth: 10.4, floors: 2 });
+});
+
+test("all eight plan kits reproduce the CLI prefab and the visual-only envelope has no solids", async () => {
+  const cli = new BuildRegistry(generators);
+  assert.equal(Object.keys(proceduralKits).length, 8);
+  for (const [name, kit] of Object.entries(proceduralKits)) {
+    assert.equal(proceduralKitId(kit.id), name);
+    const parameters = { width: kit.width.min, depth: kit.depth.min, floors: kit.floors.min };
+    const expected = await cli.build({ generator: kit.id, parameters, seed: 123 });
+    assert.deepEqual(kit.build({parameters, seed: 123, context: {}, signal: new AbortController().signal}), expected, name);
+  }
+  const geometry = new BoxScene(new Scene());
+  const world = new World(geometry.providers);
+  try {
+    for (const shell of ["solid", "ground-access", "upper-storeys"]) {
+      const prefab = await build({ shell, collidable: false });
+      assert(prefab.root.children!.some(child => child.components?.some(c => c.type === "render.boxes")));
+      world.spawn("office", prefab);
+      geometry.sync();
+      assert(!geometry.containsPoint([7.0, 0, 8]));
+      world.despawn("office");
+    }
+  } finally { world.dispose(); geometry.dispose(); }
+  await assert.rejects(build({ collidable: "false" }), /boolean collidable/);
 });

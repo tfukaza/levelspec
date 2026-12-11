@@ -1,4 +1,4 @@
-import { bounds, distance, epsilon, simpleRing, simplify } from "./geometry.mjs";
+import { bounds, distance, epsilon, simpleRing, simplify } from "./geometry.ts";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
 const number = "[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?";

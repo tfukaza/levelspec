@@ -241,7 +241,8 @@ pub(crate) fn compile_prepared(
         bindings,
     } = building;
     if visual {
-        let items = ItemOutput::new(scene);
+        let composition_error = |message| physical.root().fail("AML_ITEM", message);
+        let items = ItemOutput::new(scene).map_err(composition_error)?;
         let items = theme.place_items(&physical, items)?;
         if !bindings.is_empty()
             || physical.visual_placements("foliage").next().is_some()
@@ -278,13 +279,13 @@ pub(crate) fn compile_prepared(
             observe("catalog-foliage");
             let items = plants::place(items, &physical, theme, &catalog, cancelled)?;
             observe("item-composition");
-            scene = items.finish();
+            scene = items.finish().map_err(composition_error)?;
             observe("world-materials");
             if appearance == Visual::Finished {
                 scene = finishes::apply(scene, bindings, &physical, &mut catalog, cancelled)?;
             }
         } else {
-            scene = items.finish();
+            scene = items.finish().map_err(composition_error)?;
         }
         physical.install_assembly_lods(&mut scene)?;
     }

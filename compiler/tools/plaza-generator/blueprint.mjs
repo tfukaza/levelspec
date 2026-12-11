@@ -1,11 +1,11 @@
-import { plantingCurb } from "./edging.mjs";
-import { blueprintPaving } from "./paving.mjs";
+import { plantingCurb } from "./edging.ts";
+import { blueprintPaving } from "./paving.ts";
 import { decalDefinitions, drawDecal, safetyYellow } from "./decal-drawing.mjs";
-import { floorInsetDrawing } from "./floor-insets.mjs";
-import { floorFinishDefinitions, floorFinishOverlay } from "./floor-finish.mjs";
+import { floorInsetDrawing } from "./floor-insets.ts";
+import { floorFinishDefinitions, floorFinishOverlay } from "./floor-finish.ts";
 import { drawProp } from "./symbols.mjs";
 import { truckDefinitions } from "./truck-symbols.mjs";
-import { area, bounds, edges, offset, polyline } from "./geometry.mjs";
+import { area, bounds, edges, offset, polyline } from "./geometry.ts";
 
 const colors = {
   ink: "#183c36", paper: "#fbf8f0", grid: "#ebe9df", boundary: "#20483e",
@@ -77,7 +77,8 @@ function splitRun(path, width, spacing, color) {
 }
 
 function drawRoute(route, workingApron) {
-  const { centerline, width, treatment } = route;
+  const { width, treatment } = route;
+  const centerline = route.surveyCenterline ?? route.centerline;
   const finish = treatment.decoratedWidth ?? width;
   const interior = Math.max(.05, finish - treatment.edgeWidth * 2);
   let drawing;
@@ -112,7 +113,7 @@ function drawRoute(route, workingApron) {
       + inlay(centerline, colors.walkEdge, interior * .45) + inlay(centerline, colors.walk, interior * .44)
       + inlay(centerline, "#c2bdaf", .035);
   } else {
-    const run = polyline(centerline);
+    const run = polyline(route.centerline);
     const threshold = treatment.thresholdLength ?? 0;
     const inset = [run.at(threshold).point, run.at(run.length - threshold).point];
     const pitch = treatment.jointSpacing;

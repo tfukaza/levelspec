@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderBlueprint } from "./blueprint.mjs";
-import { generateLayout } from "./layout.mjs";
-import { area, clearsRoute, contains, distance, edges, fitsInside, overlaps, polyline, rectangle, segmentDistance } from "./geometry.mjs";
-import { apronHatching } from "./apron-hatching.mjs";
-import { stagingRegions } from "./staging.mjs";
-import { fitFloorEdge } from "./floor-edge.mjs";
-import { fitTerracePaving } from "./aprons.mjs";
-import { findRoute, shapeRoute } from "./route.mjs";
+import { generateLayout } from "./layout.ts";
+import { area, clearsRoute, contains, distance, edges, fitsInside, overlaps, polyline, rectangle, segmentDistance } from "./geometry.ts";
+import { apronHatching } from "./apron-hatching.ts";
+import { stagingRegions } from "./staging.ts";
+import { fitFloorEdge } from "./floor-edge.ts";
+import { fitTerracePaving } from "./aprons.ts";
+import { findRoute, shapeRoute } from "./route.ts";
 
 // A Cartesian L with a notch above y=25 and to the right of x=30.
 const boundary = [[0, 0], [70, 0], [70, 25], [30, 25], [30, 55], [0, 55]];

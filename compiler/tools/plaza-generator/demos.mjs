@@ -1,4 +1,4 @@
-import { bounds } from "./geometry.mjs";
+import { bounds } from "./geometry.ts";
 
 const svg = (shape) => `<svg xmlns="http://www.w3.org/2000/svg">${shape}</svg>`;
 const terminalOutline = svg('<polygon points="0,14 8,14 8,0 74,0 74,16 88,16 88,28 74,28 74,44 8,44 8,30 0,30"/>');

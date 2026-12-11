@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parcelMapAml } from "./aml-output.mjs";
-import { distance } from "./geometry.mjs";
-import { readParcelManifest } from "./parcel-input.mjs";
-import { splitParcelRoad } from "./parcel-road.mjs";
+import { parcelMapAml } from "./aml-output.ts";
+import { distance } from "./geometry.ts";
+import { readParcelManifest } from "./parcel-input.ts";
+import { splitParcelRoad } from "./parcel-road.ts";
 
 const floor = (id, left, right, elevation = 0) => ({
   id, placement: [left, -7, elevation],

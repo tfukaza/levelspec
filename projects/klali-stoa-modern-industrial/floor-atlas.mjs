@@ -3,10 +3,10 @@ import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { launchBrowser } from "../../compiler/tools/browser.mjs";
-import { readFloorSurvey } from "./floor-survey.mjs";
-import { floorParcelManifest } from "./floor-parcels.mjs";
+import { readFloorSurvey } from "./floor-survey.ts";
+import { floorParcelManifest } from "./floor-parcels.ts";
 import { drawPlan, views } from "./floor-drawing.mjs";
-import { floorTreatment } from "./floor-treatment.mjs";
+import { floorTreatment } from "./floor-treatment.ts";
 
 const {positionals,values}=parseArgs({allowPositionals:true,options:{
   "before-paving":{type:"string"}, "freight-study":{type:"string"}, "previous-freight-study":{type:"string"},

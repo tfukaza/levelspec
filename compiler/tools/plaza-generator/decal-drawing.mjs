@@ -1,4 +1,4 @@
-import { storageCorner } from "./metric-kit.mjs";
+import { storageCorner } from "./metric-kit.ts";
 
 // Definitions are authored in meters. Rotations, extent, bay numbers and site
 // coordinates belong to the instances and never affect a tile's identity.

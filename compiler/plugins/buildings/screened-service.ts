@@ -1,9 +1,11 @@
+import { buildingDimensions } from "./dimensions.ts";
 import type { BuildInput } from "../../studiospec/src/build.ts";
 import type { ObjectDefinition, Prefab, Vector3 } from "../../studiospec/src/prefab.ts";
 import { screenedCollision } from "./screened-service-collision.ts";
 import { collisionOverrides } from "./collision-overrides.ts";
 
 export const screenedServiceGenerator = "construction.screened-service";
+const limits = buildingDimensions["screened-service-midrise"];
 const tokyo = "@standard/tokyo-office/";
 const pitch = 3.6;
 const metric = (n: number) => Math.round(n * 1000) / 1000;
@@ -14,11 +16,11 @@ export function buildScreenedService({parameters, context, seed, signal}: BuildI
     if (!["width","depth","floors","height","roofUnit","shell","collidable"].includes(key))
       throw Error("Unknown Screened Service parameter " + key);
   }
-  if ((parameters.width ?? 9.9) !== 9.9 || (parameters.depth ?? 10.7) !== 10.7)
+  if ((parameters.width ?? limits.width.min) !== limits.width.min || (parameters.depth ?? limits.depth.min) !== limits.depth.min)
     throw Error("Screened Service uses a fixed 9.90 by 10.70 m structural plan.");
   const inferred = [6,7,8,9].find(n => metric(28.87 + (n-6)*pitch) === parameters.height);
   const floors = parameters.floors ?? inferred ?? 6 + Math.max(0, seed) % 4;
-  if (typeof floors !== "number" || !Number.isInteger(floors) || floors < 6 || floors > 9
+  if (typeof floors !== "number" || !Number.isInteger(floors) || floors < limits.floors.min || floors > limits.floors.max
       || (parameters.height !== undefined && inferred !== floors))
     throw Error("Screened Service needs six to nine switchbacks, starting at 28.87 m with 3.60 m between courses.");
   const shell = parameters.shell ?? "solid", roofUnit = parameters.roofUnit ?? "west-housing";

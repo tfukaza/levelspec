@@ -1,4 +1,4 @@
-import { distance } from "./geometry.mjs";
+import { distance } from "./geometry.ts";
 import { truckSymbolId } from "./truck-symbols.mjs";
 
 const n = (v) => Number(v.toFixed(4));

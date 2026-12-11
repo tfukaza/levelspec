@@ -1,10 +1,10 @@
-import { parseAml } from "./aml.mjs";
+import { parseAml } from "./aml.ts";
 import { presets } from "./demos.mjs";
-import { bounds, distance, snap } from "./geometry.mjs";
-import { generateLayout } from "./layout.mjs";
+import { bounds, distance, snap } from "./geometry.ts";
+import { generateLayout } from "./layout.ts";
 import { planSvg } from "./plan-svg.mjs";
-import { themes } from "./themes.mjs";
-import { roomTopology, scaleSite } from "./topology.mjs";
+import { themes } from "./themes.ts";
+import { roomTopology, scaleSite } from "./topology.ts";
 
 const $ = id => document.getElementById(id);
 const panel = $("drawing"), sourceEditor = $("source-dialog"), aml = $("aml"), sourceError = $("source-error");

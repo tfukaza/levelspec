@@ -22,6 +22,10 @@
   },
   "include": [
     "editor/**/*.ts",
+    "tools/plaza-generator/**/*.ts",
+    "tools/interior-layout-generator/**/*.ts",
+    "../projects/tokyo-office-street/sidewalk.ts",
+    "../projects/klali-stoa-modern-industrial/floor-treatment.ts",
     "demos/industrial-courtyard/benchmark/**/*.ts",
     "browser/**/*.ts",
     "crates/lightingspec/sdk/**/*.d.ts",

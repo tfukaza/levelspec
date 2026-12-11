@@ -1,4 +1,7 @@
-import { packCompiledLevel } from "../../tools/asset-pack/level.mjs";
+import { runWorker } from "../browser/runtime/run-worker.ts";
+import { assembleArchive } from "../browser/runtime/level-archive.ts";
+import { saveLevelSource } from "./level-source-project.ts";
+import { download } from "./studio/project.ts";
 import * as THREE from "three";
 import { projectLighting, styleOf } from "#render-engine";
 import { renamedSelection } from "./rename-preview.ts";
@@ -19,12 +22,13 @@ import { installViewportProfiler } from "./viewport-profiler.ts";
 import { installLodDebug } from "./lod-debug.ts";
 import { lightingInspector } from "./lighting-inspector.ts";
 import { LightingBuilds, readWorldProject } from "./lighting-builds.ts";
-import { readWorldProjectSettings, worldProjectSettingsAsset } from "../browser/model/world-project-settings.ts";
+import { graphicsDeliveryAsset, readWorldProjectSettings, worldProjectSettingsAsset } from "../browser/model/world-project-settings.ts";
 import { readStudioPostProcessing, resolveStudioPostProcessing, studioPostProcessingAsset } from "../browser/model/studio-post-processing.ts";
 import { architectureAttribute, architectureTag } from "../browser/model/aml-root.ts";
 import { postProcessingControls } from "./post-processing.ts";
 import { foliageWindControls } from "./foliage-wind.ts";
 import courtyardProjects from "../demos/industrial-courtyard/projects.json";
+import { mountSitePlan } from "./site-plan.ts";
 import { mountLevelPlan } from "./level-plan.ts";
 import { mobileReview } from "./mobile-review.ts";
 import { StudioPreview, type StudioPreviewMode } from "../browser/runtime/studio-preview.ts";
@@ -63,6 +67,7 @@ let revision = 0;
 const updates = new SceneUpdates();
 const assets: Record<string, Uint8Array> = Object.create(null);
 let assetImport = 0;
+let reading: AbortController | undefined;
 type OpenSelection = AmlSelection & { view?: SceneView; lightingSlot?: string };
 let pendingOpen: (OpenSelection & { revision: number }) | undefined;
 let openedLightingSlot: string | undefined;
@@ -70,6 +75,9 @@ const previewQueue = new StudioPreview();
 let sampled: { revision: number; report: ValidationReport } | undefined;
 let validatingRevision: number | undefined;
 let exportingRevision: number | undefined;
+let generatingRevision: number | undefined;
+const generateButton = document.querySelector<HTMLButtonElement>("#generate-level")!;
+generateButton.hidden = !builderMode;
 const editableWebGpu = parameters.get("renderer") === "webgpu";
 const nativeHost = import.meta.env.MODE === "native" || parameters.get("backend") === "native";
 const lightingBuilds = new LightingBuilds(source, () => ({ source: source.value, assets }), nativeHost);
@@ -104,6 +112,7 @@ function selectionLabel(name?: string): void {
   const location = selectedSource();
   editSelection.disabled = !location;
   levelPlan?.selectProperties(location);
+  if (location) sitePlan?.picked(location);
   updateFoliageWind();
 }
 editSelection.addEventListener("click", () => {
@@ -219,6 +228,7 @@ const compiler = worldCompiler(async result => {
     if (walkMarkers.has(startMarker)) walkStart.value = startMarker;
     walkStart.hidden = !walkMarkers.size;
     displayedSource = source.value;
+    sitePlan?.document(displayedSource, [...packet.manifest.meshes, ...(packet.manifest.batches ?? [])]);
     windOwners = new Set((packet.manifest.batches ?? [])
       .filter(batch => batch.foliageWind || batch.foliage)
       .map(batch => batch.objectId));
@@ -230,6 +240,7 @@ const compiler = worldCompiler(async result => {
       showFindings(sampled.report);
     } else showFindings({ success: true, diagnostics: packet.manifest.diagnostics, reviews: packet.manifest.reviews });
     status.dataset.state = "ready";
+    walkButton.disabled = false;
     if (levelPlan) levelPlan.appearance.disabled = false;
     const slot = openedLightingSlot ?? `world/${packet.manifest.id}`;
     const transforms = new Map((packet.manifest.architecture?.objects ?? []).map(({ id, matrix }) => [id, matrix]));
@@ -240,7 +251,7 @@ const compiler = worldCompiler(async result => {
     acceptedTransforms = transforms;
     acceptedLightingSlot = slot;
     lightingBuilds.project(slot, lightingView, moved);
-    projectButton.disabled = packButton.disabled = exportButton.disabled = exportingRevision === revision || (sampled?.revision === revision && !sampled.report.success);
+    updateExports();
     validateButton.disabled = validatingRevision === revision;
     status.title = fallback ?? "";
     const refining = previewQueue.displayed(revision);
@@ -248,6 +259,9 @@ const compiler = worldCompiler(async result => {
     status.dataset.previewStage = draft ? "draft" : "finished";
     status.dataset.compileMs = String(result.compileMs ?? 0);
     status.textContent = `Revision ${revision} ready${refining ? " · Draft materials · Refining in background" : draft ? " · Draft materials" : ""}${fallback ? " · WebGL preview" : ""} · ${packet.manifest.meshes.length} objects · ${result.workers ?? 1} workers · Rust compile and packet copy ${(result.compileMs ?? 0).toFixed(1)} ms`;
+    if (generatingRevision === revision && stage !== "refinement") validateLevel();
+    else if (validatingRevision === revision) status.textContent = "Checking collision and sampled navigation…";
+    else if (sampled?.revision === revision) status.textContent = validationSummary(sampled.report);
   } catch (error) {
     if (!current()) return;
     diagnostics.textContent = error instanceof Error ? error.message : String(error);
@@ -269,20 +283,37 @@ const validator = worldCompiler(result => {
   showFindings(report);
   scene.showNavigation(report);
   collisionGuide.checked = false;
-  projectButton.disabled = packButton.disabled = exportButton.disabled = exportingRevision === revision || !report.success;
-  status.textContent = `Validation ${report.success ? "completed" : "found errors"} · ${report.diagnostics.length} findings · ${(result.compileMs ?? 0).toFixed(1)} ms`;
+  updateExports();
+  status.textContent = validationSummary(report);
   const routes = report.routes?.map(route => {
     const maximum = route.maximumRoutes == null ? "" : `, declared maximum ${route.maximumRoutes}`;
     return `${route.id} ${route.verifiedRoutes}/${route.requestedRoutes} entrance routes${maximum}`;
   }).join(" · ") ?? "";
-  document.querySelector("#details")!.textContent = `${routes}. Cyan shows land navigation. Blue shows boat navigation.`;
+  const summary = routes ? "Sampled routes · " + routes : "No route requirements declared.";
+  const navigation = report.navigationStatus ? " Navigation: " + report.navigationStatus + "." : "";
+  document.querySelector("#details")!.textContent = summary + navigation;
 });
+
+/** Admit walking and export only for the current scene and a successful requested generation check. */
+function updateExports(): void {
+  const checked = sampled?.revision === revision ? sampled.report : undefined;
+  const blocked = status.dataset.state !== "ready" || validatingRevision === revision ||
+    (generatingRevision === revision && !checked) || checked?.success === false;
+  walkButton.disabled = blocked && !scene.isInspecting;
+  projectButton.disabled = packButton.disabled = exportButton.disabled = blocked || exportingRevision === revision;
+}
+
+/** Keep the last check visible when the same revision receives its finished materials. */
+function validationSummary(report: ValidationReport): string {
+  return `Validation ${report.success ? "completed" : "found errors"} · ${report.diagnostics.length} findings`;
+}
 collisionGuide.addEventListener("change", () => scene.showItemGuides([], collisionGuide.checked));
 
 /** Each finding opens its AML range and spatial inspection target. */
 function showFindings(report: ValidationReport, currentSource = true): void {
   const findingRevision = revision;
   diagnostics.replaceChildren();
+  sitePlan?.findings(currentSource ? report.diagnostics : []);
   if (report.error) diagnostics.append(report.error, "\n");
   for (const finding of report.diagnostics) {
     const button = document.createElement("button");
@@ -309,34 +340,50 @@ function showFindings(report: ValidationReport, currentSource = true): void {
 }
 
 let exportGeneration = 0;
+let packing: AbortController | undefined;
+/** Supersede both stages of an export when the authored revision changes. */
+function cancelExport(): void {
+  exportGeneration++;
+  packing?.abort();
+  exporter.cancelPending();
+  exportingRevision = undefined;
+  exportStatus.textContent = "";
+}
 const exporter = worldCompiler(async result => {
   const currentExport = exportGeneration;
   if (result.revision !== revision || status.dataset.state !== "ready") return;
-  exportingRevision = undefined;
-  projectButton.disabled = packButton.disabled = exportButton.disabled = sampled?.revision === revision && !sampled.report.success;
-  if (result.error || !result.buffer) {
-    exportStatus.textContent = `Export failed: ${result.error ?? "No model returned."}`;
-    return;
-  }
   try {
+    if (result.error || !result.buffer) throw Error(result.error ?? "No model returned.");
     let blob: Blob;
     let name: string;
     if (archiveFormat) {
       const format = archiveFormat;
-      const pack = await packCompiledLevel(result.buffer, assets, format);
+      exporter.reset();
+      packing = new AbortController();
+      exportStatus.textContent = "Writing materials and game objects…";
+      // Meshes, materials and model companions are already embedded by the compiler.
+      const companions: Record<string, Uint8Array> = {};
+      for (const key of [graphicsDeliveryAsset, studioPostProcessingAsset, worldProjectSettingsAsset]) {
+        if (assets[key]) companions[key] = assets[key];
+      }
+      const pack = await assembleArchive({input: result.buffer, companions, format}, packing.signal);
       if (result.revision !== revision || currentExport !== exportGeneration) return;
       blob = pack.blob;
-      name = pack.id + "." + format;
+      name = pack.name;
     } else {
       blob = new Blob([result.buffer], {type:"model/gltf-binary"});
       name = "level.glb";
     }
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a"); link.href = url; link.download = name; link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    download(name, blob);
     exportStatus.textContent = name + " downloaded.";
   } catch (error) {
     if (result.revision === revision && currentExport === exportGeneration) exportStatus.textContent = "Export failed: " + String(error);
+  } finally {
+    if (currentExport === exportGeneration) {
+      packing = undefined;
+      exportingRevision = undefined;
+      updateExports();
+    }
   }
 }, (exported, progress) => {
   if (exported === revision) exportStatus.textContent = `Encoding KTX2 textures ${progress.encoded} of ${progress.textures}…`;
@@ -344,12 +391,14 @@ const exporter = worldCompiler(async result => {
 
 /** Makes retained older geometry visibly stale without destroying it. */
 function showError(): void {
+  generatingRevision = undefined;
+  walkButton.disabled = true;
   lightingBuilds.paused();
   levelPlan?.clearPendingGuide();
   selectionLabel();
   renamedMesh = undefined;
   pendingOpen = undefined;
-  exporter.cancelPending();
+  cancelExport();
   projectButton.disabled = packButton.disabled = exportButton.disabled = true;
   validateButton.disabled = true;
   status.dataset.state = "error";
@@ -358,11 +407,15 @@ function showError(): void {
 }
 
 /** Coalesces typing while terminating obsolete Wasm work immediately. */
-function edit(previewPlacement = false, appearanceOnly = false): void {
+function edit(previewPlacement = false, appearanceOnly = false, generate = false): void {
+  generatingRevision = generate ? revision + 1 : undefined;
+  walkButton.disabled = true;
   studioPlay.accept();
   pendingOpen = undefined;
+  reading?.abort();
   assetImport++;
   revision++;
+  sitePlan?.document(source.value);
   syncProjectLighting();
   const name = previewPlacement ? renamedSelection(displayedSource, source.value, inspected) : undefined;
   selectionLabel(name);
@@ -372,7 +425,7 @@ function edit(previewPlacement = false, appearanceOnly = false): void {
   previewQueue.cancel();
   compiler.cancelPending();
   validator.cancelPending();
-  exporter.cancelPending();
+  cancelExport();
   projectButton.disabled = packButton.disabled = exportButton.disabled = true;
   validateButton.disabled = true;
   exportStatus.textContent = "";
@@ -381,13 +434,26 @@ function edit(previewPlacement = false, appearanceOnly = false): void {
   status.textContent = preview ? `Previewing ${preview} · Compiling revision ${revision}…` : `Compiling revision ${revision}…${viewport.dataset.revision ? " Previous scene remains visible." : ""}`;
   const nextRevision = revision;
   const nextSource = source.value;
-  previewQueue.request(nextRevision, previewMode(), 150, (draft, packetRevision) => {
+  if (generate) status.textContent = "Generating level geometry…";
+  previewQueue.request(nextRevision, previewMode(), generate ? 0 : 150, (draft, packetRevision) => {
     compiler.compile(nextSource, packetRevision, assets, "scene", updates.revision, draft);
   });
 }
 
 source.value = sample;
 const levelPlan = builderMode ? mountLevelPlan(source, viewport, scene) : undefined;
+const sitePlan = levelPlan && mountSitePlan(source, scene, levelPlan.replaceSource, revealSource, levelPlan.editBuilding);
+if (sitePlan) {
+  generateButton.after(sitePlan.details);
+  generateButton.addEventListener("click", () => {
+    if (status.dataset.state === "ready" && Number(viewport.dataset.revision) === revision) {
+      generatingRevision = revision;
+      if (validatingRevision !== revision) validateLevel();
+    } else {
+      edit(false, false, true);
+    }
+  });
+}
 const worldPreview = document.querySelector<HTMLSelectElement>("#studio-preview-materials")!;
 worldPreview.parentElement!.hidden = !!levelPlan;
 const previewMaterials = levelPlan?.appearance ?? worldPreview;
@@ -401,25 +467,30 @@ previewMaterials.addEventListener("change", () => {
 });
 
 /** Publishes a source and companions only after their scene compiles and displays. */
-async function openAml(read: (isCurrent: () => boolean) => OpenSelection | Promise<OpenSelection>, delay = 0): Promise<void> {
+async function openAml(read: (isCurrent: () => boolean, signal: AbortSignal) => OpenSelection | Promise<OpenSelection>, delay = 0): Promise<void> {
   studioPlay.accept();
   lightingBuilds.paused();
+  reading?.abort();
   const generation = ++assetImport;
   const startingRevision = ++revision;
+  sitePlan?.cancel();
+  generatingRevision = undefined;
+  walkButton.disabled = true;
   if (renamedMesh) selectionLabel();
   renamedMesh = undefined;
   pendingOpen = undefined;
   previewQueue.cancel();
   compiler.cancelPending();
   validator.cancelPending();
-  exporter.cancelPending();
+  cancelExport();
   projectButton.disabled = packButton.disabled = exportButton.disabled = true;
   validateButton.disabled = true;
   status.dataset.state = "compiling";
   status.textContent = "Opening scene… Previous scene remains visible.";
   const isCurrent = () => generation === assetImport && startingRevision === revision;
   try {
-    const selection = await read(isCurrent);
+    reading = new AbortController();
+    const selection = await read(isCurrent, reading.signal);
     if (!isCurrent()) return;
     const { views } = readWorldProjectSettings(selection.assets[worldProjectSettingsAsset]);
     readStudioPostProcessing(selection.assets[studioPostProcessingAsset]);
@@ -451,6 +522,8 @@ const courtyard = document.querySelector<HTMLSelectElement>("#industrial-courtya
 const profileChoice = document.querySelector<HTMLSelectElement>("#project-lighting-profile")!;
 const profileControl = profileChoice.closest("div")!;
 const showPostProcessing = postProcessingControls(profileControl, profile => {
+  cancelExport();
+  updateExports();
   assets[studioPostProcessingAsset] = new TextEncoder().encode(JSON.stringify(profile, null, 2) + "\n");
   scene.setPostProcessing(profile);
   lightingBuilds.presentationChanged();
@@ -514,16 +587,24 @@ function openProject(directory: URL, lightingSlot: string, starter?: URL) {
 }
 
 function openCourtyard() {
+  if (courtyard.value === "stoa") {
+    return openAml((_current, signal) => runWorker<AmlSelection>(
+      new Worker(new URL("./demos/stoa-worker.ts", import.meta.url), {type: "module"}), {}, signal));
+  }
   const slot = `industrial-courtyard/${courtyard.value}`;
   const starter = new URL(`demos/industrial-courtyard/projects/${courtyard.value}/`, location.href);
   return nativeHost ? openProject(new URL(`/lighting-builds/${slot}/`, location.href), slot, starter)
     : openProject(starter, slot);
 }
-courtyard.replaceChildren(...courtyardProjects.map(({ id, label }) => new Option(label, id)));
+const courtyardStyles = document.createElement("optgroup");
+courtyardStyles.label = "Industrial Courtyard";
+courtyardStyles.append(...courtyardProjects.map(({ id, label }) => new Option(label, id)));
+courtyard.replaceChildren(courtyardStyles, new Option("Klali Stoa · Modern Industrial", "stoa"));
 document.querySelector("#open-industrial-courtyard")!.addEventListener("click", () => void openCourtyard());
 /** Reads a complete asset selection before publishing it; newer selections supersede older reads. */
 async function importAssets(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement;
+  reading?.abort();
   const generation = ++assetImport;
   const startingRevision = revision;
   try {
@@ -552,13 +633,18 @@ async function importAssets(event: Event): Promise<void> {
     levelPlan?.setCompanionProps(assets);
     syncProjectPostProcessing();
     if (Object.keys(staged).some(name => name !== studioPostProcessingAsset)) edit();
-    else lightingBuilds.presentationChanged();
+    else {
+      cancelExport();
+      updateExports();
+      lightingBuilds.presentationChanged();
+    }
   } catch (error) {
     if (generation === assetImport && startingRevision === revision) { diagnostics.textContent = String(error); showError(); }
   }
 }
 for (const id of ["#assets", "#asset-folder"]) document.querySelector<HTMLInputElement>(id)!.addEventListener("change", importAssets);
 document.querySelector("#clear-assets")!.addEventListener("click", () => {
+  reading?.abort();
   assetImport++;
   for (const key of Object.keys(assets)) delete assets[key];
   levelPlan?.setCompanionProps(assets);
@@ -571,9 +657,17 @@ document.querySelector("#clear-assets")!.addEventListener("click", () => {
 source.addEventListener("input", () => edit(true));
 document.querySelector("#restart")!.addEventListener("click", () => { compiler.reset(); edit(); });
 document.querySelector("#download")!.addEventListener("click", () => {
-  const url = URL.createObjectURL(new Blob([source.value], { type: "application/xml" }));
-  const link = document.createElement("a"); link.href = url; link.download = "level.aml"; link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  download("level.aml", source.value, "application/xml");
+});
+document.querySelector("#save-level-source")!.addEventListener("click", () => {
+  try {
+    const documentId = new DOMParser().parseFromString(source.value, "application/xml").documentElement.id;
+    const filename = (documentId.replace(/[^\w.-]+/g, "-") || "level") + ".level.zip";
+    download(filename, saveLevelSource({ source: source.value, assets }));
+    exportStatus.textContent = filename + " downloaded.";
+  } catch (error) {
+    exportStatus.textContent = "Could not save level sources: " + String(error);
+  }
 });
 function downloadArchive(format: "sspack" | "ssproject") {
   if (status.dataset.state !== "ready") return;
@@ -595,13 +689,16 @@ exportButton.addEventListener("click", () => {
   exportStatus.textContent = "Preparing GLB…";
   exporter.compile(source.value, revision, assets, document.querySelector<HTMLInputElement>("#export-ktx2")!.checked ? "glb" : "glb-png");
 });
-validateButton.addEventListener("click", () => {
+/** Check the current generation against its authored route requirements. */
+function validateLevel(): void {
   validateButton.disabled = true;
   validatingRevision = revision;
+  updateExports();
   status.textContent = "Checking collision and sampled navigation…";
   validator.compile(source.value, revision, assets, "validate");
-});
-window.addEventListener("pagehide", () => { studioPlay.stop(); previewQueue.cancel(); compiler.dispose(); validator.dispose(); exporter.dispose(); levelPlan?.dispose(); scene.dispose(); }, { once: true });
+}
+validateButton.addEventListener("click", validateLevel);
+window.addEventListener("pagehide", () => { reading?.abort(); studioPlay.stop(); previewQueue.cancel(); compiler.dispose(); validator.dispose(); cancelExport(); exporter.dispose(); levelPlan?.dispose(); sitePlan?.dispose(); scene.dispose(); }, { once: true });
 // A bfcache restore must recreate disposed worker and renderer owners.
 window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
 if (parameters.get("prefabs") === "1") {

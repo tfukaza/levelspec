@@ -4,8 +4,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { launchBrowser } from "../browser.mjs";
 import { pixelsPerMeter, renderBlueprint } from "./blueprint.mjs";
 import { demos } from "./demos.mjs";
-import { bounds } from "./geometry.mjs";
-import { themes } from "./layout.mjs";
+import { bounds } from "./geometry.ts";
+import { themes } from "./layout.ts";
 import "./build.mjs";
 
 const root = fileURLToPath(new URL("../../generated/plaza-generator/", import.meta.url));

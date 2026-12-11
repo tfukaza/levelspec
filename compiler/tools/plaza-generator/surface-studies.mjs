@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { launchBrowser } from "../browser.mjs";
-import { area, distance } from "./geometry.mjs";
+import { area, distance } from "./geometry.ts";
 import "./build.mjs";
 
 const folder = new URL("../../generated/plaza-generator/", import.meta.url);

@@ -1,10 +1,10 @@
 import { blueprintMetrics, pixelsPerMeter, renderBlueprint } from "./blueprint.mjs";
 import { demos } from "./demos.mjs";
-import { polyline } from "./geometry.mjs";
-import { generateLayout, themes } from "./layout.mjs";
+import { polyline } from "./geometry.ts";
+import { generateLayout, themes } from "./layout.ts";
 import { parseOutline } from "./svg-input.mjs";
-import { readParcelSites } from "./parcel-input.mjs";
-import { plazaAml } from "./aml-output.mjs";
+import { readParcelSites } from "./parcel-input.ts";
+import { plazaAml } from "./aml-output.ts";
 
 const get = (id) => document.getElementById(id);
 const canvas = get("canvas");

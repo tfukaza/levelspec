@@ -1,7 +1,9 @@
+import { buildingDimensions } from "./dimensions.ts";
 import type { BuildInput } from "../../studiospec/src/build.ts";
 import type { ObjectDefinition, Prefab, Vector3 } from "../../studiospec/src/prefab.ts";
 
 export const narrowSteppedGenerator = "construction.narrow-stepped";
+const limits = buildingDimensions["narrow-stepped-midrise"];
 const kit = "@standard/tokyo-office/narrow-kit/";
 const pairedVents = "@standard/tokyo-office/dark-ribbon-kit/paired-roof-vents.geometry.json";
 const pitch = 3.2;
@@ -99,13 +101,13 @@ export function buildNarrowStepped({ parameters, context, seed, signal }: BuildI
     if (!["floors", "height", "width", "depth", "shell", "roofUnit", "collidable"].includes(key)) throw Error(`Unknown Narrow Stepped parameter ${key}.`);
   }
   if (Object.keys(context).length) throw Error("Narrow Stepped uses a fixed local footprint.");
-  if ((parameters.width ?? 13.4) !== 13.4 || (parameters.depth ?? 10.6) !== 10.6) {
+  if ((parameters.width ?? limits.width.min) !== limits.width.min || (parameters.depth ?? limits.depth.min) !== limits.depth.min) {
     throw Error("Narrow Stepped uses a 13.40 × 10.60 m footprint.");
   }
   const height = parameters.height;
   const fromHeight = typeof height === "number" ? Math.round((height - 8.9) / pitch) : undefined;
   const floors = parameters.floors === undefined ? fromHeight ?? 8 + Math.max(0, seed) % 4 : parameters.floors;
-  if (typeof floors !== "number" || !Number.isSafeInteger(floors) || floors < 3 || floors * 2 >= 100000 ||
+  if (typeof floors !== "number" || !Number.isSafeInteger(floors) || floors < limits.floors.min || floors > limits.floors.max ||
       (height !== undefined && height !== mm(8.9 + floors * pitch))) {
     throw Error("Narrow Stepped requires at least three 3.20 m courses and a matching height of 8.90 m plus their rise.");
   }

@@ -1,4 +1,6 @@
 import { architectureAttribute, architectureTag } from "../browser/model/aml-root.ts";
+import { fittedParcels } from "./site-plaza-source.ts";
+import { readBuildingSource } from "./level-building-source.ts";
 import { initialPlan, printLevelPlan, readLevelPlan, type LevelPlan } from "./level-plan-source.ts";
 
 type BuilderDocument = {
@@ -21,6 +23,57 @@ function namespace(body: string, prefix: string, remove = false): string {
 }
 
 export function readBuilderDocument(source: string): BuilderDocument | undefined {
+  const fitted = fittedParcels(source);
+  if (!fitted.length) return readSketch(source);
+  // The sketch owns the outline slots. The site inspector owns the ordinary AML in each fitted slot.
+  let logical = source;
+  for (const parcel of [...fitted].reverse()) logical = logical.slice(0, parcel.start) + parcel.floor + logical.slice(parcel.end);
+  const sketch = readSketch(logical);
+  if (!sketch) return;
+  const slots = new Map<string, number>();
+  let delta = 0;
+  for (const parcel of fitted) {
+    const slot = /(?:^|-)parcel-(\d+)$/.exec(parcel.request.id);
+    if (slot && sketch.owns(parcel.start - delta)) {
+      const shape = sketch.plan.parcels?.[Number(slot[1]) - 1];
+      if (shape?.kind === "plaza") {
+        shape.fitted = true;
+        slots.set(parcel.request.id, Number(slot[1]) - 1);
+      }
+    }
+    delta += parcel.source.length - parcel.floor.length;
+  }
+  return {
+    plan: sketch.plan,
+    owns(offset) {
+      let shift = 0;
+      for (const parcel of fitted) {
+        if (offset < parcel.start) break;
+        if (offset < parcel.end) return false;
+        shift += parcel.source.length - parcel.floor.length;
+      }
+      return sketch.owns(offset - shift);
+    },
+    write(next) {
+      let text = sketch.write(next);
+      const records = new Map(fitted.map(parcel => [parcel.request.id, parcel]));
+      // Match actual floor elements, including when a comment also quotes the exact floor source.
+      const floorNodes = readBuildingSource(text)?.nodes.filter(node => node.element.tagName === "floor") ?? [];
+      for (const node of floorNodes.reverse()) {
+        const id = node.element.id;
+        const parcel = records.get(id);
+        const slot = slots.get(id);
+        if (parcel && (slot === undefined || next.parcels?.[slot]?.fitted) && text.slice(node.start, node.end) === parcel.floor) {
+          text = text.slice(0, node.start) + parcel.source + text.slice(node.end);
+        }
+      }
+      return text;
+    },
+  };
+}
+
+/** Parse the printable subset of an authored document, retaining everything else. */
+function readSketch(source: string): BuilderDocument | undefined {
   const standalone = readLevelPlan(source);
   if (standalone) return { plan: standalone, write: printLevelPlan, owns: () => true };
   const opening = architectureTag.exec(source);

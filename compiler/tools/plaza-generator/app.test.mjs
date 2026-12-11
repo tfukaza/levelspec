@@ -83,7 +83,7 @@ test("plaza editor imports, places entrances, recovers and downloads its current
     const striped = JSON.parse((await download(page,"#download-json")).text);
     const stripedAml = (await download(page,"#download-aml")).text;
     assert.match(stripedAml, /paving="quay-stripe"/);
-    assert.ok(stripedAml.includes('paving-origin="' + striped.regions[0].pattern.origin.map(v => Number(v.toFixed(3))).join(" ") + '"'));
+    assert.ok(stripedAml.includes('paving-origin="' + striped.regions[0].pattern.origin.map(v => Number(v.toFixed(6))).join(" ") + '"'));
     assert.equal(striped.regions[0].pattern.surfaceMaterial,"quay-stripe");
     const stripedDrawing = (await download(page,"#download-svg")).text;
     assert.match(stripedDrawing,/id="finish-quay-stripe"[^>]+width="12" height="4"/);
@@ -302,8 +302,10 @@ test("plaza editor imports, places entrances, recovers and downloads its current
     await page.locator("#demo").selectOption("diagonal-yard");
     const fitted = JSON.parse((await download(page, "#download-json")).text);
     const aml = (await download(page, "#download-aml")).text;
-    assert.match(aml, /<floor id="plaza" src=|<floor id="plaza"\s+src=/);
-    assert.match(aml, /centerline="/);
+    assert.match(aml, /<floor id="plaza\/base"/);
+    assert.match(aml, /<terrain id="plaza\/route"/);
+    for (const bay of fitted.regions.filter(r => r.workPad))
+      assert.ok(aml.includes('id="plaza/' + bay.id + '"'), "fitted work bay exported in place");
     assert.match(aml, /program="industrial"/);
     assert.ok(fitted.regions.some(r => r.workPad));
     const drawing = (await download(page, "#download-svg")).text;

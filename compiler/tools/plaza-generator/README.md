@@ -1,6 +1,6 @@
 # Plaza Generator
 
-From the SuperSpec checkout, run `node tools/plaza-generator/build.mjs` and open
+From the LevelSpec compiler directory, run `node tools/plaza-generator/build.mjs` and open
 `generated/plaza-generator/index.html` in a current Chromium browser. This
 single HTML file works offline. For iteration with live reload, run
 `npm exec -- vite tools/plaza-generator --host 127.0.0.1`.
@@ -22,13 +22,11 @@ or assembly. **Bare floor** under Prop density leaves just the paving.
 Switching back to **Path between entrances** restores the gate
 positions for the current site.
 
-**Construction AML** downloads a procedural floor for the native compiler and
-Studio. It carries the parcel footprint, world placement, seed, density, garden
-or industrial program, and the measured road centerline and width. Striped quay
-paving also carries its local origin and course angle across the handoff. The construction compiler
-fits its own 3D regions, road markings, props and foliage to these inputs.
-The SVG and layout JSON preserve the full 2D drawing, including its
-prototype-specific truck courts, decals and paving studies.
+**Construction AML** downloads the fitted 3D parcel. Its walking floor, road, bays,
+paint, walkways, paving and furnishings use the measured layout shown in the
+plan. The standalone tool and Level Builder share this generator. A fitted
+parcel opens as ordinary editable AML and exports to SuperSpec with the level.
+SVG retains the plan annotations and JSON records the metric fit.
 [AML floor controls](../../docs/AML.md#construction-profiles-and-floor-parcels)
 
 **Diagonal loading yard** reproduces the east frontage of the 88 × 44 m truck

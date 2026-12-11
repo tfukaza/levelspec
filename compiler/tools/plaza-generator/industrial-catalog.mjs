@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { launchBrowser } from "../browser.mjs";
 import { demos } from "./demos.mjs";
-import { area, bounds } from "./geometry.mjs";
+import { area, bounds } from "./geometry.ts";
 
 const folder = new URL("../../generated/plaza-generator/concepts/", import.meta.url);
 const gallery = new URL("port-blueprints.html", folder);

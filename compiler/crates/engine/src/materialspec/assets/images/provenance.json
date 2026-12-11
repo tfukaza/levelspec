@@ -2,7 +2,7 @@
   "description": "Promoted approved intrinsic material maps; no lighting or AO is included. Original generation studies and tooling remain under projects and tools.",
   "assets": {
     "quay-stripe.png": {
-      "source": "tools/plaza-generator/floor-finish.mjs#quayStripes",
+      "source": "tools/plaza-generator/floor-finish.ts#quayStripes",
       "purpose": "Three courses of the 12 by 4 meter blueprint repeat in one 12 meter square diffuse map",
       "sha256": "f077cf7301014444eb48c27eeed599b1177ec1343dd8484aaecffd309539842b"
     },

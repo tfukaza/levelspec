@@ -1,6 +1,6 @@
-import { add, bounds, distance, left, project, sampleSegment, scale, unit } from "./geometry.mjs";
-import { pointOnPath, stations } from "./furniture-fit.mjs";
-import { themes } from "./themes.mjs";
+import { add, bounds, distance, left, project, sampleSegment, scale, unit } from "./geometry.ts";
+import { pointOnPath, stations } from "./furniture-fit.ts";
+import { themes } from "./themes.ts";
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[char]);
 const n = value => Number(value.toFixed(3));
 const xy = point => point.map(n).join(" ");

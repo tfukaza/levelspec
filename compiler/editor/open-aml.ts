@@ -1,13 +1,19 @@
 import { MAX_COMPANION_BYTES, MAX_COMPANIONS, MAX_FILE_BYTES, megabytes } from "../browser/model/limits.ts";
-export interface AmlSelection {
-  source: string;
-  assets: Record<string, Uint8Array>;
-}
+import { loadLevelSource, openLevelArchive, type LevelSource } from "./level-source-project.ts";
+export type AmlSelection = LevelSource;
 
 /** Reads one AML entry and its relative companions without changing the editing session. */
 export async function readAmlSelection(files: readonly File[], isCurrent: () => boolean): Promise<AmlSelection> {
   if (!files.length) throw new Error("Select an AML file or its containing folder.");
+  if (files.length === 1 && /\.zip$/i.test(files[0].name)) return openLevelArchive(files[0], isCurrent);
   const paths = files.map(file => file.webkitRelativePath || file.name);
+  const manifest = files.find(file => file.name === "project.studio.json"
+    && (!file.webkitRelativePath || file.webkitRelativePath.split("/").length === 2));
+  if (manifest) {
+    const prefix = manifest.webkitRelativePath.slice(0, -manifest.name.length);
+    const sources = new Map(paths.map((path, index) => [path, files[index]]));
+    return loadLevelSource(manifest, path => sources.get(prefix + path), isCurrent);
+  }
   const entries = paths.filter(path => /\.(aml|xml)$/i.test(path));
   const scenes = entries.filter(path => /(^|\/)scene\.aml$/i.test(path));
   const candidates = scenes.length ? scenes : entries;

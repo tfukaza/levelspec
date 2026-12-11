@@ -441,7 +441,7 @@ export function levelBuildingEditor(parent: HTMLElement, source: HTMLTextAreaEle
         if (!request) return;
         try {
           const data = proceduralBuildData(request.kit, {...request.parameters,shell:"ground-access"}, request.seed, {...request.context,amlInterior:true})!;
-          next = editBuildingAttributes(next, destination, data);
+          next = editBuildingAttributes(next, destination, { ...data, src: "" });
         } catch (error) { status.textContent = String(error); return; }
         const building = readBuildingSource(next)!.nodes.find(node => node.key === destination!.key)!;
         next = appendBuildingElement(next, building, layout);
@@ -463,7 +463,7 @@ export function levelBuildingEditor(parent: HTMLElement, source: HTMLTextAreaEle
         const seed = values.seed ? Number(values.seed) : undefined;
         delete values.seed;
         try {
-          Object.assign(values, proceduralBuildData(request.kit, parameters, seed, request.context));
+          Object.assign(values, proceduralBuildData(request.kit, parameters, seed, request.context), { src: "" });
         } catch (error) { status.textContent = String(error); return; }
       }
       commit(editBuildingAttributes(model.source, picked, values));
@@ -475,8 +475,18 @@ export function levelBuildingEditor(parent: HTMLElement, source: HTMLTextAreaEle
   details.addEventListener("toggle", refresh);
   source.addEventListener("input", refresh);
 
-  return (location: SourceLocation | undefined) => {
+  return (location: SourceLocation | undefined, open = false) => {
+    if (open) details.open = true;
     refresh();
+    if (open && model && location) {
+      const target = model.nodes.find(node => node.start === location.offset);
+      if (target && [...scope.select.options].some(option => option.value === target.key)) {
+        draft = undefined;
+        selectedKey = target.key;
+        scope.select.value = target.key;
+        renderObjects();
+      }
+    }
     if (!location || !details.open || model?.source !== source.value || draft) return;
     const selected = visibleNodes.find(node => node.start === location.offset);
     if (selected && selected !== picked) {

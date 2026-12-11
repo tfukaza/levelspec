@@ -19,7 +19,18 @@ Staging includes Stoa's 35 named camera views. The exporter accepts either a `.a
 
 For the browser editor, install the `wasm32-unknown-unknown` Rust target and the matching wasm-bindgen CLI. Run `./tools/rust.ps1 wasm`, then `npm run dev`. For a native-host editor use `npm --prefix compiler run dev:native`. The browser and CLI share the AML compiler.
 
+## Generate a level in the browser
+
+Open **Level Builder** (`/?builder=1`). Under **Project files**, open an authored AML level with its companions, a saved `.level.zip`, or a reference project. Industrial Courtyard offers two material styles. Klali Stoa builds its AML from a measured site survey and includes 35 camera views.
+
+Use **Site plan** to select a parcel or building and locate its AML. Fit a plaza to its boundary in metres, set entrances and road width, then choose the program, furnishings and seed. A shared street can cross several parcels. The editor writes the resulting geometry into the editable AML. The same inputs reproduce the same layout.
+
+Choose **Draft** preview materials for a fast first walk on a large site. **Generate level** builds the authored layout and runs the collision and sampled navigation checks. Select a finding to inspect its location. **Walk** explores the compiled scene. Finished materials can take substantially longer on large levels.
+
+**Save editable level** keeps the AML, models, camera views and companion settings together. Reopen that ZIP in Level Builder to keep editing the procedural source. Use **Export SuperSpec project** or **Export asset pack** to work with the resulting game objects and materials in SuperSpec.
+
 - [AML reference](compiler/docs/AML.md) and [schema](compiler/schema/aml.xsd)
+- [Browser construction kits and supported parcel programs](compiler/docs/BROWSER-CONSTRUCTION.md)
 - [Industrial Courtyard](compiler/demos/industrial-courtyard/README.md) and [sample maps](projects/README.md)
 - [Authored maps and game delivery](compiler/docs/WORLDSPEC-WORKFLOW.md)
 - [Engine SDK dependency](docs/SUPERSPEC.md)

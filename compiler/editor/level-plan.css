@@ -130,3 +130,42 @@
   .level-builder #status { position: static; flex-basis: 100%; order: 4; }
   .level-builder #diagnostics { top: 100%; }
 }
+
+/* The site plan remains available while authoring in the 3D viewport. */
+.site-plan { position: relative; }
+.site-plan summary { padding: 3px 7px; }
+.site-plan-panel {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  z-index: 12;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  width: min(26rem, 90vw);
+  max-height: 78dvh;
+  overflow: auto;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-panel);
+  box-shadow: var(--ui-shadow);
+}
+.site-plan-panel > label { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.site-plan-panel svg { display: block; width: 100%; height: 13rem; border: 1px solid var(--ui-line); background: #fafbf8; }
+.site-plan-panel svg g { cursor: pointer; stroke: #617068; fill: #ccdad0; }
+.site-plan-panel svg .structure { fill: #b7c5ce; stroke: #546878; }
+.site-plan-panel svg g.selected { stroke: #146256; fill: #85c9b0; }
+.site-plan-panel svg path { vector-effect: non-scaling-stroke; stroke-width: 1px; }
+.site-plan-panel svg path.details { fill: none; stroke-width: .65px; pointer-events: none; }
+.site-plan-panel svg path.street { fill: none; stroke: #685e45; vector-effect: none; pointer-events: none; }
+.site-plan-panel svg .finding { fill: #a63b1a; stroke: white; vector-effect: non-scaling-stroke; cursor: pointer; }
+.site-plan-actions { display: flex; gap: 6px; }
+.site-plaza, .site-street form { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--ui-line); }
+.site-plaza label, .site-street label { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 1.5fr); gap: 6px; align-items: center; }
+.site-plaza label[hidden], .site-plaza[hidden] { display: none; }
+.site-plan-panel :is(textarea,input,select) { width: 100%; }
+.site-plan-panel output { color: var(--ui-muted); }
+@media (max-width: 900px) {
+  .site-plan { position: static; }
+  .site-plan-panel { position: fixed; top: var(--ui-toolbar-height); left: var(--ui-gutter); }
+}

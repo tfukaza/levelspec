@@ -1,4 +1,5 @@
 import { authoringArchive } from "./studio/project.ts";
+import { worldManifest } from "./level-source-project.ts";
 import type { SceneView } from "../browser/renderer/view.ts";
 import { writePostProcessingQuery, writeRenderProfile, type RenderProfile } from "#render-engine/profiles";
 import { resolveStudioPostProcessing, studioPostProcessingAsset } from "../browser/model/studio-post-processing.ts";
@@ -7,7 +8,6 @@ import { isLightingSlot, latestLighting, watchLatestLighting, type LightingBuild
 import { sha256Hex } from "../browser/runtime/content-hash.ts";
 
 export type LightingDraft = { source: string; composition?: string; assets: Record<string, Uint8Array> };
-type WorldProject = { schemaVersion: 1; kind: "world"; entry: string; assets: Record<string, string>; composition?: string; lighting: string | null };
 const headers = { "X-SuperSpec": "1" };
 const companionHashes = new WeakMap<Uint8Array, Promise<string>>();
 
@@ -44,18 +44,12 @@ export async function readWorldProject(base: URL, signal: () => boolean, starter
   if (!signal()) throw new DOMException("Project opening superseded.", "AbortError");
   const read = async (path: string) => {
     const parts = path.split("/");
-    if (parts.length < 3 || parts[0] !== "sources" || parts.some(part => !part || part === "." || part === ".." || /[\\:]|[. ]$/.test(part)))
-      throw Error(`Invalid World Studio source path ${path}.`);
     const response = await fetch(new URL(parts.map(encodeURIComponent).join("/"), base));
     if (!response.ok) throw Error(`Missing World Studio source ${path}.`);
     if (!signal()) throw new DOMException("Project opening superseded.", "AbortError");
     return response;
   };
-  const record = await receipt.json() as WorldProject;
-  if (record.schemaVersion !== 1 || record.kind !== "world" || (record.lighting !== null && !/^builds\/[a-f0-9-]+\/lighting\.json$/.test(record.lighting))
-    || typeof record.entry !== "string" || (record.composition !== undefined && (typeof record.composition !== "string" || !record.composition))
-    || !record.assets || typeof record.assets !== "object" || Array.isArray(record.assets))
-    throw Error("Unsupported World Studio project.");
+  const record = worldManifest(await receipt.json());
   const source = withSource ? await (await read(record.entry)).text() : "";
   const composition = !onlyAssets && record.composition ? await (await read(record.composition)).text() : undefined;
   const assets: LightingDraft["assets"] = Object.create(null);

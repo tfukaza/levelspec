@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { launchBrowser } from '../../compiler/tools/browser.mjs';
-import { readFloorSurvey } from './floor-survey.mjs';
-import { fitFreightRoad } from './floor-road.mjs';
-import { floorTreatment } from './floor-treatment.mjs';
+import { readFloorSurvey } from './floor-survey.ts';
+import { fitFreightRoad } from './floor-road.ts';
+import { floorTreatment } from './floor-treatment.ts';
 
 const street = readFloorSurvey().levels.find(level => level.id === 'street');
 const at = p => `(${p.x.toFixed(2)}, ${p.y.toFixed(2)}) m`;
