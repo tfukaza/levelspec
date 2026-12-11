@@ -5,6 +5,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import survey from "./layout.json" with { type: "json" };
 import { readFloorSurvey } from "./floor-survey.mjs";
+import { compiledBounds } from "./compiled-bounds.mjs";
 
 // Inspect the standalone boxes and building envelopes emitted by port.mjs.
 // All use axis-aligned metres, including the rotated perimeter office.
@@ -51,11 +52,11 @@ test("mobile probes cover the arena including the office roofs", () => {
 });
 
 const staged = {
-  skip: !process.env.STOA_MANIFEST && "Set STOA_MANIFEST to the baked manifest.json",
+  skip: !(process.env.STOA_MANIFEST || process.env.STOA_COMPILED) && "Set STOA_COMPILED to the native visual interchange or STOA_MANIFEST to the published manifest",
 };
 let manifest;
 function deliveredScene() {
-  return manifest ??= JSON.parse(readFileSync(process.env.STOA_MANIFEST));
+  return manifest ??= process.env.STOA_COMPILED ? compiledBounds(process.env.STOA_COMPILED) : JSON.parse(readFileSync(process.env.STOA_MANIFEST));
 }
 
 test("mobile probes cover placed Studio meshes and instance batches", staged, () => {
@@ -65,7 +66,7 @@ test("mobile probes cover placed Studio meshes and instance batches", staged, ()
   for (const side of ["north", "south"]) {
     for (const bay of ["west", "east"]) {
       for (const part of ["socket", "plug", "feed", "terminal"]) {
-        const id = `item/hall-${part}-${side}-${bay}`;
+        const id = `hall-${part}-${side}-${bay}`;
         assert.ok(receivers.some(m => m.id === id || m.id.startsWith(`${id}/`)),
           `Expected ${id} in the assembled Studio scene`);
       }
@@ -230,9 +231,10 @@ test("office footprints clear every exposed wall and step", () => {
 });
 
 const boundaryRuns = [
-  { side: "west-south", brush: "758-south", face: "hi", line: -31, ends: [-27, -9], facadePart: "/ribbon/" },
-  { side: "west-north", brush: "758-north", face: "hi", line: -31, ends: [9, 27], facadePart: "/ribbon/" },
-  { side: "east", brush: "760", face: "lo", line: 31, ends: [-27, 27], facadePart: "/glass/" },
+  // Original office geometry: west ribbon bays have 2.2 m end piers; east glass spans the full run.
+  { side: "west-south", brush: "758-south", face: "hi", line: -31, ends: [-29.8, -11.2], facadePart: "/ribbon/" },
+  { side: "west-north", brush: "758-north", face: "hi", line: -31, ends: [11.2, 29.8], facadePart: "/ribbon/" },
+  { side: "east", brush: "760", face: "lo", line: 31, ends: [-32, 32], facadePart: "/glass/" },
 ];
 
 test("perimeter offices face the arena on either side of the court office", () => {
@@ -641,6 +643,7 @@ test("plaza furniture and shrubs stay inside the surveyed seats and planter beds
 test("assembled plaza finishes, props and entrances keep gameplay routes clear", staged, () => {
   const scene = deliveredScene();
   const obstacles = [...envelopes];
+  const props = new Set([...aml.matchAll(/<object\s+id="([^"]+)"/g)].map(match => match[1]));
   const grounds = scene.architecture.floors.filter(f => f.id.startsWith("plaza-") && f.id.endsWith("/ground"));
   const seen = new Set();
   for (const { objectId, bounds: [lo, hi], visible } of [...scene.meshes, ...scene.batches]) {
@@ -650,7 +653,7 @@ test("assembled plaza finishes, props and entrances keep gameplay routes clear",
       const ground = grounds.find(f => f.id === parcel + "/ground");
       assert.ok(ground && hi[2] <= ground.points[0][2] + .02, objectId + " rises into a walk");
       seen.add(parcel);
-    } else if (/^(item\/|bench-|tree-shrub-)/.test(objectId)) {
+    } else if (props.has(objectId.split("/")[0]) || /^(bench-|tree-shrub-)/.test(objectId)) {
       obstacles.push({ id: objectId, lo, hi });
     }
   }
@@ -666,7 +669,7 @@ test("baked glazing runs along the arena-facing side of both perimeter offices",
       m.objectId.endsWith("/pane") && m.bounds.every(point => Math.abs(point[0] - line) < 0.16));
     assert.equal(panes.length, 2, side);
     for (const { bounds: [lo, hi] } of panes) {
-      assert.ok(lo[1] < ends[0] && hi[1] > ends[1], side);
+      assert.ok(Math.abs(lo[1] - ends[0]) < epsilon && Math.abs(hi[1] - ends[1]) < epsilon, side);
     }
   }
 });

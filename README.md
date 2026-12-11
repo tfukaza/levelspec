@@ -11,10 +11,11 @@ Use Node 24 and the pinned Rust toolchain. The default development install links
 ```sh
 npm run levelspec -- validate projects/klali-stoa-modern-industrial/scene.aml --json
 npm run levelspec -- preview projects/klali-stoa-modern-industrial/scene.aml
-npm run levelspec -- export projects/klali-stoa-modern-industrial/scene.aml --out generated/stoa.ssproject
+node projects/klali-stoa-modern-industrial/stage-studio.mjs generated/stoa/project.studio.json
+npm run levelspec -- export generated/stoa/project.studio.json --out generated/stoa.ssproject
 ```
 
-The exporter also accepts a version 1 World Studio `project.studio.json` folder entry. It resolves its companions and composition using the same native compiler. Use an `.sspack` output name to import the same collection into an existing game.
+Staging includes Stoa's 35 named camera views. The exporter accepts either a `.aml` source or a version 1 World Studio `project.studio.json` entry and resolves its companions with the native compiler. Use an `.sspack` output name to import the same collection into an existing game.
 
 For the browser editor, install the `wasm32-unknown-unknown` Rust target and the matching wasm-bindgen CLI. Run `./tools/rust.ps1 wasm`, then `npm run dev`. For a native-host editor use `npm --prefix compiler run dev:native`. The browser and CLI share the AML compiler.
 

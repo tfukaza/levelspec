@@ -97,7 +97,7 @@ delivery also carries the authored material layers.
 Mobile probe bounds cover the arena, perimeter offices, and west office roof. The outer decks
 extend beyond the probe volume. Retained samples keep their original spacing
 and coefficients.
-Set `STOA_MANIFEST` to the published build's `manifest.json` and
+Set `STOA_COMPILED` to the `levelspec-compiler pack-input` output or `STOA_MANIFEST` to the published build's `manifest.json`, and
 `RUST_CLI` to the native compiler when running `node --test layout.test.mjs`.
 The assembled check includes imported meshes and instanced placements.
 [Lighting profile](stoa-painterly.lighting.ts)

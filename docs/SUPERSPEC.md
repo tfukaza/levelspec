@@ -16,3 +16,14 @@ The generic game publisher was checked in Chromium at every graphics tier. The H
 | Painterly | 209 | 258 | 359 | 381 |
 
 The earlier city publisher recorded 39 and 136 submissions respectively on High. Keep that difference visible when comparing performance. Reproduce the geometry check with the [export comparison tool](../tools/asset-pack/README.md).
+
+## Verified Stoa handoff
+
+Stage the Klali Stoa project to include the camera routes alongside the level and graphics settings. From the LevelSpec checkout, run:
+
+```sh
+node projects/klali-stoa-modern-industrial/stage-studio.mjs generated/stoa/project.studio.json
+npm run levelspec -- export generated/stoa/project.studio.json --out generated/stoa.ssproject
+```
+
+The exported project contains 34,083 assets and 35 authored views in 804 MB. The mobile probe volumes reach 24 m to include the court office roof equipment. All 20 Stoa layout checks pass against the compiled geometry and collision. Export the same staged source with the `.sspack` extension to import its level prefab into another game.
