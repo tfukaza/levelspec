@@ -15,10 +15,7 @@
 
 ## Current contracts
 
-AML XML (`.aml`, or identical `.xml`) is the authoring and interchange format. LevelSpec's `crates/aml` publishes AML drafts as XML. SuperSpec reads that XML, builds the scene and delivers it. The sibling SuperSpec distribution is selected by `superspec.lock.json`.
-Build the pinned SuperSpec native CLI with `tools/rust.ps1 build`. Use `npm run levelspec -- <arguments>` to verify the pin and invoke it. The commands below use `superspec` for the packaged executable.
-The experimental portable bundle includes the executable, reviewer and material assets. Public release publishing remains manual.
-Runtime JSON, reports and bake manifests are legitimate outputs.
+LevelSpec owns AML, its schema and checkers, city catalogs, level construction and the web editor under `compiler/`. Read [the quickstart](README.md) and [AML](compiler/docs/AML.md). The implementation uses the installed SuperSpec native and Studio SDKs. A level exports as an editable SuperSpec project or an .sspack containing native materials, meshes and game objects. Keep AML and city-specific rules in LevelSpec.
 
 Use meters and right-handed Z-up in domain code; exporters own axis conversion.
 Keep render visibility, collision and navigation separate. Navigation sampling is
@@ -34,41 +31,6 @@ request review; they do not authorize automatic geometry changes.
 
 ## Existing commands
 
-- `superspec init projects/my-level` creates XML and working directories.
-- `superspec validate projects/my-level/level.aml --json` validates without writing.
-- `superspec preview projects/my-level/level.aml` starts read-only live review.
-- `superspec build projects/my-level/level.aml --out generated/my-level --json` publishes validated artifacts.
-- CLI progress goes to stderr; finite --json commands emit one stdout result. Exit codes are 0/1/2/130 for success/failure/usage/cancel.
+Use `npm run levelspec -- init|validate|preview|export ...` from the repository root. Keep Node 24, the pinned Rust toolchain and an external Cargo target directory. Build Wasm with `./tools/rust.ps1 wasm`. Run `npm run dev` for live editing. `npm run test:assets` exercises the editable pack handoff. The compiler's feature suites live in `compiler/tests/suites.mjs`.
 
-- `superspec reconstruct --source <file.aml> --evidence <annotations.json> --out generated/<new-run>` evaluates frozen candidates against independent image evidence. `--model` enables the optional model-assisted revision loop. Historical SVGX inputs require explicit migration; reconstruction is optional for ordinary AML authoring.
-
-- `superspec generate`, `superspec trace`, `superspec bake` and `superspec game-export` own the corresponding native workflows.
-- `npm run dev` starts the Rust/Wasm web editor.
-- Its `/material.html` and `/item.html` routes edit versioned MaterialSpec and ItemSpec projects. `npm run studio -- check|scene|glb <source>` runs the pinned authoring CLI; `STUDIO_CLI` selects an explicitly built binary. See SuperSpec's `docs/AUTHORING.md` for saved bundles and native world composition.
-- `npm run check` and `npm test` validate UI types and scene transport. Native checks use Cargo.
-- `npm run test:preview:browser` verifies live-preview file watching in a real browser.
-- `npm run build:viewer` and `npm run build:rust-ui` build the browser surface.
-- `npm run test:rust:browser` runs the editor smoke with an installed Playwright browser.
-
-Node 24 is used for web UI tooling. Rust 1.100 is pinned for native and Wasm builds. Native exporters/bakers have optional prerequisites;
-report unavailable checks explicitly. Keep generated outputs under ignored
-`generated/` and retain source/reference/review evidence separately. Follow user
-project layout choices; `projects/<name>/` is the supported project convention.
-
-Normal level CLI/reviewer inputs accept AML. Use `superspec migrate <source.level.svgx> --out <new-project>` for explicit mechanical source translation. SVGX authoring APIs are retired; only the explicit migration decoder remains. Legacy ASCII/JSON level authoring remains retired. Versioned ItemSpec definitions, studio project bundles and runtime JSON remain supported.
-Start with [current documentation](docs/README.md), not historical plans.
-
-## Repository map
-
-- `crates/aml`: AML draft authoring and XML output.
-- `../superspec/crates`: AML reader, geometry, scene builds, materials, validation, exports and native/Wasm hosts.
-- `../superspec/editor`, `../superspec/browser`, `../superspec/assets/materials`: UI, shared browser infrastructure and catalog images.
-- `examples`: maintained Daiban source. `tests/engine` checks Daiban and the Dust II demo against the pinned SuperSpec dependency.
-- `demos`: courtyard, sign-weathering material study and Dust II complete-map AML folders with their companions. Open them through SuperSpec's Open AML controls.
-- `tools/fixtures/courtyard`: native source variants for bake tooling and compiler acceptance, not a second interactive site.
-- `../superspec/crates/*/tests` and `../superspec/tests`: focused native, Wasm and browser contracts.
-- `docs`: current guides; `docs/archive`, `docs/plans`, `docs/reviews`: historical evidence/plans.
-- `examples`, `projects`, `reference`: supported sources and reference evidence.
-
-Never infer supported examples from untracked conversion/scratch directories such
-as `maps/vector`. Preserve user-owned files unless their cleanup is requested.
+Keep authored maps, local assets, project evidence and source-linked behavior tests. Preserve intentional local work and archives. Use [the map delivery workflow](compiler/docs/WORLDSPEC-WORKFLOW.md) for affected game tiers. Check changes from the browser and native CLI independently. Review engine distribution changes before updating source pins.

@@ -2,26 +2,32 @@
   "name": "levelspec",
   "version": "1.0.0",
   "type": "module",
-  "description": "Level authoring and evaluation harnesses using pinned SuperSpec.",
+  "description": "Procedural level editor, AML compiler and editable SuperSpec asset exporter",
   "scripts": {
-    "dev": "node tools/superspec.mjs npm dev",
-    "dev:rust": "node tools/superspec.mjs npm dev:rust",
-    "build:viewer": "node tools/superspec.mjs npm build:viewer",
-    "build:rust-ui": "node tools/superspec.mjs npm build:rust-ui",
-    "check": "node tools/superspec.mjs npm check",
-    "test": "node tools/superspec.mjs npm test",
-    "test:rust:packet": "node tools/superspec.mjs npm test:rust:packet",
-    "test:rust:browser": "node tools/superspec.mjs npm test:rust:browser",
-    "test:preview:browser": "node tools/superspec.mjs npm test:preview:browser",
-    "test:export:browser": "node tools/superspec.mjs npm test:export:browser",
-    "test:studio:browser": "node tools/superspec.mjs npm test:studio:browser",
-    "test:engine": "node tools/superspec.mjs test-harness",
+    "dev": "npm --prefix compiler run dev:rust",
+    "dev:rust": "npm --prefix compiler run dev:rust",
+    "build:viewer": "npm --prefix compiler run build:viewer",
+    "build:rust-ui": "npm --prefix compiler run build:rust-ui",
+    "check": "npm --prefix compiler run check",
+    "test": "npm --prefix compiler run test",
+    "test:rust:packet": "npm --prefix compiler run test:rust:packet",
+    "test:rust:browser": "npm --prefix compiler run test:rust:browser",
+    "test:preview:browser": "npm --prefix compiler run test:preview:browser",
+    "test:export:browser": "npm --prefix compiler run test:export:browser",
+    "test:studio:browser": "npm --prefix compiler run test:studio:browser",
+    "test:engine": "cargo test --locked -p levelspec-engine-acceptance",
     "engine:verify": "node tools/superspec.mjs verify",
-    "levelspec": "node tools/superspec.mjs run",
-    "studio": "node tools/superspec.mjs studio"
+    "levelspec": "node tools/levelspec.mjs",
+    "studio": "cargo run --locked --release -p levelspec-cli --bin superspec-studio --",
+    "test:assets": "node --test tools/asset-pack/level.test.mjs",
+    "test:assets:browser": "node tools/asset-pack/browser.mjs",
+    "assets:compare": "node tools/asset-pack/compare-delivery.mjs",
+    "test:check": "npm --prefix compiler run test:check"
   },
   "dependencies": {
-    "three": "^0.186.0"
+    "three": "^0.186.0",
+    "superspec": "file:../superspec",
+    "@superspec/studio": "file:../superspec/studiospec"
   },
   "devDependencies": {
     "@types/node": "^22.20.3",
@@ -37,5 +43,11 @@
     "fsevents@2.3.3": true
   },
   "license": "MIT",
-  "private": true
+  "private": true,
+  "bin": {
+    "levelspec": "tools/levelspec.mjs"
+  },
+  "workspaces": [
+    "compiler"
+  ]
 }
