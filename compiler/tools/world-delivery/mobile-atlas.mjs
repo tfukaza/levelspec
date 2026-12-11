@@ -59,10 +59,7 @@ const COMPONENTS = { 5120: [1, "getInt8", 127], 5121: [1, "getUint8", 255], 5122
   5125: [4, "getUint32", 1], 5126: [4, "getFloat32", 1] };
 const WIDTHS = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 const STRIDE = 28, CHAINS = ["levels", "detailLevels", "distantLevels"];
-/** Texels of gutter the building bake leaves around every chart (GUTTER in the engine's layout). */
-const BAKED_GUTTER = 2;
 const pow2 = value => 2 ** Math.ceil(Math.log2(Math.max(1, value)));
-const up = (value, step) => Math.ceil(value / step) * step;
 
 function hash(text) {
   let value = 0x811c9dc5;

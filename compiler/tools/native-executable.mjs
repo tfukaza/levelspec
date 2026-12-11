@@ -96,7 +96,7 @@ export async function reviewNativePair({ signal, rebuilt = false, preferred } = 
       if (build && build === viewerBuild) return { rust, studio, build };
     } catch { signal?.throwIfAborted(); }
   }
-  throw Error(`Cannot find a compatible superspec and superspec-studio pair${explicit ? ` at ${candidates[0].join(" and ")}` : ""}. Run studio:review with --rebuild-native.`);
+  throw Error(`Cannot find a compatible levelspec-compiler and superspec-studio pair${explicit ? ` at ${candidates[0].join(" and ")}` : ""}. Run studio:review with --rebuild-native.`);
 }
 
 /** Cargo has already linked the binaries when Windows prevents its final copy. */
@@ -109,11 +109,11 @@ export async function recoverLinkedReviewPair(since, signal, profile = "release"
   const rust = [resolve(output, "levelspec-compiler.exe")], studio = [resolve(output, "superspec-studio.exe")];
   for (const entry of await entries(resolve(output, "build/levelspec-cli"))) {
     if (!entry.isDirectory() || !/^[a-f0-9]+$/.test(entry.name)) continue;
-    rust.push(resolve(output, "build/levelspec-cli", entry.name, "out/levelspec-compiler.exe"));
+    rust.push(resolve(output, "build/levelspec-cli", entry.name, "out/levelspec_compiler.exe"));
     studio.push(resolve(output, "build/levelspec-cli", entry.name, "out/superspec_studio.exe"));
   }
   for (const entry of await entries(resolve(output, "deps"))) {
-    if (/^superspec-[a-f0-9]+\.exe$/.test(entry.name)) rust.push(resolve(output, "deps", entry.name));
+    if (/^levelspec_compiler-[a-f0-9]+\.exe$/.test(entry.name)) rust.push(resolve(output, "deps", entry.name));
     if (/^superspec_studio-[a-f0-9]+\.exe$/.test(entry.name)) studio.push(resolve(output, "deps", entry.name));
   }
   async function inspect(paths) {

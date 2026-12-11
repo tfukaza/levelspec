@@ -25,15 +25,17 @@
     "test:check": "npm --prefix compiler run test:check"
   },
   "dependencies": {
-    "three": "^0.186.0",
+    "@noble/hashes": "^2.4.0",
+    "@superspec/studio": "file:../superspec/studiospec",
     "superspec": "file:../superspec",
-    "@superspec/studio": "file:../superspec/studiospec"
+    "three": "^0.186.0"
   },
   "devDependencies": {
     "@types/node": "^22.20.3",
     "@types/three": "^0.186.0",
     "axe-core": "^4.13.0",
     "gltf-validator": "^2.0.0-dev.3.10",
+    "meshoptimizer": "^1.1.0",
     "playwright": "^1.63.0",
     "pngjs": "7.0.0",
     "typescript": "^7.0.2",

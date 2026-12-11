@@ -1,3 +1,4 @@
+// Historical ItemSpec wall-display reconstruction. Its input directory and engine layout belong to the pre-integration checkout.
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, posix, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
