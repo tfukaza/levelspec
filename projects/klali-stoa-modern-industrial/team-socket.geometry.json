@@ -1,0 +1,118 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "stoa-team-power-socket",
+  "bakedLighting": "surface",
+  "parameters": {
+    "terminal": {"type":"boolean","default":false},
+    "segments": {"type":"integer","default":24,"min":8,"max":24}
+  },
+  "parts": [
+    {
+      "id": "socket-backplate",
+      "generator": {"kind":"box","size":[0.145,0.76,0.79],"bevel":0.023,"bevelSegments":2},
+      "placement": {"position":[0,-0.38,-0.395]},
+      "slots": {"side":"porcelain","top":"porcelain","bottom":"porcelain"}
+    },
+    {
+      "id": "socket-gasket",
+      "when": "terminal == 0",
+      "generator": {"kind":"pipe","radius":0.259,"length":0.035,"segments":"segments","capped":true},
+      "placement": {"position":[0.13,0,0],"rotation":[0,90,0]},
+      "slots": {"surface":"rubber"}
+    },
+    {
+      "id": "socket-rim",
+      "when": "terminal == 0",
+      "generator": {"kind":"pipe","radius":0.247,"length":0.152,"wallThickness":0.026,"segments":"segments","capped":true},
+      "placement": {"position":[0.159,0,0],"rotation":[0,90,0]},
+      "slots": {"surface":"porcelain"}
+    },
+    {
+      "id": "plug-seal",
+      "when": "terminal == 0",
+      "generator": {"kind":"pipe","radius":0.215,"length":0.056,"segments":"segments","capped":true},
+      "placement": {"position":[0.263,0,0],"rotation":[0,90,0]},
+      "slots": {"surface":"rubber"}
+    },
+    {
+      "id": "plug-barrel",
+      "when": "terminal == 0",
+      "generator": {"kind":"pipe","radius":0.183,"length":0.164,"segments":"segments","capped":true},
+      "placement": {"position":[0.292,0,0],"rotation":[0,90,0]},
+      "slots": {"surface":"porcelain"}
+    },
+    {
+      "id": "plug-elbow",
+      "when": "terminal == 0",
+      "generator": {"kind":"route","section":{"kind":"round","radius":0.099},
+        "points":[[0.344,0,0],[0.49,0,0],[0.49,0,-0.243]],"bendRadius":0.112,
+        "segments":"segments","bendSegments":8,"up":[0,1,0],"capped":true},
+      "slots": {"body":"porcelain","end":"porcelain"}
+    },
+    {
+      "id": "plug-strain-relief",
+      "when": "terminal == 0",
+      "generator": {"kind":"pipe","radius":0.081,"length":0.118,"segments":"max(8, segments / 2)","capped":true},
+      "placement": {"position":[0.49,0,-0.222],"rotation":[0,180,0]},
+      "slots": {"surface":"porcelain"}
+    },
+    {
+      "id": "mounting-bolt",
+      "when": "terminal == 0",
+      "repeat": [{"name":"row","count":2},{"name":"column","count":2}],
+      "generator": {"kind":"pipe","radius":0.018,"length":0.015,"segments":6,"capped":true},
+      "placement": {"position":[0.142,"0.28 * (2 * column - 1)","0.28 * (2 * row - 1)"],"rotation":[0,90,0]},
+      "slots": {"surface":"hardware"}
+    },
+    {
+      "id": "terminal-cover",
+      "when": "terminal",
+      "generator": {"kind":"box","size":[0.14,0.57,0.61],"bevel":0.023,"bevelSegments":2},
+      "placement": {"position":[0.14,-0.285,-0.305]},
+      "slots": {"side":"porcelain","top":"porcelain","bottom":"porcelain"}
+    },
+    {
+      "id": "terminal-latch",
+      "when": "terminal",
+      "generator": {"kind":"box","size":[0.018,0.048,0.10],"bevel":0.004},
+      "placement": {"position":[0.275,0.165,-0.05]},
+      "slots": {"side":"hardware","top":"hardware","bottom":"hardware"}
+    },
+    {
+      "id": "gland-seat",
+      "when": "terminal",
+      "generator": {"kind":"box","size":[0.24,0.16,0.074],"bevel":0.006},
+      "placement": {"position":[0.02,-0.08,0.36]},
+      "slots": {"side":"porcelain","top":"porcelain","bottom":"porcelain"}
+    },
+    {
+      "id": "gland",
+      "when": "terminal",
+      "generator": {"kind":"pipe","radius":0.071,"length":0.066,"segments":"max(8, segments / 2)","capped":true},
+      "placement": {"position":[0.20,0,0.424]},
+      "slots": {"surface":"porcelain"}
+    }
+  ],
+  "slots": {
+    "porcelain": {"entry":"@standard/metal/painterly.material.ts","parameters":{
+      "tint":[0.83,0.84,0.81],"roughness":0.48,"strength":0.00005
+    }},
+    "hardware": {"entry":"@standard/metal/painterly.material.ts","parameters":{
+      "tint":[0.078,0.083,0.088],"roughness":0.56,"strength":0.00005
+    }},
+    "rubber": {"entry":"@standard/power/molded-rubber.material.ts","parameters":{
+      "tint":[0.027,0.028,0.033],"roughness":0.64
+    }}
+  },
+  "attachments": [
+    {"name":"wall-mount","position":[0,0,0],"direction":[-1,0,0]},
+    {"name":"cable-exit","position":[0.49,0,-0.34],"direction":[0,0,-1]},
+    {"name":"cable-entry","position":[0.20,0,0.49],"direction":[0,0,1]}
+  ],
+  "lods": [
+    {"distance":8,"parameters":{"segments":16}},
+    {"distance":22,"parameters":{"segments":8}}
+  ],
+  "collision": "none"
+}

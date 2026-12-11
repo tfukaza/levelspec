@@ -9,7 +9,7 @@ import { readFloorSurvey } from "./floor-survey.mjs";
 // Inspect the standalone boxes and building envelopes emitted by port.mjs.
 // All use axis-aligned metres, including the rotated perimeter office.
 const aml = readFileSync(new URL("scene.aml", import.meta.url), "utf8");
-const externalStairBlock = "@standard/external-stair-block.building.json";
+const externalStairBlock = "maintenance-office.prefab.json";
 const envelopes = [...aml.matchAll(/<(building|box)\s+([^>]+)\/>/g)].map(([, kind, attributes]) => {
   const a = Object.fromEntries([...attributes.matchAll(/([\w-]+)="([^"]+)"/g)].map(m => m.slice(1)));
   if (a.id.startsWith("court-office-") || a.src === externalStairBlock) return undefined;
@@ -22,11 +22,11 @@ const envelopes = [...aml.matchAll(/<(building|box)\s+([^>]+)\/>/g)].map(([, kin
   return { ...a, kind, lo: p.map((v, i) => Math.min(v, q[i])), hi: p.map((v, i) => Math.max(v, q[i])) };
 }).filter(Boolean);
 const byId = new Map(envelopes.map(e => [e.id, e]));
-const stairs = new Map([...aml.matchAll(/<visual-item id="stair-([^"]+)" src="@standard\/tokyo-office\/stair\.item\.json" position="([^"]+)" rotation="0 0 (\d+)" parameters='([^']+)'\/>/g)]
+const stairs = new Map([...aml.matchAll(/<visual-item id="stair-([^"]+)" src="@standard\/tokyo-office\/stair\.geometry\.json" position="([^"]+)" rotation="0 0 (\d+)" parameters='([^']+)'\/>/g)]
   .map(([, id, position, rotation, parameters]) => [id, {
     position: position.split(" ").map(Number), rotation: Number(rotation), parameters: JSON.parse(parameters),
   }]));
-const factoryWalls = new Map([...aml.matchAll(/<visual-item id="([^"]+)" src="@standard\/industrial\/factory-wall-run\.item\.json" position="([^"]+)" rotation="0 0 (\d+)" parameters='([^']+)'\/>/g)]
+const factoryWalls = new Map([...aml.matchAll(/<visual-item id="([^"]+)" src="@standard\/industrial\/factory-wall-run\.geometry\.json" position="([^"]+)" rotation="0 0 (\d+)" parameters='([^']+)'\/>/g)]
   .map(([, id, position, rotation, parameters]) => [id, {
     position: position.split(" ").map(Number), rotation: Number(rotation), parameters: JSON.parse(parameters),
   }]));
@@ -130,7 +130,7 @@ test("collision follows the survey and replaces the east court office volumes wi
     assert.deepEqual(screen.lo, [17.48, y - .12, 0]);
     assert.deepEqual(screen.hi, [18.99, y + .12, 1.82]);
     assert.notEqual(screen.collidable, "false");
-    assert.ok(aml.includes(`id="${screen.id}-finish" src="@standard/industrial/factory-wall-run.item.json"`));
+    assert.ok(aml.includes(`id="${screen.id}-finish" src="@standard/industrial/factory-wall-run.geometry.json"`));
   }
   assert.equal(physical.length, count + wings.length + eastCourtGrade.size + eastScreens.length);
 });
@@ -172,7 +172,7 @@ test("catalog stairs preserve all seven surveyed finishes and tread datums", () 
 });
 
 test("the courtyard balcony fences follow the surveyed guards and leave both center openings", () => {
-  const fences = new Map([...aml.matchAll(/<visual-item id="([^"]+)" src="@standard\/industrial\/pipe-fence\.item\.json" position="([^"]+)" rotation="0 0 0" parameters='([^']+)'\/>/g)]
+  const fences = new Map([...aml.matchAll(/<visual-item id="([^"]+)" src="@standard\/industrial\/pipe-fence\.geometry\.json" position="([^"]+)" rotation="0 0 0" parameters='([^']+)'\/>/g)]
     .map(([, id, position, parameters]) => [id, { position: position.split(" ").map(Number), ...JSON.parse(parameters) }]));
   assert.equal(fences.size, 4);
   for (const id of [447, 448, 748, 749]) assert.ok(!byId.has(`brush-${id}`), `superseded guard cap ${id}`);
@@ -302,7 +302,7 @@ test("the east passage meets the original landings and the bridge tread meets bo
   for (const [side, y] of [[0, 1.35], [1, -1.35]]) {
     for (const [bay, x] of [[0, 7], [1, 15]]) {
       const id = `hall-bridge-girder-${side}-${bay}`;
-      const prefix = `id="${id}" src="@standard/industrial/steel-member.item.json" position="${x} ${y} 3.5" rotation="90 0 90" parameters='`;
+      const prefix = `id="${id}" src="@standard/industrial/steel-member.geometry.json" position="${x} ${y} 3.5" rotation="90 0 90" parameters='`;
       const placement = aml.split("\n").find(line => line.includes(prefix));
       assert.ok(placement, id);
       const { length, section } = JSON.parse(placement.split("'")[1]);
@@ -338,9 +338,11 @@ test("both Tokyo maintenance stair blocks face east and meet street level", nati
     const prefix = `brush-${brush}`;
     const id = `${prefix}-office`;
     const building = objects.find(object => object.id === id);
-    const stair = objects.find(object => object.id === `${id}/ground-stair-approach`);
-    assert.equal(building?.kind, "assembly", id);
-    assert.equal(stair?.attributes.src, "@standard/tokyo-office/external-stair-kit/ground-stair-approach.item.json");
+    assert.equal(building?.attributes["studiospec-prefab"], externalStairBlock, id);
+    const stairs = objects.filter(object => object.id.startsWith(id + "/") &&
+      object.attributes.src === "@standard/tokyo-office/external-stair-kit/ground-stair-approach.geometry.json");
+    assert.equal(stairs.length, 1, id);
+    const [stair] = stairs;
     assert.equal(stair.attributes["building-repeat-count"], 2);
     const [, localNorth, , origin] = stair.matrix;
     assert.ok(localNorth[0] < 0 && Math.abs(localNorth[1]) < epsilon, `${id} stairs face east`);
@@ -377,7 +379,7 @@ test("compiled collision preserves the survey, rounded courtyard corners and occ
     const { min: lo, max: hi } = doc.accessors[primitives[0].attributes.POSITION];
     if (/^court-office[-/]/.test(id)) {
       office.push(id);
-    } else if (/^brush-(764|769)-office\/collision\//.test(id)) {
+    } else if (/^brush-(764|769)-office\/__root\/physics\//.test(id)) {
       eastBuildings.add(id.split("/")[0]);
       assert.ok(hi[0] <= byId.get("brush-6").lo[0], `${id} clears the east colonnade`);
     } else {
@@ -538,9 +540,14 @@ test("freight asphalt and painted edges continue across both colonnade joints", 
 
 test("each hidden outdoor slab has one flush visual foundation and a continuous plaza surface", native, () => {
   const architecture = collisionExport().extras.superspec.architecture;
-  const surfaces = architecture.floors.filter(f => f.id.startsWith("plaza-") && f.id.endsWith("/ground"));
+  const surfaces = architecture.floors.filter(f => /^plaza-[^/]+\/ground(?:\/|$)/.test(f.id));
+  const footprints = [...aml.matchAll(/<floor\s+id="plaza-[^"]+"([^>]+)\/>/g)].map(([, attributes]) => {
+    const origin = attributes.match(/position="([^"]+)"/)[1].split(" ").map(Number);
+    return attributes.match(/points="([^"]+)"/)[1].split(";").map(point =>
+      point.trim().split(/\s+/).map((value, axis) => Number(value) + origin[axis]));
+  });
   const supports = envelopes.filter(e => e.id.endsWith("-support") && e.id !== "brush-5-support");
-  assert.equal(surfaces.length, 8);
+  assert.equal(new Set(surfaces.map(f => f.id.split("/")[0])).size, 8);
   assert.equal(supports.length, 16);
   assert.ok(surfaces.some(f => f.id === "plaza-lower-hall-and-passages/ground"));
   for (const id of ["brush-1-support", "brush-4-support"]) {
@@ -556,7 +563,10 @@ test("each hidden outdoor slab has one flush visual foundation and a continuous 
     assert.deepEqual(base.hi.slice(0, 2), reference.hi.slice(0, 2));
     const z = reference.hi[2];
     const area = (base.hi[0] - base.lo[0]) * (base.hi[1] - base.lo[1]);
+    const surveyed = footprints.reduce((sum, ring) => sum + overlapArea(ring, base), 0);
+    assert.ok(Math.abs(surveyed - area) < 1e-8, `${base.id} has ${surveyed} m² of surveyed plaza over ${area} m²`);
     let covered = 0;
+    let cutPieces = 0;
     for (const floor of surfaces) {
       const overlap = floor.triangles.reduce((sum, t) => sum + overlapArea(t.map(i => floor.points[i]), base), 0);
       if (overlap < 1e-8) continue;
@@ -564,8 +574,11 @@ test("each hidden outdoor slab has one flush visual foundation and a continuous 
       assert.ok(floor.points.every(p => p[2] === z), floor.id + " / " + reference.id);
       assert.equal(base.hi[2], z - slab.attributes.thickness, base.id);
       covered += overlap;
+      if (/\/ground\//.test(floor.id)) cutPieces++;
     }
-    assert.ok(Math.abs(covered - area) < 1e-8, `${base.id} has ${covered} m² of plaza over ${area} m²`);
+    // The plaza cutter drops rounding fragments below 10 mm² at a seam.
+    const cutResidue = cutPieces * 1e-5;
+    assert.ok(Math.abs(covered - area) < 1e-8 + cutResidue, `${base.id} has ${covered} m² of plaza over ${area} m²`);
   }
 });
 

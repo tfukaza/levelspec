@@ -1,0 +1,13 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "left-storage",
+  "collision": "none",
+  "parts": [
+    {"id": "left-cabinets", "generator": {"kind": "geometry", "entry": "./left-cabinets.geometry.json"}, "placement": {"position": [0, 0, 0]}},
+    {"id": "left-shelf-gear", "generator": {"kind": "geometry", "entry": "./left-shelf-gear.geometry.json"}, "placement": {"position": [0, 0, 0]}},
+    {"id": "left-sports-gear", "generator": {"kind": "geometry", "entry": "./left-sports-gear.geometry.json"}, "placement": {"position": [0, 0, 0]}}
+  ],
+  "slots": {
+  }
+}

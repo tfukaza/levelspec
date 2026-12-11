@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 const project = dirname(fileURLToPath(import.meta.url));
-const engine = resolve(project, "../../../superspec");
+const engine = resolve(project, "../../compiler");
 const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: { views: { type: "string" } },

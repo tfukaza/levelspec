@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { entityDelivery, readGraphicsDelivery } from "../../../superspec/tools/delivery/graphics-delivery.mjs";
-import { selectEntityLevels, visitVisualNodes } from "../../../superspec/tools/delivery/profiled-visual.mjs";
+import { entityDelivery, readGraphicsDelivery } from "../../compiler/tools/delivery/graphics-delivery.mjs";
+import { selectEntityLevels, visitVisualNodes } from "../../compiler/tools/delivery/profiled-visual.mjs";
 
 const profile = readGraphicsDelivery(readFileSync(new URL(".superspec-graphics-delivery.json", import.meta.url)));
 

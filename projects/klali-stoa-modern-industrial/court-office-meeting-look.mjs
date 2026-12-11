@@ -63,7 +63,7 @@ function meetingCladding(room, cove) {
     const position = [face + direction * 0.175, runStart + direction * (0.02 + i * pitch), room.floor];
     const angle = direction > 0 ? 90 : 270;
     const id = name(room.side + "-meeting-blue-glass-wall-" + (i + 1));
-    return `    <visual-item id="${id}" src="@standard/tokyo-y2k/blue-glass/wall.item.json" position="${position.map(millimeters).join(" ")}" rotation="0 0 ${angle}" collidable="false" parameters='${params}'/>`;
+    return `    <object id="${id}" src="@standard/tokyo-y2k/blue-glass/wall.prefab.json" position="${position.map(millimeters).join(" ")}" rotation="0 0 ${angle}" overrides='{"model":{"parameters":${params}},"collision":{"enabled":false}}'/>`;
   });
 }
 

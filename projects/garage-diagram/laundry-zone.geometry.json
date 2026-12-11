@@ -1,0 +1,365 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "garage-laundry-zone",
+  "parts": [
+    {
+      "id": "laundry-machine-enamel-body",
+      "generator": {"kind": "box", "size": [0.675,0.6858,0.927], "bevel": 0.016},
+      "placement": {"position": [4.588,4.0994,0.039]},
+      "slots": {"side": "white", "top": "white", "bottom": "white"}
+    },
+    {
+      "id": "laundry-machine-base",
+      "generator": {"kind": "box", "size": [0.61,0.6418,0.049], "bevel": 0.003},
+      "placement": {"position": [4.624,4.1214,0]},
+      "slots": {"side": "graphite", "top": "graphite", "bottom": "graphite"}
+    },
+    {
+      "id": "laundry-machine-control-fascia",
+      "generator": {"kind": "box", "size": [0.027,0.6398,0.108], "bevel": 0.005},
+      "placement": {"position": [4.574,4.1224,0.827]},
+      "slots": {"side": "white", "top": "white", "bottom": "white"}
+    },
+    {
+      "id": "laundry-machine-display",
+      "generator": {"kind": "box", "size": [0.009,0.151,0.034], "bevel": 0.002},
+      "placement": {"position": [4.569,4.1824,0.86]},
+      "slots": {"side": "glass", "top": "glass", "bottom": "glass"}
+    },
+    {
+      "id": "laundry-machine-dial",
+      "generator": {"kind": "pipe", "length": 0.021, "radius": 0.031, "wallThickness": 0, "segments": 20, "capped": true},
+      "placement": {"position": [4.571,4.4634,0.88], "rotation": [0,-90,0]},
+      "slots": {"surface": "metal"}
+    },
+    {
+      "id": "laundry-machine-door-trim",
+      "generator": {"kind": "pipe", "length": 0.043, "radius": 0.247, "wallThickness": 0, "segments": 32, "capped": true},
+      "placement": {"position": [4.588,4.4423,0.463], "rotation": [0,-90,0]},
+      "slots": {"surface": "metal"}
+    },
+    {
+      "id": "laundry-machine-door-gasket",
+      "generator": {"kind": "pipe", "length": 0.014, "radius": 0.219, "wallThickness": 0, "segments": 32, "capped": true},
+      "placement": {"position": [4.548,4.4423,0.463], "rotation": [0,-90,0]},
+      "slots": {"surface": "dark"}
+    },
+    {
+      "id": "laundry-machine-door-window",
+      "generator": {"kind": "pipe", "length": 0.009, "radius": 0.193, "wallThickness": 0, "segments": 32, "capped": true},
+      "placement": {"position": [4.535,4.4423,0.463], "rotation": [0,-90,0]},
+      "slots": {"surface": "glass"}
+    },
+    {
+      "id": "laundry-machine-door-handle",
+      "generator": {"kind": "box", "size": [0.03,0.026,0.07], "bevel": 0.003},
+      "placement": {"position": [4.514,4.6254,0.438]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"}
+    },
+    {
+      "id": "laundry-uppers-body",
+      "generator": {"kind": "box", "size": [0.365,1.364,0.61], "bevel": 0.006},
+      "placement": {"position": [4.904,3.417,1.62]},
+      "slots": {"side": "white", "top": "white", "bottom": "white"}
+    },
+    {
+      "id": "laundry-upper-door",
+      "generator": {"kind": "box", "size": [0.028,0.326,0.588], "bevel": 0.002},
+      "placement": {"position": [4.882, "3.423 + door * 0.337",1.628]},
+      "slots": {"side": "bright", "top": "bright", "bottom": "bright"},
+      "repeat": [{"name": "door", "count": 4}]
+    },
+    {
+      "id": "laundry-upper-pull",
+      "generator": {"kind": "box", "size": [0.025,0.018,0.093], "bevel": 0.002},
+      "placement": {"position": [4.861, "3.69 + door * 0.337",1.686]},
+      "slots": {"side": "metal", "top": "metal", "bottom": "metal"},
+      "repeat": [{"name": "door", "count": 4}]
+    },
+    {
+      "id": "detergent-shelf",
+      "generator": {"kind": "box", "size": [0.4,1.308,0.032], "bevel": 0.003},
+      "placement": {"position": [4.861,3.445,1.305]},
+      "slots": {"side": "wood", "top": "wood", "bottom": "wood"}
+    },
+    {
+      "id": "laundry-bottle-1",
+      "generator": {"kind": "box", "size": [0.139,0.116,0.164], "bevel": 0.011},
+      "placement": {"position": [4.963,3.565,1.337]},
+      "slots": {"side": "teal", "top": "teal", "bottom": "teal"}
+    },
+    {
+      "id": "laundry-bottle-label",
+      "generator": {"kind": "box", "size": [0.005,0.089,0.063], "bevel": 0.001},
+      "placement": {"position": [4.96, "3.579 + bottle * 0.229",1.372]},
+      "slots": {"side": "bright", "top": "bright", "bottom": "bright"},
+      "repeat": [{"name": "bottle", "count": 4}]
+    },
+    {
+      "id": "laundry-bottle-cap",
+      "generator": {"kind": "pipe", "length": 0.028, "radius": 0.025, "wallThickness": 0, "segments": 24, "capped": true},
+      "placement": {"position": [5.0325, "3.623 + bottle * 0.229",1.493], "rotation": [0,0,0]},
+      "slots": {"surface": "white"},
+      "repeat": [{"name": "bottle", "count": 4}]
+    },
+    {
+      "id": "laundry-bottle-2",
+      "generator": {"kind": "box", "size": [0.139,0.116,0.164], "bevel": 0.011},
+      "placement": {"position": [4.963,3.794,1.337]},
+      "slots": {"side": "blue", "top": "blue", "bottom": "blue"}
+    },
+    {
+      "id": "laundry-bottle-3",
+      "generator": {"kind": "box", "size": [0.139,0.116,0.164], "bevel": 0.011},
+      "placement": {"position": [4.963,4.023,1.337]},
+      "slots": {"side": "ivory", "top": "ivory", "bottom": "ivory"}
+    },
+    {
+      "id": "laundry-bottle-4",
+      "generator": {"kind": "box", "size": [0.139,0.116,0.164], "bevel": 0.011},
+      "placement": {"position": [4.963,4.252,1.337]},
+      "slots": {"side": "paleTeal", "top": "paleTeal", "bottom": "paleTeal"}
+    },
+    {
+      "id": "fire-extinguisher-bracket",
+      "generator": {"kind": "box", "size": [0.072,0.124,0.05]},
+      "placement": {"position": [5.194,3.416,1.05]},
+      "slots": {"side": "graphite", "top": "graphite", "bottom": "graphite"}
+    },
+    {
+      "id": "fire-extinguisher-cylinder",
+      "generator": {"kind": "pipe", "length": 0.29, "radius": 0.051, "wallThickness": 0, "segments": 20, "capped": true},
+      "placement": {"position": [5.149,3.473,1.019], "rotation": [0,0,0]},
+      "slots": {"surface": "red"}
+    },
+    {
+      "id": "fire-extinguisher-neck",
+      "generator": {"kind": "pipe", "length": 0.056, "radius": 0.021, "wallThickness": 0, "segments": 24, "capped": true},
+      "placement": {"position": [5.149,3.473,1.305], "rotation": [0,0,0]},
+      "slots": {"surface": "red"}
+    },
+    {
+      "id": "fire-extinguisher-lever",
+      "generator": {"kind": "box", "size": [0.089,0.032,0.016], "bevel": 0.003},
+      "placement": {"position": [5.106,3.457,1.351]},
+      "slots": {"side": "dark", "top": "dark", "bottom": "dark"}
+    },
+    {
+      "id": "folding-table-backplate",
+      "generator": {"kind": "box", "size": [1.196,0.049,0.064], "bevel": 0.002},
+      "placement": {"position": [4.035,5.765,0.891]},
+      "slots": {"side": "graphite", "top": "graphite", "bottom": "graphite"}
+    },
+    {
+      "id": "folding-table-top",
+      "generator": {"kind": "box", "size": [1.24,0.579,0.043], "bevel": 0.005},
+      "placement": {"position": [4.016,5.232,0.932]},
+      "slots": {"side": "wood", "top": "wood", "bottom": "wood"}
+    },
+    {
+      "id": "table-brace-1",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.012}, "points": [[4.1,5.755,0.664],[4.1,5.325,0.935]], "up": [1,0,0], "segments": 8, "capped": true},
+      "slots": {"body": "metal", "end": "metal"}
+    },
+    {
+      "id": "table-brace-2",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.012}, "points": [[5.148,5.755,0.664],[5.148,5.325,0.935]], "up": [1,0,0], "segments": 8, "capped": true},
+      "slots": {"body": "metal", "end": "metal"}
+    },
+    {
+      "id": "sorter-left-frame",
+      "generator": {"kind": "box", "size": [0.022,0.338,0.664], "bevel": 0.002},
+      "placement": {"position": [4.12,5.436,0.073]},
+      "slots": {"side": "graphite", "top": "graphite", "bottom": "graphite"}
+    },
+    {
+      "id": "sorter-right-frame",
+      "generator": {"kind": "box", "size": [0.022,0.338,0.664], "bevel": 0.002},
+      "placement": {"position": [4.973,5.436,0.073]},
+      "slots": {"side": "graphite", "top": "graphite", "bottom": "graphite"}
+    },
+    {
+      "id": "sorter-bin-1",
+      "generator": {"kind": "box", "size": [0.397,0.392,0.482], "bevel": 0.013},
+      "placement": {"position": [4.151,5.366,0.192]},
+      "slots": {"side": "ivory", "top": "ivory", "bottom": "ivory"}
+    },
+    {
+      "id": "sorter-bin-1-pull",
+      "generator": {"kind": "box", "size": [0.223,0.022,0.026], "bevel": 0.003},
+      "placement": {"position": [4.238,5.35,0.569]},
+      "slots": {"side": "graphite", "top": "graphite", "bottom": "graphite"}
+    },
+    {
+      "id": "sorter-bin-2",
+      "generator": {"kind": "box", "size": [0.397,0.392,0.482], "bevel": 0.013},
+      "placement": {"position": [4.56,5.366,0.192]},
+      "slots": {"side": "paleTeal", "top": "paleTeal", "bottom": "paleTeal"}
+    },
+    {
+      "id": "sorter-bin-2-pull",
+      "generator": {"kind": "box", "size": [0.223,0.022,0.026], "bevel": 0.003},
+      "placement": {"position": [4.647,5.35,0.569]},
+      "slots": {"side": "graphite", "top": "graphite", "bottom": "graphite"}
+    },
+    {
+      "id": "drying-rack-wall-rail",
+      "generator": {"kind": "box", "size": [0.723,0.025,0.154], "bevel": 0.004},
+      "placement": {"position": [2.275,5.786,1.234]},
+      "slots": {"side": "white", "top": "white", "bottom": "white"}
+    },
+    {
+      "id": "drying-rack-upper-arm-1",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.009}, "points": [[2.316,5.769,1.364],[2.316,5.478,1.28]], "up": [1,0,0], "segments": 8, "capped": true},
+      "slots": {"body": "metal", "end": "metal"}
+    },
+    {
+      "id": "drying-rack-lower-arm-1",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.009}, "points": [[2.316,5.769,1.256],[2.316,5.478,1.324]], "up": [1,0,0], "segments": 8, "capped": true},
+      "slots": {"body": "metal", "end": "metal"}
+    },
+    {
+      "id": "drying-rack-upper-arm-2",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.009}, "points": [[2.947,5.769,1.364],[2.947,5.478,1.28]], "up": [1,0,0], "segments": 8, "capped": true},
+      "slots": {"body": "metal", "end": "metal"}
+    },
+    {
+      "id": "drying-rack-lower-arm-2",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.009}, "points": [[2.947,5.769,1.256],[2.947,5.478,1.324]], "up": [1,0,0], "segments": 8, "capped": true},
+      "slots": {"body": "metal", "end": "metal"}
+    },
+    {
+      "id": "drying-rack-rod-1",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.007}, "points": [[2.311,5.477,1.308],[2.952,5.477,1.308]], "up": [0,0,1], "segments": 8, "capped": true},
+      "slots": {"body": "white", "end": "white"}
+    },
+    {
+      "id": "drying-rack-rod-2",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.007}, "points": [[2.311,5.541,1.308],[2.952,5.541,1.308]], "up": [0,0,1], "segments": 8, "capped": true},
+      "slots": {"body": "white", "end": "white"}
+    },
+    {
+      "id": "drying-rack-rod-3",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.007}, "points": [[2.311,5.605,1.308],[2.952,5.605,1.308]], "up": [0,0,1], "segments": 8, "capped": true},
+      "slots": {"body": "white", "end": "white"}
+    },
+    {
+      "id": "drying-rack-rod-4",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.007}, "points": [[2.311,5.669,1.308],[2.952,5.669,1.308]], "up": [0,0,1], "segments": 8, "capped": true},
+      "slots": {"body": "white", "end": "white"}
+    },
+    {
+      "id": "drying-rack-rod-5",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.007}, "points": [[2.311,5.733,1.308],[2.952,5.733,1.308]], "up": [0,0,1], "segments": 8, "capped": true},
+      "slots": {"body": "white", "end": "white"}
+    },
+    {
+      "id": "bike-wall-hook",
+      "generator": {"kind": "box", "size": [0.048,0.171,0.041], "bevel": 0.005},
+      "placement": {"position": [3.455,5.64,2.13]},
+      "slots": {"side": "graphite", "top": "graphite", "bottom": "graphite"}
+    },
+    {
+      "id": "hanging-bike-tire",
+      "generator": {"kind": "pipe", "length": 0.048, "radius": 0.325, "wallThickness": 0.024, "segments": 32, "capped": true},
+      "placement": {"position": [3.472,5.645, "0.758 + wheel * 1.093"], "rotation": [90,0,0]},
+      "slots": {"surface": "wheel"},
+      "repeat": [{"name": "wheel", "count": 2}]
+    },
+    {
+      "id": "hanging-bike-rim",
+      "generator": {"kind": "pipe", "length": 0.017, "radius": 0.304, "wallThickness": 0.011, "segments": 32, "capped": true},
+      "placement": {"position": [3.472,5.627, "0.758 + wheel * 1.093"], "rotation": [90,0,0]},
+      "slots": {"surface": "metal"},
+      "repeat": [{"name": "wheel", "count": 2}]
+    },
+    {
+      "id": "hanging-bike-hub",
+      "generator": {"kind": "pipe", "length": 0.09, "radius": 0.045, "wallThickness": 0, "segments": 16, "capped": true},
+      "placement": {"position": [3.472,5.673, "0.758 + wheel * 1.093"], "rotation": [90,0,0]},
+      "slots": {"surface": "graphite"},
+      "repeat": [{"name": "wheel", "count": 2}]
+    },
+    {
+      "id": "hanging-bike-spoke",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.0025}, "points": [[0,0,0],[0.3,0,0]], "up": [0,1,0], "segments": 8, "capped": true},
+      "slots": {"body": "metal", "end": "metal"},
+      "placement": {"position": [3.472,5.62, "0.758 + wheel * 1.093"], "rotation": [0, "spoke * 60",0]},
+      "repeat": [{"name": "wheel", "count": 2},{"name": "spoke", "count": 6}]
+    },
+    {
+      "id": "hanging-bike-fork",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.019}, "points": [[3.472,5.615,1.851],[3.699,5.615,1.724]], "up": [0,1,0], "segments": 8, "capped": true},
+      "slots": {"body": "teal", "end": "teal"}
+    },
+    {
+      "id": "hanging-bike-chainstay",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.015}, "points": [[3.472,5.615,0.758],[3.508,5.615,1.168]], "up": [0,1,0], "segments": 8, "capped": true},
+      "slots": {"body": "teal", "end": "teal"}
+    },
+    {
+      "id": "hanging-bike-seatstay",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.014}, "points": [[3.472,5.615,0.758],[3.782,5.615,1.05]], "up": [0,1,0], "segments": 8, "capped": true},
+      "slots": {"body": "teal", "end": "teal"}
+    },
+    {
+      "id": "hanging-bike-seat-tube",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.022}, "points": [[3.782,5.615,1.05],[3.508,5.615,1.168]], "up": [0,1,0], "segments": 8, "capped": true},
+      "slots": {"body": "teal", "end": "teal"}
+    },
+    {
+      "id": "hanging-bike-down-tube",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.025}, "points": [[3.699,5.615,1.724],[3.508,5.615,1.168]], "up": [0,1,0], "segments": 8, "capped": true},
+      "slots": {"body": "teal", "end": "teal"}
+    },
+    {
+      "id": "hanging-bike-top-tube",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.021}, "points": [[3.782,5.615,1.05],[3.699,5.615,1.724]], "up": [0,1,0], "segments": 8, "capped": true},
+      "slots": {"body": "teal", "end": "teal"}
+    },
+    {
+      "id": "hanging-bike-seat-post",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.012}, "points": [[3.782,5.615,1.05],[3.86,5.615,1.039]], "up": [0,1,0], "segments": 8, "capped": true},
+      "slots": {"body": "graphite", "end": "graphite"}
+    },
+    {
+      "id": "hanging-bike-saddle",
+      "generator": {"kind": "box", "size": [0.039,0.142,0.177], "bevel": 0.009},
+      "placement": {"position": [3.843,5.548,0.977]},
+      "slots": {"side": "dark", "top": "dark", "bottom": "dark"}
+    },
+    {
+      "id": "hanging-bike-stem",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.013}, "points": [[3.699,5.615,1.724],[3.801,5.615,1.765]], "up": [0,1,0], "segments": 8, "capped": true},
+      "slots": {"body": "graphite", "end": "graphite"}
+    },
+    {
+      "id": "hanging-bike-handlebar",
+      "generator": {"kind": "route", "section": {"kind": "round", "radius": 0.012}, "points": [[3.8,5.394,1.765],[3.8,5.807,1.765]], "up": [0,0,1], "segments": 8, "capped": true},
+      "slots": {"body": "dark", "end": "dark"}
+    },
+    {
+      "id": "hanging-bike-pedal",
+      "generator": {"kind": "box", "size": [0.094,0.076,0.025], "bevel": 0.003},
+      "placement": {"position": [3.544,5.432,1.116]},
+      "slots": {"side": "dark", "top": "dark", "bottom": "dark"}
+    }
+  ],
+  "slots": {
+    "white": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.85,0.86,0.84], "roughness": 0.26, "metalness": 0}},
+    "graphite": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.072,0.086,0.104], "roughness": 0.47, "metalness": 0}},
+    "glass": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.032,0.06,0.075], "roughness": 0.21, "metalness": 0.08}},
+    "metal": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.54,0.57,0.61], "roughness": 0.31, "metalness": 0.42}},
+    "dark": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.024,0.029,0.035], "roughness": 0.6, "metalness": 0}},
+    "bright": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.93,0.94,0.91], "roughness": 0.32, "metalness": 0}},
+    "wood": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.46,0.267,0.106], "roughness": 0.53, "metalness": 0}},
+    "teal": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.067,0.35,0.32], "roughness": 0.49, "metalness": 0}},
+    "blue": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.025,0.172,0.39], "roughness": 0.4, "metalness": 0}},
+    "ivory": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.79,0.77,0.7], "roughness": 0.46, "metalness": 0}},
+    "paleTeal": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.38,0.64,0.55], "roughness": 0.44, "metalness": 0}},
+    "red": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.63,0.048,0.023], "roughness": 0.35, "metalness": 0}},
+    "wheel": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.016,0.019,0.024], "roughness": 0.79, "metalness": 0}}
+  },
+  "collision": "none"
+}

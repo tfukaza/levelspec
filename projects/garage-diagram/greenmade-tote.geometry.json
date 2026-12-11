@@ -1,0 +1,12 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "greenmade-tote",
+  "parts": [
+    {
+      "id": "closed-tote",
+      "generator": { "kind": "glb", "asset": "greenmade-tote.glb" }
+    }
+  ],
+  "collision": { "kind": "box", "center": [0.38508, 0.26162, 0.18669], "size": [0.77016, 0.52324, 0.37338] }
+}

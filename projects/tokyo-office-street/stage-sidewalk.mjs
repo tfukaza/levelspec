@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, posix, resolve } from 'node:path';
-import { libraryAssets, withLibraryImports } from '../../../superspec/tools/libraries.mjs';
+import { libraryAssets, withLibraryImports } from '../../compiler/tools/libraries.mjs';
 
 const [source, output] = process.argv.slice(2).map(argument => resolve(argument));
 assert(source && output && source !== output, 'Pass the existing Tokyo office Studio project directory and a separate output directory.');
@@ -17,9 +17,9 @@ function replace(match, replacement) {
 }
 
 const prefix = '@standard/tokyo-office/';
-const tactile = `${prefix}frontage/tactile-paving.item.json`;
-const cover = `${prefix}street/utility-cover.item.json`;
-const bollard = `${prefix}street/stainless-bollard.item.json`;
+const tactile = `${prefix}frontage/tactile-paving.geometry.json`;
+const cover = `${prefix}street/utility-cover.geometry.json`;
+const bollard = `${prefix}street/stainless-bollard.geometry.json`;
 function place(id, entry, position, parameters) {
   const item = { id, entry, transform: [[1, 0, 0], [0, 1, 0], [0, 0, 1], position] };
   if (parameters) item.parameters = parameters;
@@ -116,8 +116,8 @@ const facadePanels = `${prefix}facade-panels.material.ts`;
 assert(catalog.has(facadePanels), `Missing catalog entry ${facadePanels}`);
 composition.modules[facadePanels] = await readFile(catalog.get(facadePanels), 'utf8');
 const refreshed = new Set([tactile, cover, bollard,
-  `${prefix}banded-corner.item.json`, `${prefix}frontage/banded-corner-forecourt.item.json`,
-  `${prefix}frontage/silver-slab-frontage.item.json`, `${prefix}service-roof-block.item.json`]);
+  `${prefix}banded-corner.geometry.json`, `${prefix}frontage/banded-corner-forecourt.geometry.json`,
+  `${prefix}frontage/silver-slab-frontage.geometry.json`, `${prefix}service-roof-block.geometry.json`]);
 const companions = new Map();
 const entryDirectory = posix.dirname(project.entry);
 for (const key of refreshed) {

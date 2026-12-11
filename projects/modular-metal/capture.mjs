@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {createServer} from 'vite';
 import {validateBytes} from 'gltf-validator';
-import {launchBrowser,waitForFrames} from '../../../superspec/tools/browser.mjs';
+import {launchBrowser,waitForFrames} from 'superspec/tools/browser.mjs';
 const output='generated/modular-metal';
 await mkdir(output,{recursive:true});
 const glb=await readFile(`${output}/study.glb`);

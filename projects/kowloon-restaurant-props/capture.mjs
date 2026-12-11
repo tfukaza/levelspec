@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 import {PNG} from 'pngjs';
 import {validateBytes} from 'gltf-validator';
 import {createServer} from 'vite';
-import {launchBrowser,waitForFrames} from '../../../superspec/tools/browser.mjs';
+import {launchBrowser,waitForFrames} from 'superspec/tools/browser.mjs';
 
 const output=process.argv[2];
 assert.ok(output,'Provide a new output directory');await mkdir(output,{recursive:false});

@@ -49,7 +49,7 @@ and takes its team color from the ItemSpec `tint` override. The original guard
 brushes still supply the surveyed collision.
 
 The AML selects office wings using the building `subtheme` attribute and
-selects the factory walls using `src="@standard/industrial/factory-wall-run.item.json"`
+selects the factory walls using `src="@standard/industrial/factory-wall-run.geometry.json"`
 on `visual-item`. Wall dimensions, `services` (`none`, `auto`, or `pipe`),
 `seed`, and `trimTint` are ItemSpec parameters on that placement.
 
@@ -85,7 +85,7 @@ plugs on the inner second-storey walls. The orange north leads and blue south
 leads hang from the fittings, pass out through their respective balconies,
 and end at white terminals facing each team’s spawn yard. The custom white
 fitting is also available as an editable ItemSpec.
-[Custom fitting and terminal](team-socket.item.json) · [Cable feed](team-feed.item.json)
+[Custom fitting and terminal](team-socket.geometry.json) · [Cable feed](team-feed.geometry.json)
 
 Stoa uses painterly cast shadows. The standard bake uses 16 lightmap texels
 per metre and allows up to 128 samples per texel for shaded interiors.

@@ -1,4 +1,4 @@
-import { splitParcelRoad } from "../../../superspec/tools/plaza-generator/parcel-road.mjs";
+import { splitParcelRoad } from "../../compiler/tools/plaza-generator/parcel-road.mjs";
 import { floorParcelManifest } from "./floor-parcels.mjs";
 import { fitFreightRoad } from "./floor-road.mjs";
 import { readFloorSurvey } from "./floor-survey.mjs";
@@ -58,7 +58,7 @@ export function plazaFloors() {
          centerline="${points(route.centerline)}"`
       : use === "indoor" ? `use="indoor" material="m-floor"`
       : `use="${use}" program="garden" density="none" paving="quay-stripe" paving-origin="${-x} ${-y}" paving-angle="0"`;
-    return `  <floor id="plaza-${id}" src="@standard/plaza.building.json" collidable="false" thickness="${floorThickness}"
+    return `  <floor id="plaza-${id}" src="@standard/plaza.prefab.json" collidable="false" thickness="${floorThickness}"
          position="${placement.join(" ")}" points="${points(boundary)}"
          ${treatment}/>`;
   });

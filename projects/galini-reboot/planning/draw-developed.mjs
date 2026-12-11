@@ -1,5 +1,5 @@
 import { writeFile, mkdir } from 'node:fs/promises';
-import { launchBrowser } from '../../../../superspec/tools/browser.mjs';
+import { launchBrowser } from 'superspec/tools/browser.mjs';
 const out='projects/galini-reboot/planning/developed';
 await mkdir(out,{recursive:true});
 const rect=(x1,y1,x2,y2)=>[[x1,y1],[x2,y1],[x2,y2],[x1,y2]];

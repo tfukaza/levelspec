@@ -1,0 +1,19 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "bin-wall",
+  "collision": "none",
+  "parts": [
+    {"id": "greenmade-bottom", "generator": {"kind": "box", "size": [0.71616, 0.45924, 0.075], "bevel": 0.013}, "placement": {"position": [".494 + column * .77416", "5.32136", ".37338 * tier"]}, "repeat": [{"name": "column", "count": 2}, {"name": "tier", "count": 2}], "slots": {"side": "body", "top": "body", "bottom": "body"}},
+    {"id": "greenmade-tote", "generator": {"kind": "box", "size": [0.74016, 0.48324, 0.287], "bevel": 0.018}, "placement": {"position": [".482 + column * .77416", "5.30936", ".047 + .37338 * tier"]}, "repeat": [{"name": "column", "count": 2}, {"name": "tier", "count": 2}], "slots": {"side": "body", "top": "body", "bottom": "body"}},
+    {"id": "greenmade-molded-rim", "generator": {"kind": "box", "size": [0.75616, 0.50524, 0.04], "bevel": 0.008}, "placement": {"position": [".474 + column * .77416", "5.29936", ".303 + .37338 * tier"]}, "repeat": [{"name": "column", "count": 2}, {"name": "tier", "count": 2}], "slots": {"side": "rim", "top": "rim", "bottom": "rim"}},
+    {"id": "greenmade-yellow-lid", "generator": {"kind": "box", "size": [0.77016, 0.52324, 0.03638], "bevel": 0.007}, "placement": {"position": [".470 + column * .77416", "5.29336", ".337 + .37338 * tier"]}, "repeat": [{"name": "column", "count": 2}, {"name": "tier", "count": 2}], "slots": {"side": "lid", "top": "lid", "bottom": "lid"}},
+    {"id": "greenmade-lid-label", "generator": {"kind": "box", "size": [0.081, 0.008, 0.019], "bevel": 0.002}, "placement": {"position": [".603 + column * .77416", "5.29375", ".324 + .37338 * tier"]}, "repeat": [{"name": "column", "count": 2}, {"name": "tier", "count": 2}], "slots": {"side": "lid", "top": "lid", "bottom": "lid"}},
+    {"id": "greenmade-grip-recess", "generator": {"kind": "box", "size": [0.21, 0.018, 0.029], "bevel": 0.004}, "placement": {"position": [".752 + column * .77416", "5.29465", ".272 + .37338 * tier"]}, "repeat": [{"name": "column", "count": 2}, {"name": "tier", "count": 2}], "slots": {"side": "rim", "top": "rim", "bottom": "rim"}}
+  ],
+  "slots": {
+    "body": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.019382, 0.022174, 0.026241], "roughness": 0.72, "metalness": 0}},
+    "rim": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.045186, 0.052861, 0.057805], "roughness": 0.69, "metalness": 0}},
+    "lid": {"entry": "garage-finish.material.ts", "parameters": {"tint": [0.791298, 0.450786, 0.029557], "roughness": 0.55, "metalness": 0}}
+  }
+}

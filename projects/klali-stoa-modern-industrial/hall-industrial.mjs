@@ -147,7 +147,7 @@ function balconyFences(brush) {
     const end = west ? rail.x + rail.width : rail.x;
     // Recess the open ends to keep the footplates inside the deck and the center opening clear.
     const inset = 0.04;
-    return item(`balcony-${side}-${west ? "west" : "east"}-fence`, `${family}/pipe-fence.item.json`,
+    return item(`balcony-${side}-${west ? "west" : "east"}-fence`, `${family}/pipe-fence.geometry.json`,
       [x, y, rail.z], [0, 0, 0], {
         nodes: [[0, side === "north" ? inset : -inset, 0], [0, n(corner - y), 0],
           [n(end - x + (west ? -inset : inset)), n(corner - y), 0]],
@@ -197,7 +197,7 @@ function factoryWindow(brush, [sillId, headId, yaw]) {
   const face = wallFace(sill, yaw);
   const sillTop = sill.z + sill.height;
   // The canonical frame starts 12 mm behind its placement datum.
-  return item(`factory-window-${sillId}`, `${family}/factory-window.item.json`,
+  return item(`factory-window-${sillId}`, `${family}/factory-window.geometry.json`,
     face.at(0, -0.012, sill.height), [0, 0, yaw],
     { width: n(face.span), height: n(head.z - sillTop), lights: face.span >= 2.75 ? 4 : 3, glass: "clear" });
 }
@@ -240,9 +240,9 @@ function lowerWall(source, id, yaw, finish = "warm-white-painterly") {
     for (let bay = 0; bay < count; bay++) {
       const width = n(span / count);
       const along = bay * width;
-      lines.push(item(`wall-${id}-bay-${bay}`, `${family}/factory-wall.item.json`,
+      lines.push(item(`wall-${id}-bay-${bay}`, `${family}/factory-wall.geometry.json`,
         face.at(along, depth - 0.214), direction, { width, height, finish }));
-      lines.push(item(`wall-${id}-outer-${bay}`, `${family}/ribbed-profile.item.json`,
+      lines.push(item(`wall-${id}-outer-${bay}`, `${family}/ribbed-profile.geometry.json`,
         face.at(along, 0.046, 0.62), direction, { width, height: n(height - 0.62), appearance: finish }));
     }
     lines.push(wallBox(`wall-${id}-outer-plinth`, face, yaw, { depth: 0.038, height: 0.62 }, gallery));
@@ -263,7 +263,7 @@ function lowerWall(source, id, yaw, finish = "warm-white-painterly") {
     for (const [side, along, inward, bearing] of [
       ["outer", 0, 0.046, yaw], ["inner", span, depth - 0.046, (yaw + 180) % 360],
     ]) {
-      lines.push(item(`wall-${id}-${side}`, `${family}/ribbed-profile.item.json`, face.at(along, inward, sheetBase),
+      lines.push(item(`wall-${id}-${side}`, `${family}/ribbed-profile.geometry.json`, face.at(along, inward, sheetBase),
         [0, 0, bearing], { width: span, height: sheetHeight, appearance: finish }));
     }
     const trimBase = sheetBase > 0 ? 0 : sheetHeight;
@@ -283,7 +283,7 @@ function iSection(width, height, web, flange) {
 }
 
 function steelMember(id, at, yaw, length, section) {
-  return item(id, `${family}/steel-member.item.json`, at, [90, 0, yaw], { length: n(length), section });
+  return item(id, `${family}/steel-member.geometry.json`, at, [90, 0, yaw], { length: n(length), section });
 }
 
 function hallFrame(brush) {
@@ -305,7 +305,7 @@ function hallFrame(brush) {
       const plate = 0.035;
       return [
         box(`post-${id}-base`, { ...source, height: plate }, steel),
-        item(`post-${id}`, `${family}/steel-member.item.json`,
+        item(`post-${id}`, `${family}/steel-member.geometry.json`,
           [x + width / 2, y + depth / 2, z + plate], [0, 0, 0],
           { length: n(beamSeat - z - 2 * plate), section: iSection(width, depth, 0.045, 0.045) }),
         box(`post-${id}-head`, { ...source, z: beamSeat - plate, height: plate }, steel),
@@ -378,7 +378,7 @@ function courtyardWindows(id, face, yaw, { start, span, inset, base, height, bay
   return Array.from({ length: groups }, (_, index) => {
     const first = Math.floor(index * bays / groups);
     const end = Math.floor((index + 1) * bays / groups);
-    return item(`${id}-${index + 1}`, "@standard/window/courtyard-window.item.json",
+    return item(`${id}-${index + 1}`, "@standard/window/courtyard-window.geometry.json",
       face.at(start + first * width, inset, base), [0, 0, yaw], { width, height, bayCount: end - first });
   });
 }

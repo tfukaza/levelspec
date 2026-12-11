@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { launchBrowser } from '../../../superspec/tools/browser.mjs';
+import { launchBrowser } from '../../compiler/tools/browser.mjs';
 import { readFloorSurvey } from './floor-survey.mjs';
 import { fitFreightRoad } from './floor-road.mjs';
 import { floorTreatment } from './floor-treatment.mjs';

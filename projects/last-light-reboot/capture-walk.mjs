@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir}from'node:fs/promises';
 import {createHash}from'node:crypto';
 import {startPreview}from'../../src/cli/preview.ts';
-import {launchBrowser,waitForFrames}from'../../../superspec/tools/browser.mjs';
+import {launchBrowser,waitForFrames}from'superspec/tools/browser.mjs';
 const output=process.argv[2];await mkdir(output);
 const sourceFile=new URL('./level.aml',import.meta.url).pathname;
 const source=await readFile(sourceFile,'utf8'),hash=s=>createHash('sha256').update(s).digest('hex');

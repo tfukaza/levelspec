@@ -1,5 +1,5 @@
 import { writeFile } from 'node:fs/promises';
-import { launchBrowser } from '../../../../superspec/tools/browser.mjs';
+import { launchBrowser } from 'superspec/tools/browser.mjs';
 
 // Critical relationships only: these sections reserve dimensions, not compiled acceptance.
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="1000" viewBox="0 0 1460 1000">

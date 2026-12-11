@@ -1,6 +1,6 @@
 /** Rasterize SVG drawings for visual inspection: node projects/dragon-ford/svg2png.mjs in.svg out.png [width] */
 import {readFile} from 'node:fs/promises';
-import {launchBrowser} from '../../../superspec/tools/browser.mjs';
+import {launchBrowser} from 'superspec/tools/browser.mjs';
 const args=process.argv.slice(2);const width=Number(args.length%2?args.pop():1600);
 const browser=await launchBrowser();
 try{

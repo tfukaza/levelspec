@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {launchBrowser,waitForFrames} from '../../../superspec/tools/browser.mjs';
+import {launchBrowser,waitForFrames} from 'superspec/tools/browser.mjs';
 
 const output=process.argv[2]??'generated/fusion/browser-b05-final';
 const base=process.argv[3]??'http://127.0.0.1:48355/?nav-cell=0.125&appearance=full-render';

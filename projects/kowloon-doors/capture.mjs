@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
 import {validateBytes} from 'gltf-validator';
-import {launchBrowser,waitForFrames} from '../../../superspec/tools/browser.mjs';
+import {launchBrowser,waitForFrames} from 'superspec/tools/browser.mjs';
 const [models,output]=process.argv.slice(2);
 assert.ok(models&&output,'Supply models and capture output directories');
 await mkdir(output,{recursive:true});

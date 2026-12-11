@@ -4,8 +4,7 @@
   <profile id="street-court" points="-13 -13;15 -13;15 -5.73;-13 -5.73"/>
   <slab id="street" profile="street-court" material="street-stone" thickness="0.24"/>
 
-  <building id="framed-office" src="@standard/framed-window-office.building.json"
-            shell="ground-access" width="14.40" depth="10.40" floors="3" seed="1">
+  <object id="framed-office" src="office.prefab.json" build='{"generator":"construction.framed-window","seed":1,"parameters":{"shell":"ground-access","width":14.4,"depth":10.4,"floors":3},"context":{"amlInterior":true}}'>
     <interior storey="ground" theme="blue-glass">
       <room id="lobby" role="lobby" ceiling-height="2.74" footprint="-6.74 -4.16;3.52 -4.16;3.52 -0.35;-6.74 -0.35"/>
       <room id="meeting" role="commons" ceiling-height="2.74" footprint="-4.10 -0.35;3.52 -0.35;3.52 4.83;-4.10 4.83"/>
@@ -17,7 +16,7 @@
       <window id="meeting-light" from="lobby" to="meeting" at="1.45 -0.35"
               width="2.65" height="2.48" sill="0.08"/>
     </interior>
-  </building>
+  </object>
 
   <marker id="street-arrival" kind="waypoint" position="-1.25 -7.20 0"/>
   <marker id="lobby-arrival" kind="waypoint" position="-1.25 -2.30 0.371"/>

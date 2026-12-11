@@ -21,9 +21,9 @@ async function copy(source, name = basename(source)) {
 
 const celGloss = '@standard/tokyo-y2k/graphic-pop/cel-gloss.material.ts';
 const finish = (parameters) => ({ entry: celGloss, parameters });
-const lounge = await json(resolve(items, 'furniture/sculpted-lounge-chair.item.json'));
-const swivel = await json(resolve(items, 'furniture/opal-swivel-chair.item.json'));
-const stair = await json(resolve(items, 'graphic-pop/stair.item.json'));
+const lounge = await json(resolve(items, 'furniture/sculpted-lounge-chair.geometry.json'));
+const swivel = await json(resolve(items, 'furniture/opal-swivel-chair.geometry.json'));
+const stair = await json(resolve(items, 'graphic-pop/stair.geometry.json'));
 lounge.slots.shell = finish({
   tint: { parameter: 'shellTint' },
   roughness: 0.36,
@@ -38,7 +38,7 @@ lounge.slots.shell = finish({
 swivel.slots.shell = finish({ tint: { parameter: 'shellTint' }, roughness: swivel.slots.shell.parameters.roughness, curvedShoulder: 0.72, gleam: 0.72, bands: 0.54 });
 stair.slots.ruby = finish({ tint: { parameter: 'accentTint' }, roughness: 0.29, curvedShoulder: 0, gleam: 1.12 });
 for (const [name, item] of [['sculpted-lounge-chair', lounge], ['opal-swivel-chair', swivel], ['stair', stair]]) {
-  await save(name + '.item.json', item);
+  await save(name + '.geometry.json', item);
   for (const part of item.parts) {
     if (part.generator.kind === 'glb') await copy(resolve(items, 'furniture', part.generator.asset));
   }
@@ -52,9 +52,9 @@ const replace = (old, newer) => {
 replace('Graphic Pop studio commons', 'Graphic Pop · anime finish study');
 replace('roughness="0.18" recipe="@standard/tokyo-y2k/polished-resin-floor.material.ts"', 'roughness="0.094" recipe="@standard/tokyo-y2k/polished-resin-floor.material.ts"');
 replace('"tint":[0.855,0.823,0.784],"roughness":0.18,"probeBrightness":0.82', '"tint":[0.78,0.745,0.73],"roughness":0.094,"probeBrightness":1.58,"probeFilterStrength":0.39,"relief":0.00012');
-replace('@standard/tokyo-y2k/furniture/sculpted-lounge-chair.item.json', 'sculpted-lounge-chair.item.json');
-replace('@standard/tokyo-y2k/furniture/opal-swivel-chair.item.json', 'opal-swivel-chair.item.json');
-replace('@standard/tokyo-y2k/graphic-pop/stair.item.json', 'stair.item.json');
+replace('@standard/tokyo-y2k/furniture/sculpted-lounge-chair.geometry.json', 'sculpted-lounge-chair.geometry.json');
+replace('@standard/tokyo-y2k/furniture/opal-swivel-chair.geometry.json', 'opal-swivel-chair.geometry.json');
+replace('@standard/tokyo-y2k/graphic-pop/stair.geometry.json', 'stair.geometry.json');
 replace('"shellTint":"#222c48","cushionTint":"#263452"', '"shellTint":"#1a2b53","cushionTint":"#243b66"');
 replace('rotation="0 0 180"/>\n  <path id="stair-path"', 'rotation="0 0 180" parameters=\'{"accentTint":"#b73550"}\'/>\n  <path id="stair-path"');
 replace('color="#922137"', 'color="#a32c47"');

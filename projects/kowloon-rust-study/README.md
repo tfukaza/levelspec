@@ -29,7 +29,6 @@ independently of **Polished edges**, which follows the geometry.
 Run from the repository root:
 
 ```powershell
-./tools/rust.ps1 wasm
 node node_modules/vite/bin/vite.js --port 5193
 ```
 

@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { launchBrowser } from "../../../superspec/tools/browser.mjs";
+import { launchBrowser } from "../../compiler/tools/browser.mjs";
 import { readFloorSurvey } from "./floor-survey.mjs";
 import { floorParcelManifest } from "./floor-parcels.mjs";
 import { drawPlan, views } from "./floor-drawing.mjs";

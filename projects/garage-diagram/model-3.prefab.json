@@ -1,0 +1,23 @@
+{
+  "format": "studiospec-prefab",
+  "version": 1,
+  "root": {
+    "id": "model-3",
+    "components": [
+      {
+        "id": "model",
+        "type": "render.model",
+        "config": {
+          "src": "./model-3.geometry.json"
+        }
+      },
+      {
+        "id": "collision",
+        "type": "collision.geometry",
+        "config": {
+          "src": "./model-3.geometry.json"
+        }
+      }
+    ]
+  }
+}

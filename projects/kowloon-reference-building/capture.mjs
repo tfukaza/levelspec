@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {readFile,writeFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import assert from 'node:assert/strict';
-import {launchBrowser,waitForFrames} from '../../../superspec/tools/browser.mjs';
+import {launchBrowser,waitForFrames} from 'superspec/tools/browser.mjs';
 const revision=process.argv[2]??'r01';if(!/^[a-z0-9-]+$/.test(revision))throw new Error('Invalid revision.');
 const root=resolve(`generated/reference-building/${revision}`);
 const manifest=JSON.parse(await readFile(`${root}/build.json`));

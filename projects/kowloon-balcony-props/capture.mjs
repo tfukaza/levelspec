@@ -3,7 +3,7 @@ import {createServer} from 'vite';
 import {mkdir,readFile,writeFile,rm} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {launchBrowser,waitForFrames} from '../../../superspec/tools/browser.mjs';
+import {launchBrowser,waitForFrames} from 'superspec/tools/browser.mjs';
 const [model,out,mode='context']=process.argv.slice(2);if(!model||!out)throw new Error('model out [raw]');
 await mkdir(out,{recursive:false});
 const files=[model,'projects/kowloon-balcony-props/viewer.html','projects/kowloon-balcony-props/viewer.mjs'];

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdir,writeFile,readFile,readdir} from 'node:fs/promises';
 import {createServer} from 'vite';
-import {launchBrowser,waitForFrames} from '../../../superspec/tools/browser.mjs';
+import {launchBrowser,waitForFrames} from 'superspec/tools/browser.mjs';
 const out=process.argv[2]??'generated/poster-library/review';
 await mkdir(out,{recursive:false});
 const server=await createServer({root:process.cwd(),configFile:false,cacheDir:out+'/.vite',server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});

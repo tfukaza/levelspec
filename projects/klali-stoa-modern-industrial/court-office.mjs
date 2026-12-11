@@ -1,3 +1,4 @@
+import { officeSource, upperOffice } from "./office-prefabs.mjs";
 import { meetingDisplayMount, meetingDownlight, meetingLook, meetingMaterials, meetingOuterWallFinish, meetingRooms } from "./court-office-meeting-look.mjs";
 
 // The west office occupies the surveyed court. Two enclosed grade lobbies
@@ -43,7 +44,7 @@ function partition(name, low, high, y, doorAt, windowAt) {
     `    <wall id="${id}-partition" path="${id}-axis" thickness="0.16" height="4.72" material="court-office-plaster"/>`,
     doorway(`${name}-door`, `${name}-partition`, doorAt, 1.42, 2.30),
     ...glazedOpening(`${name}-light`, `${name}-partition`, [windowAt, 1.52], 1.52, 1.22),
-    item(`${name}-door-frame`, "@standard/tokyo-y2k/blue-glass/door.item.json", jambX, mm(y - 0.08), 0,
+    item(`${name}-door-frame`, "@standard/tokyo-y2k/blue-glass/door.geometry.json", jambX, mm(y - 0.08), 0,
       {width: 1.42, height: 2.30, depth: 0.16, openAngle: inward * 90}),
     blocker(`${name}-door-leaf-collision`, [mm(jambX + 0.035), inward > 0 ? y : mm(y - 1.23)], [0.065, 1.23, 2.23]),
   ];
@@ -56,7 +57,7 @@ function lamp(name, x, y, elevation) {
 const chairLook = {shellTint: "#8291a4", linerTint: "#3a4d74", armrests: true};
 function chair(name, x, y, angle, elevation = ground) {
   return [
-    item(name, `${furniture}opal-swivel-chair.item.json`, x, y, angle, chairLook, elevation),
+    item(name, `${furniture}opal-swivel-chair.geometry.json`, x, y, angle, chairLook, elevation),
     blocker(`${name}-collision`, [(x - 0.31).toFixed(2), (y - 0.31).toFixed(2)], [0.62, 0.62, 0.92], elevation),
   ];
 }
@@ -128,7 +129,7 @@ function gradeOffice(side, direction, sign, low, high, deskX) {
     `    <wall id="${id}-partition" path="${id}-axis" thickness="0.16" height="${gradeSoffit}" material="court-office-plaster"/>`,
     doorway(`${room}-portal`, `${room}-partition`, vestibuleDoor, 1.34, 2.50),
     `    <face-material id="${id}-floor-finish" host="${prefix(`${side}-${direction}-grade`)}" face="top" material="court-office-resin"/>`,
-    item(`${room}-desk`, `${furniture}arc-desk.item.json`, deskX, deskY, sign > 0 ? 180 : 0, {detail: 1, pedestal: "Left"}, gradeFloor),
+    item(`${room}-desk`, `${furniture}arc-desk.geometry.json`, deskX, deskY, sign > 0 ? 180 : 0, {detail: 1, pedestal: "Left"}, gradeFloor),
     blocker(`${room}-desk-collision`, [mm(deskX - 0.83), mm(deskY - 0.38)], [1.66, 0.76, 0.74], gradeFloor),
     ...chair(`${room}-chair`, deskX, chairY, sign > 0 ? 0 : 180, gradeFloor),
     lamp(`${room}-luminaire`, mm(deskX - 0.31), mm(deskY - 0.59), 3.205),
@@ -175,11 +176,11 @@ function meetingFurniture(room) {
   ]);
   const covers = [table, ...seats.map(([id]) => id)].map(prefix).join(" ");
   const nodes = [
-    item(table, `${furniture}conference-table.item.json`, x, y, 90,
+    item(table, `${furniture}conference-table.geometry.json`, x, y, 90,
       {width: 2.85, depth: 0.94, detail: 1, surfaceTint: "#b7d2dd", inlayTint: "#536f87"}),
     blocker(`${name}-table-collision`, [mm(x - 0.47), mm(y - 1.425)], [0.94, 2.85, 0.74]),
     ...seats.flatMap(([id, seatX, seatY, yaw]) => chair(id, seatX, seatY, yaw)),
-    item(`${name}-display`, "@standard/tokyo-y2k/blue-glass/meeting-screen.item.json", screenX, y, angle, {width: 1.90}, -0.85),
+    item(`${name}-display`, "@standard/tokyo-y2k/blue-glass/meeting-screen.geometry.json", screenX, y, angle, {width: 1.90}, -0.85),
   ];
   const lod = [
     `  <assembly-lod id="${prefix(name)}-set-lod" host="court-office-podium" covers="${covers}">`,
@@ -215,8 +216,7 @@ export function courtOffice() {
   const lines = [
     '  <!-- Framed Window offices above the covered basement entrances. -->',
     '  <building-membership id="court-office" members="court-office-upper court-office-podium"/>',
-    '  <building id="court-office-upper" label="Sunken Court Offices" src="@standard/framed-window-office.building.json"',
-    '            shell="upper-storeys" width="22.74" depth="11.7" floors="4" seed="1"',
+    `  <object id="court-office-upper" label="Sunken Court Offices" ${officeSource(upperOffice)}`,
     '            position="-24.35 -4.17 -0.09" rotation="0 0 90"/>',
     '  <box id="court-office-west-backfill" position="-32 -9 -4.3" width="1" depth="18" height="4"',
     '       material="m-backdrop" collidable="false"/>',
@@ -279,13 +279,13 @@ export function courtOffice() {
     lamp("stair-low-luminaire", -22.53, -0.59, 2.685),
     lamp("stair-high-luminaire", -20.49, -0.59, 2.685),
     '',
-    item("reception-desk", `${furniture}reception-desk.item.json`, -29.40, 1.28, 90, {width: 2.25, fasciaFinish: "opal", detail: 1}),
+    item("reception-desk", `${furniture}reception-desk.geometry.json`, -29.40, 1.28, 90, {width: 2.25, fasciaFinish: "opal", detail: 1}),
     blocker("reception-desk-collision", [-29.74, 0.20], [0.79, 2.16, 1.07]),
     ...chair("reception-desk-chair", -30.26, 1.28, 90),
     ...meetings.flatMap(set => set.nodes),
-    item("reception-waiting-sofa", `${furniture}serpentine-sofa.item.json`, -30.03, -1.86, 270, {shellTint: "#293a55", upholsteryTint: "#445f87"}),
+    item("reception-waiting-sofa", `${furniture}serpentine-sofa.geometry.json`, -30.03, -1.86, 270, {shellTint: "#293a55", upholsteryTint: "#445f87"}),
     blocker("reception-waiting-sofa-collision", [-30.60, -3.00], [1.10, 2.30, 0.78]),
-    item("reception-waiting-table", `${furniture}retro-squircle-table.item.json`, -28.90, -1.82, 90, {layout: "Lounge", detail: 1}),
+    item("reception-waiting-table", `${furniture}retro-squircle-table.geometry.json`, -28.90, -1.82, 90, {layout: "Lounge", detail: 1}),
     blocker("reception-waiting-table-collision", [-29.24, -2.44], [0.68, 1.24, 0.36]),
     '  </group>',
     ...meetings.flatMap(set => set.lod),

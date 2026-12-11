@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { startPreview } from '../../src/cli/preview.ts';
-import { launchBrowser, waitForFrames } from '../../../superspec/tools/browser.mjs';
+import { launchBrowser, waitForFrames } from 'superspec/tools/browser.mjs';
 
 const source = resolve(process.argv[2] ?? 'projects/last-light-reboot/level.aml');
 const output = process.argv[3];

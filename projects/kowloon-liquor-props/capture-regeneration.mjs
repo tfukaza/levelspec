@@ -4,7 +4,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {createServer} from 'vite';
 import {validateBytes} from 'gltf-validator';
-import {launchBrowser,waitForFrames} from '../../../superspec/tools/browser.mjs';
+import {launchBrowser,waitForFrames} from 'superspec/tools/browser.mjs';
 
 const output=process.argv[2];
 if(!output)throw new Error('Provide a new output directory');
@@ -26,7 +26,7 @@ for(const step of plan.steps){
 }
 assert.ok(models.length,'No completed models to compare');
 await writeFile(resolve(output,'models.json'),JSON.stringify(models,null,2));
-const catalogBytes=await readFile(new URL('../../../superspec/crates/engine/src/worldspec/themes/kowloon/shop/assets/grocer-props.json', import.meta.url));
+const catalogBytes=await readFile(new URL('../../compiler/archive/kowloon/crates/engine/src/worldspec/themes/kowloon/shop/assets/grocer-props.json', import.meta.url));
 await writeFile(resolve(output,'catalog.json'),catalogBytes);
 await writeFile(resolve(output,'index.html'),`<!doctype html><html><head><style>body{margin:0;background:#292e34;color:white;font:16px system-ui}header{position:absolute;top:12px;width:100%;display:flex;justify-content:space-around;pointer-events:none}canvas{display:block}</style></head><body><header><span id="left"></span><span id="right"></span></header><script type="module" src="./viewer.mjs"></script></body></html>`);
 await writeFile(resolve(output,'viewer.mjs'),`

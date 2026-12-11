@@ -1,0 +1,54 @@
+{
+  "format": "studiospec-geometry",
+  "version": 1,
+  "id": "stoa-team-power-feed",
+  "bakedLighting": "surface",
+  "parameters": {
+    "route": {"type":"grid","default":[[0,0,0],[0,0,0.66],[0,4.8,0.66]]},
+    "supports": {"type":"grid","default":[[0,0.20,0],[0,0,0.10]]},
+    "raceway": {"type":"grid","default":[[0,0,0.016],[0,1,0.016]]},
+    "teamTint": {"type":"color","role":"finish","default":[0.88,0.225,0.028]},
+    "segments": {"type":"integer","default":12,"min":6,"max":16},
+    "bendSegments": {"type":"integer","default":8,"min":2,"max":12}
+  },
+  "parts": [
+    {
+      "id": "jacket",
+      "generator": {
+        "kind":"route",
+        "section":{"kind":"round","radius":0.041},
+        "points":{"parameter":"route"},
+        "supports":{"parameter":"supports"},
+        "bendRadius":0.11,"segments":"segments","bendSegments":"bendSegments",
+        "capped":true
+      },
+      "slots": {"body":"jacket","end":"jacket","bracket":"hardware","fitting":"hardware"}
+    },
+    {
+      "id": "paving-raceway",
+      "generator": {
+        "kind":"route",
+        "section":{"kind":"rect","width":0.166,"height":0.032},
+        "points":{"parameter":"raceway"},
+        "bendRadius":0.123,"bendSegments":"bendSegments","up":[0,0,1],"capped":true
+      },
+      "slots": {"body":"raceway","end":"raceway"}
+    }
+  ],
+  "slots": {
+    "jacket": {"entry":"@standard/power/molded-rubber.material.ts","parameters":{
+      "tint":{"parameter":"teamTint"},"roughness":0.64
+    }},
+    "hardware": {"entry":"@standard/metal/painterly.material.ts","parameters":{
+      "tint":[0.078,0.083,0.088],"roughness":0.56,"strength":0.00005
+    }},
+    "raceway": {"entry":"@standard/metal/painterly.material.ts","parameters":{
+      "tint":[0.095,0.10,0.105],"roughness":0.69,"strength":0.00007
+    }}
+  },
+  "lods": [
+    {"distance":12,"parameters":{"segments":8,"bendSegments":4}},
+    {"distance":24,"parameters":{"segments":6,"bendSegments":2}}
+  ],
+  "collision":"none"
+}

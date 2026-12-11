@@ -2,7 +2,7 @@
 import {fileURLToPath} from 'node:url';
 import {readFile} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
-import {launchBrowser,waitForFrames} from '../../../../superspec/tools/browser.mjs';
+import {launchBrowser,waitForFrames} from 'superspec/tools/browser.mjs';
 const directory=dirname(fileURLToPath(import.meta.url));
 const browser=await launchBrowser();
 try {

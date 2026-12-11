@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { officeSource, publishOffices, stairOffice } from "./office-prefabs.mjs";
 import { courtOffice, courtOfficeReplacedBrushes, courtOfficeStairs, courtOfficeWallBreak } from "./court-office.mjs";
 import { withMeetingLighting } from "./court-office-meeting-look.mjs";
 import { floorBrushes, floorThickness, plazaFloors } from "./floor-aml.mjs";
@@ -81,7 +82,7 @@ function visualStair(flight) {
     bodyTint: stairBodyTint, endAccent: true, endTint: stairTints[first.material],
   };
   if (!parameters.endTint) throw new Error(`Missing stair end tint for ${flight.id}.`);
-  return `  <visual-item id="stair-${flight.id}" src="@standard/tokyo-office/stair.item.json" position="${v(x, flight.low[1], start)}" rotation="0 0 ${yaw}" parameters='${JSON.stringify(parameters)}'/>`;
+  return `  <visual-item id="stair-${flight.id}" src="@standard/tokyo-office/stair.geometry.json" position="${v(x, flight.low[1], start)}" rotation="0 0 ${yaw}" parameters='${JSON.stringify(parameters)}'/>`;
 }
 
 // The two fixtures over the central hall give Studio live spotlights to inspect.
@@ -120,7 +121,7 @@ function eastStairOffice(index, side) {
   // ground treads beside the recess and between its two surveyed spawn points.
   lines.push(
     `  <group id="${id}-office-placement" position="${v(12.05, 14.24 * side, 0)}" rotation="0 0 90" scale="0.6 0.6 0.6">`,
-    `    <building id="${id}-office" label="${name}" src="@standard/external-stair-block.building.json" position="0 0 0" width="15.7" depth="12.67" floors="3"/>`,
+    `    <object id="${id}-office" label="${name}" ${officeSource(stairOffice)} position="0 0 0"/>`,
     "  </group>",
   );
 }
@@ -190,7 +191,7 @@ function factoryWall(id, [west, south, east, north], base, top, facing, options)
     height: n(top - base),
     ...options,
   };
-  lines.push(`  <visual-item id="${id}" src="@standard/industrial/factory-wall-run.item.json" position="${v(x, y, base)}" rotation="0 0 ${rotation}" parameters='${JSON.stringify(parameters)}'/>`);
+  lines.push(`  <visual-item id="${id}" src="@standard/industrial/factory-wall-run.geometry.json" position="${v(x, y, base)}" rotation="0 0 ${rotation}" parameters='${JSON.stringify(parameters)}'/>`);
 }
 
 function eastSpawnScreens() {
@@ -296,7 +297,7 @@ for (const [index, brush] of brushes.entries()) {
     // Replace the two three-box seat placeholders on the raised arcade.
     if (index === 139 || index === 142) {
       const center = v((rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2, brushes[index + 1].minY);
-      lines.push(`  <visual-item id="bench-${index}" src="@standard/wood/bench.item.json" position="${center}" rotation="0 0 90" parameters='{"length":2.4,"finish":"Painterly"}'/>`);
+      lines.push(`  <visual-item id="bench-${index}" src="@standard/wood/bench.geometry.json" position="${center}" rotation="0 0 90" parameters='{"length":2.4,"finish":"Painterly"}'/>`);
     }
     continue;
   }
@@ -393,7 +394,14 @@ for (const [side, points] of [["attacker", tSpawns], ["defender", ctSpawns]]) {
   }
 }
 
+const props = JSON.parse(readFileSync(new URL("studio-props.json", import.meta.url), "utf8"));
+for (const {id, prefab, transform, overrides} of props) {
+  const attrs = Object.entries(transform).map(([key, value]) => key + '="' + value.join(" ") + '"').join(" ");
+  lines.push('  <object id="' + id + '" src="' + prefab + '" ' + attrs + " overrides='" + JSON.stringify(overrides) + "'/>");
+}
+
 const aml = [...lines, "</architecture>", ""].join("\n");
+publishOffices(process.argv.includes("--check"));
 const existingLighting = readFileSync(lighting, "utf8").replaceAll("\r\n", "\n");
 const sceneLighting = withMeetingLighting(existingLighting);
 if (process.argv.includes("--check")) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, posix, resolve } from 'node:path';
-import { libraryAssets, withLibraryImports } from '../../../superspec/tools/libraries.mjs';
+import { libraryAssets, withLibraryImports } from '../../compiler/tools/libraries.mjs';
 
 const destination = process.argv[2];
 assert(destination, 'Pass a generated directory for the pocket park Studio project.');

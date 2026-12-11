@@ -6,7 +6,7 @@ import {resolve,join,dirname} from 'node:path';
 import {createServer} from 'vite';
 import {validateBytes} from 'gltf-validator';
 import {PNG} from 'pngjs';
-import {launchBrowser,waitForFrames} from '../../../superspec/tools/browser.mjs';
+import {launchBrowser,waitForFrames} from 'superspec/tools/browser.mjs';
 
 const output=process.argv[2];
 assert.ok(output,'Provide a new capture directory');

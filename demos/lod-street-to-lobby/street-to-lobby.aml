@@ -8,12 +8,12 @@
     <box id="west-pier" position="-3 0 0" width="1.95" depth="0.24" height="3.25" material="enamel"/>
     <box id="east-pier" position="1.05 0 0" width="1.95" depth="0.24" height="3.25" material="enamel"/>
     <box id="door-head" position="-1.05 0 2.5" width="2.1" depth="0.24" height="0.75" material="enamel"/>
-    <visual-item id="west-jamb" src="@standard/tokyo-office/framed-kit/mullion.item.json" position="-1.05 -0.035 0" parameters='{"length":2.5}'/>
-    <visual-item id="east-jamb" src="@standard/tokyo-office/framed-kit/mullion.item.json" position="1.05 -0.035 0" parameters='{"length":2.5}'/>
-    <visual-item id="head-trim" src="@standard/tokyo-office/framed-kit/mullion.item.json" position="-1.0925 -0.035 2.5425" rotation="0 90 0" parameters='{"length":2.185}'/>
-    <visual-item id="far-west-jamb" src="@standard/tokyo-office/framed-kit/mullion.item.json" position="-1.05 -0.035 0" parameters='{"length":2.5,"sectionBevel":0}'/>
-    <visual-item id="far-east-jamb" src="@standard/tokyo-office/framed-kit/mullion.item.json" position="1.05 -0.035 0" parameters='{"length":2.5,"sectionBevel":0}'/>
-    <visual-item id="far-head-trim" src="@standard/tokyo-office/framed-kit/mullion.item.json" position="-1.0925 -0.035 2.5425" rotation="0 90 0" parameters='{"length":2.185,"sectionBevel":0}'/>
+    <visual-item id="west-jamb" src="@standard/tokyo-office/framed-kit/mullion.geometry.json" position="-1.05 -0.035 0" parameters='{"length":2.5}'/>
+    <visual-item id="east-jamb" src="@standard/tokyo-office/framed-kit/mullion.geometry.json" position="1.05 -0.035 0" parameters='{"length":2.5}'/>
+    <visual-item id="head-trim" src="@standard/tokyo-office/framed-kit/mullion.geometry.json" position="-1.0925 -0.035 2.5425" rotation="0 90 0" parameters='{"length":2.185}'/>
+    <visual-item id="far-west-jamb" src="@standard/tokyo-office/framed-kit/mullion.geometry.json" position="-1.05 -0.035 0" parameters='{"length":2.5,"sectionBevel":0}'/>
+    <visual-item id="far-east-jamb" src="@standard/tokyo-office/framed-kit/mullion.geometry.json" position="1.05 -0.035 0" parameters='{"length":2.5,"sectionBevel":0}'/>
+    <visual-item id="far-head-trim" src="@standard/tokyo-office/framed-kit/mullion.geometry.json" position="-1.0925 -0.035 2.5425" rotation="0 90 0" parameters='{"length":2.185,"sectionBevel":0}'/>
   </assembly>
   <assembly-lod id="entrance-frame" host="entrance" covers="west-jamb east-jamb head-trim">
     <lod distance="12" screen-coverage="0.16" parts="far-west-jamb far-east-jamb far-head-trim"/>
@@ -32,8 +32,8 @@
   <instance id="middle-lights" ref="ceiling-pair" position="0 9.85 0"/>
   <instance id="rear-lights" ref="ceiling-pair" position="0 13.85 0"/>
   <instance id="end-lights" ref="ceiling-pair" position="0 17.85 0"/>
-  <visual-item id="front-chair" src="@standard/tokyo-y2k/furniture/ring-back-visitor-chair.item.json" position="1.65 2.75 0" rotation="0 0 -25"/>
-  <visual-item id="back-chair" src="@standard/tokyo-y2k/furniture/ring-back-visitor-chair.item.json" position="1.65 18.5 0" rotation="0 0 -25"/>
+  <visual-item id="front-chair" src="@standard/tokyo-y2k/furniture/ring-back-visitor-chair.geometry.json" position="1.65 2.75 0" rotation="0 0 -25"/>
+  <visual-item id="back-chair" src="@standard/tokyo-y2k/furniture/ring-back-visitor-chair.geometry.json" position="1.65 18.5 0" rotation="0 0 -25"/>
   <marker id="street" kind="waypoint" position="0 -2 0"/>
   <marker id="lobby" kind="waypoint" position="0 2 0"/>
   <route id="walk-through-entrance" from="street" to="lobby" min-routes="1" max-distance="5.5"/>

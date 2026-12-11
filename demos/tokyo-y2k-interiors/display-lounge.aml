@@ -25,28 +25,28 @@
   <box id="serpentine-collision" position="0.13 1.94 0" width="1.10" depth="2.62" height="0.77" visible="false"/>
   <box id="crescent-collision" position="2.28 3.83 0" width="1.34" depth="0.87" height="0.78" visible="false"/>
   <box id="display-table-collision" position="1.78 2.84 0" width="0.74" depth="0.53" height="0.36" visible="false"/>
-  <visual-item id="display-wall-shelf" src="@standard/tokyo-y2k/furniture/illuminated-display-shelf.item.json" position="4.95 6.414 0" parameters='{"caseworkTint":"#797f89","lampOutput":8}'/>
-  <visual-item id="display-wall-bay-0-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="3.47 6.429 0.2065" baked-lighting="probes" parameters='{"palette":"teal"}'/>
-  <visual-item id="display-wall-bay-1-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="4.21 6.429 0.2065" baked-lighting="probes" parameters='{"palette":"orchid"}'/>
-  <visual-item id="display-wall-bay-2-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="4.95 6.429 0.2065" baked-lighting="probes" parameters='{"palette":"jade"}'/>
-  <visual-item id="display-wall-bay-3-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="5.69 6.429 0.2065" baked-lighting="probes" parameters='{"palette":"cyan"}'/>
-  <visual-item id="display-wall-bay-4-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="6.43 6.429 0.2065" baked-lighting="probes" parameters='{"palette":"tangerine"}'/>
-  <visual-item id="display-wall-bay-0-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="3.84 6.429 0.7965" baked-lighting="probes" parameters='{"palette":"fuchsia"}'/>
-  <visual-item id="display-wall-bay-1-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="4.58 6.429 0.7965" baked-lighting="probes" parameters='{"palette":"indigo"}'/>
-  <visual-item id="display-wall-bay-2-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="5.32 6.429 0.7965" baked-lighting="probes" parameters='{"palette":"magenta"}'/>
-  <visual-item id="display-wall-bay-3-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="6.06 6.429 0.7965" baked-lighting="probes" parameters='{"palette":"gold"}'/>
-  <visual-item id="display-wall-bay-0-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="3.47 6.429 1.3865" baked-lighting="probes" parameters='{"palette":"ruby"}'/>
-  <visual-item id="display-wall-bay-1-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="4.21 6.429 1.3865" baked-lighting="probes" parameters='{"palette":"chartreuse"}'/>
-  <visual-item id="display-wall-bay-2-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="4.95 6.429 1.3865" baked-lighting="probes" parameters='{"palette":"azure"}'/>
-  <visual-item id="display-wall-bay-3-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="5.69 6.429 1.3865" baked-lighting="probes" parameters='{"palette":"peach"}'/>
-  <visual-item id="display-wall-bay-4-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="6.43 6.429 1.3865" baked-lighting="probes" parameters='{"palette":"lemon"}'/>
-  <visual-item id="display-tower-sill-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="7.4 5.97 0.106" rotation="0 0 -90" baked-lighting="probes" parameters='{"palette":"leaf"}'/>
-  <visual-item id="display-tower-deck-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="7.4 5.97 0.5874" rotation="0 0 -90" scale="0.84 0.84 0.84" baked-lighting="probes" parameters='{"palette":"mint"}'/>
-  <visual-item id="display-tower-deck-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="7.4 5.97 0.8858" rotation="0 0 -90" scale="0.84 0.84 0.84" baked-lighting="probes" parameters='{"palette":"jade"}'/>
-  <visual-item id="display-tower-deck-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="7.4 5.97 1.1842" rotation="0 0 -90" scale="0.84 0.84 0.84" baked-lighting="probes" parameters='{"palette":"cyan"}'/>
-  <visual-item id="display-tower-deck-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="7.4 5.97 1.4826" rotation="0 0 -90" baked-lighting="probes" parameters='{"palette":"indigo"}'/>
-  <visual-item id="display-tower" src="@standard/tokyo-y2k/furniture/luminous-display-tower.item.json" position="7.3 6.46 0" rotation="0 0 -90" parameters='{"width":0.98,"shellTint":"#bdcbd4","deckTint":"#d2e4f1"}'/>
-  <visual-item id="serpentine-sofa" src="@standard/tokyo-y2k/furniture/serpentine-sofa.item.json" position="0.74 3.25 0" rotation="0 0 90"/>
-  <visual-item id="crescent-loveseat" src="@standard/tokyo-y2k/furniture/crescent-loveseat.item.json" position="3.02 4.24 0" rotation="0 0 -36"/>
-  <visual-item id="display-lounge-table" src="@standard/tokyo-y2k/furniture/lounge-pedestal-table.item.json" position="2.15 3.1 0" rotation="0 0 32" parameters='{"width":1.05,"depth":0.69,"height":0.36,"surfaceTint":"#c8d6df","baseTint":"#536786"}'/>
+  <visual-item id="display-wall-shelf" src="@standard/tokyo-y2k/furniture/illuminated-display-shelf.geometry.json" position="4.95 6.414 0" parameters='{"caseworkTint":"#797f89","lampOutput":8}'/>
+  <visual-item id="display-wall-bay-0-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="3.47 6.429 0.2065" baked-lighting="probes" parameters='{"palette":"teal"}'/>
+  <visual-item id="display-wall-bay-1-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="4.21 6.429 0.2065" baked-lighting="probes" parameters='{"palette":"orchid"}'/>
+  <visual-item id="display-wall-bay-2-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="4.95 6.429 0.2065" baked-lighting="probes" parameters='{"palette":"jade"}'/>
+  <visual-item id="display-wall-bay-3-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="5.69 6.429 0.2065" baked-lighting="probes" parameters='{"palette":"cyan"}'/>
+  <visual-item id="display-wall-bay-4-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="6.43 6.429 0.2065" baked-lighting="probes" parameters='{"palette":"tangerine"}'/>
+  <visual-item id="display-wall-bay-0-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="3.84 6.429 0.7965" baked-lighting="probes" parameters='{"palette":"fuchsia"}'/>
+  <visual-item id="display-wall-bay-1-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="4.58 6.429 0.7965" baked-lighting="probes" parameters='{"palette":"indigo"}'/>
+  <visual-item id="display-wall-bay-2-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="5.32 6.429 0.7965" baked-lighting="probes" parameters='{"palette":"magenta"}'/>
+  <visual-item id="display-wall-bay-3-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="6.06 6.429 0.7965" baked-lighting="probes" parameters='{"palette":"gold"}'/>
+  <visual-item id="display-wall-bay-0-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="3.47 6.429 1.3865" baked-lighting="probes" parameters='{"palette":"ruby"}'/>
+  <visual-item id="display-wall-bay-1-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="4.21 6.429 1.3865" baked-lighting="probes" parameters='{"palette":"chartreuse"}'/>
+  <visual-item id="display-wall-bay-2-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="4.95 6.429 1.3865" baked-lighting="probes" parameters='{"palette":"azure"}'/>
+  <visual-item id="display-wall-bay-3-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="5.69 6.429 1.3865" baked-lighting="probes" parameters='{"palette":"peach"}'/>
+  <visual-item id="display-wall-bay-4-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="6.43 6.429 1.3865" baked-lighting="probes" parameters='{"palette":"lemon"}'/>
+  <visual-item id="display-tower-sill-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="7.4 5.97 0.106" rotation="0 0 -90" baked-lighting="probes" parameters='{"palette":"leaf"}'/>
+  <visual-item id="display-tower-deck-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="7.4 5.97 0.5874" rotation="0 0 -90" scale="0.84 0.84 0.84" baked-lighting="probes" parameters='{"palette":"mint"}'/>
+  <visual-item id="display-tower-deck-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="7.4 5.97 0.8858" rotation="0 0 -90" scale="0.84 0.84 0.84" baked-lighting="probes" parameters='{"palette":"jade"}'/>
+  <visual-item id="display-tower-deck-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="7.4 5.97 1.1842" rotation="0 0 -90" scale="0.84 0.84 0.84" baked-lighting="probes" parameters='{"palette":"cyan"}'/>
+  <visual-item id="display-tower-deck-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="7.4 5.97 1.4826" rotation="0 0 -90" baked-lighting="probes" parameters='{"palette":"indigo"}'/>
+  <visual-item id="display-tower" src="@standard/tokyo-y2k/furniture/luminous-display-tower.geometry.json" position="7.3 6.46 0" rotation="0 0 -90" parameters='{"width":0.98,"shellTint":"#bdcbd4","deckTint":"#d2e4f1"}'/>
+  <visual-item id="serpentine-sofa" src="@standard/tokyo-y2k/furniture/serpentine-sofa.geometry.json" position="0.74 3.25 0" rotation="0 0 90"/>
+  <visual-item id="crescent-loveseat" src="@standard/tokyo-y2k/furniture/crescent-loveseat.geometry.json" position="3.02 4.24 0" rotation="0 0 -36"/>
+  <visual-item id="display-lounge-table" src="@standard/tokyo-y2k/furniture/lounge-pedestal-table.geometry.json" position="2.15 3.1 0" rotation="0 0 32" parameters='{"width":1.05,"depth":0.69,"height":0.36,"surfaceTint":"#c8d6df","baseTint":"#536786"}'/>
 </architecture>

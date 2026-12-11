@@ -1,5 +1,5 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
-import {launchBrowser} from '../../../../superspec/tools/browser.mjs';
+import {launchBrowser} from 'superspec/tools/browser.mjs';
 const out='projects/galini-reboot/planning/recomposition';
 const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
 const floors=[

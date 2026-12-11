@@ -1,6 +1,6 @@
 /** Actual camera-form and physical-stance captures from an identity-locked native artifact. */
 import assert from 'node:assert/strict';import{readFile,writeFile,mkdir}from'node:fs/promises';import{resolve}from'node:path';import{createHash}from'node:crypto';import{createServer}from'vite';
-import{launchBrowser,waitForFrames}from'../../../superspec/tools/browser.mjs';
+import{launchBrowser,waitForFrames}from'superspec/tools/browser.mjs';
 const run=process.argv[2],out=process.argv[3],mode=process.argv[4]??'all';if(!run||!out)throw new Error('Expected artifact directory and new capture directory');await mkdir(out,{recursive:true});
 const verification=JSON.parse(await readFile(run+'/verification.json','utf8')),source=await readFile(run+'/loaded.aml'),hash=x=>createHash('sha256').update(x).digest('hex');assert.equal(hash(source),verification.sourceSha256);
 const views=[{id:'roof-on',position:[180,-135,142],target:[68,58,2],height:155,projection:'orthographic',roofs:true,appearance:'materials'},{id:'cutaway',position:[180,-135,142],target:[68,58,2],height:155,projection:'orthographic',roofs:false,appearance:'materials'},{id:'plan-roof-off',position:[68,57.9,180],target:[68,58,0],height:132,projection:'orthographic',roofs:false,appearance:'materials'},{id:'north-roofs',position:[-75,180,110],target:[65,65,3],height:150,projection:'orthographic',roofs:true,appearance:'materials'}];

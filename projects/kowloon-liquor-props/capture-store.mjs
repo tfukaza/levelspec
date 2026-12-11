@@ -3,7 +3,7 @@ import {createServer} from 'vite';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
-import {launchBrowser,waitForFrames} from '../../../superspec/tools/browser.mjs';
+import {launchBrowser,waitForFrames} from 'superspec/tools/browser.mjs';
 const output=process.argv[2];if(!output)throw new Error('Provide a new output directory');await mkdir(output,{recursive:false});
 const server=await createServer({configFile:false,root:process.cwd(),server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});
 const errors=[],captures=[];let browser;

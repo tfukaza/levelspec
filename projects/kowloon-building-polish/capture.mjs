@@ -1,6 +1,6 @@
 /** Capture fixed real-time views of an already exported study, without recompiling it. */
 import {createServer} from 'vite';
-import {launchBrowser} from '../../../superspec/tools/browser.mjs';
+import {launchBrowser} from 'superspec/tools/browser.mjs';
 const name=process.argv[2]??'after';
 const server=await createServer({configFile:false,root:process.cwd(),server:{host:'127.0.0.1',port:0}});await server.listen();
 let browser;

@@ -11,8 +11,7 @@ on a triangular lattice, with rotations limited to about ±9 degrees. Cubic blen
 weights and a linear-color contrast correction reduce grain softening. Explicit
 texture gradients keep mip selection independent of the randomized offsets.
 
-The interactive shader is assembled by the Rust Wasm module and runs on the
-GPU. Build it with `./tools/rust.ps1 wasm` before opening the study. The Rust material tool can
+The study assembles its local GLSL sources in TypeScript and runs them on the GPU. The Rust material tool can
 regenerate the shared intrinsic maps. The demo uses cached albedo and tangent-normal maps of its
 base concrete across ground, building substrates, and shop structural surfaces.
 This page still evaluates the shader directly for interactive tuning, including

@@ -1,7 +1,7 @@
-import { makeProp } from '../../../superspec/tools/plaza-generator/geometry.mjs';
+import { makeProp } from '../../compiler/tools/plaza-generator/geometry.mjs';
 import { apronDrawing, cargoFootprints, fitAprons } from './floor-loading.mjs';
-import { drawProp } from '../../../superspec/tools/plaza-generator/symbols.mjs';
-import { floorFinishDefinitions } from '../../../superspec/tools/plaza-generator/floor-finish.mjs';
+import { drawProp } from '../../compiler/tools/plaza-generator/symbols.mjs';
+import { floorFinishDefinitions } from '../../compiler/tools/plaza-generator/floor-finish.mjs';
 import { fitFreightRoad, freightOutline, freightEdges } from './floor-road.mjs';
 
 export const sharedFloorDefinitions = floorFinishDefinitions(['asphalt', 'granite', 'quay-stripe']);

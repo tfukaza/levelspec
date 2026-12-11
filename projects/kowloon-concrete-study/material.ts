@@ -1,5 +1,5 @@
 import { MeshStandardMaterial, Vector3, type Texture } from "three";
-import { concrete_study_shader } from "../study-wasm.ts";
+import { concreteStudyShader } from "../study-shaders/material.ts";
 import { topGrimeMask } from "./grime.ts";
 
 const SOURCE_MEAN = new Vector3(0.37286770477657405, 0.3662141145046476, 0.3582086447939772);
@@ -33,7 +33,7 @@ export function concreteMaterial(texture: Texture, textureB: Texture, plasterTex
   const chipFinishEnabled = { value: 0 };
   const material = new MeshStandardMaterial({ map: texture, roughness: 0.96, metalness: 0 });
   material.onBeforeCompile = shader => {
-    shader.vertexShader = concrete_study_shader(true, shader.vertexShader);
+    shader.vertexShader = concreteStudyShader(true, shader.vertexShader);
     shader.uniforms.plasterEnabled = plaster;
     shader.uniforms.plasterChips = chips;
     shader.uniforms.plasterMap = { value: plasterTexture };
@@ -58,7 +58,7 @@ export function concreteMaterial(texture: Texture, textureB: Texture, plasterTex
     shader.uniforms.concreteChipPattern = chipPattern;
     shader.uniforms.concreteChipFinish = chipFinish;
     shader.uniforms.concreteChipFinishEnabled = chipFinishEnabled;
-    shader.fragmentShader = concrete_study_shader(false, shader.fragmentShader);
+    shader.fragmentShader = concreteStudyShader(false, shader.fragmentShader);
   };
   material.customProgramCacheKey = () => "shared-concrete-v1";
   return {

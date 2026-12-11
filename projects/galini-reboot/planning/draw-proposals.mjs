@@ -1,5 +1,5 @@
 import { writeFile } from 'node:fs/promises';
-import { launchBrowser } from '../../../../superspec/tools/browser.mjs';
+import { launchBrowser } from 'superspec/tools/browser.mjs';
 
 // Project-specific spatial proposals; these are drawings, not AML or physical verification.
 const A = {

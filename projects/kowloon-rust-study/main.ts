@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import materialCatalog from "../../../superspec/crates/catalog/src/material_catalog.json";
-import { metal_study_shader } from "../study-wasm.ts";
+
+import { metalStudyShader } from "../study-shaders/material.ts";
 
 type Point = [number, number, number];
 
@@ -43,9 +43,9 @@ const steel = new THREE.MeshStandardMaterial({ color: "#566368", metalness: 0.92
 const largePipeSteel = steel.clone();
 const galvanized = new THREE.MeshStandardMaterial({ color: "#8b989b", metalness: 0.85, roughness: 0.33 });
 const paintedSteel = new THREE.MeshStandardMaterial({ color: "#3a5752", metalness: 0.16, roughness: 0.29 });
-const rustDefinition = materialCatalog.rust;
+const rustDefinition = { repeat: 2, roughness: 0.92 };
 const rustTexture = await new THREE.TextureLoader().loadAsync(
-  new URL("../../../superspec/assets/materials/rust.png", import.meta.url).href,
+  new URL("../../compiler/crates/engine/src/materialspec/assets/images/rust.png", import.meta.url).href,
 );
 rustTexture.colorSpace = THREE.SRGBColorSpace;
 rustTexture.wrapS = rustTexture.wrapT = THREE.RepeatWrapping;
@@ -71,8 +71,8 @@ function applyMetalFinish(material: THREE.MeshStandardMaterial): void {
     shader.uniforms.studyRustRoughness = { value: rustDefinition.roughness };
     shader.uniforms.studyOxideDark = { value: new THREE.Color("#281811") };
     shader.uniforms.studyOxideLight = { value: new THREE.Color("#805232") };
-    shader.vertexShader = metal_study_shader(true, shader.vertexShader, "");
-    shader.fragmentShader = metal_study_shader(
+    shader.vertexShader = metalStudyShader(true, shader.vertexShader, "");
+    shader.fragmentShader = metalStudyShader(
       false, shader.fragmentShader, THREE.ShaderChunk.envmap_physical_pars_fragment,
     );
   };

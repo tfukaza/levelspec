@@ -1,5 +1,5 @@
-import { contains, edges } from '../../../superspec/tools/plaza-generator/geometry.mjs';
-import { stoaMetricKit } from '../../../superspec/tools/plaza-generator/metric-kit.mjs';
+import { contains, edges } from '../../compiler/tools/plaza-generator/geometry.mjs';
+import { stoaMetricKit } from '../../compiler/tools/plaza-generator/metric-kit.mjs';
 
 export const cargoFootprints = {
   'freight-container':[2.991,2.438], forklift:[3.35,1.6],

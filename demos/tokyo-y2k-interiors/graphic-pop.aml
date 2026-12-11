@@ -102,9 +102,9 @@
   <instance id="workplace-near-downlight" ref="commons-round-service-light" position="7.47 2.64 2.687"/>
   <instance id="workstation-task-downlight" ref="commons-round-service-light" position="8.17 5.51 2.687"/>
   <instance id="stair-landing-downlight" ref="commons-round-service-light" position="1.17 7.45 5.367"/>
-  <visual-item id="workplace-air-supply" src="@standard/tokyo-y2k/architecture/ceiling-air-grille.item.json" position="7.36 5.92 2.7" parameters='{"width":0.52,"depth":0.28,"trimTint":"#e5e0d7","airTint":"#626a73"}'/>
-  <visual-item id="workplace-air-return" src="@standard/tokyo-y2k/architecture/ceiling-air-grille.item.json" position="8.48 5.92 2.7" parameters='{"width":0.50,"depth":0.28,"trimTint":"#e5e0d7","airTint":"#626a73"}'/>
-  <visual-item id="workplace-ceiling-access" src="@standard/tokyo-y2k/architecture/ceiling-access-hatch.item.json" position="6.39 5.92 2.7" parameters='{"width":0.46,"depth":0.46,"trimTint":"#e5e0d7","panelTint":"#ebe8df"}'/>
+  <visual-item id="workplace-air-supply" src="@standard/tokyo-y2k/architecture/ceiling-air-grille.geometry.json" position="7.36 5.92 2.7" parameters='{"width":0.52,"depth":0.28,"trimTint":"#e5e0d7","airTint":"#626a73"}'/>
+  <visual-item id="workplace-air-return" src="@standard/tokyo-y2k/architecture/ceiling-air-grille.geometry.json" position="8.48 5.92 2.7" parameters='{"width":0.50,"depth":0.28,"trimTint":"#e5e0d7","airTint":"#626a73"}'/>
+  <visual-item id="workplace-ceiling-access" src="@standard/tokyo-y2k/architecture/ceiling-access-hatch.geometry.json" position="6.39 5.92 2.7" parameters='{"width":0.46,"depth":0.46,"trimTint":"#e5e0d7","panelTint":"#ebe8df"}'/>
   <box id="stair-landing-soffit" position="0 7.1 5.38" width="2.997" depth="1.9" height="0.018" collidable="false" material="commons-ceiling-plaster"/>
   <box id="stair-flight-soffit" position="3.004 7.1 5.38" width="2.996" depth="1.9" height="0.018" collidable="false" material="commons-ceiling-plaster"/>
   <box id="stair-soffit-control-joint" position="2.997 7.1 5.388" width="0.007" depth="1.9" height="0.010" collidable="false" material="commons-ceiling-joints"/>
@@ -112,7 +112,7 @@
   <box id="stair-opening-west-return" position="-0.15 7.1 2.7" width="0.15" depth="1.9" height="2.68" material="room-shell"/>
   <box id="stair-opening-east-return" position="6 7.1 2.82" width="0.12" depth="1.9" height="2.56" material="room-shell"/>
 
-  <visual-item id="integrated-cubby-wall-surround" src="@standard/tokyo-y2k/graphic-pop/casework-surround.item.json" position="0.42 0.3 0" rotation="0 0 90" parameters='{"bayCount":4,"builtIn":true,"wideDisplayBay":2,"wideDisplayRow":2,"wideDisplayRows":3,"showcaseDepth":0.16}'/>
+  <visual-item id="integrated-cubby-wall-surround" src="@standard/tokyo-y2k/graphic-pop/casework-surround.geometry.json" position="0.42 0.3 0" rotation="0 0 90" parameters='{"bayCount":4,"builtIn":true,"wideDisplayBay":2,"wideDisplayRow":2,"wideDisplayRows":3,"showcaseDepth":0.16}'/>
   <box id="cubby-bank-collision" position="0 0.3 0" width="0.42" depth="6.324" height="2.7" visible="false" material="room-shell"/>
   <box id="cubby-corner-collision" position="0.425 6.563 0" width="1.38" depth="0.369" height="2.7" visible="false" material="room-shell"/>
   <box id="cubby-corner-end-collision" position="0.005 6.626 0" width="0.42" depth="0.306" height="2.7" visible="false" material="room-shell"/>
@@ -124,110 +124,110 @@
   <box id="commons-task-seat-east-collision" position="3.97 5.27 0" width="0.54" depth="0.5" height="0.86" visible="false" material="room-shell"/>
   <box id="commons-workstation-collision" position="8.42 5.58 0" rotation="0 0 -90" anchor="bottom-center" width="1.66" depth="0.76" height="0.74" visible="false" material="room-shell"/>
   <box id="workstation-chair-collision" position="7.59 5.58 0" rotation="0 0 90" anchor="bottom-center" width="0.586" depth="0.615" height="0.89" visible="false" material="room-shell"/>
-  <visual-item id="shelving-back-wall-0" src="@standard/tokyo-y2k/graphic-pop/wall.item.json" position="0 0 0" rotation="0 0 90" parameters='{"accent":false}'/>
+  <visual-item id="shelving-back-wall-0" src="@standard/tokyo-y2k/graphic-pop/wall.geometry.json" position="0 0 0" rotation="0 0 90" parameters='{"accent":false}'/>
   <box id="left-wall-collision-0" position="-0.15 0 0" width="0.15" depth="3" height="2.7" visible="false" material="room-shell"/>
   <path id="right-window-line" points="9 9 0; 9 0 0"/>
   <wall id="right-window-wall" path="right-window-line" alignment="left" height="2.7" thickness="0.15" material="room-shell"/>
   <opening id="right-window-host-0-opening" host="right-window-wall" shape="rectangle" center="7.5 1.495" width="2.66" height="1.95"/>
   <opening id="right-window-host-3-opening" host="right-window-wall" shape="rectangle" center="4.5 1.495" width="2.66" height="1.95"/>
   <opening id="right-window-host-6-opening" host="right-window-wall" shape="rectangle" center="1.5 1.495" width="2.66" height="1.95"/>
-  <visual-item id="office-windows-0" src="@standard/tokyo-y2k/graphic-pop/window.item.json" position="9 2.83 0.52" rotation="0 0 -90" parameters='{"width":2.66,"height":1.95}'/>
+  <visual-item id="office-windows-0" src="@standard/tokyo-y2k/graphic-pop/window.geometry.json" position="9 2.83 0.52" rotation="0 0 -90" parameters='{"width":2.66,"height":1.95}'/>
   <box id="office-window-collision-0" position="9.035 0.17 0.52" width="0.04" depth="2.66" height="1.95" visible="false" material="room-shell"/>
-  <visual-item id="shelving-back-wall-3" src="@standard/tokyo-y2k/graphic-pop/wall.item.json" position="0 3 0" rotation="0 0 90" parameters='{"accent":false}'/>
+  <visual-item id="shelving-back-wall-3" src="@standard/tokyo-y2k/graphic-pop/wall.geometry.json" position="0 3 0" rotation="0 0 90" parameters='{"accent":false}'/>
   <box id="left-wall-collision-3" position="-0.15 3 0" width="0.15" depth="3" height="2.7" visible="false" material="room-shell"/>
-  <visual-item id="office-windows-3" src="@standard/tokyo-y2k/graphic-pop/window.item.json" position="9 5.83 0.52" rotation="0 0 -90" parameters='{"width":2.66,"height":1.95}'/>
+  <visual-item id="office-windows-3" src="@standard/tokyo-y2k/graphic-pop/window.geometry.json" position="9 5.83 0.52" rotation="0 0 -90" parameters='{"width":2.66,"height":1.95}'/>
   <box id="office-window-collision-3" position="9.035 3.17 0.52" width="0.04" depth="2.66" height="1.95" visible="false" material="room-shell"/>
-  <visual-item id="shelving-back-wall-6" src="@standard/tokyo-y2k/graphic-pop/wall.item.json" position="0 6 0" rotation="0 0 90" parameters='{"accent":false}'/>
+  <visual-item id="shelving-back-wall-6" src="@standard/tokyo-y2k/graphic-pop/wall.geometry.json" position="0 6 0" rotation="0 0 90" parameters='{"accent":false}'/>
   <box id="left-wall-collision-6" position="-0.15 6 0" width="0.15" depth="3" height="2.7" visible="false" material="room-shell"/>
-  <visual-item id="office-windows-6" src="@standard/tokyo-y2k/graphic-pop/window.item.json" position="9 8.83 0.52" rotation="0 0 -90" parameters='{"width":2.66,"height":1.95}'/>
+  <visual-item id="office-windows-6" src="@standard/tokyo-y2k/graphic-pop/window.geometry.json" position="9 8.83 0.52" rotation="0 0 -90" parameters='{"width":2.66,"height":1.95}'/>
   <box id="office-window-collision-6" position="9.035 6.17 0.52" width="0.04" depth="2.66" height="1.95" visible="false" material="room-shell"/>
   <material id="stairwall-finish" color="#922137" roughness="0.32"/>
   <box id="stair-back-wall" position="0 8.6 0" width="6" depth="0.15" height="5.38" material="stairwall-finish"/>
   <path id="workstation-rear-host-path" points="6 9 0; 9 9 0"/>
   <wall id="workstation-rear-host" path="workstation-rear-host-path" alignment="left" height="2.7" thickness="0.15" visible="false" material="room-shell"/>
   <opening id="workstation-rear-host-opening" host="workstation-rear-host" shape="rectangle" center="1.5 1.1" width="1.1" height="2.2"/>
-  <visual-item id="workstation-rear-wall" src="@standard/tokyo-y2k/graphic-pop/wall.item.json" position="6 9 0" parameters='{"opening":"door","accent":false}'/>
-  <visual-item id="workstation-egress" src="@standard/tokyo-y2k/graphic-pop/door.item.json" position="6.95 9 0"/>
+  <visual-item id="workstation-rear-wall" src="@standard/tokyo-y2k/graphic-pop/wall.geometry.json" position="6 9 0" parameters='{"opening":"door","accent":false}'/>
+  <visual-item id="workstation-egress" src="@standard/tokyo-y2k/graphic-pop/door.geometry.json" position="6.95 9 0"/>
   <box id="workstation-door-collision" position="6.95 9.04 0" width="1.1" depth="0.08" height="2.2" visible="false" material="room-shell"/>
-  <visual-item id="lacquer-stair" src="@standard/tokyo-y2k/graphic-pop/stair.item.json" position="5.9 8.5 0" rotation="0 0 180"/>
+  <visual-item id="lacquer-stair" src="@standard/tokyo-y2k/graphic-pop/stair.geometry.json" position="5.9 8.5 0" rotation="0 0 180"/>
   <path id="stair-path" points="5.9 7.8 0; 0.86 7.8 3"/>
   <stairs id="stair-treads-collision" path="stair-path" width="1.4" count="18" visible="false"/>
   <box id="landing" position="0 7.1 2.82" width="0.86" depth="1.4" height="0.18" visible="true" material="room-shell"/>
-  <visual-item id="cubbies-stair-corner-return" src="@standard/tokyo-y2k/furniture/cubby-corner-return.item.json" position="0.005 6.562 0"/>
-  <visual-item id="commons-archive-disc-cases" src="@standard/tokyo-y2k/furniture/media-jewel-case-display.item.json" position="0.269 1.6464 1.011" rotation="0 0 90" parameters='{"caseTint":"#4f6278","coverTint":"#a9b8cd","foilTint":"#cbcdd1"}'/>
-  <visual-item id="commons-portable-disc-player" src="@standard/tokyo-y2k/furniture/portable-disc-player.item.json" position="0.258 3.721 1.47" rotation="0 0 96" parameters='{"shellTint":"#5d6e80","lidTint":"#bcc5cf","accentTint":"#97afbd"}'/>
-  <visual-item id="commons-catalog-disc-cases" src="@standard/tokyo-y2k/furniture/media-jewel-case-display.item.json" position="0.269 5.7964 1.011" rotation="0 0 90" parameters='{"caseTint":"#77565d","coverTint":"#e3c3bd","foilTint":"#cbcdd1"}'/>
-  <visual-item id="commons-return-disc-cases" src="@standard/tokyo-y2k/furniture/media-jewel-case-display.item.json" position="0.6747 6.679 1.47" parameters='{"caseTint":"#4f6278","coverTint":"#a9b8cd","foilTint":"#cbcdd1"}'/>
-  <visual-item id="graphic-bank-cubby-0-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 0.608875 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"mint"}'/>
-  <visual-item id="graphic-bank-cubby-0-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 0.608875 0.552" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"tangerine"}'/>
-  <visual-item id="graphic-bank-cubby-0-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 0.608875 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"gold"}'/>
-  <visual-item id="graphic-bank-cubby-0-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 0.608875 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"cyan"}'/>
-  <visual-item id="graphic-bank-cubby-0-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 0.608875 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"ruby"}'/>
-  <visual-item id="graphic-bank-cubby-1-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 1.127625 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"indigo"}'/>
-  <visual-item id="graphic-bank-cubby-1-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 1.127625 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"fuchsia"}'/>
-  <visual-item id="graphic-bank-cubby-1-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 1.127625 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"jade"}'/>
-  <visual-item id="graphic-bank-cubby-1-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 1.127625 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"magenta"}'/>
-  <visual-item id="graphic-bank-cubby-2-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 1.646375 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"teal"}'/>
-  <visual-item id="graphic-bank-cubby-2-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 1.646375 0.552" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"lemon"}'/>
-  <visual-item id="graphic-bank-cubby-2-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 1.847375 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"peach"}'/>
-  <visual-item id="graphic-bank-cubby-2-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 1.646375 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"orchid"}'/>
-  <visual-item id="graphic-bank-cubby-2-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 1.646375 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"azure"}'/>
-  <visual-item id="graphic-bank-cubby-3-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 2.165125 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"chartreuse"}'/>
-  <visual-item id="graphic-bank-cubby-3-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 2.165125 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"leaf"}'/>
-  <visual-item id="graphic-bank-cubby-4-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 2.683875 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"teal"}'/>
-  <visual-item id="graphic-bank-cubby-4-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 2.683875 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"azure"}'/>
-  <visual-item id="graphic-bank-cubby-5-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 3.202625 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"orchid"}'/>
-  <visual-item id="graphic-bank-cubby-5-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 3.202625 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"leaf"}'/>
-  <visual-item id="graphic-bank-cubby-6-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 3.721375 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"tangerine"}'/>
-  <visual-item id="graphic-bank-cubby-6-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 3.721375 0.552" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"fuchsia"}'/>
-  <visual-item id="graphic-bank-cubby-6-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 3.721375 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"jade"}'/>
-  <visual-item id="graphic-bank-cubby-6-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 3.868375 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"magenta"}'/>
-  <visual-item id="graphic-bank-cubby-6-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 3.721375 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"chartreuse"}'/>
-  <visual-item id="graphic-bank-cubby-7-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 4.240125 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"lemon"}'/>
-  <visual-item id="graphic-bank-cubby-7-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 4.240125 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"ruby"}'/>
-  <visual-item id="graphic-bank-cubby-7-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 4.240125 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"mint"}'/>
-  <visual-item id="graphic-bank-cubby-7-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 4.240125 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"cyan"}'/>
-  <visual-item id="graphic-bank-cubby-8-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 4.758875 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"peach"}'/>
-  <visual-item id="graphic-bank-cubby-8-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 4.758875 0.552" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"gold"}'/>
-  <visual-item id="graphic-bank-cubby-8-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 4.758875 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"indigo"}'/>
-  <visual-item id="graphic-bank-cubby-8-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 4.758875 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"orchid"}'/>
-  <visual-item id="graphic-bank-cubby-8-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 4.758875 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"azure"}'/>
-  <visual-item id="graphic-bank-cubby-9-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 5.277625 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"tangerine"}'/>
-  <visual-item id="graphic-bank-cubby-9-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 5.277625 0.552" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"teal"}'/>
-  <visual-item id="graphic-bank-cubby-9-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 5.277625 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"peach"}'/>
-  <visual-item id="graphic-bank-cubby-9-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 5.277625 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"gold"}'/>
-  <visual-item id="graphic-bank-cubby-10-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 5.796375 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"ruby"}'/>
-  <visual-item id="graphic-bank-cubby-10-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 5.796375 0.552" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"leaf"}'/>
-  <visual-item id="graphic-bank-cubby-10-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 5.997375 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"chartreuse"}'/>
-  <visual-item id="graphic-bank-cubby-10-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 5.796375 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"indigo"}'/>
-  <visual-item id="graphic-bank-cubby-10-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 5.796375 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"magenta"}'/>
-  <visual-item id="graphic-bank-cubby-11-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 6.315125 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"fuchsia"}'/>
-  <visual-item id="graphic-bank-cubby-11-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 6.315125 0.552" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"lemon"}'/>
-  <visual-item id="graphic-bank-cubby-11-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 6.315125 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"jade"}'/>
-  <visual-item id="graphic-bank-cubby-11-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 6.315125 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"mint"}'/>
-  <visual-item id="graphic-bank-cubby-11-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.295 6.315125 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"cyan"}'/>
-  <visual-item id="graphic-return-cubby-0-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.674667 6.662 0.552" baked-lighting="probes" parameters='{"palette":"teal"}'/>
-  <visual-item id="graphic-return-cubby-0-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.674667 6.662 1.011" baked-lighting="probes" parameters='{"palette":"ruby"}'/>
-  <visual-item id="graphic-return-cubby-0-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.674667 6.599 1.47" scale="0.7 0.7 0.7" baked-lighting="probes" parameters='{"palette":"orchid"}'/>
-  <visual-item id="graphic-return-cubby-0-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="0.674667 6.662 1.929" baked-lighting="probes" parameters='{"palette":"magenta"}'/>
-  <visual-item id="graphic-return-cubby-1-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="1.117 6.662 0.093" baked-lighting="probes" parameters='{"palette":"fuchsia"}'/>
-  <visual-item id="graphic-return-cubby-1-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="1.117 6.662 0.552" baked-lighting="probes" parameters='{"palette":"azure"}'/>
-  <visual-item id="graphic-return-cubby-1-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="1.117 6.662 1.011" baked-lighting="probes" parameters='{"palette":"chartreuse"}'/>
-  <visual-item id="graphic-return-cubby-1-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="1.117 6.662 1.47" baked-lighting="probes" parameters='{"palette":"leaf"}'/>
-  <visual-item id="graphic-return-cubby-1-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="1.117 6.662 1.929" baked-lighting="probes" parameters='{"palette":"jade"}'/>
-  <visual-item id="graphic-return-cubby-2-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="1.559333 6.662 0.093" baked-lighting="probes" parameters='{"palette":"indigo"}'/>
-  <visual-item id="graphic-return-cubby-2-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="1.559333 6.662 0.552" baked-lighting="probes" parameters='{"palette":"lemon"}'/>
-  <visual-item id="graphic-return-cubby-2-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="1.559333 6.662 1.47" baked-lighting="probes" parameters='{"palette":"gold"}'/>
-  <visual-item id="graphic-return-cubby-2-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.item.json" position="1.559333 6.662 1.929" baked-lighting="probes" parameters='{"palette":"cyan"}'/>
-  <visual-item id="commons-table" src="@standard/tokyo-y2k/furniture/arc-desk.item.json" position="3.47 5.52 0" rotation="0 0 90" parameters='{"inlayTint":"#cdbeac"}'/>
-  <visual-item id="commons-chair-front" src="@standard/tokyo-y2k/furniture/opal-swivel-chair.item.json" position="2.7 5.52 0" rotation="0 0 90" parameters='{"linerTint":"#7f7980"}'/>
-  <visual-item id="commons-chair-back" src="@standard/tokyo-y2k/furniture/opal-swivel-chair.item.json" position="4.24 5.52 0" rotation="0 0 -90" parameters='{"linerTint":"#7f7980"}'/>
-  <visual-item id="navy-lounge-left" src="@standard/tokyo-y2k/furniture/sculpted-lounge-chair.item.json" position="1.83 3.1 0" rotation="0 0 63" parameters='{"shellTint":"#222c48","cushionTint":"#263452"}'/>
-  <visual-item id="navy-lounge-right" src="@standard/tokyo-y2k/furniture/sculpted-lounge-chair.item.json" position="3.73 3.1 0" rotation="0 0 -63" parameters='{"shellTint":"#222c48","cushionTint":"#263452"}'/>
-  <visual-item id="workstation" src="@standard/tokyo-y2k/furniture/arc-desk.item.json" position="8.42 5.58 0" rotation="0 0 -90" parameters='{"pedestal":"Left","detail":3,"inlayTint":"#98817c","pedestalTint":"#c3cbcf"}'/>
-  <visual-item id="period-workstation-crt" src="@standard/tokyo-y2k/furniture/translucent-crt.item.json" position="8.48 5.81 0.74" rotation="0 0 -90" parameters='{"cabinetTint":"#829bc0"}'/>
-  <visual-item id="workstation-chair" src="@standard/tokyo-y2k/furniture/opal-swivel-chair.item.json" position="7.59 5.58 0" rotation="0 0 90"/>
-  <visual-item id="commons-conversation-table" src="@standard/tokyo-y2k/furniture/lounge-pedestal-table.item.json" position="2.78 2.57 0" parameters='{"width":0.72,"depth":0.6,"height":0.34,"surfaceTint":"#e1d7cb","baseTint":"#252d45","smoothCrown":true,"crownOutline":[[-0.36,-0.30],[0.36,-0.30],[0.36,0.30],[-0.36,0.30]]}'/>
+  <visual-item id="cubbies-stair-corner-return" src="@standard/tokyo-y2k/furniture/cubby-corner-return.geometry.json" position="0.005 6.562 0"/>
+  <visual-item id="commons-archive-disc-cases" src="@standard/tokyo-y2k/furniture/media-jewel-case-display.geometry.json" position="0.269 1.6464 1.011" rotation="0 0 90" parameters='{"caseTint":"#4f6278","coverTint":"#a9b8cd","foilTint":"#cbcdd1"}'/>
+  <visual-item id="commons-portable-disc-player" src="@standard/tokyo-y2k/furniture/portable-disc-player.geometry.json" position="0.258 3.721 1.47" rotation="0 0 96" parameters='{"shellTint":"#5d6e80","lidTint":"#bcc5cf","accentTint":"#97afbd"}'/>
+  <visual-item id="commons-catalog-disc-cases" src="@standard/tokyo-y2k/furniture/media-jewel-case-display.geometry.json" position="0.269 5.7964 1.011" rotation="0 0 90" parameters='{"caseTint":"#77565d","coverTint":"#e3c3bd","foilTint":"#cbcdd1"}'/>
+  <visual-item id="commons-return-disc-cases" src="@standard/tokyo-y2k/furniture/media-jewel-case-display.geometry.json" position="0.6747 6.679 1.47" parameters='{"caseTint":"#4f6278","coverTint":"#a9b8cd","foilTint":"#cbcdd1"}'/>
+  <visual-item id="graphic-bank-cubby-0-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 0.608875 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"mint"}'/>
+  <visual-item id="graphic-bank-cubby-0-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 0.608875 0.552" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"tangerine"}'/>
+  <visual-item id="graphic-bank-cubby-0-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 0.608875 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"gold"}'/>
+  <visual-item id="graphic-bank-cubby-0-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 0.608875 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"cyan"}'/>
+  <visual-item id="graphic-bank-cubby-0-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 0.608875 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"ruby"}'/>
+  <visual-item id="graphic-bank-cubby-1-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 1.127625 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"indigo"}'/>
+  <visual-item id="graphic-bank-cubby-1-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 1.127625 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"fuchsia"}'/>
+  <visual-item id="graphic-bank-cubby-1-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 1.127625 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"jade"}'/>
+  <visual-item id="graphic-bank-cubby-1-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 1.127625 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"magenta"}'/>
+  <visual-item id="graphic-bank-cubby-2-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 1.646375 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"teal"}'/>
+  <visual-item id="graphic-bank-cubby-2-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 1.646375 0.552" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"lemon"}'/>
+  <visual-item id="graphic-bank-cubby-2-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 1.847375 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"peach"}'/>
+  <visual-item id="graphic-bank-cubby-2-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 1.646375 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"orchid"}'/>
+  <visual-item id="graphic-bank-cubby-2-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 1.646375 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"azure"}'/>
+  <visual-item id="graphic-bank-cubby-3-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 2.165125 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"chartreuse"}'/>
+  <visual-item id="graphic-bank-cubby-3-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 2.165125 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"leaf"}'/>
+  <visual-item id="graphic-bank-cubby-4-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 2.683875 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"teal"}'/>
+  <visual-item id="graphic-bank-cubby-4-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 2.683875 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"azure"}'/>
+  <visual-item id="graphic-bank-cubby-5-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 3.202625 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"orchid"}'/>
+  <visual-item id="graphic-bank-cubby-5-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 3.202625 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"leaf"}'/>
+  <visual-item id="graphic-bank-cubby-6-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 3.721375 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"tangerine"}'/>
+  <visual-item id="graphic-bank-cubby-6-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 3.721375 0.552" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"fuchsia"}'/>
+  <visual-item id="graphic-bank-cubby-6-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 3.721375 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"jade"}'/>
+  <visual-item id="graphic-bank-cubby-6-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 3.868375 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"magenta"}'/>
+  <visual-item id="graphic-bank-cubby-6-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 3.721375 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"chartreuse"}'/>
+  <visual-item id="graphic-bank-cubby-7-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 4.240125 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"lemon"}'/>
+  <visual-item id="graphic-bank-cubby-7-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 4.240125 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"ruby"}'/>
+  <visual-item id="graphic-bank-cubby-7-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 4.240125 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"mint"}'/>
+  <visual-item id="graphic-bank-cubby-7-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 4.240125 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"cyan"}'/>
+  <visual-item id="graphic-bank-cubby-8-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 4.758875 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"peach"}'/>
+  <visual-item id="graphic-bank-cubby-8-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 4.758875 0.552" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"gold"}'/>
+  <visual-item id="graphic-bank-cubby-8-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 4.758875 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"indigo"}'/>
+  <visual-item id="graphic-bank-cubby-8-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 4.758875 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"orchid"}'/>
+  <visual-item id="graphic-bank-cubby-8-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 4.758875 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"azure"}'/>
+  <visual-item id="graphic-bank-cubby-9-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 5.277625 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"tangerine"}'/>
+  <visual-item id="graphic-bank-cubby-9-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 5.277625 0.552" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"teal"}'/>
+  <visual-item id="graphic-bank-cubby-9-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 5.277625 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"peach"}'/>
+  <visual-item id="graphic-bank-cubby-9-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 5.277625 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"gold"}'/>
+  <visual-item id="graphic-bank-cubby-10-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 5.796375 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"ruby"}'/>
+  <visual-item id="graphic-bank-cubby-10-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 5.796375 0.552" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"leaf"}'/>
+  <visual-item id="graphic-bank-cubby-10-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 5.997375 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"chartreuse"}'/>
+  <visual-item id="graphic-bank-cubby-10-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 5.796375 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"indigo"}'/>
+  <visual-item id="graphic-bank-cubby-10-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 5.796375 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"magenta"}'/>
+  <visual-item id="graphic-bank-cubby-11-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 6.315125 0.093" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"fuchsia"}'/>
+  <visual-item id="graphic-bank-cubby-11-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 6.315125 0.552" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"lemon"}'/>
+  <visual-item id="graphic-bank-cubby-11-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 6.315125 1.011" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"jade"}'/>
+  <visual-item id="graphic-bank-cubby-11-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 6.315125 1.47" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"mint"}'/>
+  <visual-item id="graphic-bank-cubby-11-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.295 6.315125 1.929" rotation="0 0 90" baked-lighting="probes" parameters='{"palette":"cyan"}'/>
+  <visual-item id="graphic-return-cubby-0-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.674667 6.662 0.552" baked-lighting="probes" parameters='{"palette":"teal"}'/>
+  <visual-item id="graphic-return-cubby-0-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.674667 6.662 1.011" baked-lighting="probes" parameters='{"palette":"ruby"}'/>
+  <visual-item id="graphic-return-cubby-0-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.674667 6.599 1.47" scale="0.7 0.7 0.7" baked-lighting="probes" parameters='{"palette":"orchid"}'/>
+  <visual-item id="graphic-return-cubby-0-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="0.674667 6.662 1.929" baked-lighting="probes" parameters='{"palette":"magenta"}'/>
+  <visual-item id="graphic-return-cubby-1-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="1.117 6.662 0.093" baked-lighting="probes" parameters='{"palette":"fuchsia"}'/>
+  <visual-item id="graphic-return-cubby-1-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="1.117 6.662 0.552" baked-lighting="probes" parameters='{"palette":"azure"}'/>
+  <visual-item id="graphic-return-cubby-1-2-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="1.117 6.662 1.011" baked-lighting="probes" parameters='{"palette":"chartreuse"}'/>
+  <visual-item id="graphic-return-cubby-1-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="1.117 6.662 1.47" baked-lighting="probes" parameters='{"palette":"leaf"}'/>
+  <visual-item id="graphic-return-cubby-1-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="1.117 6.662 1.929" baked-lighting="probes" parameters='{"palette":"jade"}'/>
+  <visual-item id="graphic-return-cubby-2-0-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="1.559333 6.662 0.093" baked-lighting="probes" parameters='{"palette":"indigo"}'/>
+  <visual-item id="graphic-return-cubby-2-1-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="1.559333 6.662 0.552" baked-lighting="probes" parameters='{"palette":"lemon"}'/>
+  <visual-item id="graphic-return-cubby-2-3-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="1.559333 6.662 1.47" baked-lighting="probes" parameters='{"palette":"gold"}'/>
+  <visual-item id="graphic-return-cubby-2-4-lava-lamp" src="@standard/tokyo-y2k/furniture/lava-lamp.geometry.json" position="1.559333 6.662 1.929" baked-lighting="probes" parameters='{"palette":"cyan"}'/>
+  <visual-item id="commons-table" src="@standard/tokyo-y2k/furniture/arc-desk.geometry.json" position="3.47 5.52 0" rotation="0 0 90" parameters='{"inlayTint":"#cdbeac"}'/>
+  <visual-item id="commons-chair-front" src="@standard/tokyo-y2k/furniture/opal-swivel-chair.geometry.json" position="2.7 5.52 0" rotation="0 0 90" parameters='{"linerTint":"#7f7980"}'/>
+  <visual-item id="commons-chair-back" src="@standard/tokyo-y2k/furniture/opal-swivel-chair.geometry.json" position="4.24 5.52 0" rotation="0 0 -90" parameters='{"linerTint":"#7f7980"}'/>
+  <visual-item id="navy-lounge-left" src="@standard/tokyo-y2k/furniture/sculpted-lounge-chair.geometry.json" position="1.83 3.1 0" rotation="0 0 63" parameters='{"shellTint":"#222c48","cushionTint":"#263452"}'/>
+  <visual-item id="navy-lounge-right" src="@standard/tokyo-y2k/furniture/sculpted-lounge-chair.geometry.json" position="3.73 3.1 0" rotation="0 0 -63" parameters='{"shellTint":"#222c48","cushionTint":"#263452"}'/>
+  <visual-item id="workstation" src="@standard/tokyo-y2k/furniture/arc-desk.geometry.json" position="8.42 5.58 0" rotation="0 0 -90" parameters='{"pedestal":"Left","detail":3,"inlayTint":"#98817c","pedestalTint":"#c3cbcf"}'/>
+  <visual-item id="period-workstation-crt" src="@standard/tokyo-y2k/furniture/translucent-crt.geometry.json" position="8.48 5.81 0.74" rotation="0 0 -90" parameters='{"cabinetTint":"#829bc0"}'/>
+  <visual-item id="workstation-chair" src="@standard/tokyo-y2k/furniture/opal-swivel-chair.geometry.json" position="7.59 5.58 0" rotation="0 0 90"/>
+  <visual-item id="commons-conversation-table" src="@standard/tokyo-y2k/furniture/lounge-pedestal-table.geometry.json" position="2.78 2.57 0" parameters='{"width":0.72,"depth":0.6,"height":0.34,"surfaceTint":"#e1d7cb","baseTint":"#252d45","smoothCrown":true,"crownOutline":[[-0.36,-0.30],[0.36,-0.30],[0.36,0.30],[-0.36,0.30]]}'/>
 
   <marker id="commons-entry" position="4.7 0.6 0" kind="waypoint"/>
   <marker id="commons-west-aisle" position="1.02 0.88 0" kind="waypoint"/>
@@ -242,19 +242,19 @@
   <route id="stair-foot-to-landing" from="stair-foot-approach" to="stair-landing-approach" min-routes="1" max-distance="7.9"/>
 
   <!-- Mounted Klali showroom props -->
-  <visual-item id="klali-k86" src="@standard/tokyo-y2k/showroom/klali-k86.item.json" position="0.2766 2.400035 1.6919" rotation="0 0 90"/>
-  <visual-item id="showroom-spacer-k86-1" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.item.json" position="0.215 2.173035 1.7203" rotation="0 0 90" parameters='{"width":0.044,"height":0.03,"tint":"#60535c","projection":0.03}'/>
-  <visual-item id="showroom-spacer-k86-2" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.item.json" position="0.215 2.838035 1.7106" rotation="0 0 90" parameters='{"width":0.044,"height":0.03,"tint":"#60535c","projection":0.0316}'/>
-  <visual-item id="klali-k24" src="@standard/tokyo-y2k/showroom/klali-k24.item.json" position="0.251 2.349825 1.2789" rotation="0 0 90"/>
-  <visual-item id="showroom-spacer-k24-1" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.item.json" position="0.215 2.072325 1.28" rotation="0 0 90" parameters='{"width":0.044,"height":0.03,"tint":"#60535c","projection":0.0156}'/>
-  <visual-item id="showroom-spacer-k24-2" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.item.json" position="0.215 2.584925 1.3136" rotation="0 0 90" parameters='{"width":0.044,"height":0.03,"tint":"#60535c","projection":0.0157}'/>
-  <visual-item id="klali-k09" src="@standard/tokyo-y2k/showroom/klali-k09.item.json" position="0.245 3.162255 1.25972" rotation="0 0 90"/>
-  <visual-item id="showroom-spacer-k09-1" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.item.json" position="0.215 3.120555 1.17412" rotation="0 0 90" parameters='{"width":0.023,"height":0.018,"tint":"#60535c","projection":0.015}'/>
-  <visual-item id="showroom-spacer-k09-2" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.item.json" position="0.215 3.210755 1.27282" rotation="0 0 90" parameters='{"width":0.023,"height":0.018,"tint":"#60535c","projection":0.018}'/>
-  <visual-item id="klali-k57" src="@standard/tokyo-y2k/showroom/klali-k57.item.json" position="0.266 2.514875 0.7665" rotation="0 0 90"/>
-  <visual-item id="showroom-spacer-k57-1" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.item.json" position="0.215 2.280175 0.7756" rotation="0 0 90" parameters='{"width":0.044,"height":0.03,"tint":"#60535c","projection":0.0239}'/>
-  <visual-item id="showroom-spacer-k57-2" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.item.json" position="0.215 2.565875 0.7806" rotation="0 0 90" parameters='{"width":0.044,"height":0.03,"tint":"#60535c","projection":0.015}'/>
-  <visual-item id="klali-k03" src="@standard/tokyo-y2k/showroom/klali-k03.item.json" position="0.2433 3.018975 0.759" rotation="0 0 90"/>
-  <visual-item id="showroom-spacer-k03-1" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.item.json" position="0.215 2.929375 0.7602" rotation="0 0 90" parameters='{"width":0.023,"height":0.018,"tint":"#60535c","projection":0.015}'/>
-  <visual-item id="showroom-spacer-k03-2" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.item.json" position="0.215 3.090975 0.7755" rotation="0 0 90" parameters='{"width":0.023,"height":0.018,"tint":"#60535c","projection":0.0265}'/>
+  <visual-item id="klali-k86" src="@standard/tokyo-y2k/showroom/klali-k86.geometry.json" position="0.2766 2.400035 1.6919" rotation="0 0 90"/>
+  <visual-item id="showroom-spacer-k86-1" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.geometry.json" position="0.215 2.173035 1.7203" rotation="0 0 90" parameters='{"width":0.044,"height":0.03,"tint":"#60535c","projection":0.03}'/>
+  <visual-item id="showroom-spacer-k86-2" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.geometry.json" position="0.215 2.838035 1.7106" rotation="0 0 90" parameters='{"width":0.044,"height":0.03,"tint":"#60535c","projection":0.0316}'/>
+  <visual-item id="klali-k24" src="@standard/tokyo-y2k/showroom/klali-k24.geometry.json" position="0.251 2.349825 1.2789" rotation="0 0 90"/>
+  <visual-item id="showroom-spacer-k24-1" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.geometry.json" position="0.215 2.072325 1.28" rotation="0 0 90" parameters='{"width":0.044,"height":0.03,"tint":"#60535c","projection":0.0156}'/>
+  <visual-item id="showroom-spacer-k24-2" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.geometry.json" position="0.215 2.584925 1.3136" rotation="0 0 90" parameters='{"width":0.044,"height":0.03,"tint":"#60535c","projection":0.0157}'/>
+  <visual-item id="klali-k09" src="@standard/tokyo-y2k/showroom/klali-k09.geometry.json" position="0.245 3.162255 1.25972" rotation="0 0 90"/>
+  <visual-item id="showroom-spacer-k09-1" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.geometry.json" position="0.215 3.120555 1.17412" rotation="0 0 90" parameters='{"width":0.023,"height":0.018,"tint":"#60535c","projection":0.015}'/>
+  <visual-item id="showroom-spacer-k09-2" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.geometry.json" position="0.215 3.210755 1.27282" rotation="0 0 90" parameters='{"width":0.023,"height":0.018,"tint":"#60535c","projection":0.018}'/>
+  <visual-item id="klali-k57" src="@standard/tokyo-y2k/showroom/klali-k57.geometry.json" position="0.266 2.514875 0.7665" rotation="0 0 90"/>
+  <visual-item id="showroom-spacer-k57-1" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.geometry.json" position="0.215 2.280175 0.7756" rotation="0 0 90" parameters='{"width":0.044,"height":0.03,"tint":"#60535c","projection":0.0239}'/>
+  <visual-item id="showroom-spacer-k57-2" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.geometry.json" position="0.215 2.565875 0.7806" rotation="0 0 90" parameters='{"width":0.044,"height":0.03,"tint":"#60535c","projection":0.015}'/>
+  <visual-item id="klali-k03" src="@standard/tokyo-y2k/showroom/klali-k03.geometry.json" position="0.2433 3.018975 0.759" rotation="0 0 90"/>
+  <visual-item id="showroom-spacer-k03-1" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.geometry.json" position="0.215 2.929375 0.7602" rotation="0 0 90" parameters='{"width":0.023,"height":0.018,"tint":"#60535c","projection":0.015}'/>
+  <visual-item id="showroom-spacer-k03-2" src="@standard/tokyo-y2k/furniture/showroom-wall-spacer.geometry.json" position="0.215 3.090975 0.7755" rotation="0 0 90" parameters='{"width":0.023,"height":0.018,"tint":"#60535c","projection":0.0265}'/>
 </architecture>

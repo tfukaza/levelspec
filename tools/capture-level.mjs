@@ -5,8 +5,8 @@ import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
-import { launchBrowser, waitForFrames } from "../../superspec/tools/browser.mjs";
-import { nativeCommand } from "./superspec.mjs";
+import { launchBrowser, waitForFrames } from "../compiler/tools/browser.mjs";
+import { nativeExecutable } from "../compiler/tools/native-executable.mjs";
 
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 
@@ -30,7 +30,7 @@ export function validateViews(views) {
 
 /** Starts the native compiler while JavaScript owns browser automation only. */
 async function startPreview(source) {
-  const { executable } = await nativeCommand();
+  const executable = nativeExecutable("levelspec-compiler", process.env.LEVELSPEC_CLI ?? process.env.RUST_CLI);
   const child = spawn(executable, ["preview", source], { windowsHide: true, stdio: ["ignore", "ignore", "pipe"] });
   let messages = "";
   let failure;

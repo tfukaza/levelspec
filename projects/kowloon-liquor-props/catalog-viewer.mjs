@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-const catalog = await (await fetch(new URL('../../../superspec/crates/engine/src/worldspec/themes/kowloon/shop/assets/grocer-props.json', import.meta.url))).json();
+const catalog = await (await fetch(new URL('../../compiler/archive/kowloon/crates/engine/src/worldspec/themes/kowloon/shop/assets/grocer-props.json', import.meta.url))).json();
 const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;

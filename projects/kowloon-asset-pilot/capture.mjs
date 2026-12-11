@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createServer } from 'vite';
 import { validateBytes } from 'gltf-validator';
-import { launchBrowser, waitForFrames } from '../../../superspec/tools/browser.mjs';
+import { launchBrowser, waitForFrames } from 'superspec/tools/browser.mjs';
 
 const [output, only] = process.argv.slice(2);
 if (!output) throw new Error('Usage: node projects/kowloon-asset-pilot/capture.mjs NEW_OUTPUT_DIR [asset-id]');

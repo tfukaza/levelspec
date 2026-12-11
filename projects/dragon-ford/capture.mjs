@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {startPreview} from '../../src/cli/preview.ts';
-import {launchBrowser, waitForFrames} from '../../../superspec/tools/browser.mjs';
+import {launchBrowser, waitForFrames} from 'superspec/tools/browser.mjs';
 
 const [sourceArg, output, viewsPath, only] = process.argv.slice(2);
 if (!viewsPath) throw new Error('Usage: capture.mjs level.aml NEW_DIR views.json [ids]');

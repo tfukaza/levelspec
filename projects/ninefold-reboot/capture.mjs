@@ -4,7 +4,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {Matrix4} from 'three';
 import {startPreview} from '../../src/cli/preview.ts';
-import {launchBrowser,waitForFrames} from '../../../superspec/tools/browser.mjs';
+import {launchBrowser,waitForFrames} from 'superspec/tools/browser.mjs';
 
 const source=resolve('projects/ninefold-reboot/level.aml'),output=process.argv[2],requested=process.argv[3]?.split(',');
 if(!output)throw new Error('Usage: node projects/ninefold-reboot/capture.mjs NEW_DIR [view-id,...] [verification.json]');

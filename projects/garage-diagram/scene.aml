@@ -166,16 +166,16 @@
   <instance id="right-front-tire-stop" ref="tire-stop" position="3.25 4.70 0"/>
 
   <!-- Imported ItemSpecs share their GLB finishes. StudioSpec composes the furnished zones. -->
-  <visual-item id="centered-model-3" src="model-3.item.json" baked-lighting="probes" position="2.63525 2.863 0"/>
-  <visual-item id="greenmade-tote-left-bottom" src="greenmade-tote.item.json" baked-lighting="probes"
+  <visual-item id="centered-model-3" src="model-3.geometry.json" baked-lighting="probes" position="2.63525 2.863 0"/>
+  <visual-item id="greenmade-tote-left-bottom" src="greenmade-tote.geometry.json" baked-lighting="probes"
                position="0.470 5.29336 0"/>
-  <visual-item id="greenmade-tote-right-bottom" src="greenmade-tote.item.json" baked-lighting="probes"
+  <visual-item id="greenmade-tote-right-bottom" src="greenmade-tote.geometry.json" baked-lighting="probes"
                position="1.24416 5.29336 0"/>
-  <visual-item id="greenmade-tote-left-top" src="greenmade-tote.item.json" baked-lighting="probes"
+  <visual-item id="greenmade-tote-left-top" src="greenmade-tote.geometry.json" baked-lighting="probes"
                position="0.470 5.29336 0.36138"/>
-  <visual-item id="greenmade-tote-right-top" src="greenmade-tote.item.json" baked-lighting="probes"
+  <visual-item id="greenmade-tote-right-top" src="greenmade-tote.geometry.json" baked-lighting="probes"
                position="1.24416 5.29336 0.36138"/>
-  <visual-item id="front-load-washer" src="front-load-washer.item.json" position="4.588 3.7505 0"
+  <visual-item id="front-load-washer" src="front-load-washer.geometry.json" position="4.588 3.7505 0"
                rotation="0 0 -90"/>
 
   <!-- Coarse physical stand-ins for room review and optional Walk mode. -->
@@ -189,5 +189,8 @@
        height="0.74676" visible="false"/>
   <box id="laundry-machines-envelope" position="4.588 3.4076 0" width="0.675" depth="1.3776"
        height="0.966" visible="false"/>
+  <object id="left-wall-storage" src="left-storage.prefab.json"/>
+  <object id="right-entry-workbench" src="workbench-zone.prefab.json"/>
+  <object id="right-rear-laundry" src="laundry-zone.prefab.json"/>
 </architecture>
 

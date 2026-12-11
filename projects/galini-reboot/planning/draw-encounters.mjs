@@ -1,6 +1,6 @@
 import { writeFile, readFile } from 'node:fs/promises';
 import { plan, base, wrap, projection, line } from './draw-developed.mjs';
-import { launchBrowser } from '../../../../superspec/tools/browser.mjs';
+import { launchBrowser } from 'superspec/tools/browser.mjs';
 const out='projects/galini-reboot/planning/developed';
 const pose=(id,role,p,look,color)=>({id,role,p,look,color,stance:'standing',eye:p[2]+1.674,horizontalFov:90});
 const sections=[

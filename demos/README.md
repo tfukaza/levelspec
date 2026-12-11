@@ -1,12 +1,12 @@
 # AML demos
 
 Open a demo's `scene.aml` together with its companions, or select its folder using
-SuperSpec's **Open AML folder** control. Relative paths are interpreted from the
+LevelSpec's **Open AML folder** control. Relative paths are interpreted from the
 entry file's directory, so copying the entire folder preserves its assets.
 
 | Demo | Purpose | Companions |
 | --- | --- | --- |
-| [Industrial Courtyard](../../superspec/demos/industrial-courtyard/README.md) | SuperSpec Standard demo with photographic and painterly day and night variants | SuperSpec Standard and Industrial libraries |
+| [Industrial Courtyard](../compiler/demos/industrial-courtyard/README.md) | LevelSpec Standard demo with photographic and painterly day and night variants | SuperSpec Standard and Industrial libraries |
 
 Common catalog images resolve through SuperSpec's `superspec-material:` namespace.
 Each LevelSpec scene has one canonical authored source here; project review evidence stays
