@@ -132,6 +132,22 @@ Each run warms the full route before timing. Repeat in reverse order to check dr
 
 To isolate the export step after a source or catalog change, repeat the comparison with the newly baked High `scene.glb` as the reference. The report checks assembly membership, counts the building bounds tested and culled at each pose, and compares all nine stills. The uncapped 70 FPS check applies to every shot and every full one-second window of GPU completion notices in each measured lap. Synchronized playback defaults to a 60 FPS target.
 
+### Measured High export
+
+At 1920 × 1080 on an RTX 5060 Ti, the December 11 replay measured the same fully lit scene directly from its LevelSpec bake and through its exported SuperSpec project.
+
+The public `levelspec export` command reproduced the benchmarked 1,319,193,779-byte project byte for byte, with SHA-256 `0f5a229369d221b1373a73325ef0c5f3dec796220a6f9df46d5e95b951ec3aa8`.
+
+| Measurement | Direct High bake | Exported project |
+| --- | ---: | ---: |
+| GPU-completed FPS, two laps | 119.9 / 121.1 | 125.9 / 125.0 |
+| Worst full second in each lap, FPS | 81 / 88 | 80 / 90 |
+| Display-paced playback, mean / worst second, FPS | 57.3 / 55 | 57.2 / 55 |
+
+All nine stills passed the image comparison, and each shot issued the same draw count through both paths. Both loaded 43 lightmap pages, diffuse probes and reflections. LevelSpec's export annotated 190 draw roots across 12 buildings. The west-office shot culled 11 buildings with one bounds test per building. All 35 assembly LODs survived publication, including the courtyard office's 171 children and its 150 m switch.
+
+The archived city had 258 geometry LOD chains and the current city has 248. Four courtyard sockets now share one switch and four plugs share another, as specified by their authored batch groups. They retain the same triangle counts at 0, 8 and 22 m. The other 246 chains match the archive.
+
 ## Open in Studio
 
 From the SuperSpec checkout, use the native executables built from the
