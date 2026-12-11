@@ -94,6 +94,9 @@ per metre lightmap bake with a 4 m probe grid. They use 128-pixel textures,
 the distant wall, outlet and foliage geometry, and sampled color on selected
 opaque surfaces. The standard
 delivery also carries the authored material layers.
+Stoa's graphics delivery sets `sharedMaterialTileMeters` to 4. The lighting publisher
+uses that world-space repeat period across eligible receivers on every tier. For a
+comparison bake, pass `--shared-material-tiles <metres>` to override the saved value.
 Mobile probe bounds cover the arena, perimeter offices, and west office roof. The outer decks
 extend beyond the probe volume. Retained samples keep their original spacing
 and coefficients.

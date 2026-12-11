@@ -83,16 +83,6 @@ fn repeat_mesh(
     Ok((mesh, overlays))
 }
 
-/// A repeated recipe only replaces a physical page when its real UV mapping,
-/// alternate materials and full-density tile all qualify for that bake.
-pub(in crate::authoring) fn fits_repeat(
-    request: &Request,
-    program: &Program,
-    shared: Option<f64>,
-) -> bool {
-    repeat_receivers(request, program, shared).is_some_and(|fits| fits.iter().all(|fit| *fit))
-}
-
 /// Which receivers a repeating tile can serve, when the request's recipe, layers and lower
 /// levels allow one at all. A receiver a page was cut from keeps its page.
 pub(in crate::authoring) fn repeat_receivers(

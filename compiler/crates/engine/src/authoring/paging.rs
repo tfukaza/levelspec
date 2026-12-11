@@ -223,24 +223,15 @@ impl Session {
                 request.texel_densities.insert(receiver.id.clone(), target);
             }
         }
-        if super::material::repeated::fits_repeat(
+        let tiled = super::material::repeated::repeat_receivers(
             request,
             self.program(request)?.as_ref(),
             self.shared_tile_period,
-        ) {
+        )
+        .unwrap_or_default();
+        if !tiled.is_empty() && tiled.iter().all(|fit| *fit) {
             return Ok(());
         }
-        // With shared tiles, the receivers a tile serves stay whole beside the paged ones.
-        let tiled = self
-            .shared_tile_period
-            .and_then(|shared| {
-                super::material::repeated::repeat_receivers(
-                    request,
-                    self.program(request).ok()?.as_ref(),
-                    Some(shared),
-                )
-            })
-            .unwrap_or_default();
         let mut result = Vec::new();
         let originals: BTreeMap<_, _> = scene
             .manifest
@@ -585,7 +576,7 @@ mod tests {
             normal.copy_from_slice(&[0.5f64.sqrt(), -(0.5f64.sqrt()), 0.]);
         }
         let request = Request {
-            receivers: vec![named("near", 1.), leaning, named("fine", 0.02), named("far", 1.)],
+            receivers: vec![named("near", 1.), leaning, named("fine", 0.02), named("far", 2.)],
             profile: Profile::Production, mapping: Mapping::Object,
             texel_density: Some(32.), resolution: 32,
             // No tile of a meter can hold this many texels: the receiver keeps a chart.
@@ -637,10 +628,23 @@ mod tests {
                 let instance = output.model.instances.iter().find(|i| i.id == id);
                 instance.unwrap().material.clone().unwrap()
             };
-            material("near") == material("leaning")
+            let far = output.model.instances.iter().find(|i| i.id == "far").unwrap();
+            let mesh = &output.model.meshes[&far.mesh];
+            // The two-metre receiver keeps two repeats of the same one-metre tile.
+            for (position, uv) in mesh.positions.iter().zip(&mesh.uvs) {
+                assert_eq!(*uv, [position[0], position[2]]);
+            }
+            (material("near") == material("far"), material("near") == material("leaning"))
         };
-        assert!(shares(&mut session));
-        assert!(!shares(&mut Session::with_native_generators(0, None).unwrap()));
+        assert_eq!(shares(&mut session), (true, true));
+        // The default detects the recipe's period and retains the leaning face's authored
+        // projection. That chart cannot prevent the two compatible receivers from sharing.
+        let mut automatic = Session::with_native_generators(0, None).unwrap();
+        automatic.measure_material_bake(None);
+        assert_eq!(shares(&mut automatic), (true, false));
+        let stats = serde_json::to_value(automatic.material_bake_stats()).unwrap();
+        assert_eq!(stats["repeatTilesBaked"], 1);
+        assert_eq!(stats["repeatingReceivers"], 2);
     }
 
     /// A one-meter box, its faces split so each keeps its own flat normal.

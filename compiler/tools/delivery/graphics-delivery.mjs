@@ -10,6 +10,15 @@ export { graphicsDeliveryAsset };
 const isObject = value => value && typeof value === "object" && !Array.isArray(value);
 const inRange = (value, low, high) => Number.isFinite(value) && value >= low && value <= high;
 const integer = (value, low, high) => Number.isInteger(value) && inRange(value, low, high);
+const validTilePeriod = meters => inRange(meters, .01, 10_000);
+
+/** A build may override the authored material repeat period, expressed in world metres. */
+export function sharedMaterialTileMeters(delivery, override) {
+  const meters = override === undefined ? delivery?.sharedMaterialTileMeters : Number(override);
+  if (meters !== undefined && !validTilePeriod(meters))
+    throw Error("Material tile period must be between 0.01 and 10,000 metres.");
+  return meters;
+}
 const budgetFields = {
   texelsPerMeter: value => inRange(value, 1, 1024),
   texelDensityScale: value => value > 0 && inRange(value, 0, 1),
@@ -102,7 +111,7 @@ export function readGraphicsDelivery(bytes) {
   try {
     const record = JSON.parse(new TextDecoder().decode(bytes));
     fields(record, { version: value => value === 1 || value === 2, tiers: isObject, profiles: isObject, entities: isObject,
-      sourceMaterials: isObject }, "delivery");
+      sourceMaterials: isObject, sharedMaterialTileMeters: validTilePeriod }, "delivery");
     if (!record.tiers || !record.profiles || !record.entities || !Object.hasOwn(record.profiles, "default"))
       throw Error(`Version ${record.version} requires tiers, profiles (including default), and entities.`);
     for (const [key, tier] of Object.entries(record.tiers)) {

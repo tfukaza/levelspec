@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { matchesCatalogInputs, nativeExecutable, reviewBuild } from "../native-executable.mjs";
 import { currentProjectEntry, matchesProjectLighting, projectEntry, projectInputs, saveStudioProject, updateStudioProject, withProjectInput } from "./project.mjs";
-import { graphicsDeliveryAsset, legacyDeliveryWarnings, resolveStudioDeliveryTiers } from "../delivery/graphics-delivery.mjs";
+import { graphicsDeliveryAsset, legacyDeliveryWarnings, resolveStudioDeliveryTiers, sharedMaterialTileMeters } from "../delivery/graphics-delivery.mjs";
 import { LOSSLESS_STEPS, checkLosslessTechniques } from "../delivery/lossless-steps.mjs";
 import { findMaterialsCli, gpuDeliveryCommands, materialsCliCandidates, mobileAtlasCommands } from "../delivery/materials-cli.mjs";
 import { stageGameBundle } from "../delivery/game-bundle.mjs";
@@ -149,6 +149,8 @@ async function publishProject(input, output, options) {
     project.graphicsDelivery = seedDelivery.graphicsDelivery;
     project.deliveryHash = seedDelivery.deliveryHash;
   }
+  const tileMeters = sharedMaterialTileMeters(project.graphicsDelivery, options["shared-material-tiles"]);
+  if (tileMeters !== undefined) options = { ...options, "shared-material-tiles": String(tileMeters) };
   await mkdir(directory, { recursive: true });
   const staging = await mkdtemp(join(directory, ".stage-"));
   let unpublished;
@@ -380,7 +382,7 @@ async function publishProject(input, output, options) {
     }
     if (project.deliveryHash) standard.inputs.companions[graphicsDeliveryAsset] = project.deliveryHash;
     await writeFile(join(stage, "receipts/delivery.json"), JSON.stringify({
-      sharedBake, bakeByTier, bundles: reports, warnings, stageSeconds: (performance.now() - started) / 1000,
+      sharedMaterialTileMeters: tileMeters, sharedBake, bakeByTier, bundles: reports, warnings, stageSeconds: (performance.now() - started) / 1000,
     }, null, 2) + "\n");
     const generation = "builds/" + randomUUID();
     const latest = { version: 1, generation, inputs: standard.inputs, tiers: entries, warnings };

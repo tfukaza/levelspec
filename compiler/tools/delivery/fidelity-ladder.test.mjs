@@ -1,10 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DETAIL_BATCH_CELLS, FIDELITY_LADDER, FIDELITY_RUNGS, LOSSY_CHOICES, tierFidelity } from "./fidelity-ladder.mjs";
-import { legacyDeliveryWarnings, readGraphicsDelivery, resolveStudioDeliveryTiers } from "./graphics-delivery.mjs";
+import { legacyDeliveryWarnings, readGraphicsDelivery, resolveStudioDeliveryTiers, sharedMaterialTileMeters } from "./graphics-delivery.mjs";
+import { readFile } from "node:fs/promises";
 
 const file = record => new TextEncoder().encode(JSON.stringify({ profiles: { default: {} }, entities: {}, ...record }));
 const delivered = record => Object.fromEntries(resolveStudioDeliveryTiers(record).map(tier => [tier.id, tier]));
+
+test("the Stoa bake uses its saved 4 m material period and permits an explicit build override", async () => {
+  const stoa = new URL("../../../projects/klali-stoa-modern-industrial/.superspec-graphics-delivery.json", import.meta.url);
+  const delivery = readGraphicsDelivery(await readFile(stoa));
+  assert.equal(sharedMaterialTileMeters(delivery), 4);
+  assert.equal(sharedMaterialTileMeters(delivery, "1.5"), 1.5);
+  assert.equal(sharedMaterialTileMeters({}), undefined);
+  assert.throws(() => sharedMaterialTileMeters(delivery, "0"), /tile period/i);
+  assert.throws(() => readGraphicsDelivery(file({ version: 2, tiers: {}, sharedMaterialTileMeters: 10001 })), /sharedMaterialTileMeters/);
+});
 
 test("every rung names every lossy choice, from most to least faithful", () => {
   assert.deepEqual(Object.keys(FIDELITY_LADDER).sort(), [...FIDELITY_RUNGS].sort());

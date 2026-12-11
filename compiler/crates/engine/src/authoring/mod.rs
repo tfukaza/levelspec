@@ -745,15 +745,10 @@ impl Session {
         // planes and graph outputs for one page can be released before baking the next.
         let mut batch = request.clone();
         let receivers = std::mem::take(&mut batch.receivers);
-        // Receivers no page was cut from are baked together: with shared tiles they are the
-        // ones a tile serves, and `build_request` separates any it cannot.
-        let (whole, receivers): (Vec<_>, Vec<_>) = if self.shared_tile_period.is_some() {
-            receivers
-                .into_iter()
-                .partition(|receiver| !request.page_contexts.contains_key(&receiver.id))
-        } else {
-            (Vec::new(), receivers)
-        };
+        // Keep intact receivers together for tile eligibility. Each cut page keeps its own budget.
+        let (whole, receivers): (Vec<_>, Vec<_>) = receivers
+            .into_iter()
+            .partition(|r| !request.page_contexts.contains_key(&r.id));
         let mut result: Option<Output> = None;
         for group in std::iter::once(whole)
             .filter(|whole| !whole.is_empty())
@@ -769,15 +764,13 @@ impl Session {
         Ok(result.expect("multiple receivers"))
     }
 
-    /// With shared tiles, the receivers of a material request a repeating tile serves, when
-    /// the others need charts of their own.
+    /// A proven repeat can serve the eligible receivers even when a sibling needs a chart.
     fn tiled_receivers(&mut self, request: &Request) -> Option<Vec<bool>> {
-        let shared = self.shared_tile_period?;
         if request.kind != "material" || request.receivers.len() < 2 {
             return None;
         }
         let program = self.program(request).ok()?;
-        let fits = material::repeated::repeat_receivers(request, &program, Some(shared))?;
+        let fits = material::repeated::repeat_receivers(request, &program, self.shared_tile_period)?;
         (fits.contains(&true) && fits.contains(&false)).then_some(fits)
     }
 
@@ -798,26 +791,20 @@ impl Session {
                 "Authoring source allowance exceeded.",
             )]);
         }
+        self.begin_authoring(revision, &request.entry)?;
         if let Some(fits) = self.tiled_receivers(request) {
-            // One tile serves the receivers it fits. The others keep charts of their own.
-            let mut tiled = request.clone();
-            let mut charted = request.clone();
+            // Move the receivers out of one working copy and process each partition once.
+            let mut batch = request.clone();
             let mut fits = fits.into_iter();
-            (tiled.receivers, charted.receivers) = std::mem::take(&mut tiled.receivers)
+            let (tiled, charted) = std::mem::take(&mut batch.receivers)
                 .into_iter()
                 .partition(|_| fits.next() == Some(true));
-            let mut output =
-                self.build_request(&charted, revision, assets, cancelled, partition_receivers)?;
-            output.absorb(self.build_request(
-                &tiled,
-                revision,
-                assets,
-                cancelled,
-                partition_receivers,
-            )?);
+            batch.receivers = charted;
+            let mut output = self.material(&batch, revision, assets, cancelled, partition_receivers)?;
+            batch.receivers = tiled;
+            output.absorb(self.material(&batch, revision, assets, cancelled, partition_receivers)?);
             return Ok(output);
         }
-        self.begin_authoring(revision, &request.entry)?;
         match request.kind.as_str() {
             "material" => self.material(request, revision, assets, cancelled, partition_receivers),
             "geometry" | "geometry-draft" | "import-glb" => {
