@@ -8,6 +8,7 @@ import { materialAssets } from "./materials.mjs";
 import { equivalentDraws, openGlb, selectGlb } from "./glb.mjs";
 import { parseCameraSequence, sequenceCompanions } from "../../compiler/browser/model/camera-sequence.ts";
 import { restorePrefabLods } from "./editable-assemblies.mjs";
+import { fixedPrefabGroup } from "./building-groups.mjs";
 
 const utf8 = new TextEncoder();
 const jsonBytes = data => utf8.encode(JSON.stringify(data));
@@ -177,11 +178,10 @@ export function levelAssets(visualBytes, collisionBytes, navigation, companions 
     const placement = definitions.get(g.key);
     const building = g.key.startsWith("feature-") && buildings.has(g.key.slice("feature-".length));
     const parts = [...g.byPath.values()];
-    const fixedPrefab = placement && parts.filter(part => part.visual.length > 0).length > 1 && parts.every(part =>
-      part.node.components.every(c => !c.writes?.length && ["collision.boxes","collision.prism","render.lod","game.marker"].includes(c.type)));
+    const fixedPrefab = placement && fixedPrefabGroup(g.template, parts.filter(part => part.visual.length > 0).length);
     const assembly = placement && declaredAssemblies.some(group =>
       group.cameraOnly && group.coveredSourceIds.every(source => source.startsWith(placement + "/")));
-    if (building || assembly || fixedPrefab) {
+    if ((building || assembly || fixedPrefab) && !g.template.components.some(component => component.type === "render.group")) {
       let marker = "visual-group";
       const occupied = new Set([...g.template.children ?? [], ...g.template.components ?? []].map(node => node.id));
       while (occupied.has(marker)) marker += "-group";

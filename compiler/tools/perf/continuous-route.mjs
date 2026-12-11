@@ -1,3 +1,18 @@
+import { worstSecond } from "./playback-cadence.mjs";
+
+/** Fewest GPU completion notices observed in a complete one-second window of an uncapped lap. */
+export function worstCompletionSecond({frames,timing}) {
+  const intervals = timing.completionNoticeIntervalsMs;
+  if (!intervals || !frames.length) return null;
+  let elapsed = 0;
+  const notices = [{completedMs:0, shot:frames[0].shot, time:0}];
+  for (const [index, frame] of frames.entries()) {
+    elapsed += intervals[index];
+    notices.push({completedMs:elapsed, shot:frame.shot, time:frame.time});
+  }
+  return worstSecond(notices, frame => frame.completedMs);
+}
+
 /** Captures a GPU endpoint after each submitted frame on one uninterrupted route.
  * Kept separate from the clean wall-clock lap because the markers add GPU work. */
 export async function captureContinuousGpuRoute() {

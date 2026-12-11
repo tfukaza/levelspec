@@ -4,6 +4,7 @@ import { isDeepStrictEqual, parseArgs } from "node:util";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { compareScreenshot } from "./compare-screenshot.mjs";
+import { worstCompletionSecond } from "./continuous-route.mjs";
 
 const {positionals:dirs,values} = parseArgs({allowPositionals:true,options:{check:{type:"boolean"},"target-fps":{type:"string"}}});
 assert.equal(dirs.length, 2, "Supply reference and candidate replay directories.");
@@ -48,10 +49,14 @@ for (const [i,{id}] of reference.shots.entries()) {
 }
 const samePostProcessing = isDeepStrictEqual(reference.active.postProcessing,candidate.active.postProcessing);
 const allStillsMatch = shots.every(s=>s.imageMatches);
+const worstSeconds = await Promise.all([reference,candidate].map((receipt,i) =>
+  Promise.all(receipt.measured.map(async (lap,n) => paced ? lap.worstSecond :
+    worstCompletionSecond(JSON.parse(await readFile(join(dirs[i],`lap-${n+1}.json`))))))));
 const candidateMeetsTiming = candidate.measured.every(lap=>paced
-  ? lap.meetsCadence && lap.worstSecond?.fps >= targetFps
+  ? lap.meetsCadence
   : !lap.cleanMissingShots.length && lap.cleanRouteCompletedFps >= targetFps &&
-    candidate.shots.every(({id}) => lap.cleanShots?.[id]?.completedFps >= targetFps));
+    candidate.shots.every(({id}) => lap.cleanShots?.[id]?.completedFps >= targetFps))
+  && worstSeconds[1].every(window=>window && window.fps >= targetFps);
 const comparableLighting = samePostProcessing && reference.active.bake.lightmapPages > 0 &&
   candidate.active.bake.lightmapPages > 0 && reference.active.bake.probes === candidate.active.bake.probes &&
   reference.active.bake.reflections === candidate.active.bake.reflections;
@@ -60,7 +65,7 @@ const retainedFeatures = shots.every(({optimizations:[a,b],sameAssemblyCoverage,
   (after?.total ?? 0) >= (before?.total ?? 0) &&
   (candidate.active.renderPath !== "fixed-scenery" || after?.tested > 0));
 console.log(JSON.stringify({mode:reference.mode,targetFps,shotMetric:paced?"p95Ms":"completedFps",
-  routeFps:[reference,candidate].map(r=>r.measured.map(rate)),
+  routeFps:[reference,candidate].map(r=>r.measured.map(rate)), worstSeconds,
   bake:[reference.active.bake,candidate.active.bake],
   samePostProcessing,comparableLighting,retainedFeatures,candidateMeetsTiming,
   pacedAcceptance:paced?candidate.measured.map(lap=>({passed:lap.meetsCadence,worstSecond:lap.worstSecond,lateCuts:lap.lateCuts})):undefined,

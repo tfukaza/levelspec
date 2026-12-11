@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { readRenderTiers } from "./render-build.mjs";
+import { annotateBuildingGroups } from "./building-groups.mjs";
 import { entryBytes } from "../../compiler/tools/delivery/visual-entry.mjs";
 import { nativeExecutable, reviewBuild } from "../../compiler/tools/native-executable.mjs";
 import { tmpdir } from "node:os";
@@ -14,6 +15,29 @@ import { validateBytes } from "gltf-validator";
 import { buildFramedOffice } from "../../compiler/plugins/buildings/framed-office.ts";
 
 const cli = fileURLToPath(new URL("../levelspec.mjs",import.meta.url));
+
+test("baked draws retain fixed multipart prefab placements while cross-placement instances remain shared", () => {
+  const kit = {root:{id:"kit", children:[{id:"body"}, {id:"fixtures",children:[{id:"lamp"}]}]}};
+  const moving = structuredClone(kit);
+  moving.root.children[1].components = [{id:"motion",type:"game.hinge",writes:["transform"]}];
+  const single = {root:{id:"single",components:[{id:"render-group",type:"render.group"}]}};
+  const placements = ["one","two","one/actor","authored"].map((id,i) => ({id,prefab:["kit","kit","moving","single"][i]}));
+  const model = objectId => ({mesh:0,extras:{objectId}});
+  const batch = owners => ({mesh:0,extensions:{EXT_mesh_gpu_instancing:{attributes:{TRANSLATION:1}}},
+    extras:{batchPlacementOwners:owners}});
+  const meshes = [
+    model("one/__root/body/visual"), model("two/__root/body/visual"),
+    batch(["one/__root/fixtures/lamp/a","one/__root/fixtures/lamp/b"]),
+    batch(["two/__root/fixtures/lamp/visual","one/__root/fixtures/lamp/visual"]),
+    model("one/actor/__root/body/visual"), model("one/actor/__root/fixtures/lamp/visual"), model("authored/__root/visual")
+  ];
+  const doc = {extras:{superspec:{gameObjects:{prefabs:{kit,moving,single},placements}}},
+    scene:0,scenes:[{nodes:meshes.map((_,i)=>i)}],nodes:meshes};
+  const mixed = structuredClone(meshes[3]);
+  assert.equal(annotateBuildingGroups(doc),4);
+  assert.deepEqual(meshes.map(n=>n.extras.superspecLodGroup),["one","two","one",undefined,undefined,undefined,"authored"]);
+  assert.deepEqual(meshes[3],mixed);
+});
 
 test("an editable export carries all current lighting tier pages and excludes a stale build", async t => {
   const directory = await mkdtemp(join(tmpdir(),"level-render-build-"));

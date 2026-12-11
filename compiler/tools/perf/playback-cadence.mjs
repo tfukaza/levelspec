@@ -9,12 +9,12 @@ function metrics(intervals, budgetMs) {
 }
 
 /** Fewest submissions in a complete one-second window (start, start + 1000]. */
-function worstSecond(frames) {
+export function worstSecond(frames, timestamp = frame => frame.rafMs) {
   let end = 0, result = null;
   for (let start = 0; start < frames.length; start++) {
-    const until = frames[start].rafMs + 1000;
-    if (until > frames.at(-1).rafMs) break;
-    while (end < frames.length && frames[end].rafMs <= until) end++;
+    const until = timestamp(frames[start]) + 1000;
+    if (until > timestamp(frames.at(-1))) break;
+    while (end < frames.length && timestamp(frames[end]) <= until) end++;
     const count = end - start - 1;
     if (!result || count < result.fps) result = {fps:count, shot:frames[start].shot, time:frames[start].time};
   }

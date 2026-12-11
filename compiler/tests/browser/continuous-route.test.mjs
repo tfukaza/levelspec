@@ -2,9 +2,18 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { summarizePlaybackCadence, summarizeCompositorCadence } from '../../tools/perf/playback-cadence.mjs';
-import { captureContinuousGpuRoute, summarizeCleanContinuousRoute, summarizeContinuousGpuRoute } from '../../tools/perf/continuous-route.mjs';
+import { captureContinuousGpuRoute, summarizeCleanContinuousRoute, summarizeContinuousGpuRoute, worstCompletionSecond } from '../../tools/perf/continuous-route.mjs';
 
 const expected = ['street','lobby'];
+test('rolling completion counts include a stalled opening and handle simultaneous fence notices', () => {
+  const run = intervals => ({
+    frames:intervals.map((_,i)=>({shot:'street',time:i/60})),
+    timing:{completionNoticeIntervalsMs:intervals},
+  });
+  assert.equal(worstCompletionSecond(run([1100,0,100,100])).fps,0);
+  assert.equal(worstCompletionSecond(run([0,0,250,250,250,250])).fps,4);
+  assert.equal(worstCompletionSecond(run([10,20])),null);
+});
 const ordinaryFrames = [
   {shot:'street',time:0,cut:false},
   {shot:'street',time:.01,cut:false},
