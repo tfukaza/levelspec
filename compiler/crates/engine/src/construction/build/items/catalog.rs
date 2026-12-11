@@ -1,11 +1,11 @@
 //! Place catalog geometry while retaining their AML hosts.
-use crate::construction::STAIR_ITEM;
 use super::{super::ThemeAdapter, ItemOutput};
+use crate::construction::STAIR_ITEM;
 use crate::{
     Session,
     architecture::build::PhysicalBuild,
     authoring::{Profile, Request},
-    geometry_recipes::{definition},
+    geometry_recipes::definition,
 };
 use std::{
     borrow::Cow,
@@ -671,9 +671,7 @@ impl ItemOutput {
                 .map(|count| {
                     let step = node.source.vector("building-repeat-step", [0.; 3]);
                     if step == [0.; 3] || !step.iter().all(|axis| axis.is_finite()) {
-                        return Err(fail(
-                            "A repeated model needs a nonzero local step.".into(),
-                        ));
+                        return Err(fail("A repeated model needs a nonzero local step.".into()));
                     }
                     Ok((0..count as usize)
                         .map(|index| {
@@ -749,7 +747,28 @@ impl ItemOutput {
                             return Err(fail("Model placement cancelled.".into()));
                         }
                         request.placement_transform = Some(pose.0);
+                        let memo = session.item_memo.clone();
+                        let open = || {
+                            memo.lock()
+                                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                        };
+                        // A piece is a function of the kept output, the owner, the pose's
+                        // place among the owner's poses and how the owner draws.
+                        let placement = self.keeps(&node.id).map(|world| {
+                            format!("{}\0{index}/{}\0{}", node.id, poses.len(), u8::from(world))
+                        });
+                        if let Some(placement) = &placement
+                            && let Some(stamp) =
+                                session.kept_item(&request, revision, &|path| physical.asset(path))
+                            && let Some(kept) = open().placed(stamp, placement)
+                        {
+                            self = self
+                                .append_kept(&node.id, &node.source.source, kept)
+                                .map_err(&fail)?;
+                            continue;
+                        }
                         let mut model = build(session, &request)?;
+                        let stamp = open().stamp(&request);
                         // The AML host owns canonical collision, including any optional native proxy.
                         model.instances.retain(|instance| instance.visible);
                         if poses.len() == 1 {
@@ -762,7 +781,21 @@ impl ItemOutput {
                             instance.collidable = false;
                             instance.source = node.source.source.clone();
                         }
-                        self = self.attach_visual(&node.id, model).map_err(&fail)?;
+                        self = match (stamp, placement) {
+                            (Some(stamp), Some(placement)) => {
+                                self.attach_keeping(&node.id, model, |scene, receiver| {
+                                    open().keep_placed(
+                                        stamp,
+                                        &placement,
+                                        scene,
+                                        receiver,
+                                        node.source.source.clone(),
+                                    )
+                                })
+                            }
+                            _ => self.attach_visual(&node.id, model),
+                        }
+                        .map_err(&fail)?;
                     }
                     continue;
                 }

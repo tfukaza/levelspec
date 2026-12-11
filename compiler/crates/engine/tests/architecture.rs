@@ -45,7 +45,8 @@ fn collision_meshes(scene: &Scene) -> impl Iterator<Item = (&[f32], &[u32])> {
         .filter(|mesh| scene.manifest.colliders.contains(&mesh.id))
         .map(|mesh| {
             (
-                &scene.positions[mesh.vertex_start * 3..(mesh.vertex_start + mesh.vertex_count) * 3],
+                &scene.positions
+                    [mesh.vertex_start * 3..(mesh.vertex_start + mesh.vertex_count) * 3],
                 &scene.indices[mesh.index_start..mesh.index_start + mesh.index_count],
             )
         })
@@ -587,9 +588,9 @@ fn warm_draft_reuses_unchanged_items_and_follows_edited_assets() {
     let session = superspec_engine::Session::default();
     let mut preview = draft();
     let update = |session: &superspec_engine::Session,
-                      preview: &mut superspec_engine::studiospec::preview::Preview,
-                      trim: f64,
-                      revision: u32| {
+                  preview: &mut superspec_engine::studiospec::preview::Preview,
+                  trim: f64,
+                  revision: u32| {
         let base = preview.revision();
         preview
             .update(session, &world(trim), revision, base, &supply, &|| false)
@@ -598,7 +599,10 @@ fn warm_draft_reuses_unchanged_items_and_follows_edited_assets() {
     update(&session, &mut preview, 1., 1);
     update(&session, &mut preview, 1.5, 2);
     let built = session.artifact_usage().map(|(_, _, produced)| produced);
-    assert!(built[1] > 0, "the items were not built by the catalog session");
+    assert!(
+        built[1] > 0,
+        "the items were not built by the catalog session"
+    );
     update(&session, &mut preview, 1., 3);
     assert_eq!(
         session.artifact_usage().map(|(_, _, produced)| produced)[1],
@@ -609,10 +613,25 @@ fn warm_draft_reuses_unchanged_items_and_follows_edited_assets() {
     length.set(3.);
     let warm = update(&session, &mut draft(), 1., 4);
     let cold = update(&superspec_engine::Session::default(), &mut draft(), 1., 4);
-    assert!(warm == cold, "an edited item asset did not reach the warm session");
+    assert!(
+        warm == cold,
+        "an edited item asset did not reach the warm session"
+    );
     length.set(2.);
     let restored = update(&session, &mut draft(), 1., 4);
     assert!(restored != warm, "the item ignored its restored asset");
+    // Reused items follow the text around them: a longer attribute moves their source ranges.
+    let shifted = update(&session, &mut draft(), 1.125, 9);
+    let fresh = update(
+        &superspec_engine::Session::default(),
+        &mut draft(),
+        1.125,
+        9,
+    );
+    assert!(
+        shifted == fresh,
+        "reused items kept stale revisions or source ranges"
+    );
 }
 
 #[test]

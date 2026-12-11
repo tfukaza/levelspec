@@ -1,5 +1,5 @@
 //! Prepare a static assembly replacement from the actual placed child renditions.
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use superspec_model::{Mesh, Scene, architecture::Object};
 use superspec_types::{
     bake::BakeReceiver,
@@ -9,22 +9,22 @@ use superspec_types::{
 
 /// The same read-only packet may contain hundreds of disjoint table sets.
 pub(super) struct Index<'a> {
-    owners: BTreeMap<&'a str, &'a Object>,
-    by_owner: BTreeMap<&'a str, Vec<usize>>,
-    levels: BTreeMap<&'a str, (usize, usize)>,
-    occupied: BTreeSet<&'a str>,
-    batched_owners: BTreeSet<&'a str>,
+    owners: HashMap<&'a str, &'a Object>,
+    by_owner: HashMap<&'a str, Vec<usize>>,
+    levels: HashMap<&'a str, (usize, usize)>,
+    occupied: HashSet<&'a str>,
+    batched_owners: HashSet<&'a str>,
     mixed_leaves: Vec<BTreeSet<&'a str>>,
-    materials: BTreeMap<&'a str, &'a Material>,
-    decals: BTreeSet<&'a str>,
+    materials: HashMap<&'a str, &'a Material>,
+    decals: HashSet<&'a str>,
 }
 
 impl<'a> Index<'a> {
     pub(super) fn new(scene: &'a Scene) -> Self {
         let manifest = &scene.manifest;
-        let mut by_owner = BTreeMap::new();
-        let mut occupied = BTreeSet::new();
-        let mut mesh_owners = BTreeMap::new();
+        let mut by_owner = HashMap::new();
+        let mut occupied = HashSet::new();
+        let mut mesh_owners = HashMap::new();
         for (i, mesh) in manifest.meshes.iter().enumerate() {
             occupied.insert(mesh.id.as_str());
             if mesh.visible {
@@ -35,7 +35,7 @@ impl<'a> Index<'a> {
                     .push(i);
             }
         }
-        let mut batched_owners = BTreeSet::new();
+        let mut batched_owners = HashSet::new();
         for batch in &manifest.batches {
             occupied.insert(batch.id.as_str());
             if batch.visible {

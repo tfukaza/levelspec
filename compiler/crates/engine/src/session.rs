@@ -113,6 +113,9 @@ impl Session {
     /// Set the material bake budget for subsequent authored WorldSpec scenes.
     pub fn set_world_material_profile(&mut self, profile: crate::authoring::Profile) {
         self.world_material_profile = profile;
+        if let Ok(mut memo) = self.item_memo.lock() {
+            memo.settings(self.item_settings());
+        }
     }
     /// Measure an authored bake and optionally reuse its encoded maps through a host cache.
     #[cfg(not(target_arch = "wasm32"))]
@@ -163,8 +166,20 @@ impl Session {
     pub(crate) fn begin_world_build(&self) {
         self.runtime.keep_current();
         if let Ok(mut memo) = self.item_memo.lock() {
-            memo.begin();
+            memo.begin(self.item_settings());
         }
+    }
+    /// The settings an item build can read besides its request.
+    fn item_settings(&self) -> String {
+        format!(
+            "{:?}",
+            (
+                self.page_materials,
+                self.shared_tile_period,
+                self.world_limits,
+                self.world_material_profile,
+            )
+        )
     }
     pub(crate) fn build_epoch(&self) -> u64 {
         self.epoch.load(Ordering::Acquire)

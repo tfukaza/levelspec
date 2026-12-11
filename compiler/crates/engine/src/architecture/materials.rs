@@ -213,7 +213,10 @@ impl Compiler<'_> {
                 output.insert(owner, geometry);
                 continue;
             }
-            let faces = wall_faces.get(&owner).map(Vec::as_slice).unwrap_or_default();
+            let faces = wall_faces
+                .get(&owner)
+                .map(Vec::as_slice)
+                .unwrap_or_default();
             let opening_host = if self.resolution.nodes[surface.node].source.kind == "opening" {
                 self.resolution
                     .reference(

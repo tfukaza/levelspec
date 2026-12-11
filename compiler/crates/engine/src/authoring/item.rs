@@ -220,7 +220,11 @@ impl Session {
     }
 
     /// A surface-independent opaque PBR finish needs neither a receiver atlas nor a normal map.
-    fn uniform_item_finish(&mut self, request: &Request, slot: &MaterialRequest) -> Option<Material> {
+    fn uniform_item_finish(
+        &mut self,
+        request: &Request,
+        slot: &MaterialRequest,
+    ) -> Option<Material> {
         if request.inspection.is_some() || !request.material_lods.is_empty() {
             return None;
         }
@@ -466,6 +470,31 @@ impl Session {
         Ok(())
     }
 
+    /// Names the kept output that would answer an unchanged Draft request, for
+    /// [`ItemMemo::placed`](super::item_memo::ItemMemo::placed), without copying it out.
+    pub(crate) fn kept_item(
+        &self,
+        request: &Request,
+        revision: u64,
+        assets: &dyn Fn(&str) -> Result<Arc<[u8]>, String>,
+    ) -> Option<u64> {
+        let open = || {
+            self.item_memo
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+        };
+        let key = open().key(request)?;
+        let reads = open().reads(&key)?;
+        self.begin_authoring(revision, &request.entry).ok()?;
+        for name in &reads {
+            if open().unchecked(name) {
+                let now = assets(name).ok();
+                open().observe(name, now);
+            }
+        }
+        open().touch(&key)
+    }
+
     /// Answers an unchanged Draft request of a world build from its earlier output.
     pub(super) fn item(
         &mut self,
@@ -475,7 +504,10 @@ impl Session {
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Output, Vec<Diagnostic>> {
         let memo = self.item_memo.clone();
-        let open = || memo.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let open = || {
+            memo.lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+        };
         let Some(key) = open().key(request) else {
             return self.build_item(request, revision, assets, cancelled);
         };
@@ -505,7 +537,12 @@ impl Session {
         let reads = open().finish_reading();
         if let Ok(output) = &result {
             observe(&mut reads.iter());
-            open().keep(key, reads, output);
+            open().keep(key.clone(), reads, output);
+            // The kept output shares its meshes with the other placements of the item.
+            let kept = open().find(&key);
+            if let Some(kept) = kept {
+                return Ok(kept);
+            }
         }
         result
     }
@@ -540,7 +577,9 @@ impl Session {
         let mut environment = self.item_environment(&sources);
         let prepared = definition::prepare_in(
             &definition,
-            &request.profile.item_controls(&definition, &placement_controls),
+            &request
+                .profile
+                .item_controls(&definition, &placement_controls),
             &mut environment,
             cancelled,
         )
@@ -891,10 +930,13 @@ impl Session {
                         .map(super::Layer::from),
                 );
                 let flags = plain_flags.get(slot);
-                if !unseamed.is_empty() && flags.is_none() && base_layers.is_empty()
+                if !unseamed.is_empty()
+                    && flags.is_none()
+                    && base_layers.is_empty()
                     && let Some(finish) = self.uniform_item_finish(&selected, material)
                 {
-                    let receivers: BTreeSet<_> = unseamed.drain(..).map(|receiver| receiver.id).collect();
+                    let receivers: BTreeSet<_> =
+                        unseamed.drain(..).map(|receiver| receiver.id).collect();
                     for instance in &mut model.instances {
                         if receivers.contains(&instance.id) {
                             instance.material = Some(finish.id.clone());

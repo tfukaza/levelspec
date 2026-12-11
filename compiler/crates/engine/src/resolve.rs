@@ -1,9 +1,10 @@
+use crate::runtime::profiles::triangulate;
 use std::collections::{BTreeMap, BTreeSet};
 use superspec_aml::{
     architecture::{Document, Node, Value},
     diagnostic::Diagnostic,
 };
-use superspec_geometry::{Profile, math::*, triangulate};
+use superspec_geometry::{Profile, math::*};
 
 pub(crate) const MAX_EXPANDED_ELEMENTS: usize = 100_000;
 pub(crate) const MAX_GENERATED_TRIANGLES: usize = 4_000_000;

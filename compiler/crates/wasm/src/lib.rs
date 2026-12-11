@@ -93,6 +93,10 @@ pub fn prepare_mass(input: &[u8]) -> Result<Vec<u8>, JsValue> {
 #[derive(Default)]
 pub struct Compiler {
     assets: BTreeMap<String, Vec<u8>>,
+    /// The snapshot `clear_assets` replaced, kept until the next preview so that an asset
+    /// supplied again with the same bytes keeps its version.
+    stale: BTreeMap<String, Vec<u8>>,
+    asset_version: u64,
     session: superspec_engine::Session,
     preview: superspec_engine::studiospec::preview::Preview,
     staged: staged::StagedExport,
@@ -127,7 +131,15 @@ impl Compiler {
         ) {
             return Err(JsValue::from_str(&message));
         }
-        self.assets.insert(name, bytes.to_vec());
+        let kept = self.stale.remove(&name).filter(|old| old == bytes);
+        if kept.is_none() && self.assets.get(&name).is_none_or(|old| old != bytes) {
+            self.asset_version += 1;
+            self.preview
+                .asset_versions
+                .insert(name.clone(), self.asset_version);
+        }
+        self.assets
+            .insert(name, kept.unwrap_or_else(|| bytes.to_vec()));
         Ok(())
     }
 
@@ -283,7 +295,7 @@ impl Compiler {
 
     /// Drops the prior asset snapshot before installing the next; admission cache owns its own bound.
     pub fn clear_assets(&mut self) {
-        self.assets.clear();
+        self.stale = std::mem::take(&mut self.assets);
     }
     pub fn cache_stats(&self) -> String {
         serde_json::to_string(&self.session.stats()).expect("finite cache counters")
@@ -410,6 +422,7 @@ impl Compiler {
         self.preview.batch_spans = batch_spans.unwrap_or(false);
         self.preview.foliage_mass_refs = foliage_mass_refs.unwrap_or(false);
         self.preview.draft_materials = draft_materials.unwrap_or(false);
+        self.stale.clear();
         self.preview.update(
             &self.session,
             source,

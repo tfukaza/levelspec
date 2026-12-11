@@ -61,6 +61,32 @@ pub struct Preview {
     pub compact: bool,
     /// Receives the name of each compact Draft build phase as it starts, for host timing.
     pub observe: Option<std::sync::Arc<dyn Fn(&str) + Send + Sync>>,
+    /// Set by a host that knows when an asset changes: a name returns the same bytes for as
+    /// long as it keeps its version here, so those bytes are digested once per version.
+    pub asset_versions: BTreeMap<String, u64>,
+    digests: Digests,
+}
+
+type Digests = std::sync::Mutex<std::collections::HashMap<String, (u64, Input)>>;
+
+fn input(
+    versions: &BTreeMap<String, u64>,
+    digests: &Digests,
+    name: &str,
+    result: &Result<Vec<u8>, String>,
+) -> Input {
+    let Some(&version) = versions.get(name).filter(|_| result.is_ok()) else {
+        return Input::read(name, result);
+    };
+    let mut digests = digests
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some((_, input)) = digests.get(name).filter(|(known, _)| *known == version) {
+        return *input;
+    }
+    let input = Input::read(name, result);
+    digests.insert(name.to_owned(), (version, input));
+    input
 }
 
 impl Preview {
@@ -85,7 +111,9 @@ impl Preview {
             && let Some(mut manifest) =
                 metadata_edit(&previous.source, source, &previous.scene.manifest)
             && previous.inputs.iter().all(|(name, input)| {
-                *input != Input::Unverified && Input::read(name, &assets(name)) == *input
+                *input != Input::Unverified
+                    && self::input(&self.asset_versions, &self.digests, name, &assets(name))
+                        == *input
             })
             && !cancelled()
         {
@@ -120,7 +148,7 @@ impl Preview {
         let inputs = RefCell::new(BTreeMap::new());
         let read = |name: &str| {
             let bytes = assets(name);
-            let digest = Input::read(name, &bytes);
+            let digest = input(&self.asset_versions, &self.digests, name, &bytes);
             let mut reads = inputs.borrow_mut();
             let entry = reads.entry(name.to_owned()).or_insert(digest);
             if *entry != digest {

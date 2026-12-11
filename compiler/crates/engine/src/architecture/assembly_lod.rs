@@ -1,6 +1,6 @@
 //! Lower separately authored visual replacements without changing physical ownership.
 use crate::resolve::Resolution;
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 use superspec_model::Scene;
 use superspec_types::{
     architecture::Node,
@@ -150,7 +150,7 @@ impl AssemblyLods {
         }
         let (alternate_meshes, alternate_batches) =
             superspec_model::lod::alternate_ids(&scene.manifest.geometry_lods);
-        let member_meshes: BTreeSet<_> = scene
+        let member_meshes: HashSet<_> = scene
             .manifest
             .geometry_lods
             .iter()
@@ -161,7 +161,7 @@ impl AssemblyLods {
                     .flat_map(|level| level.meshes.iter().map(String::as_str))
             })
             .collect();
-        let member_batches: BTreeSet<_> = scene
+        let member_batches: HashSet<_> = scene
             .manifest
             .geometry_lods
             .iter()
@@ -189,7 +189,7 @@ impl AssemblyLods {
             .colliders
             .iter()
             .map(String::as_str)
-            .collect::<BTreeSet<_>>();
+            .collect::<HashSet<_>>();
         let mut compiled_groups = Vec::new();
         let mut derived = Vec::new();
         let mut warnings = Vec::new();
@@ -198,7 +198,7 @@ impl AssemblyLods {
             .clone()
             .filter(|(mesh, _)| !alternate_meshes.contains(mesh))
             .map(|(_, owner)| owner)
-            .collect::<BTreeSet<_>>();
+            .collect::<HashSet<_>>();
         for Declaration {
             source,
             covered,

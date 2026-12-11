@@ -79,7 +79,7 @@ fn reshape(source: &Node, node: &mut Node, id: String, plot: &Plot, profiles: &m
 }
 
 fn valid(plot: &Plot) -> bool {
-    superspec_geometry::triangulate(plot.clone(), &[], &[]).is_ok()
+    crate::runtime::profiles::triangulate(plot.clone(), &[], &[]).is_ok()
 }
 
 /// Removes `cutters` (widened by `widen`) from `plot`. Returns the remaining and removed

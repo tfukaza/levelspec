@@ -219,6 +219,32 @@ pub(crate) fn place<'a>(
             cancelled,
         )
         .map_err(&fail)?;
+        // The piece a placement adds is a function of its plant model, pose and wind.
+        let pose: Vec<u64> = node
+            .matrix
+            .0
+            .iter()
+            .flatten()
+            .copied()
+            .chain(WIND.map(|name| node.source.number(name, f64::NAN)))
+            .map(f64::to_bits)
+            .chain([u64::from(items.keeps(&node.id) == Some(true))])
+            .collect();
+        let open = || {
+            session
+                .item_memo
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+        };
+        if items.keeps(&node.id).is_some() {
+            let kept = open().plant(&node.id, &local, &pose);
+            if let Some(kept) = kept {
+                items = items
+                    .append_kept(&node.id, &node.source.source, kept)
+                    .map_err(&fail)?;
+                continue;
+            }
+        }
         let mut placed =
             scene::place_tree(&local, &node.id, node.matrix, &node.source.source).map_err(&fail)?;
         for batch in &mut placed.batches {
@@ -229,10 +255,35 @@ pub(crate) fn place<'a>(
                 look.wind = override_wind(&node.source, look.wind);
             }
         }
-        items = items.attach_visual(&node.id, placed).map_err(&fail)?;
+        items = if items.keeps(&node.id).is_some() {
+            items.attach_keeping(&node.id, placed, |scene, receiver| {
+                open().keep_plant(
+                    &node.id,
+                    local.clone(),
+                    pose,
+                    scene,
+                    receiver,
+                    node.source.source.clone(),
+                )
+            })
+        } else {
+            items.attach_visual(&node.id, placed)
+        }
+        .map_err(&fail)?;
     }
     Ok(items)
 }
+
+/// The attributes [`override_wind`] reads.
+const WIND: [&str; 7] = [
+    "wind-strength",
+    "wind-angle",
+    "wind-flutter",
+    "wind-azimuth",
+    "wind-scale",
+    "wind-speed",
+    "wind-bias",
+];
 
 fn override_wind(
     node: &Node,
