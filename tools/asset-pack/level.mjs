@@ -2,7 +2,8 @@ import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { createProject, saveProject, writeAssetPack } from "@superspec/studio/project";
-import { entityDelivery } from "../../compiler/tools/delivery/graphics-delivery.mjs";
+import { entityDelivery } from "../../compiler/tools/delivery/entity-delivery.mjs";
+import { bindGameplay } from "./gameplay.mjs";
 import { materialAssets } from "./materials.mjs";
 import { equivalentDraws, openGlb, selectGlb } from "./glb.mjs";
 
@@ -248,11 +249,12 @@ export async function packCompiledLevel(input, companions, format = "sspack") {
 
 /** Native hosts may read the independently sized sections directly from disk. */
 export async function writeLevel(visual,collision,navigation,companions,format) {
-  const pack = levelAssets(visual,collision,JSON.parse(new TextDecoder().decode(navigation)),companions);
+  const pack = await bindGameplay(levelAssets(visual,collision,JSON.parse(new TextDecoder().decode(navigation)),companions));
   let blob;
   if (format === "ssproject") {
     const project = createProject(pack.id);
     project.assets = pack.assets;
+    project.modules = pack.modules;
     project.scenes[project.startupScene].objects.push({id:"level",prefab:pack.entries[0]});
     blob = await saveProject(project);
   } else if (format === "sspack") {

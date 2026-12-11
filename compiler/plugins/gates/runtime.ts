@@ -28,3 +28,5 @@ export const hinge: ComponentProvider = (object, config) => {
     },
   };
 };
+
+export default hinge;

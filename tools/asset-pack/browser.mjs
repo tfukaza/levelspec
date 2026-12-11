@@ -35,7 +35,7 @@ try {
   page.on("pageerror",error => errors.push(error.message));
   await page.goto(url);
   await page.locator("#open-aml").setInputFiles({name:"courts.aml",mimeType:"application/xml",
-    buffer:Buffer.from('<architecture version="1" id="courts"><box id="platform" width="6" depth="6" height="0.3"/></architecture>')});
+    buffer:Buffer.from('<architecture version="1" id="courts"><box id="platform" width="6" depth="6" height="0.3"/><object id="gate" src="@standard/gates/garden.prefab.json"/></architecture>')});
   await page.waitForFunction(() => document.querySelector("#status")?.dataset.state === "ready"
     && document.querySelector("#aml")?.value.includes('id="courts"'),{},{timeout:120000});
   const [download] = await Promise.all([
@@ -54,6 +54,10 @@ try {
   const opened = await openProject(await readFile(await game.path()));
   assert.deepEqual(opened.scenes[opened.startupScene].objects,[{id:"level",prefab:entries[0]}]);
   assert.deepEqual(opened.assets.map(a => a.id).sort(),project.assets.map(a => a.id).sort());
+  const provider = opened.assets.find(asset => asset.id === opened.modules["garden.hinge"]);
+  assert.ok(provider,"exported dataset includes the interactive gate implementation");
+  assert.equal(project.modules["garden.hinge"],provider.id);
+  assert.match(new TextDecoder().decode(provider.files[provider.entry]),/export default hinge/);
   assert.deepEqual(errors,[]);
   console.log("Browser export imported",project.assets.length,"editable assets.");
 } finally {

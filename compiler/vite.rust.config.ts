@@ -1,8 +1,24 @@
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, normalizePath, type Plugin } from "vite";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { bundledComponentSources, componentFiles } from "../tools/asset-pack/gameplay-sources.mjs";
 import { officeStarter } from "./plugins/buildings/office-starter.ts";
 import courtyardProjects from "./demos/industrial-courtyard/projects.json" with { type: "json" };
+
+/** Bake the same source modules as the CLI into the browser editor at build time. */
+function gameplayModules(): Plugin {
+  const moduleId = normalizePath(resolve("../tools/asset-pack/gameplay-sources.mjs"));
+  return {
+    name: "levelspec-bundled-gameplay",
+    enforce: "pre",
+    async load(id) {
+      if (normalizePath(id) !== moduleId) return;
+      for (const file of Object.values(componentFiles)) this.addWatchFile(file);
+      const sources = await bundledComponentSources();
+      return "export async function bundledComponentSources() { return " + JSON.stringify(sources) + "; }";
+    },
+  };
+}
 
 /** Fail the native viewer build if a browser compiler becomes reachable from any editor. */
 function nativeBoundary(): Plugin {
@@ -57,7 +73,7 @@ export default defineConfig(({ mode }) => {
     base: "./",
     root: "editor",
     publicDir: false,
-    plugins: [industrialCourtyard(), officeStarter(), ...(native ? [nativeBoundary()] : [])],
+    plugins: [gameplayModules(), industrialCourtyard(), officeStarter(), ...(native ? [nativeBoundary()] : [])],
     server: { host: "127.0.0.1", fs: { allow: [".."] }, headers: { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp" } },
     build: { outDir: `../generated/${native ? "native-viewer" : "rust-editor"}`, emptyOutDir: true, rollupOptions: { input: {
       native: "editor/native.html", editor: "editor/index.html", preview: "editor/preview.html",
