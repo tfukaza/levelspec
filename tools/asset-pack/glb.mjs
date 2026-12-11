@@ -183,11 +183,6 @@ export function selectGlb(input, leaves, inverseFrame, materialIndex, boundMater
     const root = doc.scenes[doc.scene ?? 0].nodes[0];
     const index = node(root);
     out.scenes[0].nodes = [index];
-    // Source vertices and placements are Z-up beneath the glTF axis conversion.
-    if (inverseFrame && out.nodes[index].children?.length) {
-      const children = out.nodes[index].children;
-      out.nodes[index].children = [out.nodes.push({matrix:inverseFrame,children}) - 1];
-    }
     const groups = [];
     for (const group of doc.extras?.worldSpecAssemblyLods?.groups ?? []) {
       const covered = group.coveredNodes.filter(n => selected.has(n));
@@ -202,6 +197,11 @@ export function selectGlb(input, leaves, inverseFrame, materialIndex, boundMater
       groups.push({...group, coveredNodes, levels});
     }
     if (groups.length) out.extras = {worldSpecAssemblyLods:{version:1,groups}};
+    // Every source and replacement anchor shares the same local frame beneath the axis conversion.
+    if (inverseFrame && out.nodes[index].children?.length) {
+      const children = out.nodes[index].children;
+      out.nodes[index].children = [out.nodes.push({matrix:inverseFrame,children}) - 1];
+    }
   }
   if (byteLength) out.buffers = [{byteLength}];
   const used = (doc.extensionsUsed ?? []).filter(name => name !== "KHR_lights_punctual" && name !== "EXT_mesh_gpu_instancing");

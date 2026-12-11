@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "id": "stoa-trailer",
+  "shots": [
+    {
+      "id": "birdseye",
+      "keyframes": [
+        { "time": 0, "position": [47, -43, 59], "target": [0, 0, 0], "fov": 46 },
+        { "time": 2, "position": [34, -37, 68], "target": [0, 0, 0], "fov": 49 },
+        { "time": 4.2, "position": [15, -23, 80], "target": [0, 0, 0], "fov": 49 }
+      ]
+    },
+    {
+      "id": "east-service-works",
+      "keyframes": [
+        { "time": 0, "position": [35, -19, 9.3], "target": [13, -10, 5.3], "fov": 62 },
+        { "time": 3.4, "position": [28.4, -17.5, 7], "target": [12.2, -14.5, 5.75], "fov": 65 }
+      ]
+    },
+    {
+      "id": "west-office",
+      "keyframes": [
+        { "time": 0, "position": [-28.2, 4.03, -0.32], "target": [-28.7, 6.7, -0.88], "fov": 64 },
+        { "time": 3.0, "position": [-27.9, 4.55, -0.27], "target": [-29.15, 6.36, -0.85], "fov": 60 }
+      ]
+    },
+    {
+      "id": "steel-hall",
+      "keyframes": [
+        { "time": 0, "position": [-5.4, 1.8, 1.65], "target": [-1.2, 5.6, 2.72], "fov": 66 },
+        { "time": 1.6, "position": [-5.2, 0.2, 1.70], "target": [-1.2, 4.5, 1.95], "fov": 62 },
+        { "time": 3.3, "position": [-4.9, -1.4, 1.85], "target": [-2.8, 3.8, 1.75], "fov": 60 }
+      ]
+    },
+    {
+      "id": "glazed-gallery",
+      "keyframes": [
+        { "time": 0, "position": [4.1, -3.35, 8.45], "target": [-1, 2.25, 8.45], "fov": 60 },
+        { "time": 3.5, "position": [2.4, -3.85, 8.65], "target": [-1.75, 3.2, 7.8], "fov": 55 }
+      ]
+    },
+    {
+      "id": "team-cables-and-railing",
+      "keyframes": [
+        { "time": 0, "position": [3.15, 6.15, 5.36], "target": [4.97, 7.87, 4.85], "fov": 61 },
+        { "time": 3.25, "position": [2.55, 6.0, 5.5], "target": [4.75, 8.4, 4.6], "fov": 63 }
+      ]
+    },
+    {
+      "id": "first-person",
+      "keyframes": [
+        { "time": 0, "position": [-8.4, 29.2, 1.70], "target": [-1.9, 26, 1.66], "fov": 60 },
+        { "time": 2.0, "position": [-8.6, 28.4, 1.68], "target": [-1.7, 25.7, 1.65], "fov": 58 },
+        { "time": 4.8, "position": [-8.55, 27.4, 1.72], "target": [-1.9, 25.3, 1.65], "fov": 58 }
+      ],
+      "actors": [
+        { "asset": "choreography/first-person.glb", "space": "camera", "position": [0, 0, 0] }
+      ]
+    },
+    {
+      "id": "hall-crossfire",
+      "keyframes": [
+        { "time": 0, "position": [-4.25, -2.2, 1.73], "target": [-5.15, 0.4, 1.28], "fov": 57 },
+        { "time": 3.6, "position": [-4.0, -1.5, 1.63], "target": [-5.15, 0.1, 1.27], "fov": 58 }
+      ],
+      "actors": [
+        { "asset": "choreography/crossfire.glb", "space": "world", "position": [-5.0, 0.7, 0], "rotation": [0, 65, 0] },
+        { "asset": "choreography/crossfire-blue.glb", "space": "world", "position": [-5.7, -0.45, 0], "rotation": [0, 105, 0] }
+      ]
+    },
+    {
+      "id": "poster",
+      "keyframes": [
+        { "time": 0, "position": [4.15, -3.25, 5.2], "target": [-1, 1.35, 7.2], "fov": 63 },
+        { "time": 5.0, "position": [5.75, -4.6, 5.55], "target": [-1.1, 1.4, 7.35], "fov": 65 }
+      ],
+      "title": { "text": "KLALI", "font": "choreography/SuperPixelFluid-Regular.woff2", "tracking": 124 }
+    }
+  ]
+}

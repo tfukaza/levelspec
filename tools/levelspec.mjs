@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
 import { access, mkdir, mkdtemp, open, readFile, realpath, rename, rm } from "node:fs/promises";
-import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
+import { resolveStudioPostProcessing, studioPostProcessingAsset } from "../compiler/browser/model/studio-post-processing.ts";
+import { parseCameraSequence, sequenceCompanions } from "../compiler/browser/model/camera-sequence.ts";
+import { worldProjectSettingsAsset } from "../compiler/browser/model/world-project-settings.ts";
 
 const repository = fileURLToPath(new URL("../",import.meta.url));
 const name = "levelspec-compiler" + (process.platform === "win32" ? ".exe" : "");
@@ -51,6 +54,15 @@ async function exportPack(args) {
   const directory = await mkdtemp(join(tmpdir(),"levelspec-export-"));
   const output = resolve(options[2]), staging = join(dirname(output),"." + randomUUID() + ".sspack");
   try {
+    const cached = output.toLowerCase().endsWith(".ssproject") && basename(options[0]) === "project.studio.json";
+    const entryBefore = cached && await readFile(options[0], "utf8");
+    let published, executable, generation;
+    if (cached && JSON.parse(entryBefore).lighting) {
+      published = await import("./asset-pack/render-build.mjs");
+      const native = await compiler();
+      executable = native.prefix.length ? undefined : native.command;
+      generation = (await published.currentRenderGeneration(options[0], executable))?.generation;
+    }
     const frame = join(directory,"scene.bin");
     const {code,report} = await runNative(["pack-input",resolve(options[0]),"--out",frame,"--json"],true);
     if (code !== 0) {
@@ -62,7 +74,10 @@ async function exportPack(args) {
     }
     const settings = await projectSettings(options[0],settingsFiles);
     const sections = await readSections(frame);
-    const {id,assetCount,blob} = await writeLevel(...sections,settings,output.toLowerCase().endsWith(".ssproject") ? "ssproject" : "sspack");
+    const renderTiers = generation ? await published.readRenderTiers(options[0], executable, generation) : undefined;
+    if (cached && entryBefore !== await readFile(options[0], "utf8"))
+      throw Error("Saved project changed during export. Export the current revision again.");
+    const {id,assetCount,blob} = await writeLevel(...sections,settings,output.toLowerCase().endsWith(".ssproject") ? "ssproject" : "sspack",renderTiers);
     await mkdir(dirname(output),{recursive:true});
     const file = await open(staging,"wx");
     try { for await (const bytes of blob.stream()) await file.writeFile(bytes); }
@@ -105,15 +120,30 @@ async function projectSettings(input, names) {
   const base = await realpath(dirname(resolve(input)));
   const record = input.endsWith(".studio.json") ? JSON.parse(await readFile(input,"utf8")) : null;
   const result = Object.create(null);
-  for (const name of names) {
+  async function load(name, required) {
     const entry = record ? record.assets[name] : name;
-    if (!entry) continue;
+    if (!entry) {
+      if (required) throw Error("Missing camera sequence companion " + name);
+      return;
+    }
     let file;
     try { file = await realpath(resolve(base,entry)); }
-    catch (error) { if (!record && error.code === "ENOENT") continue; throw error; }
+    catch (error) { if (!required && !record && error.code === "ENOENT") return; throw error; }
     const local = relative(base,file);
     if (local === ".." || local.startsWith(".." + sep) || isAbsolute(local)) throw Error("Project companion escapes source directory: " + name);
     result[name] = await readFile(file);
+  }
+  for (const name of names) await load(name, false);
+  const presentation = result[worldProjectSettingsAsset] && JSON.parse(new TextDecoder().decode(result[worldProjectSettingsAsset]));
+  if (presentation?.cameraSequence) {
+    for (const name of sequenceCompanions(parseCameraSequence(presentation.cameraSequence))) await load(name, true);
+  }
+  if (!result[studioPostProcessingAsset]) {
+    const sourceFile = await realpath(record ? resolve(base, record.entry) : resolve(input));
+    const local = relative(base, sourceFile);
+    if (local === ".." || local.startsWith(".." + sep) || isAbsolute(local)) throw Error("Project entry escapes source directory.");
+    const profile = resolveStudioPostProcessing(await readFile(sourceFile, "utf8"));
+    if (profile) result[studioPostProcessingAsset] = new TextEncoder().encode(JSON.stringify(profile));
   }
   return result;
 }

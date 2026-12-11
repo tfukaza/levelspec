@@ -73,7 +73,7 @@ export async function matchesCatalogInputs(executable, inputs, signal) {
   return Object.entries(inputs).every(([key, value]) => actual[key] === value);
 }
 
-async function reviewBuild(executable, signal) {
+export async function reviewBuild(executable, signal) {
   const result = await invoke(executable, ["--build-info"], { signal, windowsHide: true });
   const { build, review } = JSON.parse(result.stdout);
   return review === 1 && /^[a-f0-9]{64}$/.test(build) ? build : undefined;

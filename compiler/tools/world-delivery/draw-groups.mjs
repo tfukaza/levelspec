@@ -5,6 +5,7 @@
 // group the compiler planned.
 //
 //   node tools/world-delivery/draw-groups.mjs scene.glb
+import { annotateBuildingGroups } from "../../../tools/asset-pack/building-groups.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -153,6 +154,7 @@ export async function publishDrawGroups(path, { materialTables = true } = {}) {
     }
     Object.assign(json.buffers[merged], { uri: await store(Buffer.concat(chunks)), byteLength: length });
   } else json.buffers.pop();
+  annotateBuildingGroups(json);
   const output = entryBytes(json, compact, { compactProvenance });
   const afterFiles = cityCompanionUris(json);
   let additionalBytes = output.length - original.length;

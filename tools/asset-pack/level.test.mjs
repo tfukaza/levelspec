@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { readRenderTiers } from "./render-build.mjs";
+import { entryBytes } from "../../compiler/tools/delivery/visual-entry.mjs";
+import { nativeExecutable, reviewBuild } from "../../compiler/tools/native-executable.mjs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,6 +14,37 @@ import { validateBytes } from "gltf-validator";
 import { buildFramedOffice } from "../../compiler/plugins/buildings/framed-office.ts";
 
 const cli = fileURLToPath(new URL("../levelspec.mjs",import.meta.url));
+
+test("an editable export carries all current lighting tier pages and excludes a stale build", async t => {
+  const directory = await mkdtemp(join(tmpdir(),"level-render-build-"));
+  t.after(() => rm(directory,{recursive:true,force:true}));
+  const generation = "builds/abcd";
+  const folder = join(directory,generation,"tiers/high");
+  await mkdir(join(folder,"pages"),{recursive:true});
+  const source = '<architecture version="1" id="sample"></architecture>';
+  await writeFile(join(directory,"scene.aml"),source);
+  const entry = join(directory,"project.studio.json");
+  await writeFile(entry,JSON.stringify({schemaVersion:1,kind:"world",entry:"scene.aml",assets:{},lighting:generation+"/lighting.json"}));
+  const compilerBuild = await reviewBuild(nativeExecutable("levelspec-compiler", process.env.LEVELSPEC_CLI));
+  const inputs = {source:createHash("sha256").update(source).digest("hex"),catalog:{},companions:{},compilerBuild};
+  await writeFile(join(directory,generation,"lighting.json"),JSON.stringify({version:1,generation,inputs,tiers:{high:"tiers/high/scene.glb"}}));
+  const glb = entryBytes({asset:{version:"2.0"},scene:0,scenes:[{nodes:[]}],nodes:[],
+    extras:{superspecMaterialTables:{page:"pages/albedo.png"}}}, Buffer.alloc(0));
+  await writeFile(join(folder,"scene.glb"),glb);
+  await writeFile(join(folder,"pages/albedo.png"),new Uint8Array([8,9]));
+  const tiers = await readRenderTiers(entry);
+  assert.deepEqual(Object.keys(tiers.high).sort(),["pages/albedo.png","scene.glb"]);
+  assert.deepEqual(tiers.high["scene.glb"],glb);
+  const receipt = join(directory,generation,"lighting.json");
+  const latest = JSON.parse(await readFile(receipt,"utf8"));
+  delete latest.inputs.compilerBuild;
+  await writeFile(receipt,JSON.stringify(latest));
+  assert.equal(await readRenderTiers(entry),undefined);
+  latest.inputs.compilerBuild = compilerBuild;
+  await writeFile(receipt,JSON.stringify(latest));
+  await writeFile(join(directory,"scene.aml"),source+"\n");
+  assert.equal(await readRenderTiers(entry),undefined);
+});
 function run(args) {
   return spawnSync(process.execPath,[cli,...args],{encoding:"utf8",windowsHide:true});
 }
@@ -23,15 +58,24 @@ test("agent export and World Studio conversion produce independent editable obje
   const extra=names.map((id,i)=>'<object id="'+id+'" src="@standard/gates/garden.prefab.json" position="'+(i*5+30)+' 0 0"/>').join("");
   await writeFile(source,xml.replace("</architecture>",extra+"</architecture>"));
   const office = buildFramedOffice({parameters:{floors:2},context:{},seed:1,signal:new AbortController().signal});
+  for (const [i,id] of ["near-west","near-east","distant"].entries()) office.root.children.push({
+    id,transform:{position:[i*2,0,0]},components:[{id:"visual",type:"render.model",
+      config:{src:"@standard/power/courtyard-socket.geometry.json"}}]});
+  office.root.components = [{id:"distance",type:"render.lod",config:{near:["near-west","near-east"],far:"distant",distance:100}}];
   await writeFile(join(dir,"office.prefab.json"),JSON.stringify(office));
   const viewsName = ".superspec-project-settings.json";
   const views = [{id:"entrance",eye:[4,0,2],target:[0,0,1]}];
-  await writeFile(join(dir,viewsName),JSON.stringify({views}));
+  const cameraSequence = {version:1,id:"opening",shots:[{id:"gate",keyframes:[0,1].map(time => ({
+    time,position:[4,time,2],target:[0,0,1],fov:50,
+  })),title:{text:"Yard",font:"title.woff2",tracking:3}}]};
+  const font = Uint8Array.of(2,3,5,7);
+  await writeFile(join(dir,"title.woff2"),font);
+  await writeFile(join(dir,viewsName),JSON.stringify({views,cameraSequence}));
   const studio = join(dir,"project.studio.json");
-  await writeFile(studio,JSON.stringify({schemaVersion:1,kind:"world",entry:"yard.aml",assets:{"office.prefab.json":"office.prefab.json",[viewsName]:viewsName},lighting:null}));
+  await writeFile(studio,JSON.stringify({schemaVersion:1,kind:"world",entry:"yard.aml",assets:{"office.prefab.json":"office.prefab.json",[viewsName]:viewsName,"title.woff2":"title.woff2"},lighting:null}));
   const target = join(dir,"yard.sspack");
   const conversion = run(["export",studio,"--out",target,"--json"]);
-  assert.equal(conversion.status,0,conversion.stderr);
+  assert.equal(conversion.status,0,conversion.stderr || conversion.stdout);
   const packed = await readFile(target);
   const result = run(["export",source,"--out",target,"--json"]);
   assert.equal(result.status,0,result.stderr);
@@ -41,6 +85,13 @@ test("agent export and World Studio conversion produce independent editable obje
   const gameExport = run(["export",studio,"--out",gameFile,"--json"]);
   assert.equal(gameExport.status,0,gameExport.stderr);
   const game = await openProject(await readFile(gameFile));
+  for (const current of [game,project]) {
+    const root = resolveProjectPrefab(current, entries[0]).root;
+    const id = root.components.find(c => c.type === "scene.sequence").config.asset;
+    const resource = current.assets.find(a => a.id === id);
+    assert.deepEqual(JSON.parse(new TextDecoder().decode(resource.files[resource.entry])),cameraSequence);
+    assert.deepEqual([...resource.files["title.woff2"]],[...font]);
+  }
   assert.equal(game.scenes.main.objects[0].prefab,entries[0]);
   assert.equal(game.modules["garden.hinge"],project.modules["garden.hinge"]);
   const implementation = game.assets.find(asset => asset.id === game.modules["garden.hinge"]);
@@ -66,6 +117,11 @@ test("agent export and World Studio conversion produce independent editable obje
   assert.deepEqual(child("east").transform.position,[4,1,0]);
   assert.equal(child("east").components[0].config.asset,child("west").components[0].config.asset);
   assert.equal(getAsset(root.bindings[child("office").components[0].config.asset]).kind,"prefab");
+  const building = resolveProjectPrefab(project,root.bindings[child("office").components[0].config.asset]).root;
+  assert.ok(building.components.some(c => c.type === "render.group"));
+  const lod = building.components.find(c => c.type === "render.lod");
+  assert.ok(lod?.config.near.length > 1 && building.children.some(c => c.id === lod.config.far),
+    "the editable office switches its near children together at their native parent");
   const gate = getAsset(root.bindings[child("east").components[0].config.asset]);
   const expanded = resolveProjectPrefab(project,gate.id);
   assert.ok(expanded.root.children.find(c => c.id==="leaf").components.some(c => c.type === "garden.hinge"));

@@ -1,11 +1,13 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
-import { createProject, saveProject, writeAssetPack } from "@superspec/studio/project";
+import { createProject, saveProject, sceneFingerprint, writeAssetPack } from "@superspec/studio/project";
 import { entityDelivery } from "../../compiler/tools/delivery/entity-delivery.mjs";
 import { bindGameplay } from "./gameplay.mjs";
 import { materialAssets } from "./materials.mjs";
 import { equivalentDraws, openGlb, selectGlb } from "./glb.mjs";
+import { parseCameraSequence, sequenceCompanions } from "../../compiler/browser/model/camera-sequence.ts";
+import { restorePrefabLods } from "./editable-assemblies.mjs";
 
 const utf8 = new TextEncoder();
 const jsonBytes = data => utf8.encode(JSON.stringify(data));
@@ -60,6 +62,7 @@ export function levelAssets(visualBytes, collisionBytes, navigation, companions 
   const prefix = segment(meta.id), assets = [], root = {id:"level",children:[],components:[]};
   const rootBindings = Object.create(null), definitions = new Map();
   const architecture = new Map(meta.architecture?.objects.map(o => [o.id,o]) ?? []);
+  const buildings = new Set([...architecture.values()].filter(o => o.attributes?.["building-role"] === "building").map(o => o.id));
   const placements = new Map(meta.gameObjects?.placements.map(p => [p.id,p]) ?? []);
   const groups = new Map(), instanceSlots = new Map();
   const authoredIds=new Set([...placements.keys(),...architecture.keys(),...(meta.architecture?.metadata??[]).map(m=>m.id)]);
@@ -152,7 +155,8 @@ export function levelAssets(visualBytes, collisionBytes, navigation, companions 
           (path === target.path + "/" + c.id || path.startsWith(target.path + "/" + c.id + "/")))) return;
       } else {
         const resolved = architecture.get(owner);
-        const feature = resolved?.instances?.[0] ?? resolved?.assemblies?.[0] ?? owner.split("/")[0];
+        const feature = resolved?.assemblies?.find(id => buildings.has(id)) ??
+          resolved?.instances?.[0] ?? resolved?.assemblies?.[0] ?? owner.split("/")[0];
         const key = "feature-" + feature;
         if (!groups.has(key)) {
           const frame = objectMatrix(architecture.get(feature));
@@ -166,8 +170,23 @@ export function levelAssets(visualBytes, collisionBytes, navigation, companions 
   }
   collect(visual,"visual");
   collect(collision,"collision");
+  const declaredAssemblies = visual.doc.extras?.worldSpecAssemblyLods?.groups ?? [];
+  restorePrefabLods(visual, groups, definitions);
   for (const g of groups.values()) {
     const id = prefix + "/objects/" + segment(g.key);
+    const placement = definitions.get(g.key);
+    const building = g.key.startsWith("feature-") && buildings.has(g.key.slice("feature-".length));
+    const parts = [...g.byPath.values()];
+    const fixedPrefab = placement && parts.filter(part => part.visual.length > 0).length > 1 && parts.every(part =>
+      part.node.components.every(c => !c.writes?.length && ["collision.boxes","collision.prism","render.lod","game.marker"].includes(c.type)));
+    const assembly = placement && declaredAssemblies.some(group =>
+      group.cameraOnly && group.coveredSourceIds.every(source => source.startsWith(placement + "/")));
+    if (building || assembly || fixedPrefab) {
+      let marker = "visual-group";
+      const occupied = new Set([...g.template.children ?? [], ...g.template.components ?? []].map(node => node.id));
+      while (occupied.has(marker)) marker += "-group";
+      g.template.components.push({id:marker,type:"render.group"});
+    }
     for (const [path,data] of g.byPath) {
       const placementId = definitions.get(g.key);
       const matrix = placementId ? objectMatrix(architecture.get(placementId + "/" + path)) : g.frame;
@@ -208,12 +227,20 @@ export function levelAssets(visualBytes, collisionBytes, navigation, companions 
       delivery.objects[tier] = [...groups].map(([record,ids]) => ({ids,policy:JSON.parse(record)}));
     }
   }
+  const views = setting(settingsFiles[2]);
+  const sequence = views?.cameraSequence && parseCameraSequence(views.cameraSequence);
   for (const [key,type,value] of [["navigation","navigation.mesh",navigation],["lighting","lighting.profile",meta.lighting],
     ["style","scene.style",meta.style],["graphics","graphics.delivery",delivery],
-    ["postprocessing","graphics.postprocessing",setting(settingsFiles[1])],["views","scene.views",setting(settingsFiles[2])?.views]]) {
+    ["postprocessing","graphics.postprocessing",setting(settingsFiles[1])],["views","scene.views",views?.views],
+    ["sequence","scene.sequence",sequence]]) {
     if (!value) continue;
     const id = prefix + "/settings/" + key, entry = key + ".json";
-    assets.push({id,kind:"resource",entry,files:{[entry]:jsonBytes(value)},bindings:{}});
+    const files = {[entry]:jsonBytes(value)};
+    if (type === "scene.sequence") for (const name of sequenceCompanions(sequence)) {
+      if (!(companions[name] instanceof Uint8Array)) throw Error("Missing camera sequence companion " + name);
+      files[name] = companions[name];
+    }
+    assets.push({id,kind:"resource",entry,files,bindings:{}});
     rootBindings[key] = id;
     let componentId = key;
     while (root.children.some(c => c.id === componentId)) componentId += "-settings";
@@ -248,7 +275,7 @@ export async function packCompiledLevel(input, companions, format = "sspack") {
 }
 
 /** Native hosts may read the independently sized sections directly from disk. */
-export async function writeLevel(visual,collision,navigation,companions,format) {
+export async function writeLevel(visual,collision,navigation,companions,format,renderTiers) {
   const pack = await bindGameplay(levelAssets(visual,collision,JSON.parse(new TextDecoder().decode(navigation)),companions));
   let blob;
   if (format === "ssproject") {
@@ -256,6 +283,16 @@ export async function writeLevel(visual,collision,navigation,companions,format) 
     project.assets = pack.assets;
     project.modules = pack.modules;
     project.scenes[project.startupScene].objects.push({id:"level",prefab:pack.entries[0]});
+    if (renderTiers && !Object.keys(project.modules).length) {
+      const tiers = {};
+      for (const [tier, files] of Object.entries(renderTiers)) {
+        const id = pack.id + "/builds/" + tier;
+        project.assets.push({id, kind:"mesh", entry:"scene.glb", files, bindings:{}});
+        tiers[tier] = id;
+      }
+      const fingerprint = await sceneFingerprint(project, project.startupScene);
+      project.scenes[project.startupScene].renderBuild = {fingerprint, tiers};
+    }
     blob = await saveProject(project);
   } else if (format === "sspack") {
     blob = await writeAssetPack(pack);

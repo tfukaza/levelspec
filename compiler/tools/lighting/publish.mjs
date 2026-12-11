@@ -5,7 +5,7 @@ import { copyFile, link, mkdir, mkdtemp, open, readFile, readdir, rm, writeFile 
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { matchesCatalogInputs, nativeExecutable } from "../native-executable.mjs";
+import { matchesCatalogInputs, nativeExecutable, reviewBuild } from "../native-executable.mjs";
 import { currentProjectEntry, matchesProjectLighting, projectEntry, projectInputs, saveStudioProject, updateStudioProject, withProjectInput } from "./project.mjs";
 import { graphicsDeliveryAsset, legacyDeliveryWarnings, resolveStudioDeliveryTiers } from "../delivery/graphics-delivery.mjs";
 import { LOSSLESS_STEPS, checkLosslessTechniques } from "../delivery/lossless-steps.mjs";
@@ -155,6 +155,7 @@ async function publishProject(input, output, options) {
   try {
     const stage = join(staging, "build");
     const executable = options.superspec ?? nativeExecutable("levelspec-compiler", process.env.RUST_CLI);
+    const compilerBuild = await reviewBuild(executable).catch(() => undefined);
     const cache = resolve(options.cache ?? join(directory, "lighting-cache"));
     const graphicsDelivery = project.graphicsDelivery;
     const tiers = graphicsDelivery?.tiers ?? {};
@@ -373,6 +374,10 @@ async function publishProject(input, output, options) {
       warnMaterialDensity(warnings, still.report, "Ultra capture");
     }
     if (project.lodPolicy) standard.inputs.lodPolicy = project.lodPolicy;
+    if (compilerBuild) {
+      if (await reviewBuild(executable) !== compilerBuild) throw Error("The compiler changed during lighting publication.");
+      standard.inputs.compilerBuild = compilerBuild;
+    }
     if (project.deliveryHash) standard.inputs.companions[graphicsDeliveryAsset] = project.deliveryHash;
     await writeFile(join(stage, "receipts/delivery.json"), JSON.stringify({
       sharedBake, bakeByTier, bundles: reports, warnings, stageSeconds: (performance.now() - started) / 1000,

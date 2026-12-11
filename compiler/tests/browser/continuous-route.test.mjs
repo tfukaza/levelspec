@@ -201,6 +201,8 @@ test('ordinary Play cadence rejects a long in-shot hitch hidden by p95 and avera
   assert.ok(result.p95Ms<=result.budgetMs);
   assert.equal(result.lateCuts.length,0);
   assert.equal(result.severeHitches.length,1);
+  assert.ok(result.worstSecond.fps <= 52);
+  assert.equal(result.worstSecond.shot,plan[0].id);
   assert.equal(result.severeHitches[0].shot,plan[0].id);
   assert.equal(result.severeHitches[0].missedRefreshes,8);
   assert.equal(result.meetsCadence,false);

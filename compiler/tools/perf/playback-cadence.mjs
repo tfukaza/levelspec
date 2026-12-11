@@ -8,6 +8,19 @@ function metrics(intervals, budgetMs) {
   };
 }
 
+/** Fewest submissions in a complete one-second window (start, start + 1000]. */
+function worstSecond(frames) {
+  let end = 0, result = null;
+  for (let start = 0; start < frames.length; start++) {
+    const until = frames[start].rafMs + 1000;
+    if (until > frames.at(-1).rafMs) break;
+    while (end < frames.length && frames[end].rafMs <= until) end++;
+    const count = end - start - 1;
+    if (!result || count < result.fps) result = {fps:count, shot:frames[start].shot, time:frames[start].time};
+  }
+  return result;
+}
+
 /** Measure the timing of ordinary Play submissions. GPU completion is verified in a separate run. */
 export function summarizePlaybackCadence(shots, playback, {
   targetFps = 60, width = 1920, height = 1080, timestampQuantumMs = .1, maxConsecutiveMissedRefreshes = 1,
@@ -63,7 +76,7 @@ export function summarizePlaybackCadence(shots, playback, {
   const playbackFps = routeMs > 0 ? intervals.length * 1000 / routeMs : null;
   const lateCuts = cuts.filter(cut => cut.intervalMs > budgetMs);
   return {
-    targetFps, budgetMs, playbackFps, ...metrics(intervals,budgetMs), shots: summaries, cuts, lateCuts,
+    targetFps, budgetMs, playbackFps, worstSecond:worstSecond(playback.frames), ...metrics(intervals,budgetMs), shots: summaries, cuts, lateCuts,
     playbackWallMs: playback.finishedMs - playback.startedMs,
     maxConsecutiveMissedRefreshes, worstMissedRefreshStreak, severeHitches,
     meetsCadence: playbackFps !== null && playbackFps >= 1000 / budgetMs && lateCuts.length === 0 && severeHitches.length === 0 &&

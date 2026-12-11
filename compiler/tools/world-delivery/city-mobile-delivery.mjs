@@ -1,3 +1,4 @@
+import { annotateBuildingGroups } from "../../../tools/asset-pack/building-groups.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, realpath, rename, rm, stat } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
@@ -455,6 +456,7 @@ export async function stageMobileCity(source, destination, preset, { gpuTextures
   json.buffers = buffers;
   json.extensionsUsed = [...new Set([...(json.extensionsUsed ?? []), ...enabled])];
   json.extensionsRequired = [...new Set([...(json.extensionsRequired ?? []), ...enabled])];
+  annotateBuildingGroups(json);
   const result = entryBytes(json, empty, { compactProvenance });
   let deliveryBytes = result.length;
   for (const uri of cityCompanionUris(json)) {

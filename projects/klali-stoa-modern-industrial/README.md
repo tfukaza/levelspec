@@ -110,6 +110,22 @@ reflection probes for the central hall, glazed upper gallery, west office, east 
 perimeter glazing. Compare `perimeter-east-glazing` and `lane-metal-probe` with local
 reflections enabled, then open the same view with `reflectionprobes=off`.
 
+## Replay the baked High trailer
+
+Staging includes the nine-shot, 34.05-second camera sequence, three animated Klali actor models and the poster font. Select **Play sequence** in Studio. The desktop benchmark uses the same choreography and the installed Super Render player at 1920 × 1080.
+
+From the LevelSpec root, point `$reference` at the archived High tier's `scene.glb`, `$look` at its historical benchmark JSON containing `postProcessing`, and `$game` at the newly published native `game.json`. Use separate output directories for each trial.
+
+```powershell
+$runner = 'compiler/tools/perf/trailer-replay.mjs'
+$film = 'projects/klali-stoa-modern-industrial/trailer/stoa-trailer.json'
+& compiler/tools/perf/with-desktop-gpu.ps1 $runner --entry $reference --look $look --film $film --out generated/trailer/reference
+& compiler/tools/perf/with-desktop-gpu.ps1 $runner --entry $game --film $film --out generated/trailer/export
+node compiler/tools/perf/compare-trailer.mjs generated/trailer/reference generated/trailer/export
+```
+
+Each run warms the full route before timing. Repeat in reverse order to check drift. Run both arms again with `--paced` to record ordinary playback, per-shot p95, late cuts and the worst one-second window. Add `--video` to save a WebM after measurement. Each output directory contains the raw laps, nine stills and the resolved lighting, graphics and renderer counters.
+
 ## Open in Studio
 
 From the SuperSpec checkout, use the native executables built from the

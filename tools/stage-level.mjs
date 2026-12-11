@@ -16,6 +16,9 @@ export async function stageLevel(directory, output, settings = {}) {
     assets[name] = revision + "/" + name;
   }
   for (const [name,source] of Object.entries(settings)) {
+    if (name.split("/").some(part => !/^[\w.-]+$/.test(part) || part === "." || part === ".."))
+      throw Error("Invalid project companion path: " + name);
+    await mkdir(dirname(join(target,name)),{recursive:true});
     await writeFile(join(target,name),source);
     assets[name] = revision + "/" + name;
   }

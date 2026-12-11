@@ -23,6 +23,7 @@ import { installLodDebug } from "./lod-debug.ts";
 import { lightingInspector } from "./lighting-inspector.ts";
 import { LightingBuilds, readWorldProject } from "./lighting-builds.ts";
 import { graphicsDeliveryAsset, readWorldProjectSettings, worldProjectSettingsAsset } from "../browser/model/world-project-settings.ts";
+import { sequenceCompanions } from "../browser/model/camera-sequence.ts";
 import { readStudioPostProcessing, resolveStudioPostProcessing, studioPostProcessingAsset } from "../browser/model/studio-post-processing.ts";
 import { architectureAttribute, architectureTag } from "../browser/model/aml-root.ts";
 import { postProcessingControls } from "./post-processing.ts";
@@ -363,8 +364,14 @@ const exporter = worldCompiler(async result => {
       exportStatus.textContent = "Writing materials and game objects…";
       // Meshes, materials and model companions are already embedded by the compiler.
       const companions: Record<string, Uint8Array> = {};
-      for (const key of [graphicsDeliveryAsset, studioPostProcessingAsset, worldProjectSettingsAsset]) {
+      const sequence = readWorldProjectSettings(assets[worldProjectSettingsAsset]).cameraSequence;
+      for (const key of [graphicsDeliveryAsset, studioPostProcessingAsset, worldProjectSettingsAsset,
+        ...(sequence ? sequenceCompanions(sequence) : [])]) {
         if (assets[key]) companions[key] = assets[key];
+      }
+      if (!companions[studioPostProcessingAsset]) {
+        const profile = resolveStudioPostProcessing(source.value);
+        if (profile) companions[studioPostProcessingAsset] = new TextEncoder().encode(JSON.stringify(profile));
       }
       const pack = await assembleArchive({input: result.buffer, companions, format}, packing.signal);
       if (result.revision !== revision || currentExport !== exportGeneration) return;
