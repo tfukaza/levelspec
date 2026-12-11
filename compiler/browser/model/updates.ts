@@ -1,6 +1,7 @@
 import { type BatchBuffers, type Manifest, type ScenePacket, batchByteLength, copyPacketWords, decodePacket, readBatches, validateManifestHeader, validatePacketData } from "./packet.ts";
 import { SCENE_SCHEMA_VERSION, UPDATE_MAGIC } from "../../generated/contracts/index.ts";
 import { type MeshAttribute, meshAttributeWords, readMeshAttributes } from "./mesh-attributes.ts";
+import { COMPACT_UPDATE_MAGIC, compactLocals, compactManifest, type CompactHeader } from "./compact-preview.ts";
 
 interface Header {
   manifest: Manifest;
@@ -10,6 +11,10 @@ interface Header {
   retainedScene?: boolean;
   batchSpans?: [number, number][];
   foliageMassRefs?: [number, number][];
+}
+
+export class SceneUpdateBaseError extends Error {
+  constructor() { super("Scene update base revision is unavailable."); }
 }
 const batchChannels = ["positions", "normals", "uvs", "colors", "indices", "placements", "values", "tints", "attributes"] as const;
 
@@ -49,25 +54,40 @@ export class SceneUpdates {
   get revision() { return this.previous?.manifest.revision; }
 
   /** A rejected preview is a diagnostic scene packet and leaves the accepted update baseline intact. */
-  decodePreview(buffer: ArrayBuffer, layout?: "rust"): ScenePacket {
-    return buffer.byteLength >= 4 && new DataView(buffer).getUint32(0) === UPDATE_MAGIC
-      ? this.decode(buffer, layout) : decodePacket(buffer, layout);
+  decodePreview(buffer: ArrayBuffer, layout?: "rust", commit = true): ScenePacket {
+    const magic = buffer.byteLength >= 4 ? new DataView(buffer).getUint32(0) : 0;
+    return magic === UPDATE_MAGIC || magic === COMPACT_UPDATE_MAGIC
+      ? this.decode(buffer, layout, commit) : decodePacket(buffer, layout);
   }
 
+  /** Advances the transport base only after the viewport has accepted this packet. */
+  accept(packet: ScenePacket): void { this.previous = packet; }
+
   /** Reconstructs one coherent revision. Invalid updates leave the prior snapshot available. */
-  decode(buffer: ArrayBuffer, layout?: "rust"): ScenePacket {
+  decode(buffer: ArrayBuffer, layout?: "rust", commit = true): ScenePacket {
     const view = new DataView(buffer);
-    if (buffer.byteLength < 8 || view.getUint32(0, false) !== UPDATE_MAGIC) throw new Error("Invalid scene update header.");
+    const magic = buffer.byteLength >= 8 ? view.getUint32(0) : 0;
+    if (magic !== UPDATE_MAGIC && magic !== COMPACT_UPDATE_MAGIC) throw new Error("Invalid scene update header.");
     const size = view.getUint32(4, true);
     if (size % 4 || size > buffer.byteLength - 8) throw new Error("Invalid scene update metadata length.");
-    const header: Header = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(buffer, 8, size)));
+    const json = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(buffer, 8, size)));
+    if (json?.baseRevision !== null && (!Number.isSafeInteger(json?.baseRevision)
+      || this.previous?.manifest.revision !== json.baseRevision)) throw new SceneUpdateBaseError();
+    const compact: CompactHeader | undefined = magic === COMPACT_UPDATE_MAGIC ? json : undefined;
+    let header: Header = json;
+    if (compact) {
+      const { manifest, refs } = compactManifest(compact, this.previous);
+      header = { ...compact, manifest, meshes: refs, batchSpans: compact.batchSpans ?? undefined,
+        foliageMassRefs: compact.foliageMassRefs?.length ? compact.foliageMassRefs : undefined };
+      layout = undefined;
+    }
     const { manifest } = header;
     if (manifest.schemaVersion !== SCENE_SCHEMA_VERSION) throw Error("Unsupported scene manifest.");
     if (layout !== "rust") validateManifestHeader(manifest);
     meshAttributeWords(manifest);
     const prior = header.baseRevision === null ? undefined : this.previous;
-    if (header.baseRevision !== null && (!Number.isSafeInteger(header.baseRevision)
-      || prior?.manifest.revision !== header.baseRevision)) throw new Error("Scene update base revision is unavailable.");
+    const local = compact && compactLocals(view, 8 + size, compact.locals, manifest, prior);
+    const payloadEnd = local?.end ?? buffer.byteLength;
     if (!Array.isArray(header.meshes) || !Array.isArray(header.assets) || header.meshes.length !== manifest.meshes.length || header.assets.length !== manifest.assets.length) throw new Error("Scene update references are incomplete.");
     if (header.foliageMassRefs !== undefined) {
       const refs = header.foliageMassRefs, batches = manifest.batches, previous = prior?.manifest.batches;
@@ -87,14 +107,15 @@ export class SceneUpdates {
         || span[0] < 0 || span[1] < 0 || span[0] + span[1] > prior.batches![batchChannels[i]].length))) {
       throw new Error("Invalid retained batch spans.");
     }
-    const retainedBatches = spans ? spans.every(span => span[1] === 0) && buffer.byteLength === 8 + size
-      : buffer.byteLength === 8 + size + batchByteLength(manifest.batchCounts);
+    const retainedBatches = spans ? spans.every(span => span[1] === 0) && payloadEnd === 8 + size
+      : payloadEnd === 8 + size + batchByteLength(manifest.batchCounts);
     if (header.retainedScene === true && prior && manifest.success && prior.manifest.success
       && header.meshes.every((reference, index) => reference === index)
       && header.assets.every((reference, index) => reference === index)
+      && (!compact || !compact.locals.placements.length && !compact.locals.resources.length && !compact.locals.replace)
       && retainedBatches && sameSceneMetadata(manifest, prior.manifest) && (spans || sameBatchBytes(view, 8 + size, prior))) {
       const retained = validatePacketData({ ...prior, manifest, retainedFrom: prior.manifest.revision }, layout);
-      this.previous = retained;
+      if (commit) this.accept(retained);
       return retained;
     }
     // A plant or light edit can arrive beside a fully detailed, untouched building.
@@ -119,12 +140,13 @@ export class SceneUpdates {
       indices: sameGeometry ? prior.indices : new Uint32Array(manifest.indexCount),
       assets: sameImages ? prior.assets : new Uint8Array(manifest.assetByteCount),
       assetIdentities: new Map(),
+      localDraws: local?.draws,
     };
     const inputs = new Map<string, readonly MeshAttribute[]>();
     let cursor = 8 + size;
     /** Reads a bounded little-endian payload range into the reconstructed destination. */
     const read = (target: Float32Array | Uint32Array, start: number, count: number): void => {
-      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(count) || start < 0 || count < 0 || start + count > target.length || cursor + count * 4 > buffer.byteLength) throw new Error("Scene update range exceeds its payload.");
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(count) || start < 0 || count < 0 || start + count > target.length || cursor + count * 4 > payloadEnd) throw new Error("Scene update range exceeds its payload.");
       copyPacketWords(view, cursor, target, start, count);
       cursor += count * 4;
     };
@@ -137,7 +159,7 @@ export class SceneUpdates {
         read(packet.colors, mesh.vertexStart * 3, mesh.vertexCount * 3);
         read(packet.indices, mesh.indexStart, mesh.indexCount);
         const attributes = readMeshAttributes(manifest, mesh, words => {
-          if (cursor + words * 4 > buffer.byteLength) throw Error("Named mesh inputs exceed the update payload.");
+          if (cursor + words * 4 > payloadEnd) throw Error("Named mesh inputs exceed the update payload.");
           const values = new Float32Array(words);
           read(values, 0, words);
           return values;
@@ -161,7 +183,7 @@ export class SceneUpdates {
     for (const [index, asset] of manifest.assets.entries()) {
       const reference = header.assets[index];
       if (reference === null) {
-        if (cursor + asset.byteLength > buffer.byteLength) throw new Error("Scene update image exceeds its payload.");
+        if (cursor + asset.byteLength > payloadEnd) throw new Error("Scene update image exceeds its payload.");
         packet.assets.set(new Uint8Array(buffer, cursor, asset.byteLength), asset.byteStart);
         cursor += asset.byteLength;
       } else {
@@ -190,13 +212,13 @@ export class SceneUpdates {
       packet.batches = batches;
     } else if (manifest.batchCounts) {
       const length = batchByteLength(manifest.batchCounts);
-      if (cursor + length > buffer.byteLength) throw new Error("Scene update batches exceed their payload.");
+      if (cursor + length > payloadEnd) throw new Error("Scene update batches exceed their payload.");
       packet.batches = readBatches(view, cursor, manifest.batchCounts);
       cursor += length;
     }
-    if (cursor !== buffer.byteLength) throw new Error("Scene update has trailing data.");
+    if (cursor !== payloadEnd) throw new Error("Scene update has trailing data.");
     validatePacketData(packet, layout);
-    this.previous = packet;
+    if (commit) this.accept(packet);
     return packet;
   }
 }

@@ -5,6 +5,7 @@
 //! its own domain, so a resized receiver reads them instead of evaluating them.
 use super::*;
 use crate::authoring::{Anchor, Layer, Mapping, Profile, Receiver, Request};
+use superspec_codec::image;
 
 /// A grained base with relief.
 const BASE: &str = r#"import { add, clamp, defineMaterial, fbm, mul, param, seed, surface, vec3 } from "@superspec/material/v1";

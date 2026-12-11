@@ -1,9 +1,15 @@
 //! Item placement operations on an already reviewed world. Only the build coordinator
 //! can open or finish this scope.
 use crate::Scene;
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 use superspec_model::{
-    batches::Collision, composition::SceneAppender, instances::Model, validation,
+    batches::Collision,
+    composition::SceneAppender,
+    instances::{LocalMesh, Model},
+    validation,
 };
 use superspec_types::bake::BakeReceiver;
 
@@ -18,6 +24,8 @@ pub(crate) struct ItemOutput {
     validation: Option<validation::Report>,
     geometry_status: &'static str,
     navigation_status: &'static str,
+    world_space_owners: Option<BTreeSet<String>>,
+    local_meshes: BTreeMap<String, Arc<LocalMesh>>,
 }
 
 impl ItemOutput {
@@ -37,12 +45,19 @@ impl ItemOutput {
             validation: scene.manifest.validation.take(),
             geometry_status: scene.manifest.geometry_validation,
             navigation_status: scene.manifest.navigation_validation,
+            world_space_owners: None,
+            local_meshes: BTreeMap::new(),
             draws: SceneAppender::new(scene)?,
         })
     }
 
-    pub(crate) fn finish(self) -> Result<Scene, String> {
-        let mut scene = self.draws.finish()?;
+    pub(crate) fn retain_local_draws(mut self, world_space_owners: BTreeSet<String>) -> Self {
+        self.world_space_owners = Some(world_space_owners);
+        self
+    }
+
+    pub(crate) fn finish(self) -> Scene {
+        let mut scene = self.draws.finish();
         if let Some(context) = &mut scene.manifest.architecture {
             for object in &mut context.objects {
                 if let Some(Some(receiver)) = self.hosts.get(&object.id)
@@ -55,11 +70,7 @@ impl ItemOutput {
         scene.manifest.validation = self.validation;
         scene.manifest.geometry_validation = self.geometry_status;
         scene.manifest.navigation_validation = self.navigation_status;
-        Ok(scene)
-    }
-
-    pub(crate) fn revision(&self) -> u32 {
-        self.revision
+        scene
     }
 
     /// The AML host already owns collision and provenance. A hosted item may add
@@ -98,7 +109,48 @@ impl ItemOutput {
                     .expect("checked host") = Some(receiver);
             }
         }
-        let mut visual = model.scene(self.revision())?;
+        let mut visual = model.scene_with_local_draws(self.revision, &|instance| {
+            self.world_space_owners
+                .as_ref()
+                .is_some_and(|world| !world.contains(&instance.object_id))
+                && instance
+                    .material
+                    .as_ref()
+                    .and_then(|id| model.materials.get(id))
+                    .is_none_or(|material| {
+                        material.live.is_empty()
+                            && material.program.is_none()
+                            && material.wgsl.is_none()
+                    })
+        })?;
+        if self.world_space_owners.is_some() {
+            for mesh in visual
+                .manifest
+                .meshes
+                .iter()
+                .filter(|mesh| mesh.vertex_count == 0)
+            {
+                let Some((id, placement)) = mesh
+                    .mesh_artifact_id
+                    .as_ref()
+                    .zip(visual.local_placements.get_mut(&mesh.id))
+                else {
+                    continue;
+                };
+                let shared = self
+                    .local_meshes
+                    .entry(id.clone())
+                    .or_insert_with(|| placement.mesh.clone());
+                if !Arc::ptr_eq(shared, &placement.mesh) {
+                    if **shared != *placement.mesh {
+                        return Err(format!(
+                            "Local geometry identity {id} has inconsistent mesh data."
+                        ));
+                    }
+                    placement.mesh = shared.clone();
+                }
+            }
+        }
         visual.manifest.architecture = None;
         visual.manifest.batch_placement_owners = batch_owners;
         self.draws = self.draws.append(visual)?;

@@ -2,12 +2,18 @@ import initialize, { Compiler, prepareTextures } from "../../generated/wasm/supe
 import wasmUrl from "../../generated/wasm/superspec_wasm_bg.wasm?url";
 import { mountLibraryAssets } from "./library.ts";
 import { encodeTextures, type TextureJob } from "./texture-encoder.ts";
+import { CancellationProbe } from "./cancellation-probe.ts";
+import { sha256Hex } from "./content-hash.ts";
 
 let ready: Promise<void> | undefined;
 type PacketCompiler = Compiler & {
   packet_layout_version(): number;
   export_asset_inputs(source: string): Uint8Array;
   preview_draft_packet: Compiler["preview_packet"];
+  set_cancellable(enabled: boolean): void;
+  same_library_inputs(before: string, after: string): boolean;
+  draft_library_assets(source: string): string;
+  preview_compact_packet(source: string, revision: number, baseRevision?: number): Uint8Array;
 };
 let compiler: PacketCompiler | undefined;
 let CompilerType = Compiler;
@@ -37,12 +43,40 @@ async function initializeRuntime(): Promise<void> {
   }
   await initialize({ module_or_path: wasmUrl });
 }
-type Request = { source: string; revision: number; baseRevision?: number; assets?: Record<string, Uint8Array>; format?: "scene" | "update" | "glb" | "glb-png" | "asset-pack" | "validate"; draftMaterials?: boolean };
+type Request = { source: string; revision: number; baseRevision?: number; assets?: Record<string, Uint8Array>; format?: "scene" | "update" | "glb" | "glb-png" | "asset-pack" | "validate"; draftMaterials?: boolean; cancelToken?: string; compactPreview?: boolean };
+const cancellation = new CancellationProbe();
+(globalThis as typeof globalThis & { superspecCancelled: () => boolean }).superspecCancelled = () => cancellation.stopped();
+let draftLibrary: { source: string; snapshot: string; passes: string[] } | undefined;
 let turn = Promise.resolve();
 self.onmessage = (event: MessageEvent<Request>) => {
   turn = turn.then(() => compile(event.data));
 };
 
+/** Identifies an immutable request snapshot, including same-length byte replacements. */
+async function assetSnapshot(assets: Record<string, Uint8Array>): Promise<string> {
+  return JSON.stringify(await Promise.all(Object.keys(assets).sort()
+    .map(async name => [name, await sha256Hex(assets[name])])));
+}
+
+/** Mounts the shipped companions, replaying completed discovery for equivalent Draft inputs. */
+async function mountForRequest(active: PacketCompiler, request: Request): Promise<void> {
+  const supplied = Object.keys(request.assets ?? {});
+  const reuse = request.format === "update" && request.draftMaterials;
+  const snapshot = reuse ? await assetSnapshot(request.assets ?? {}) : undefined;
+  const cached = snapshot !== undefined && draftLibrary?.snapshot === snapshot
+    && active.same_library_inputs(draftLibrary.source, request.source) ? draftLibrary : undefined;
+  const passes: string[] = [];
+  await mountLibraryAssets(() => {
+    if (cancellation.stopped()) throw Error("Preview cancelled.");
+    const result = cached?.passes[passes.length] ?? (request.draftMaterials
+      ? active.draft_library_assets(request.source) : active.library_assets(request.source, true));
+    passes.push(result);
+    return result;
+  }, (name, bytes) => active.set_asset(name, bytes), prepare, request.format === "update" ? supplied : [], !request.draftMaterials);
+  if (!cancellation.stopped() && snapshot !== undefined) draftLibrary = { source: request.source, snapshot, passes };
+}
+
+/** Runs one request and frees its asset snapshot on every exit. */
 async function compile(request: Request): Promise<void> {
   const { source, revision, assets, format } = request;
   try {
@@ -51,6 +85,8 @@ async function compile(request: Request): Promise<void> {
     // Each request owns a complete asset snapshot; replacements never count old and new entries together.
     compiler ??= new CompilerType() as PacketCompiler;
     if (compiler.packet_layout_version() !== 1) throw Error("Expected a version 1 SuperSpec Wasm compiler.");
+    compiler.set_cancellable(cancellation.start(request.cancelToken));
+    if (cancellation.stopped()) throw Error("Preview cancelled.");
     compiler.clear_assets();
     // GLBs may carry KTX2 textures, which admission validates with the texture codec module.
     if (Object.keys(assets ?? {}).some(name => /\.(glb|gltf|ktx2)$/i.test(name))) await prepare();
@@ -59,11 +95,8 @@ async function compile(request: Request): Promise<void> {
       self.postMessage({ revision, validation: JSON.parse(compiler.validate(source, revision)), compileMs: performance.now() - start, workers });
       return;
     }
-    const active = compiler;
-    await mountLibraryAssets(
-      () => active.library_assets(source, true),
-      (name, bytes) => active.set_asset(name, bytes),
-      prepare, [], !request.draftMaterials);
+    await mountForRequest(compiler, request);
+    if (cancellation.stopped()) throw Error("Preview cancelled.");
     const update = format === "update";
     const glb = format === "glb" || format === "glb-png";
     let bytes: Uint8Array;
@@ -75,6 +108,8 @@ async function compile(request: Request): Promise<void> {
       const textures = await encodeTextures(jobs, index => staged.staged_texture(index),
         (done, total) => self.postMessage({ revision, progress: { encoded: done, textures: total } }));
       bytes = staged.finish_glb(textures.encoded, textures.lengths);
+    } else if (update && request.draftMaterials && request.compactPreview) {
+      bytes = compiler.preview_compact_packet(source, revision, request.baseRevision);
     } else if (update) {
       const preview = request.draftMaterials ? compiler.preview_draft_packet : compiler.preview_packet;
       bytes = preview.call(compiler, source, revision, request.baseRevision, true, true);
@@ -89,6 +124,7 @@ async function compile(request: Request): Promise<void> {
   } catch (error) {
     self.postMessage({ revision, error: error instanceof Error ? error.message : String(error) });
   } finally {
+    cancellation.start();
     compiler?.clear_assets();
   }
 }

@@ -6,54 +6,13 @@ import { bakeHelpers, bakeShares } from "./bake-pool.ts";
 import { mountLibraryAssets } from "./library.ts";
 import { encodeTextures, type TextureJob } from "./texture-encoder.ts";
 
+import { CancellationProbe } from "./cancellation-probe.ts";
+
 let ready: Promise<unknown> | undefined;
 let session: Authoring | undefined;
 
-/**
- * Cooperative cancellation. While the engine computes, this worker cannot receive a message, so "stop" cannot be sent
- * to it. Each request instead comes with a blob URL that the page revokes to cancel it, and the engine's cancellation
- * poll (`globalThis.superspecCancelled`, see `Authoring::set_cancellable`) asks, at most every `PROBE_MS`, whether the
- * URL still loads: a synchronous request, which a worker may make. A cancelled build fails with a diagnostic the page
- * ignores, and the worker, with everything its session retains, is free for the next request.
- */
-// The engine polls a few hundred to a few thousand times per build (about once per atlas row); a probe goes through
-// the browser's blob registry, so probes are spaced: a cancelled build stops within this long, plus one row.
-const PROBE_MS = 100;
-let cancelToken: string | undefined;
-let cancelled = false;
-let lastProbe = 0;
-
-/** Whether a blob URL still loads; revoked ones fail. */
-function loads(url: string): boolean {
-  try {
-    const request = new XMLHttpRequest();
-    request.open("GET", url, false);
-    request.send();
-    return request.status === 200;
-  } catch { return false; }
-}
-
-/** Checked once: a live URL loads and a revoked one does not. Elsewhere requests are simply never cancelled early. */
-let probing: boolean | undefined;
-function canProbe(): boolean {
-  if (probing !== undefined) return probing;
-  try {
-    const url = URL.createObjectURL(new Blob(["1"]));
-    const live = loads(url);
-    URL.revokeObjectURL(url);
-    probing = live && !loads(url);
-  } catch { probing = false; }
-  return probing;
-}
-
-function requestCancelled(): boolean {
-  if (cancelled || !cancelToken) return cancelled;
-  const now = performance.now();
-  if (now - lastProbe < PROBE_MS) return false;
-  lastProbe = now;
-  cancelled = !loads(cancelToken);
-  return cancelled;
-}
+const cancellation = new CancellationProbe();
+const requestCancelled = () => cancellation.stopped();
 (globalThis as unknown as { superspecCancelled: () => boolean }).superspecCancelled = requestCancelled;
 
 /**
@@ -191,9 +150,7 @@ async function handle(message: AuthoringMessage): Promise<void> {
     await (ready ??= initialize({ module_or_path: wasmUrl }));
     session ??= new Authoring();
     const active = session;
-    cancelToken = token && canProbe() ? token : undefined;
-    cancelled = false; lastProbe = 0;
-    active.set_cancellable(cancelToken !== undefined);
+    active.set_cancellable(cancellation.start(token));
     active.clear_assets();
     // GLBs may carry KTX2 textures, which admission validates with the texture codec module.
     if (Object.keys(assets).some(name => /\.(glb|ktx2)$/i.test(name))) await prepareTextures();

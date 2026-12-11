@@ -269,6 +269,19 @@ impl Session {
         )
     }
 
+    pub(crate) fn compile_draft_local(
+        &self,
+        source: &str,
+        revision: u32,
+        assets: &dyn Fn(&str) -> Result<Vec<u8>, String>,
+        cancelled: &(dyn Fn() -> bool + Sync),
+        observe: &dyn Fn(&str),
+    ) -> Result<Scene, Diagnostic> {
+        self.compile_request(
+            &[], source, revision, assets, assembly::Visual::DraftLocal, cancelled, false, observe,
+        )
+    }
+
     /// Retains closed brush sources only for explicit native delivery.
     pub fn compile_for_brushes(
         &self,
@@ -337,6 +350,7 @@ impl Session {
                     session.shared_tile_period = self.shared_tile_period;
                     session.world_limits = self.world_limits;
                     session.material_bake = self.material_bake.clone();
+                    session.begin_world_build();
                 }
                 compile_target(
                     placements,

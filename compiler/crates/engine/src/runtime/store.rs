@@ -21,12 +21,16 @@ struct Partition<T> {
 pub(crate) struct Store<T> {
     partitions: BTreeMap<&'static str, Partition<T>>,
     tick: u64,
+    /// Entries used after this tick belong to the consumer's current build and stay.
+    kept_after: u64,
 }
 impl<T> Default for Store<T> {
     fn default() -> Self {
         Self {
             partitions: BTreeMap::new(),
             tick: 0,
+            // A host that marks no builds keeps plain least-recently-used eviction.
+            kept_after: u64::MAX,
         }
     }
 }
@@ -77,10 +81,16 @@ impl<T> Store<T> {
             let Some(oldest) = partition
                 .entries
                 .iter()
+                .filter(|(_, entry)| entry.used <= self.kept_after)
                 .min_by_key(|(_, entry)| entry.used)
                 .map(|(key, _)| *key)
             else {
-                break;
+                if partition.entries.is_empty() {
+                    break;
+                }
+                // Everything left serves the current build, which asks for it again in the same
+                // order on the next edit. Evicting the oldest would rebuild all of it each time.
+                return;
             };
             partition.bytes -= partition.entries.remove(&oldest).unwrap().bytes;
         }
@@ -94,6 +104,11 @@ impl<T> Store<T> {
             },
         );
         partition.bytes += bytes;
+    }
+    /// Marks the start of a consumer's build: what it uses from here on is not evicted
+    /// until the next call.
+    pub(crate) fn keep_current(&mut self) {
+        self.kept_after = self.tick;
     }
     pub(crate) fn stats(&self, policy: Retention) -> (usize, usize) {
         self.partitions

@@ -343,7 +343,7 @@ export const features = {
       script("tests/browser/shared-instancing-browser.mjs", { args: ["--allow-missing-software-adapter"] }),
       node(["tests/browser/webgpu-vertex-inputs.test.mjs"], { needs: ["cli"] }),
       node(["tests/published-city-bench.test.mjs", "tests/published-city-throughput.test.mjs"], { needs: ["contracts"] }),
-      ts(["tests/browser/packet-lods.test.ts", "tests/browser/packet-pane-batches.test.ts", "tests/browser/packet-material-lods.test.ts","tests/browser/first-frame-programs.test.ts", "tests/browser/tinted-instances.test.ts"], { needs: ["contracts"] }),
+      ts(["tests/browser/packet-lods.test.ts", "tests/browser/packet-meshes.test.ts", "tests/browser/compact-preview.test.ts", "tests/browser/preview-worker.test.ts", "tests/browser/packet-pane-batches.test.ts", "tests/browser/packet-material-lods.test.ts","tests/browser/first-frame-programs.test.ts", "tests/browser/tinted-instances.test.ts"], { needs: ["contracts"] }),
       script("tests/browser/tinted-instances-browser.mjs", { needs: ["contracts"] }),
       script("tests/browser/bake-graph-browser.mjs", { needs: ["contracts"] }),
       script("tests/browser/rust-scene-browser.mjs", { needs: ["cli", "wasm", "wasm-tests", "contracts"] }),

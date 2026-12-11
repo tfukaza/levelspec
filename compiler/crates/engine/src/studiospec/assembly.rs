@@ -20,6 +20,7 @@ const CEILING_FIXTURE: &str = "@standard/fixtures/service-day.fixture.json";
 pub(crate) enum Visual {
     CollisionOnly,
     Draft,
+    DraftLocal,
     Finished,
 }
 
@@ -241,8 +242,13 @@ pub(crate) fn compile_prepared(
         bindings,
     } = building;
     if visual {
-        let composition_error = |message| physical.root().fail("AML_ITEM", message);
-        let items = ItemOutput::new(scene).map_err(composition_error)?;
+        let items = ItemOutput::new(scene)
+            .map_err(|message| physical.root().fail("AML_ITEM", message))?;
+        let items = if appearance == Visual::DraftLocal {
+            items.retain_local_draws(physical.world_space_lod_owners())
+        } else {
+            items
+        };
         let items = theme.place_items(&physical, items)?;
         if !bindings.is_empty()
             || physical.visual_placements("foliage").next().is_some()
@@ -273,19 +279,19 @@ pub(crate) fn compile_prepared(
                 &physical,
                 theme,
                 &mut catalog,
-                appearance == Visual::Draft,
+                matches!(appearance, Visual::Draft | Visual::DraftLocal),
                 cancelled,
             )?;
             observe("catalog-foliage");
             let items = plants::place(items, &physical, theme, &catalog, cancelled)?;
             observe("item-composition");
-            scene = items.finish().map_err(composition_error)?;
+            scene = items.finish();
             observe("world-materials");
             if appearance == Visual::Finished {
                 scene = finishes::apply(scene, bindings, &physical, &mut catalog, cancelled)?;
             }
         } else {
-            scene = items.finish().map_err(composition_error)?;
+            scene = items.finish();
         }
         physical.install_assembly_lods(&mut scene)?;
     }

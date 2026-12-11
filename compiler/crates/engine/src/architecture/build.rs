@@ -74,6 +74,10 @@ impl<'a> PhysicalBuild<'a> {
     pub(crate) fn is_assembly_lod_replacement(&self, id: &str) -> bool {
         self.assembly_lods.is_replacement(id)
     }
+
+    pub(crate) fn world_space_lod_owners(&self) -> BTreeSet<String> {
+        self.assembly_lods.world_space_owners()
+    }
     pub(crate) fn is_terminal_assembly_replacement(&self, id: &str) -> bool {
         self.assembly_lods.is_terminal_replacement(id)
     }

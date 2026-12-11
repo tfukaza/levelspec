@@ -466,7 +466,51 @@ impl Session {
         Ok(())
     }
 
+    /// Answers an unchanged Draft request of a world build from its earlier output.
     pub(super) fn item(
+        &mut self,
+        request: &Request,
+        revision: u64,
+        assets: &dyn Fn(&str) -> Result<Arc<[u8]>, String>,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Output, Vec<Diagnostic>> {
+        let memo = self.item_memo.clone();
+        let open = || memo.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let Some(key) = open().key(request) else {
+            return self.build_item(request, revision, assets, cancelled);
+        };
+        // Assets are read with the memo released: an enclosing request records the same reads.
+        let observe = |names: &mut dyn Iterator<Item = &String>| {
+            for name in names {
+                if open().unchecked(name) {
+                    let now = assets(name).ok();
+                    open().observe(name, now);
+                }
+            }
+        };
+        let kept = open().reads(&key);
+        if let Some(reads) = kept {
+            observe(&mut reads.iter());
+            let found = open().find(&key);
+            if let Some(output) = found {
+                return Ok(output);
+            }
+        }
+        open().start_reading();
+        let recorded = |path: &str| {
+            open().read(path);
+            assets(path)
+        };
+        let result = self.build_item(request, revision, &recorded, cancelled);
+        let reads = open().finish_reading();
+        if let Ok(output) = &result {
+            observe(&mut reads.iter());
+            open().keep(key, reads, output);
+        }
+        result
+    }
+
+    fn build_item(
         &mut self,
         request: &Request,
         revision: u64,

@@ -44,6 +44,14 @@ impl ProducerStates {
         Ok(use_state(&state))
     }
 
+    /// Reads a state that a producer has already created.
+    pub(crate) fn peek<T: Send + Sync + 'static, R>(
+        &self,
+        map: impl FnOnce(&T) -> R,
+    ) -> Option<R> {
+        self.get::<T>().map(|state| map(&state))
+    }
+
     #[cfg(test)]
     pub(crate) fn inspect<T: Send + Sync + 'static, R>(
         &self,

@@ -50,6 +50,8 @@ pub struct Session {
     /// only the parts whose geometry key changed.
     pub(crate) placed_items:
         RefCell<std::collections::BTreeMap<String, crate::authoring::PlacedItemState>>,
+    /// Draft item outputs a world build's catalog session keeps between edits.
+    pub(crate) item_memo: Arc<std::sync::Mutex<crate::authoring::item_memo::ItemMemo>>,
 }
 impl Session {
     /// Zero disables image-admission reuse; other producer partitions keep their independent limits.
@@ -74,9 +76,22 @@ impl Session {
             distribution: Default::default(),
             mips: Default::default(),
             placed_items: RefCell::new(Default::default()),
+            item_memo: Default::default(),
             runtime,
             images: RefCell::new(images),
         })
+    }
+    /// Retained entries, retained bytes and producer calls, for this session's artifact
+    /// store and then for the catalog session a world build keeps beside it.
+    pub fn artifact_usage(&self) -> [(usize, usize, u64); 2] {
+        let catalog = self
+            .producer_states
+            .peek(|catalog: &std::sync::Mutex<Session>| {
+                catalog.lock().map(|session| session.runtime.usage()).ok()
+            })
+            .flatten()
+            .unwrap_or_default();
+        [self.runtime.usage(), catalog]
     }
     pub fn stats(&self) -> CacheStats {
         self.images.borrow().stats()
@@ -128,6 +143,9 @@ impl Session {
         self.images.borrow_mut().clear();
         self.programs.borrow_mut().clear();
         self.placed_items.borrow_mut().clear();
+        if let Ok(mut memo) = self.item_memo.lock() {
+            memo.clear();
+        }
         self.program_bytes.set(0);
         self.authoring_revision.set(None);
         artifacts.map_err(Into::into)
@@ -139,6 +157,14 @@ impl Session {
         let epoch = self.epoch.fetch_add(1, Ordering::AcqRel) + 1;
         self.runtime.begin(epoch).expect("session epochs increase");
         epoch
+    }
+    /// Starts one world build in the session that serves its catalog requests. What the
+    /// build uses stays retained until the next one starts, whatever the order of its requests.
+    pub(crate) fn begin_world_build(&self) {
+        self.runtime.keep_current();
+        if let Ok(mut memo) = self.item_memo.lock() {
+            memo.begin();
+        }
     }
     pub(crate) fn build_epoch(&self) -> u64 {
         self.epoch.load(Ordering::Acquire)

@@ -247,6 +247,21 @@ export interface ScenePacket {
   /** Present exactly when the manifest has batches. */
   batches?: BatchBuffers;
   meshAttributes?: MeshAttributes;
+  localDraws?: ReadonlyMap<string, LocalDraw>;
+}
+
+export interface LocalGeometry {
+  id: string;
+  positions: Float32Array;
+  normals: Float32Array;
+  uvs: Float32Array;
+  colors: Float32Array;
+  indices: Uint32Array;
+}
+
+export interface LocalDraw {
+  geometry: LocalGeometry;
+  transform: readonly number[];
 }
 
 /** Checks metadata and allocation limits before decoding either complete packets or updates. */

@@ -80,7 +80,7 @@ extern "C" {
 }
 
 /// Whether the host says the running request is cancelled; never, unless the host opted in.
-fn cancelled_by_host(enabled: bool) -> bool {
+pub(crate) fn cancelled_by_host(enabled: bool) -> bool {
     enabled
         && host_cancelled()
             .ok()

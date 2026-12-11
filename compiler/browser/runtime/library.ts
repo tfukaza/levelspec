@@ -42,7 +42,7 @@ export async function mountLibraryAssets(
   const mounted = new Set(supplied);
   const unavailable = new Set<string>();
   for (;;) {
-    const assets = JSON.parse(discover()) as string[] | { required: string[]; optional: string[] };
+    const assets = JSON.parse(discover()) as string[] | { required: string[]; optional: string[]; discoveryInputs?: string[] };
     const required = Array.isArray(assets) ? assets : assets.required;
     const names = required.filter(name => !mounted.has(name));
     // Finish discovery through imported models before optional images use the asset budget.
@@ -53,6 +53,9 @@ export async function mountLibraryAssets(
         mount(name, bytes[index]);
         mounted.add(name);
       }
+      // A mount can reveal new dependencies only if discovery tried to read it.
+      if (!includeOptional && !Array.isArray(assets) && assets.discoveryInputs
+        && !assets.discoveryInputs.some(name => names.includes(name))) return;
       continue;
     }
     const optional = !includeOptional || Array.isArray(assets) ? [] : assets.optional.filter(name =>

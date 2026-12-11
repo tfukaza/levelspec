@@ -4,6 +4,7 @@
 use super::*;
 use crate::authoring::{Profile, Request};
 use std::cell::Cell;
+use superspec_codec::image;
 
 /// The fallbacks are the values the constant planes of these tests hold, so a bake with planes
 /// can be compared with a bake that reads no plane at all.

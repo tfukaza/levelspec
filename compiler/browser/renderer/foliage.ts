@@ -449,7 +449,7 @@ export class FoliageView {
   readonly boundary: FoliageBoundary;
   private readonly shared: Record<string, THREE.IUniform>;
   private patches: Patch[] = [];
-  private group?: THREE.Object3D;
+  private collectedChildren?: THREE.Object3D[];
   private override: FoliageProfile | null;
   private boundarySignature = "";
   /** What of the plants casts shadows now (see `update`). */
@@ -561,7 +561,7 @@ export class FoliageView {
    */
   update(models: THREE.Object3D, camera: THREE.Camera, sun: THREE.DirectionalLight | undefined, casting: boolean, lodBias: number | false = 1,
     invalidateShadows?: () => void, detail?: Pick<FoliageDetail, "viewport" | "ceiling" | "policy">): boolean {
-    if (models !== this.group) this.collect(models);
+    if (models.children !== this.collectedChildren) this.collect(models);
     if (!this.patches.length) return false;
     if (!invalidateShadows) this.shadow.update(sun, casting);
     if (sun) {
@@ -709,7 +709,7 @@ export class FoliageView {
 
   /** Finds the foliage meshes of a newly displayed scene and their tiles. */
   private collect(models: THREE.Object3D): void {
-    this.group = models;
+    this.collectedChildren = models.children;
     const byPatch = new Map<string, Omit<Patch, "visibility">>();
     // Culling packs a drawable prefix into each instance buffer (often zero instances).
     // An intact patch keeps the full source arrays, LOD choices, painted crown and shadow state.

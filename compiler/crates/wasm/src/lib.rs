@@ -96,6 +96,7 @@ pub struct Compiler {
     session: superspec_engine::Session,
     preview: superspec_engine::studiospec::preview::Preview,
     staged: staged::StagedExport,
+    cancellable: bool,
 }
 
 #[wasm_bindgen]
@@ -108,6 +109,11 @@ impl Compiler {
     /// Version of the layout check performed before a packet crosses into JavaScript.
     pub fn packet_layout_version(&self) -> u32 {
         1
+    }
+
+    /// Enables cooperative cancellation by the preview worker.
+    pub fn set_cancellable(&mut self, enabled: bool) {
+        self.cancellable = enabled;
     }
 
     pub fn set_asset(&mut self, name: String, bytes: &[u8]) -> Result<(), JsValue> {
@@ -149,6 +155,7 @@ impl Compiler {
         batch_spans: Option<bool>,
         foliage_mass_refs: Option<bool>,
     ) -> Result<Vec<u8>, JsValue> {
+        self.preview.compact = false;
         self.preview_update(
             source,
             revision,
@@ -174,6 +181,7 @@ impl Compiler {
         batch_spans: Option<bool>,
         foliage_mass_refs: Option<bool>,
     ) -> Result<Vec<u8>, JsValue> {
+        self.preview.compact = false;
         self.admit_preview(
             source,
             revision,
@@ -193,6 +201,7 @@ impl Compiler {
         batch_spans: Option<bool>,
         foliage_mass_refs: Option<bool>,
     ) -> Result<Vec<u8>, JsValue> {
+        self.preview.compact = false;
         self.admit_preview(
             source,
             revision,
@@ -201,6 +210,31 @@ impl Compiler {
             foliage_mass_refs,
             true,
         )
+    }
+
+    /// Sends an editor-only Draft update with shared local draw resources.
+    pub fn preview_compact_packet(
+        &mut self,
+        source: &str,
+        revision: u32,
+        base_revision: Option<u32>,
+    ) -> Result<Vec<u8>, JsValue> {
+        self.preview.compact = true;
+        let bytes = self
+            .preview_update(
+                source,
+                revision,
+                base_revision,
+                Some(true),
+                Some(true),
+                Some(true),
+            )
+            .unwrap_or_else(|error| superspec_engine::result_packet(Err(error), revision));
+        if bytes.starts_with(&superspec_model::updates::compact::MAGIC) {
+            Ok(bytes)
+        } else {
+            admitted_packet(bytes)
+        }
     }
 
     fn admit_preview(
@@ -266,6 +300,30 @@ impl Compiler {
         })
         .unwrap_or_default();
         library_assets_json(images, detailed)
+    }
+
+    /// Whether two sources can share browser library discovery for one companion snapshot.
+    pub fn same_library_inputs(&self, before: &str, after: &str) -> bool {
+        superspec_engine::studiospec::preview::same_library_inputs(before, after)
+    }
+
+    /// Draft discovery reports which supplied inputs could change its result after mounting.
+    pub fn draft_library_assets(&self, source: &str) -> String {
+        let inputs = std::cell::RefCell::new(std::collections::BTreeSet::new());
+        let dependencies = library_dependencies_with(source, &|name| {
+            inputs.borrow_mut().insert(name.to_owned());
+            self.assets
+                .get(name)
+                .map(|bytes| std::sync::Arc::from(bytes.as_slice()))
+                .ok_or_else(|| format!("Asset {name} was not supplied."))
+        })
+        .unwrap_or_default();
+        serde_json::json!({
+            "required": dependencies.required,
+            "optional": dependencies.optional,
+            "discoveryInputs": inputs.into_inner(),
+        })
+        .to_string()
     }
     /// Exports using the same portable implementation as the native CLI, with no renderer readback.
     /// `ktx2` stores textures as KTX2 (await `prepareTextures` first); otherwise PNG.
@@ -363,7 +421,7 @@ impl Compiler {
                     .cloned()
                     .ok_or_else(|| format!("Asset {name} was not supplied."))
             },
-            &|| false,
+            &|| authoring::cancelled_by_host(self.cancellable),
         )
     }
 }

@@ -14,12 +14,12 @@ export class StudioPreview {
 
   constructor(settleMs = 200) { this.settleMs = settleMs; }
 
-  request(revision: number, mode: StudioPreviewMode, delay: number, compile: (draftMaterials: boolean, packetRevision: number) => void): void {
+  /** Starts the revision's compile at once: the compiler cancels the one it supersedes. */
+  request(revision: number, mode: StudioPreviewMode, compile: (draftMaterials: boolean, packetRevision: number) => void): void {
     this.cancel();
     const stage = mode === "finished" ? "finished" : "draft";
     this.active = { revision, mode, stage, compile };
-    if (delay) this.timer = setTimeout(() => compile(stage === "draft", revision * 2), delay);
-    else compile(stage === "draft", revision * 2);
+    compile(stage === "draft", revision * 2);
   }
 
   /** Two material passes of the same document can have different retained buffers. */

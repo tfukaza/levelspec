@@ -190,7 +190,7 @@ export function mountLevelPlan(source: HTMLTextAreaElement, viewport: HTMLElemen
     </div>
     <div class="level-plan-options">
       <label>Grid <select aria-label="Grid spacing"><option value="1">1 m</option><option value=".25">0.25 m</option><option value="0">Free</option></select></label>
-      <label>Preview <select aria-label="Preview materials"><option value="automatic">Automatic</option><option value="draft">Draft</option><option value="finished">Finished</option></select></label>
+      <label>Preview <select aria-label="Preview materials"><option value="draft">Draft</option><option value="automatic">Automatic</option><option value="finished">Finished</option></select></label>
       <span data-options="snip"><label>Finish <select aria-label="Snip finish">${finishOptions}</select></label>
       <button type="button" data-action="clear">Clear finish</button></span>
       <span data-options="platform"><label>Elevation <input data-value="platform-z" type="number" value="1" step=".25"> m</label></span>

@@ -14,6 +14,8 @@ struct Draft {
     foliage_mass_refs: bool,
     #[serde(default, rename = "draftMaterials")]
     draft_materials: bool,
+    #[serde(default, rename = "compactPreview")]
+    compact_preview: bool,
 }
 
 pub fn build(
@@ -27,9 +29,11 @@ pub fn build(
     let draft: Draft = serde_json::from_value(document).map_err(|e| invalid(e.to_string()))?;
     let asset = |name: &str| super::archive::asset(&assets, name).map(|bytes| bytes.to_vec());
     if action == "aml-update" {
+        let asset = |name: &str| assets.get(name).map(|bytes| bytes.to_vec()).map_or_else(|| asset(name), Ok);
         preview.batch_spans = draft.batch_spans;
         preview.foliage_mass_refs = draft.foliage_mass_refs;
         preview.draft_materials = draft.draft_materials;
+        preview.compact = draft.draft_materials && draft.compact_preview;
         let packet = preview.update(
             session,
             &draft.source,

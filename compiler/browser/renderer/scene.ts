@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { disposePacketMesh, LocalGeometryPool, LocalMaterialPool, publishPacketMeshes } from "./packet-meshes.ts";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { LiveProgram, SceneBatch, SceneMaterial, SceneMesh, ScenePacket } from "../model/packet.ts";
 import { TEXTURE_SAMPLER_CHANNELS, type TextureSampler } from "../model/texture-samplers.ts";
@@ -362,7 +363,7 @@ export class RustScene {
   private readonly walk: InspectionWalk;
   private walking = false;
   private readonly resize: ResizeObserver;
-  private models = new THREE.Group();
+  private readonly models = new THREE.Group();
   private staticBatches?: PacketStaticBatches;
   private paneBatches?: PacketPaneBatches;
   private readonly batchPanes = new URLSearchParams(location.search).get("packetPaneBatches") === "on";
@@ -638,6 +639,8 @@ export class RustScene {
 
   /** Draw calls and triangles of the frame last drawn, every pass counted. */
   private frameStats = { calls: 0, triangles: 0 };
+  private readonly localGeometries = new LocalGeometryPool();
+  private readonly localMaterials = new LocalMaterialPool();
   /** Draws a frame now and says what it took (tests and measurements). */
   measureFrame(): { calls: number; triangles: number } {
     this.draw();
@@ -1059,12 +1062,12 @@ export class RustScene {
   async apply(packet: ScenePacket, current: () => boolean = () => true, fit = false, decorate?: (meshes: THREE.Mesh[]) => Promise<SceneLook>): Promise<boolean> {
     this.canopyWork?.abort();
     const canopyWork = this.canopyWork = this.canopy ? new AbortController() : undefined;
-    const next = new THREE.Group();
+    const created: THREE.Mesh[] = [];
     const textures = new Map<string, THREE.Texture>();
     const leases = new Set<string>();
     const identities = packet.assetIdentities ??= new Map<string, Promise<string>>();
     const previousMeshes = new Map(this.models.children.map(object => [object.name, object as THREE.Mesh]));
-    const reused: { mesh: THREE.Mesh; source: SceneMesh }[] = [];
+    const reused: { mesh: THREE.Mesh; source: SceneMesh; transform?: readonly number[] }[] = [];
     const ordered: THREE.Mesh[] = [];
     const preparedLodMaterials: PreparedPacketMaterialLod[] = [];
     let look: SceneLook | undefined;
@@ -1226,20 +1229,34 @@ export class RustScene {
           signatures.set(descriptor.material, signature);
         }
         const previous = previousMeshes.get(descriptor.id);
+        const local = packet.localDraws?.get(descriptor.id);
         if (batch && previous && retained && retained.has(batch.id)) {
           reused.push({ mesh: previous, source: descriptor });
           ordered.push(previous);
           continue;
         }
-        if (!batch && previous && !(previous as THREE.InstancedMesh).isInstancedMesh && (previous.userData.source?.visible ?? previous.visible) === descriptor.visible && previous.userData.materialSignature === signature && sameGeometry(previous, packet, descriptor)) {
-          reused.push({ mesh: previous, source: descriptor });
+        if (!batch && previous && !(previous as THREE.InstancedMesh).isInstancedMesh && (previous.userData.source?.visible ?? previous.visible) === descriptor.visible && previous.userData.materialSignature === signature
+          && (local ? previous.userData.localGeometry === local.geometry : !previous.userData.localGeometry && sameGeometry(previous, packet, descriptor))) {
+          reused.push({ mesh: previous, source: descriptor, transform: local?.transform });
           ordered.push(previous);
           continue;
         }
-        const geometry = batch ? batchGeometry(packet, batch) : new THREE.BufferGeometry();
-        const material = new THREE.MeshStandardMaterial();
-        // The shadow style goes on first; live operations and GPU previews chain onto it.
-        this.shadowStyle?.apply(material);
+        const lease = local && this.localGeometries.acquire(local.geometry);
+        const geometry = lease?.geometry ?? (batch ? batchGeometry(packet, batch) : new THREE.BufferGeometry());
+        const lookup = (id: string) => textures.get(textureViewKey(id, false, undefined, true));
+        const configure = (value: THREE.MeshStandardMaterial) =>
+          configurePacketMaterial(value, definition, {
+            batch: !!batch, visible: descriptor.visible, wireframe: this.view.wireframe, texture, lookup, reflectionProbe: this.reflectionPreview?.probe,
+            surfaceDetailQuality: this.surfaceDetailQuality,
+          });
+        const materialLease = local && !decorate && !definition?.lods?.length && !definition?.waxFlipbook
+          ? this.localMaterials.acquire(signature, value => {
+            this.shadowStyle?.apply(value);
+            return configure(value);
+          }) : undefined;
+        const material = materialLease?.material ?? new THREE.MeshStandardMaterial();
+        // Live operations and GPU previews chain onto the shadow style.
+        if (!materialLease) this.shadowStyle?.apply(material);
         let mesh: THREE.Mesh;
         if (batch) {
           const own = batchInstances(packet, batch);
@@ -1248,11 +1265,19 @@ export class RustScene {
           // A batch shown as it is (no material) is lit by its instances' shade normals where it has them.
           if (!definition && !stress && own.named?.some(attribute => attribute.name === SHADE_NORMAL && attribute.components === 3)) lightByShadeNormal(material);
         } else mesh = new THREE.Mesh(geometry, material);
+        if (local && lease) {
+          mesh.matrixAutoUpdate = false;
+          mesh.matrix.fromArray(local.transform);
+          mesh.matrixWorldNeedsUpdate = true;
+          mesh.userData.localGeometry = local.geometry;
+          mesh.userData.releaseLocalGeometry = lease.release;
+        }
+        if (materialLease) mesh.userData.releaseLocalMaterial = materialLease.release;
         const decal = decals.has(descriptor.id);
         mesh.receiveShadow = this.shadows;
         ordered.push(mesh);
-        next.add(mesh);
-        if (!batch) {
+        created.push(mesh);
+        if (!batch && !local) {
           geometry.setAttribute("position", new THREE.BufferAttribute(packet.positions.slice(descriptor.vertexStart * 3, (descriptor.vertexStart + descriptor.vertexCount) * 3), 3));
           geometry.setAttribute("normal", new THREE.BufferAttribute(packet.normals.slice(descriptor.vertexStart * 3, (descriptor.vertexStart + descriptor.vertexCount) * 3), 3));
           geometry.setAttribute("uv", new THREE.BufferAttribute(packet.uvs.slice(descriptor.vertexStart * 2, (descriptor.vertexStart + descriptor.vertexCount) * 2), 2));
@@ -1264,11 +1289,7 @@ export class RustScene {
           geometry.computeBoundingBox();
           geometry.computeBoundingSphere();
         }
-        const lookup = (id: string) => textures.get(textureViewKey(id, false, undefined, true));
-        const operations = await configurePacketMaterial(material, definition, {
-          batch: !!batch, visible: descriptor.visible, wireframe: this.view.wireframe, texture, lookup, reflectionProbe: this.reflectionPreview?.probe,
-          surfaceDetailQuality: this.surfaceDetailQuality,
-        });
+        const operations = await (materialLease?.ready ?? configure(material));
         if (definition?.shadowOnly === true) mesh.receiveShadow = false;
         if (definition && descriptor.visible) {
           mesh.userData.liveOperations = operations;
@@ -1368,7 +1389,15 @@ export class RustScene {
       // without blocking the page. Drawn uncompiled, the frame that first shows them waits for every program (measured
       // on the washroom: 1.5 s of one task for a first build, where this leaves the page responsive).
       if (!decorate) {
-        const fresh = (next.children as THREE.Mesh[]).filter(mesh => mesh.visible);
+        const warmedLocal = new Map<THREE.Material, boolean>();
+        const fresh = created.filter(mesh => {
+          if (!mesh.visible) return false;
+          if (!mesh.userData.releaseLocalMaterial || Array.isArray(mesh.material)) return true;
+          // These local meshes have the same attribute layout and shader features.
+          if (warmedLocal.get(mesh.material) === mesh.receiveShadow) return false;
+          warmedLocal.set(mesh.material, mesh.receiveShadow);
+          return true;
+        });
         let compiled = false;
         const gl = this.renderer.getContext();
         await Promise.race([
@@ -1384,7 +1413,7 @@ export class RustScene {
       }
       if (decorate && preparedLodMaterials.length)
         await this.compileLooks(preparedLodMaterials.flatMap(entry => entry.levels.map(material => ({ mesh: entry.mesh, geometry: entry.mesh.geometry, material }))));
-      if (!current() || this.closed) { this.release(next); this.texturePool.release(leases); return false; }
+      checkCurrent();
       // A reused mesh must enter the new scene in its compiler-provided world coordinates.
       this.discardFootprintGeometry();
       this.placementTransforms.clear();
@@ -1394,6 +1423,10 @@ export class RustScene {
       delete this.host.dataset.placementFrame;
       if (this.navigation) this.navigation.visible = true;
       for (const item of reused) {
+        if (item.transform) {
+          item.mesh.matrix.fromArray(item.transform);
+          item.mesh.matrixWorldNeedsUpdate = true;
+        }
         item.mesh.userData.source = item.source;
         item.mesh.userData.worldSpecOutline = item.source.worldSpecOutline;
         // A reused mesh may still show a GPU preview; the build's own maps replace it.
@@ -1404,20 +1437,20 @@ export class RustScene {
       this.bakerInstance?.display(null);
       if (look?.backend !== "webgpu") this.clearEditableShading();
       look?.commit();
-      for (const mesh of ordered) next.add(mesh);
-      this.scene.add(next);
       this.packetLods?.dispose();
       this.packetMaterialLods?.dispose();
-      const previous = this.models;
-      this.scene.remove(previous);
-      this.models = next;
       this.staticBatches?.dispose();
       this.paneBatches?.dispose();
+      this.waxFlipbook?.dispose();
+      const next = this.models;
+      publishPacketMeshes(next, ordered);
+      committed = true;
+      this.texturePool.release(this.textureLeases);
+      this.textureLeases = leases;
       this.paneBatches = this.batchPanes && this.editableLook ? new PacketPaneBatches(next, packet.manifest.materials, this.editableLook.materials, this.paneTint) : undefined;
       this.staticBatches = this.batchPacketDraws && this.editableLook
         ? new PacketStaticBatches(next, packet.manifest.materials, packet.manifest.geometryLods ?? [], this.editableLook.materials, this.packetBatchCellMeters, this.compactPacketBatches, this.packetBatchMaxSources, this.batchPacketInstances)
         : undefined;
-      this.waxFlipbook?.dispose();
       this.waxFlipbook = new WaxFlipbook(next, this.invalidate, -1);
       this.foliageWind = hasFoliageWind(next);
       this.host.dispatchEvent(new Event("lighting-inspection-clear"));
@@ -1426,11 +1459,8 @@ export class RustScene {
       this.displayedMaterialDefinitions = packet.manifest.materials;
       this.previousPlantPacket = batches.some(b => b.foliage?.mass) ? packet : undefined;
       this.batchPlacementOwners = packet.manifest.batchPlacementOwners ?? {};
-      committed = true;
       this.fitShadows();
       this.refreshSceneFields();
-      this.texturePool.release(this.textureLeases);
-      this.textureLeases = leases;
       this.host.dataset.reusedMeshes = String(reused.length);
       this.host.dataset.reusedPlantBatches = String(retained ? retained.size : 0);
       // Counts of uploaded material maps by kind: "compressed" (KTX2) or "image" (PNG, JPEG).
@@ -1448,7 +1478,6 @@ export class RustScene {
         .filter(mesh => (mesh.userData.liveOperations as string[] | undefined)?.length)
         .map(mesh => [mesh.name, mesh.userData.liveOperations])));
       this.clearNavigation();
-      this.release(previous);
       const sceneBounds = this.updateCameraRange(next);
       if ((fit || this.sceneId !== packet.manifest.id) && next.children.length && !this.view.fixed) {
         const center = sceneBounds.getCenter(new THREE.Vector3());
@@ -1469,7 +1498,9 @@ export class RustScene {
       const instanced = (object: THREE.Object3D): object is THREE.InstancedMesh => (object as THREE.InstancedMesh).isInstancedMesh === true;
       this.host.dataset.meshes = JSON.stringify(next.children.filter(object => !instanced(object)).map(object => {
         const mesh = object as THREE.Mesh;
-        return { id: mesh.name, bounds: [mesh.geometry.boundingBox!.min.toArray(), mesh.geometry.boundingBox!.max.toArray()], vertices: mesh.geometry.getAttribute("position").count };
+        const bounds = mesh.userData.localGeometry ? (mesh.userData.source as SceneMesh).bounds
+          : [mesh.geometry.boundingBox!.min.toArray(), mesh.geometry.boundingBox!.max.toArray()];
+        return { id: mesh.name, bounds, vertices: mesh.geometry.getAttribute("position").count };
       }));
       // Instanced batches as uploaded: the bounds are the ones culling and shadow fitting use (every instance's).
       const drawn = next.children.filter(instanced);
@@ -1488,8 +1519,6 @@ export class RustScene {
       this.walk.setPacket(packet);
       return true;
     } catch (error) {
-      if (this.models !== next) { this.scene.remove(next); this.release(next); }
-      if (!committed) this.texturePool.release(leases);
       if (!current() || this.closed) return false;
       throw error;
     } finally {
@@ -1498,6 +1527,8 @@ export class RustScene {
         this.canopyWork = undefined;
       }
       if (!committed) {
+        for (const mesh of created) disposePacketMesh(mesh);
+        this.texturePool.release(leases);
         look?.discard();
         for (const material of new Set(preparedLodMaterials.flatMap(entry => entry.levels))) material.dispose();
         for (const material of new Set(preparedLodMaterials.flatMap(entry => entry.gpuLevels ?? []))) material?.dispose();
@@ -2973,17 +3004,6 @@ export class RustScene {
     else this.invalidate();
   };
 
-  /** Releases a group's unique geometry and material resources. */
-  private release(group: THREE.Group): void {
-    for (const child of group.children) {
-      const mesh = child as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
-      mesh.geometry.dispose(); mesh.material.dispose();
-      // An instanced batch also holds its instance buffers.
-      if ((child as THREE.InstancedMesh).isInstancedMesh) (child as THREE.InstancedMesh).dispose();
-    }
-    group.clear();
-  }
-
   /** Ends animation, listeners, controls and GPU ownership when the editor leaves the page. */
   dispose(): void {
     this.lodDebug?.dispose();
@@ -3015,7 +3035,7 @@ export class RustScene {
     this.editableRenderer?.dispose();
     this.staticBatches?.dispose();
     this.paneBatches?.dispose();
-    this.release(this.models);
+    publishPacketMeshes(this.models, []);
     this.texturePool.dispose();
     this.bakerInstance?.dispose();
     this.programImages.dispose();

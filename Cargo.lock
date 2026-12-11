@@ -2050,6 +2050,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "superspec-trace-wasi"
+version = "0.1.0"
+dependencies = [
+ "cxx",
+ "cxx-build",
+]
+
+[[package]]
 name = "superspec-transport"
 version = "0.1.0"
 dependencies = [
@@ -2062,6 +2070,7 @@ dependencies = [
  "superspec-dxr",
  "superspec-geometry",
  "superspec-model",
+ "superspec-trace-wasi",
  "superspec-types",
 ]
 

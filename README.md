@@ -25,7 +25,7 @@ Open **Level Builder** (`/?builder=1`). Under **Project files**, open an authore
 
 Use **Site plan** to select a parcel or building and locate its AML. Fit a plaza to its boundary in metres, set entrances and road width, then choose the program, furnishings and seed. A shared street can cross several parcels. The editor writes the resulting geometry into the editable AML. The same inputs reproduce the same layout.
 
-Choose **Draft** preview materials for a fast first walk on a large site. **Generate level** builds the authored layout and runs the collision and sampled navigation checks. Select a finding to inspect its location. **Walk** explores the compiled scene. Finished materials can take substantially longer on large levels.
+Level Builder starts in **Draft**, with simplified materials and a single shadowless sun. Choose **Finished** to preview the authored lighting and materials. **Generate level** builds the authored layout and runs the collision and sampled navigation checks. Select a finding to inspect its location. **Walk** explores the compiled scene.
 
 **Save editable level** keeps the AML, models, camera views and companion settings together. Reopen that ZIP in Level Builder to keep editing the procedural source. Use **Export SuperSpec project** or **Export asset pack** to work with the resulting game objects and materials in SuperSpec.
 

@@ -3,7 +3,7 @@ import { assembleArchive } from "../browser/runtime/level-archive.ts";
 import { saveLevelSource } from "./level-source-project.ts";
 import { download } from "./studio/project.ts";
 import * as THREE from "three";
-import { projectLighting, styleOf } from "#render-engine";
+import { defaultLighting, defaultStyle, projectLighting, styleOf } from "#render-engine";
 import { renamedSelection } from "./rename-preview.ts";
 import { MAX_COMPANION_BYTES, MAX_COMPANIONS, MAX_FILE_BYTES, megabytes } from "../browser/model/limits.ts";
 import "./style.css";
@@ -11,7 +11,7 @@ import sample from "../crates/cli/assets/room-starter.aml?raw";
 import { readAmlSelection, type AmlSelection } from "./open-aml.ts";
 import { foliageCompiler, worldCompiler } from "./compiler-host.ts";
 import type { SceneMesh, SourceLocation } from "../browser/model/packet.ts";
-import { SceneUpdates } from "../browser/model/updates.ts";
+import { SceneUpdateBaseError, SceneUpdates } from "../browser/model/updates.ts";
 import { editablePacketFallback, RustScene } from "../browser/renderer/scene.ts";
 import type { SceneShading } from "../browser/renderer/shade.ts";
 import { libraryAsset } from "../browser/runtime/library.ts";
@@ -84,6 +84,7 @@ const nativeHost = import.meta.env.MODE === "native" || parameters.get("backend"
 const lightingBuilds = new LightingBuilds(source, () => ({ source: source.value, assets }), nativeHost);
 let displayedSource = "";
 let displayedPacketRevision: number | undefined;
+let resyncPacketRevision: number | undefined;
 let acceptedTransforms = new Map<string, number[][]>();
 let acceptedLightingSlot: string | undefined;
 let inspected: SceneMesh | undefined;
@@ -155,6 +156,20 @@ viewport.addEventListener("walkstatus", event => { selection.textContent = (even
 const walkHelper = document.querySelector<HTMLSelectElement>("#walk-helper")!;
 walkHelper.addEventListener("change", () => scene.setWalkHelper(walkHelper.value));
 viewport.addEventListener("walkstop", () => { walkHelper.value = "off"; });
+const draftLighting = { record: defaultLighting(), style: defaultStyle() };
+draftLighting.record.environment.source = "none";
+for (const light of draftLighting.record.lights) light.castsShadow = false;
+let displayedLighting = { record: defaultLighting(), style: defaultStyle() };
+let viewportLighting = displayedLighting;
+let lightingRevision: number | undefined;
+
+/** Keep the neutral Draft rig across edits so warmed programs stay usable on the next draw. */
+function showLighting(lighting: typeof displayedLighting): void {
+  if (lighting === viewportLighting) return;
+  scene.setLighting(lighting.record, lighting.style);
+  viewportLighting = lighting;
+}
+
 const compiler = worldCompiler(async result => {
   const stage = previewQueue.stage(result.revision);
   if (!stage) return;
@@ -168,7 +183,7 @@ const compiler = worldCompiler(async result => {
   status.dataset.workers = String(result.workers ?? 1);
   try {
     if (result.error || !result.buffer) throw new Error(result.error ?? "Compiler returned no scene.");
-    const transport = updates.decodePreview(result.buffer, result.packetLayout);
+    const transport = updates.decodePreview(result.buffer, result.packetLayout, false);
     if (transport.manifest.revision !== result.revision) throw new Error("Scene revision mismatch.");
     const packet = {
       ...transport,
@@ -186,14 +201,20 @@ const compiler = worldCompiler(async result => {
     const selectionRevision = scene.selectionRevision;
     if (stage !== "refinement") status.textContent = `Preparing preview · Rust compilation ${(result.compileMs ?? 0).toFixed(1)} ms…`;
     const shading: SceneShading = { materials: {}, meshes: {}, gravity: [0, 0, -1], domain: [1, 1] };
+    const lighting = draft ? draftLighting : { record: projectLighting(packet.manifest), style: styleOf(packet.manifest) };
+    lightingRevision = result.revision;
+    if (draft) showLighting(lighting);
     const fallback = editableWebGpu && !draft ? editablePacketFallback(packet, shading) : undefined;
     const decorate = editableWebGpu && !draft && !fallback
       ? await scene.prepareEditableShading(packet, shading, {}, libraryAsset, current)
       : undefined;
-    if (!await scene.apply(packet, current, false, decorate)) return;
     if (!current()) return;
+    if (!scene.applyRetained(packet) && !await scene.apply(packet, current, false, decorate)) return;
+    if (!current()) return;
+    updates.accept(transport);
     scene.setBackdrop("#d5d7ce");
-    scene.setLighting(projectLighting(packet.manifest), styleOf(packet.manifest), false);
+    showLighting(lighting);
+    displayedLighting = lighting;
     displayedPacketRevision = result.revision;
     if (levelPlan) {
       levelPlan.clearPendingGuide();
@@ -265,9 +286,18 @@ const compiler = worldCompiler(async result => {
     else if (sampled?.revision === revision) status.textContent = validationSummary(sampled.report);
   } catch (error) {
     if (!current()) return;
+    if (error instanceof SceneUpdateBaseError && resyncPacketRevision !== result.revision) {
+      resyncPacketRevision = result.revision;
+      const opening = pendingOpen?.revision === revision ? pendingOpen : undefined;
+      compiler.compile(opening?.source ?? source.value, result.revision, opening?.assets ?? assets, "scene", undefined, draft);
+      return;
+    }
     diagnostics.textContent = error instanceof Error ? error.message : String(error);
     if (stage === "refinement") status.textContent = "Finished preview failed · Draft materials remain visible";
     else showError();
+  } finally {
+    // A failed or superseded preparation leaves the visible revision's lighting in place.
+    if (lightingRevision === result.revision) showLighting(displayedLighting);
   }
 });
 
@@ -442,8 +472,8 @@ function edit(previewPlacement = false, appearanceOnly = false, generate = false
   const nextRevision = revision;
   const nextSource = source.value;
   if (generate) status.textContent = "Generating level geometry…";
-  previewQueue.request(nextRevision, previewMode(), generate ? 0 : 150, (draft, packetRevision) => {
-    compiler.compile(nextSource, packetRevision, assets, "scene", updates.revision, draft);
+  previewQueue.request(nextRevision, previewMode(), (draft, packetRevision) => {
+    compiler.compile(nextSource, packetRevision, assets, "scene", displayedPacketRevision, draft);
   });
 }
 
@@ -474,7 +504,7 @@ previewMaterials.addEventListener("change", () => {
 });
 
 /** Publishes a source and companions only after their scene compiles and displays. */
-async function openAml(read: (isCurrent: () => boolean, signal: AbortSignal) => OpenSelection | Promise<OpenSelection>, delay = 0): Promise<void> {
+async function openAml(read: (isCurrent: () => boolean, signal: AbortSignal) => OpenSelection | Promise<OpenSelection>): Promise<void> {
   studioPlay.accept();
   lightingBuilds.paused();
   reading?.abort();
@@ -510,8 +540,8 @@ async function openAml(read: (isCurrent: () => boolean, signal: AbortSignal) => 
     pendingOpen = { ...selection, view, source: selection.source.replace(/\r\n?/g, "\n"), revision };
     if (levelPlan) levelPlan.appearance.disabled = true;
     const nextSource = pendingOpen.source;
-    previewQueue.request(startingRevision, previewMode(), delay, (draft, packetRevision) => {
-      compiler.compile(nextSource, packetRevision, selection.assets, "scene", updates.revision, draft);
+    previewQueue.request(startingRevision, previewMode(), (draft, packetRevision) => {
+      compiler.compile(nextSource, packetRevision, selection.assets, "scene", displayedPacketRevision, draft);
     });
   } catch (error) {
     if (isCurrent()) { diagnostics.textContent = String(error); showError(); }

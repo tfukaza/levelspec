@@ -11,6 +11,7 @@ import { batchAttributeDeclarations } from "../../adapters/three/src/geometryAtt
 import { BATCH_INPUTS } from "../../generated/contracts/index.ts";
 import { FoliageVisibility } from "../../browser/renderer/foliage-visibility.ts";
 import { FoliageView } from "../../browser/renderer/foliage.ts";
+import { publishPacketMeshes } from "../../browser/renderer/packet-meshes.ts";
 import { retainedPlants } from "../../browser/renderer/plant-reuse.ts";
 import { blurCanopyCards, sprigAtlasRgba, sprigAtlasSize, sprigGrid } from "../../browser/renderer/canopy-paint.ts";
 
@@ -110,6 +111,15 @@ test("a canonical foliage shadow proxy keeps off-camera instances across represe
     frame(1); assert.equal(coarse.count,1);
     camera.rotation.y = Math.PI; frame(1);
     assert.equal(fine.count+coarse.count,0,"offscreen color copies leave their buffers");
+    publishPacketMeshes(group, []);
+    assert.equal(foliage.update(group, camera, undefined, false, 1, () => {}), false);
+    assert.deepEqual(foliage.meshes(), [], "removed patches leave the live view");
+    const newLeaves = make("leaves", 0);
+    publishPacketMeshes(group, [newLeaves]);
+    camera.rotation.y = 0;
+    camera.updateMatrixWorld();
+    foliage.update(group, camera, undefined, false, 1, () => {});
+    assert.deepEqual(foliage.meshes().map(mesh => mesh.uuid), [newLeaves.uuid]);
   } finally { foliage.dispose(); }
 });
 

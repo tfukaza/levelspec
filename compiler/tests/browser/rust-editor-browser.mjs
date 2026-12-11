@@ -99,6 +99,30 @@ try {
     await editPage.close();
   }
 
+  const draftPage = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  try {
+    await draftPage.goto(`http://127.0.0.1:${server.address().port}/?starter=room&camera=7,6.2,3&target=7,5.7,0.46`);
+    await draftPage.locator('#studio-preview-materials').selectOption('draft');
+    const readyDraft = draftPage.locator('#status[data-state="ready"][data-preview-stage="draft"]');
+    await readyDraft.waitFor();
+    const definition = await readFile('crates/engine/src/studiospec/assets/wood/bench.geometry.json');
+    const scene = '<architecture version="1" id="local-preview">'
+      + '<visual-item id="rotated" src="local-bench.geometry.json" position="7 5 0" rotation="0 0 90"/>'
+      + '<visual-item id="second" src="local-bench.geometry.json" position="3 4 0"/>'
+      + '<box id="box" position="12 0 0" width="2"/></architecture>';
+    await draftPage.locator('#open-aml').setInputFiles([
+      { name: 'local-preview.aml', mimeType: 'application/xml', buffer: Buffer.from(scene) },
+      { name: 'local-bench.geometry.json', mimeType: 'application/json', buffer: definition },
+    ]);
+    await readyDraft.waitFor();
+    const view = draftPage.locator('#viewport');
+    await view.locator('canvas').click();
+    assert.match(await view.evaluate(element => JSON.parse(element.dataset.picked).id), /^rotated\//,
+      'picking follows the rotated draw rather than its prototype at the origin');
+  } finally {
+    await draftPage.close();
+  }
+
   const wasmBytes = await page.evaluate(({ sample, workerFile }) => new Promise((resolve, reject) => {
     const worker = new Worker(`/assets/${workerFile}`, { type: 'module' });
     const timer = setTimeout(() => { worker.terminate(); reject(new Error('Wasm parity timeout')); }, 15000);

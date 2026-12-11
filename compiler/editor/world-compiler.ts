@@ -12,7 +12,8 @@ export class NativeWorldCompiler {
     if (this.closed) return;
     const current = ++this.generation;
     const started = performance.now();
-    const draft = { source, revision, assets, baseRevision, draftMaterials, batchSpans: format === "scene", foliageMassRefs: format === "scene" };
+    const draft = { source, revision, assets, baseRevision, draftMaterials, batchSpans: format === "scene",
+      foliageMassRefs: format === "scene", compactPreview: format === "scene" && draftMaterials };
     void this.session.submit(format === "scene" ? "aml-update" : "aml-" + format, draft).then(async response => {
       if (!response.ok) {
         const error = await response.json();

@@ -423,6 +423,8 @@ pub struct Runtime<T> {
     store: Mutex<Store<T>>,
     interests: Mutex<BTreeMap<(u64, u64, ContentKey), usize>>,
     retention: Retention,
+    /// Producer calls since creation: a warm build of unchanged inputs adds none.
+    produced: AtomicU64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -506,7 +508,22 @@ impl<T> Runtime<T> {
                 bytes: maximum_bytes,
                 entries: 4096,
             },
+            produced: AtomicU64::new(0),
         }
+    }
+
+    /// Keeps the artifacts used from now until the next call, even over the byte allowance
+    /// of older ones: a build that needs more than the allowance keeps what fits.
+    pub fn keep_current(&self) {
+        if let Ok(mut store) = self.artifacts() {
+            store.keep_current();
+        }
+    }
+
+    /// Retained entries, retained bytes and producer calls of the default partition.
+    pub fn usage(&self) -> (usize, usize, u64) {
+        let (entries, bytes) = self.retained(self.retention).unwrap_or_default();
+        (entries, bytes, self.produced.load(Ordering::Acquire))
     }
 
     fn artifacts(&self) -> Result<MutexGuard<'_, Store<T>>, StoreUnavailable> {
@@ -680,6 +697,7 @@ impl<T> Runtime<T> {
                         true
                     })
                 };
+                self.produced.fetch_add(1, Ordering::AcqRel);
                 let result = produce(node, &inputs, &producer_stopped);
                 if let Some(error) = consumer_error.get() {
                     return Err(error.into());

@@ -2,12 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { StudioPreview } from "../../browser/runtime/studio-preview.ts";
 
-test("automatic preview waits for the draft before refining in the background", context => {
+test("automatic preview compiles the draft at once and refines after it is displayed", context => {
   context.mock.timers.enable({ apis: ["setTimeout"] });
   const preview = new StudioPreview(50);
   const requests: [boolean, number][] = [];
-  preview.request(3, "automatic", 10, (draft, packet) => requests.push([draft, packet]));
-  context.mock.timers.tick(10);
+  preview.request(3, "automatic", (draft, packet) => requests.push([draft, packet]));
   assert.deepEqual(requests, [[true, 6]]);
   assert.equal(preview.stage(6), "draft");
   context.mock.timers.tick(200);
@@ -24,13 +23,13 @@ test("a new revision supersedes queued refinement and explicit modes compile onc
   context.mock.timers.enable({ apis: ["setTimeout"] });
   const preview = new StudioPreview(50);
   const requests: [number, boolean][] = [];
-  preview.request(1, "automatic", 0, draft => requests.push([1, draft]));
+  preview.request(1, "automatic", draft => requests.push([1, draft]));
   preview.displayed(1);
-  preview.request(2, "draft", 0, draft => requests.push([2, draft]));
+  preview.request(2, "draft", draft => requests.push([2, draft]));
   assert.equal(preview.stage(2), undefined);
   assert.equal(preview.displayed(1), false);
   assert.equal(preview.displayed(2), false);
-  preview.request(3, "finished", 0, draft => requests.push([3, draft]));
+  preview.request(3, "finished", draft => requests.push([3, draft]));
   preview.displayed(3);
   context.mock.timers.tick(100);
   assert.deepEqual(requests, [[1, true], [2, true], [3, false]]);

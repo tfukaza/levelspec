@@ -131,6 +131,15 @@ impl AssemblyLods {
         self.replacement_sources.contains(source_id)
     }
 
+    pub(super) fn world_space_owners(&self) -> BTreeSet<String> {
+        self.declarations
+            .iter()
+            .flat_map(|entry| &entry.covered)
+            .chain(&self.replacement_sources)
+            .cloned()
+            .collect()
+    }
+
     pub(super) fn is_terminal_replacement(&self, source_id: &str) -> bool {
         self.terminal_replacements.contains(source_id)
     }

@@ -190,6 +190,9 @@ impl Compiler<'_> {
                 indexed.entry(key).or_default().push((points, owner));
             }
         }
+        // What an assignment gives every triangle it reaches, resolved at the first one.
+        let mut hosts: Vec<Option<usize>> = vec![None; assignments.len()];
+        let mut regions: Vec<Option<(_, Vec<[V3; 3]>)>> = vec![None; assignments.len()];
         let mut output: BTreeMap<u32, Geometry> = BTreeMap::new();
         let mut painted = BTreeMap::new();
         let mut work = 0usize;
@@ -211,6 +214,19 @@ impl Compiler<'_> {
                 continue;
             }
             let faces = wall_faces.get(&owner).map(Vec::as_slice).unwrap_or_default();
+            let opening_host = if self.resolution.nodes[surface.node].source.kind == "opening" {
+                self.resolution
+                    .reference(
+                        surface.node,
+                        self.resolution.nodes[surface.node]
+                            .source
+                            .text("host")
+                            .unwrap(),
+                    )
+                    .ok()
+            } else {
+                None
+            };
             for (index, t) in geometry.triangles.into_iter().enumerate() {
                 let points = t.map(|i| geometry.points[i]);
                 let Some(n) = face_normal(points).ok() else {
@@ -347,25 +363,18 @@ impl Compiler<'_> {
                         );
                     }
                 }
-                for &assignment in &assignments {
-                    let source = self.resolution.nodes[assignment].source.clone();
-                    let host = self
-                        .resolution
-                        .reference(assignment, source.text("host").unwrap())?;
-                    let opening_host =
-                        if self.resolution.nodes[surface.node].source.kind == "opening" {
-                            self.resolution
-                                .reference(
-                                    surface.node,
-                                    self.resolution.nodes[surface.node]
-                                        .source
-                                        .text("host")
-                                        .unwrap(),
-                                )
-                                .ok()
-                        } else {
-                            None
-                        };
+                for (slot, &assignment) in assignments.iter().enumerate() {
+                    let source = &self.resolution.nodes[assignment].source;
+                    let host = match hosts[slot] {
+                        Some(host) => host,
+                        None => {
+                            let host = self
+                                .resolution
+                                .reference(assignment, source.text("host").unwrap())?;
+                            hosts[slot] = Some(host);
+                            host
+                        }
+                    };
                     if (!self.contains(host, surface.node)
                         && !opening_host.is_some_and(|h| self.contains(host, h)))
                         || !self.selected(
@@ -378,12 +387,29 @@ impl Compiler<'_> {
                     {
                         continue;
                     }
-                    let profile = source
-                        .text("profile")
-                        .map(|_| self.profile(&source))
-                        .transpose()?;
-                    let inverse = self.resolution.nodes[host].matrix.inverse().at(&source)?;
                     let projection = source.text("projection").unwrap_or("xy");
+                    if regions[slot].is_none() {
+                        let profile = source
+                            .text("profile")
+                            .map(|_| self.profile(source))
+                            .transpose()?;
+                        let inverse = self.resolution.nodes[host].matrix.inverse().at(source)?;
+                        let mut lifted_regions = vec![];
+                        if let Some(profile) = profile {
+                            for t in profile.triangles {
+                                lifted_regions.push(t.map(|i| {
+                                    let p = profile.points[i];
+                                    self.resolution.nodes[host].matrix.point(match projection {
+                                        "xz" => [p[0], 0., p[1]],
+                                        "yz" => [0., p[0], p[1]],
+                                        _ => [p[0], p[1], 0.],
+                                    })
+                                }));
+                            }
+                        }
+                        regions[slot] = Some((inverse, lifted_regions));
+                    }
+                    let (inverse, regions) = regions[slot].as_ref().unwrap();
                     let project = |p| {
                         let p = inverse.point(p);
                         match projection {
@@ -392,24 +418,10 @@ impl Compiler<'_> {
                             _ => [p[0], p[1], 0.],
                         }
                     };
-                    let mut regions = vec![];
-                    if let Some(profile) = profile {
-                        for t in profile.triangles {
-                            let lifted = t.map(|i| {
-                                let p = profile.points[i];
-                                self.resolution.nodes[host].matrix.point(match projection {
-                                    "xz" => [p[0], 0., p[1]],
-                                    "yz" => [0., p[0], p[1]],
-                                    _ => [p[0], p[1], 0.],
-                                })
-                            });
-                            regions.push(lifted);
-                        }
-                    }
-                    let mut passes = if regions.is_empty() {
+                    let mut passes: Vec<Option<[V3; 3]>> = if regions.is_empty() {
                         vec![None]
                     } else {
-                        regions.into_iter().map(Some).collect()
+                        regions.iter().copied().map(Some).collect()
                     };
                     for region in passes.drain(..) {
                         let mut next = vec![];

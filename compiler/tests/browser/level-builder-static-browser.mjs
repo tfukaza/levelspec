@@ -64,7 +64,7 @@ try {
       await builderField('vertex-y').fill(String(y));
       await builderButton(action).click();
     };
-    await kitPage.getByRole('combobox', { name: 'Preview materials' }).selectOption('draft');
+    assert.equal(await kitPage.getByRole('combobox', { name: 'Preview materials' }).inputValue(), 'draft');
     const openBuildingScene = contents => kitPage.locator('#open-aml').setInputFiles({
       name: 'buildings.aml', mimeType: 'application/xml', buffer: Buffer.from(contents),
     });
@@ -146,6 +146,7 @@ try {
   const unexpectedRequests = () => builderRequests.filter(url =>
     url.origin !== origin || !url.pathname.startsWith(builderMount) || url.pathname.includes('/api/')).map(url => url.href);
   await levelBuilder.goto(`${origin}${builderMount}?builder=1`);
+  await levelBuilder.getByLabel('Preview materials').selectOption('automatic');
   assert.equal(await levelBuilder.evaluate(() => crossOriginIsolated), false,
     'the static host does not require shared-memory Wasm headers');
   const finishedBuilder = levelBuilder.locator('#status[data-state="ready"][data-preview-stage="finished"]');
@@ -164,11 +165,11 @@ try {
     window.previewStages = [];
     new MutationObserver(() => {
       if (status.dataset.state === "ready") {
-        window.previewStages.push([status.dataset.previewStage, view.dataset.textureKinds]);
+        window.previewStages.push([status.dataset.previewStage, view.dataset.textureKinds, JSON.parse(view.dataset.lighting)]);
       }
     }).observe(status, { attributes: true, attributeFilter: ["data-preview-stage"] });
   });
-  const builderAml = '<architecture version="1" id="static-preview" theme="standard-painterly">\n'
+  const builderAml = '<architecture version="1" id="static-preview" theme="standard-painterly" lighting-profile="@standard/painterly-day.lighting.ts">\n'
     + '  <material id="deck" role="wall-concrete" color="#b4b4b4" recipe-preview-resolution="16"/>\n'
     + '  <box id="pad" width="4" depth="4" height="0.25" material="deck"/>\n'
     + '  <marker id="center-spawn" kind="spawn" position="2 2 0.25"/>\n</architecture>';
@@ -177,6 +178,16 @@ try {
   const stages = await levelBuilder.evaluate(() => window.previewStages);
   assert.deepEqual(stages.map(([stage]) => stage), ["draft", "finished"]);
   assert.notEqual(stages[0][1], stages[1][1], "background refinement replaces base fills with procedural textures");
+  assert.ok(stages[0][2].lights.length === 1 && !stages[0][2].lights[0].castsShadow, "Draft uses a single shadowless sun");
+  assert.ok(stages[1][2].lights.some(light => light.castsShadow), "Finished restores the scene lighting");
+  const dayRig = JSON.parse(await readFile('crates/engine/src/lighting/assets/rigs/day.lighting.json', 'utf8'));
+  assert.equal(stages[1][2].exposure, dayRig.exposure, "Finished uses the authored day rig");
+  const materialsChoice = levelBuilder.getByLabel('Preview materials');
+  await materialsChoice.selectOption('draft');
+  await levelBuilder.locator('#status[data-state="ready"][data-preview-stage="draft"]').waitFor();
+  assert.deepEqual(JSON.parse(await levelBuilder.locator('#viewport').getAttribute('data-lighting')), stages[0][2]);
+  await materialsChoice.selectOption('automatic');
+  await waitForFinishedScene();
   assert.ok(unavailablePigment > 0, 'the hosted editor finishes material refinement when the optional pigment page is absent');
   assert.equal(await levelBuilder.locator("#aml").inputValue(), builderAml);
   assert.ok(builderRequests.some(url => compilerAsset.test(url.pathname)), 'Level Builder downloads the Rust compiler');
@@ -963,7 +974,8 @@ try {
 
   const requiredImage = await browser.newPage();
   await requiredImage.goto(`${origin}${builderMount}?builder=1`);
-  await requiredImage.locator('#status[data-state="ready"]').waitFor();
+  await requiredImage.getByLabel('Preview materials').selectOption('finished');
+  await requiredImage.locator('#status[data-state="ready"][data-preview-stage="finished"]').waitFor();
   const explicitPigment = builderAml.replace('</architecture>',
     `  <material id="gallery" recipe="@standard/concrete/gallery-painterly.material.ts" recipe-parameters='{"sharedPigment":true}' recipe-preview-resolution="16"/>
   <box id="gallery-pad" position="5 0 0" width="2" depth="2" height="0.25" material="gallery"/>

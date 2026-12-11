@@ -6,25 +6,61 @@ use superspec_aml::{
     extensions::Element,
     source::{AmlSource, SourceLimits, parse_source},
 };
-use superspec_model::updates::{PreviewBase, encode_preview};
+use superspec_model::updates::{PreviewBase, compact, encode_preview};
 use superspec_types::diagnostic::{Diagnostic, SourceLocation};
 
 struct Accepted {
     source: String,
-    inputs: BTreeMap<String, Option<[u8; 32]>>,
+    inputs: BTreeMap<String, Input>,
     scene: Scene,
     draft_materials: bool,
+    compact: bool,
+    metadata_base: Option<Manifest>,
+}
+
+impl Accepted {
+    fn manifest_at(&self, revision: Option<u32>) -> Option<&Manifest> {
+        if Some(self.scene.manifest.revision) == revision {
+            Some(&self.scene.manifest)
+        } else {
+            self.metadata_base
+                .as_ref()
+                .filter(|base| Some(base.revision) == revision)
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Input {
+    Supplied([u8; 32]),
+    Bundled,
+    Unverified,
+}
+
+impl Input {
+    fn read(name: &str, result: &Result<Vec<u8>, String>) -> Self {
+        match result {
+            Ok(bytes) => Self::Supplied(Sha256::digest(bytes).into()),
+            Err(_) if superspec_catalog::text(name).is_some() => Self::Bundled,
+            Err(_) => Self::Unverified,
+        }
+    }
 }
 
 #[derive(Default)]
 pub struct Preview {
     accepted: Option<Accepted>,
+    previous: Option<Accepted>,
     /// Opted in per request by a client that retains and can patch its batch channels.
     pub batch_spans: bool,
     /// Independent client capability to restore exact prior foliage masses by batch ID.
     pub foliage_mass_refs: bool,
     /// Keep the authored geometry and base fills while deferring procedural material baking.
     pub draft_materials: bool,
+    /// Editor transport supporting retained local meshes and sparse descriptors.
+    pub compact: bool,
+    /// Receives the name of each compact Draft build phase as it starts, for host timing.
+    pub observe: Option<std::sync::Arc<dyn Fn(&str) + Send + Sync>>,
 }
 
 impl Preview {
@@ -44,19 +80,32 @@ impl Preview {
     ) -> Result<Vec<u8>, Diagnostic> {
         if let Some(previous) = self.accepted.as_mut()
             && previous.draft_materials == self.draft_materials
+            && previous.compact == self.compact
+            && (!self.compact || base_revision.is_none() || previous.manifest_at(base_revision).is_some())
             && let Some(mut manifest) =
                 metadata_edit(&previous.source, source, &previous.scene.manifest)
-            && previous.inputs.iter().all(|(name, digest)| {
-                digest.is_some_and(|d| {
-                    assets(name).is_ok_and(|bytes| <[u8; 32]>::from(Sha256::digest(&bytes)) == d)
-                })
+            && previous.inputs.iter().all(|(name, input)| {
+                *input != Input::Unverified && Input::read(name, &assets(name)) == *input
             })
             && !cancelled()
         {
             let base = previous.scene.manifest.revision;
             manifest.revision = revision;
-            previous.scene.manifest = manifest;
+            let old = std::mem::replace(&mut previous.scene.manifest, manifest);
             previous.source = source.to_owned();
+            if self.compact {
+                if Some(base) == base_revision {
+                    previous.metadata_base = Some(old);
+                } else if base_revision.is_none() {
+                    previous.metadata_base = None;
+                }
+                self.previous = None;
+                let retained = previous
+                    .metadata_base
+                    .as_ref()
+                    .filter(|m| Some(m.revision) == base_revision);
+                return Ok(compact::encode(&mut previous.scene, None, retained));
+            }
             return Ok(if base_revision == Some(base) {
                 encode_preview(
                     &mut previous.scene,
@@ -71,39 +120,81 @@ impl Preview {
         let inputs = RefCell::new(BTreeMap::new());
         let read = |name: &str| {
             let bytes = assets(name);
-            let digest = bytes
-                .as_ref()
-                .ok()
-                .map(|bytes| Sha256::digest(bytes).into());
+            let digest = Input::read(name, &bytes);
             let mut reads = inputs.borrow_mut();
             let entry = reads.entry(name.to_owned()).or_insert(digest);
             if *entry != digest {
                 // A changing dependency cannot certify reuse of this compilation.
-                *entry = None;
+                *entry = Input::Unverified;
             }
             bytes
         };
-        let mut scene = if self.draft_materials {
+        let mut scene = if self.draft_materials && self.compact {
+            let observe = self.observe.clone();
+            session.compile_draft_local(source, revision, &read, cancelled, &|phase| {
+                if let Some(observe) = &observe {
+                    observe(phase);
+                }
+            })?
+        } else if self.draft_materials {
             session.compile_draft(source, revision, &read, cancelled)?
         } else {
             session.compile_cancellable(source, revision, &read, true, cancelled)?
         };
+        if cancelled() {
+            return Err(Diagnostic {
+                severity: "error",
+                code: "CANCELLED",
+                message: "Compilation cancelled.".into(),
+                objects: vec![],
+                source: SourceLocation {
+                    line: 1,
+                    column: 1,
+                    offset: 0,
+                    end: None,
+                },
+                spatial: None,
+            });
+        }
         let base = self
             .accepted
             .as_ref()
-            .filter(|a| Some(a.scene.manifest.revision) == base_revision);
-        let packet = encode_preview(
-            &mut scene,
-            PreviewBase::Compare(base.map(|a| &a.scene)),
-            self.batch_spans,
-            self.foliage_mass_refs,
-        );
-        self.accepted = Some(Accepted {
+            .into_iter()
+            .chain(&self.previous)
+            .filter(|a| a.compact == self.compact)
+            .find_map(|a| {
+                a.manifest_at(base_revision)
+                    .map(|manifest| (&a.scene, manifest))
+            });
+        let packet = if self.compact {
+            compact::encode(&mut scene, base, None)
+        } else {
+            encode_preview(
+                &mut scene,
+                PreviewBase::Compare(
+                    base.filter(|(scene, manifest)| scene.manifest.revision == manifest.revision)
+                        .map(|(scene, _)| scene),
+                ),
+                self.batch_spans,
+                self.foliage_mass_refs,
+            )
+        };
+        let accepted = Accepted {
             source: source.to_owned(),
             inputs: inputs.into_inner(),
             scene,
             draft_materials: self.draft_materials,
-        });
+            compact: self.compact,
+            metadata_base: None,
+        };
+        let holds_base =
+            |a: &Accepted| a.compact == self.compact && a.manifest_at(base_revision).is_some();
+        if self.accepted.as_ref().is_some_and(holds_base) {
+            self.previous = self.accepted.take();
+        } else if self.previous.as_ref().is_none_or(|a| !holds_base(a)) {
+            self.previous = None;
+        }
+        self.accepted = Some(accepted);
         Ok(packet)
     }
 }
@@ -139,6 +230,86 @@ fn metadata_edit(before: &str, after: &str, manifest: &Manifest) -> Option<Manif
     })
     .ok()?;
     Some(next)
+}
+
+/// Proves discovery is unchanged for display metadata and isolated, nonphysical box translations.
+/// Other edits get fresh discovery, including changes to anything a catalog or fitted kit can reference.
+pub fn same_library_inputs(before: &str, after: &str) -> bool {
+    if before == after {
+        return true;
+    }
+    let (Ok(before), Ok(after)) = (
+        parse_source(before, SourceLimits::default()),
+        parse_source(after, SourceLimits::default()),
+    ) else {
+        return false;
+    };
+    let mut translated = Vec::new();
+    if !same_dependency_nodes(before.root(), after.root(), 0, &mut translated) {
+        return false;
+    }
+    let mut nodes = vec![before.root()];
+    while let Some(node) = nodes.pop() {
+        if node.attributes().any(|attr| {
+            attr.name() != "id" && translated.iter().any(|id| attr.value().contains(id))
+        }) {
+            return false;
+        }
+        nodes.extend(node.children().filter(Element::is_element));
+    }
+    true
+}
+
+fn same_dependency_nodes<'a>(
+    before: Element<'a, 'a>,
+    after: Element<'_, '_>,
+    depth: usize,
+    translated: &mut Vec<&'a str>,
+) -> bool {
+    if before.tag_name() != after.tag_name() {
+        return false;
+    }
+    let simple_box = depth == 1
+        && before.tag_name().name() == "box"
+        && before.attribute("collidable") == Some("false")
+        && !before.children().any(|node| node.is_element())
+        && before.attributes().all(|attr| {
+            matches!(
+                attr.name(),
+                "id" | "position" | "width" | "depth" | "height" | "material" | "collidable"
+            )
+        });
+    let keep = |name: &str| !(depth == 0 && name == "name" || simple_box && name == "position");
+    if !before
+        .attributes()
+        .filter(|attr| keep(attr.name()))
+        .map(|attr| (attr.namespace(), attr.name(), attr.value()))
+        .eq(after
+            .attributes()
+            .filter(|attr| keep(attr.name()))
+            .map(|attr| (attr.namespace(), attr.name(), attr.value())))
+        || !before
+            .children()
+            .filter_map(|node| node.is_text().then(|| node.text()).flatten())
+            .filter(|text| !text.trim().is_empty())
+            .eq(after
+                .children()
+                .filter_map(|node| node.is_text().then(|| node.text()).flatten())
+                .filter(|text| !text.trim().is_empty()))
+    {
+        return false;
+    }
+    if simple_box && before.attribute("position") != after.attribute("position") {
+        let Some(id) = before.attribute("id") else {
+            return false;
+        };
+        translated.push(id);
+    }
+    let mut next = after.children().filter(Element::is_element);
+    before.children().filter(Element::is_element).all(|child| {
+        next.next()
+            .is_some_and(|next| same_dependency_nodes(child, next, depth + 1, translated))
+    }) && next.next().is_none()
 }
 
 fn match_nodes(
@@ -183,6 +354,92 @@ mod tests {
     fn header(bytes: &[u8]) -> Value {
         let length = u32::from_le_bytes(bytes[4..8].try_into().unwrap()) as usize;
         serde_json::from_slice(&bytes[8..8 + length]).unwrap()
+    }
+
+    #[test]
+    fn only_proven_metadata_and_isolated_preview_box_moves_reuse_discovery() {
+        let aml = r#"<architecture version="1" id="x" name="Study"><box id="stand" position="0 0 0" width="2" collidable="false"/></architecture>"#;
+        assert!(same_library_inputs(aml, &aml.replace("Study", "New title")));
+        let moved = aml.replace("0 0 0", "2 0 0");
+        assert!(same_library_inputs(aml, &moved));
+        assert!(!same_library_inputs(aml, &moved.replace("false", "true")));
+        assert!(!same_library_inputs(
+            aml,
+            &moved.replace("width=\"2\"", "width=\"3\"")
+        ));
+        let referenced = |source: &str| {
+            source.replace(
+                "</architecture>",
+                r#"<opening id="a" host="stand"/></architecture>"#,
+            )
+        };
+        assert!(!same_library_inputs(&referenced(aml), &referenced(&moved)));
+    }
+
+    #[test]
+    fn bundled_catalog_fallback_can_be_retained_and_a_companion_override_invalidates_it() {
+        let key = "@standard/concrete/circular-pillar.geometry.json";
+        let source = format!(
+            r#"<architecture version="1" id="study"><visual-item id="post" src="{key}"/></architecture>"#
+        );
+        let bundled = superspec_catalog::text(key).unwrap();
+        let mut preview = Preview {
+            draft_materials: true,
+            compact: true,
+            ..Preview::default()
+        };
+        let session = Session::default();
+        let missing = |_: &str| Err("not supplied".to_owned());
+        let initial = preview
+            .update(&session, &source, 1, None, &missing, &|| false)
+            .unwrap();
+        let same = preview
+            .update(&session, &source, 2, Some(1), &missing, &|| false)
+            .unwrap();
+        assert_eq!(&initial[..4], &compact::MAGIC);
+        assert_eq!(header(&same)["retainedScene"], true);
+        assert!(same.len() < initial.len());
+        let supplied = |name: &str| {
+            if name == key {
+                Ok(bundled.as_bytes().to_vec())
+            } else {
+                missing(name)
+            }
+        };
+        let replacement = bundled.replace("0.42", "0.62");
+        assert_eq!(replacement.len(), bundled.len());
+        assert_ne!(replacement, bundled);
+        let replaced = |name: &str| {
+            if name == key { Ok(replacement.as_bytes().to_vec()) } else { missing(name) }
+        };
+        let bounds = |scene: &Scene| scene.manifest.meshes.iter().filter(|mesh| mesh.object_id == "post" && mesh.visible)
+            .map(|mesh| mesh.bounds[1][0]).reduce(f64::max).unwrap();
+        let original_bound = bounds(&preview.accepted.as_ref().unwrap().scene);
+        for (revision, asset) in [
+            (3, &supplied as &dyn Fn(&str) -> Result<Vec<u8>, String>),
+            (4, &replaced),
+            (5, &missing),
+        ] {
+            let next = preview
+                .update(
+                    &session,
+                    &source,
+                    revision,
+                    Some(revision - 1),
+                    asset,
+                    &|| false,
+                )
+                .unwrap();
+            assert_eq!(header(&next)["retainedScene"], false);
+            let compiled = Session::default().compile_draft(&source, revision, asset, &|| false).unwrap();
+            let actual = bounds(&preview.accepted.as_ref().unwrap().scene);
+            assert_eq!(actual, bounds(&compiled));
+            if revision == 4 {
+                assert!(actual > original_bound + 0.1);
+            } else {
+                assert_eq!(actual, original_bound);
+            }
+        }
     }
 
     #[test]

@@ -548,6 +548,73 @@ fn draft_item_slots_do_not_conflict_with_world_materials() {
     assert_eq!(preview.revision(), Some(1));
 }
 
+/// A warm Draft session reuses what it built for unchanged items, and still answers an
+/// edited item asset exactly as a session that never saw the old one.
+#[test]
+fn warm_draft_reuses_unchanged_items_and_follows_edited_assets() {
+    let world = |trim: f64| {
+        format!(
+            r##"<architecture version="1" id="warm-draft">
+      <material id="concrete" color="#486274"/>
+      <box id="floor" width="4" depth="4" height="0.25" material="concrete"/>
+      <box id="trim" width="0.2" depth="0.2" height="0.25" position="{trim} 0 1" material="concrete"/>
+      <visual-item id="rail" src="rail.geometry.json" position="0 0 1"/>
+      <visual-item id="rail-2" src="rail.geometry.json" position="0 1 1"/>
+    </architecture>"##
+        )
+    };
+    let rail = |length: f64| {
+        format!(
+            r#"{{"format":"studiospec-geometry","version":1,"id":"local-rail",
+        "parts":[{{"id":"rail","generator":{{"kind":"box","size":[{length},0.2,0.1]}},
+                  "slots":{{"side":"concrete","top":"concrete","bottom":"concrete"}}}}],
+        "slots":{{"concrete":{{"entry":"@standard/concrete/painterly.material.ts"}}}},
+        "collision":"none"}}"#
+        )
+        .into_bytes()
+    };
+    let length = std::cell::Cell::new(2.);
+    let supply = |path: &str| match path {
+        "rail.geometry.json" => Ok(rail(length.get())),
+        _ => Err(format!("Unexpected asset {path}")),
+    };
+    let draft = || {
+        let mut preview = superspec_engine::studiospec::preview::Preview::default();
+        preview.draft_materials = true;
+        preview.compact = true;
+        preview
+    };
+    let session = superspec_engine::Session::default();
+    let mut preview = draft();
+    let update = |session: &superspec_engine::Session,
+                      preview: &mut superspec_engine::studiospec::preview::Preview,
+                      trim: f64,
+                      revision: u32| {
+        let base = preview.revision();
+        preview
+            .update(session, &world(trim), revision, base, &supply, &|| false)
+            .unwrap()
+    };
+    update(&session, &mut preview, 1., 1);
+    update(&session, &mut preview, 1.5, 2);
+    let built = session.artifact_usage().map(|(_, _, produced)| produced);
+    assert!(built[1] > 0, "the items were not built by the catalog session");
+    update(&session, &mut preview, 1., 3);
+    assert_eq!(
+        session.artifact_usage().map(|(_, _, produced)| produced)[1],
+        built[1],
+        "moving another object rebuilt the unchanged items"
+    );
+
+    length.set(3.);
+    let warm = update(&session, &mut draft(), 1., 4);
+    let cold = update(&superspec_engine::Session::default(), &mut draft(), 1., 4);
+    assert!(warm == cold, "an edited item asset did not reach the warm session");
+    length.set(2.);
+    let restored = update(&session, &mut draft(), 1., 4);
+    assert!(restored != warm, "the item ignored its restored asset");
+}
+
 #[test]
 fn face_material_partitions_do_not_change_canonical_collision() {
     let body = r##"<material id="accent" color="#ff0000"/><box id="body" width="4" depth="2" height="1"/><profile id="paint" points="1 0.5;3 0.5;3 1.5;1 1.5"/>"##;

@@ -1,5 +1,6 @@
 //! Native/browser authoring sessions. Source, supplied bytes and preview assignments are explicit.
 mod item;
+pub(crate) mod item_memo;
 mod layout;
 pub(crate) mod material;
 pub use material::artifacts::{MaterialBakeCache, MaterialBakeStats};
