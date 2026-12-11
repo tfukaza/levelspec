@@ -120,11 +120,14 @@ From the LevelSpec root, point `$reference` at the archived High tier's `scene.g
 $runner = 'compiler/tools/perf/trailer-replay.mjs'
 $film = 'projects/klali-stoa-modern-industrial/trailer/stoa-trailer.json'
 & compiler/tools/perf/with-desktop-gpu.ps1 $runner --entry $reference --look $look --film $film --out generated/trailer/reference
-& compiler/tools/perf/with-desktop-gpu.ps1 $runner --entry $game --film $film --out generated/trailer/export
-node compiler/tools/perf/compare-trailer.mjs generated/trailer/reference generated/trailer/export
+$viewer = (Get-Content -Raw generated/trailer/reference/receipt.json | ConvertFrom-Json).viewer
+& compiler/tools/perf/with-desktop-gpu.ps1 $runner --entry $game --film $film --viewer $viewer --require-embedded --out generated/trailer/export
+node compiler/tools/perf/compare-trailer.mjs generated/trailer/reference generated/trailer/export --check --target-fps 70
 ```
 
 Each run warms the full route before timing. Repeat in reverse order to check drift. Run both arms again with `--paced` to record ordinary playback, per-shot p95, late cuts and the worst one-second window. Add `--video` to save a WebM after measurement. Each output directory contains the raw laps, nine stills and the resolved lighting, graphics and renderer counters.
+
+To isolate the export step after a source or catalog change, repeat the comparison with the newly baked High `scene.glb` as the reference. The report checks assembly membership, counts the building bounds tested and culled at each pose, and compares all nine stills. The uncapped 70 FPS check applies to every shot in every measured lap. Synchronized playback defaults to a 60 FPS target.
 
 ## Open in Studio
 
