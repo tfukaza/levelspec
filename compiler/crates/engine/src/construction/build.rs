@@ -222,6 +222,39 @@ pub(crate) fn prepare<'a>(
     })
 }
 
+/// How much of a lowered scene is its physical layer: the collision and structure meshes the
+/// architectural review reads, which every later stage leaves in place at the front.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct PhysicalLayer {
+    pub(crate) meshes: usize,
+    pub(crate) vertices: usize,
+    pub(crate) indices: usize,
+    pub(crate) colliders: usize,
+}
+
+/// Reviews a lowered physical layer and records its findings in the scene.
+pub(crate) fn review(
+    scene: &mut Scene,
+    root: &Node,
+    cancelled: &(dyn Fn() -> bool + Sync),
+) -> Result<(), Diagnostic> {
+    let findings = crate::validation::review_structure(scene, cancelled).map_err(|message| {
+        root.fail(
+            if cancelled() {
+                "CANCELLED"
+            } else {
+                "AML_REVIEW"
+            },
+            message,
+        )
+    })?;
+    let review = crate::review::bind(scene, findings, cancelled)?;
+    scene.manifest.reviews = review.findings;
+    scene.manifest.diagnostics.extend(review.diagnostics);
+    Ok(())
+}
+
+/// `review` is false for one part of a scene that is reviewed once its parts are joined.
 pub(crate) fn lower(
     building: &mut Building<'_>,
     theme: &mut dyn ThemeAdapter,
@@ -229,7 +262,8 @@ pub(crate) fn lower(
     retain_solids: bool,
     observe: &dyn Fn(&str),
     cancelled: &(dyn Fn() -> bool + Sync),
-) -> Result<(), Diagnostic> {
+    review: bool,
+) -> Result<PhysicalLayer, Diagnostic> {
     let Building {
         physical, scene, ..
     } = building;
@@ -255,20 +289,16 @@ pub(crate) fn lower(
     physical.check_cancelled()?;
     observe("physical-context");
     scene.manifest.architecture = Some(physical.context(&output)?);
-    observe("architectural-review");
-    let findings = crate::validation::review_structure(scene, cancelled).map_err(|message| {
-        physical.root().fail(
-            if cancelled() {
-                "CANCELLED"
-            } else {
-                "AML_REVIEW"
-            },
-            message,
-        )
-    })?;
-    let review = crate::review::bind(scene, findings, cancelled)?;
-    scene.manifest.reviews = review.findings;
-    scene.manifest.diagnostics.extend(review.diagnostics);
+    let layer = PhysicalLayer {
+        meshes: scene.manifest.meshes.len(),
+        vertices: scene.positions.len() / 3,
+        indices: scene.indices.len(),
+        colliders: scene.manifest.colliders.len(),
+    };
+    if review {
+        observe("architectural-review");
+        self::review(scene, physical.root(), cancelled)?;
+    }
     scene.manifest.success = true;
     scene.manifest.vertex_count = scene.positions.len() / 3;
     scene.manifest.index_count = scene.indices.len();
@@ -286,5 +316,5 @@ pub(crate) fn lower(
     });
     physical.publish_assets(scene, theme.fallback_source())?;
     physical.check_cancelled()?;
-    Ok(())
+    Ok(layer)
 }

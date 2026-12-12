@@ -581,19 +581,13 @@ impl ItemOutput {
                         item.keep_canonical_rendition(&mut request).map_err(&fail)?;
                     }
                     let parameters = item.prototype_parameters(&request).map_err(&fail)?;
-                    let ordinal = designs.len();
+                    let namespace = shared_namespace(group.key, &parameters, true, canonical_only);
                     let design = match designs.entry((group.key, parameters, true, canonical_only))
                     {
                         Entry::Occupied(entry) => entry.into_mut(),
                         Entry::Vacant(entry) => {
                             let mut design = local_design(
-                                physical,
-                                session,
-                                revision,
-                                &request,
-                                format!("@building-item/{ordinal}"),
-                                true,
-                                cancelled,
+                                physical, session, revision, &request, namespace, true, cancelled,
                             )
                             .map_err(&fail)?;
                             facade_batches::prepare(&mut design.model);
@@ -819,16 +813,15 @@ impl ItemOutput {
             } else {
                 Vec::new()
             };
-            let ordinal = designs.len();
+            let namespace = if shared {
+                shared_namespace(key, &parameters, is_repeated || terminal, canonical_only)
+            } else {
+                key.to_owned()
+            };
             let design =
                 match designs.entry((key, parameters, is_repeated || terminal, canonical_only)) {
                     Entry::Occupied(design) => design.into_mut(),
                     Entry::Vacant(entry) => {
-                        let namespace = if shared {
-                            format!("@building-item/{ordinal}")
-                        } else {
-                            key.to_owned()
-                        };
                         let mut design = local_design(
                             physical, session, revision, &request, namespace, shared, cancelled,
                         )
@@ -924,6 +917,19 @@ impl ItemOutput {
         self.attach_visuals(&hosts, drawings, batch_owners)
             .map_err(|error| root.fail("AML_ITEM", error))
     }
+}
+
+/// Names a shared design by what it is made of, so the name does not follow how many designs
+/// the scene placed before it.
+fn shared_namespace(key: &str, parameters: &[u8], repeated: bool, canonical_only: bool) -> String {
+    let mut identity = Vec::with_capacity(key.len() + parameters.len() + 3);
+    identity.extend_from_slice(key.as_bytes());
+    identity.extend_from_slice(&[0, u8::from(repeated), u8::from(canonical_only)]);
+    identity.extend_from_slice(parameters);
+    format!(
+        "@building-item/{:016x}",
+        superspec_types::hash::fnv1a64(&identity)
+    )
 }
 
 fn local_design(

@@ -52,6 +52,16 @@ fn place_fixture(
     Ok(fixture)
 }
 
+/// What a part of a scene leaves for the build that joins it with the others.
+#[derive(Default)]
+pub(crate) struct Part {
+    pub(crate) layer: build::PhysicalLayer,
+    /// The part places lights or reflection volumes of its own.
+    pub(crate) lights: bool,
+}
+
+/// With `part`, the document is one part of a scene: its architectural review waits for the
+/// joined scene, and the part's physical layer is reported for it.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn compile_prepared(
     placements: &[superspec_model::instances::Model],
@@ -67,6 +77,7 @@ pub(crate) fn compile_prepared(
     office: Option<&dyn build::BuildingPolicy>,
     catalog_session: Option<&Mutex<Session>>,
     material_profile: crate::authoring::Profile,
+    mut part: Option<&mut Part>,
 ) -> Result<Scene, Diagnostic> {
     let visual = appearance != Visual::CollisionOnly;
     let sources = crate::assets::Sources::new(assets, crate::MAX_SCENE_IMAGE_BYTES);
@@ -148,6 +159,11 @@ pub(crate) fn compile_prepared(
                     .map(|mode| (node, mode))
             })
             .peekable();
+        if let Some(part) = &mut part {
+            part.lights = boxes.peek().is_some()
+                || !fitted_fixtures.is_empty()
+                || !fitted_reflections.is_empty();
+        }
         if profile.is_some()
             || boxes.peek().is_some()
             || !fitted_fixtures.is_empty()
@@ -228,22 +244,26 @@ pub(crate) fn compile_prepared(
             }
         }
     }
-    build::lower(
+    let layer = build::lower(
         &mut building,
         theme,
         visual,
         retain_solids,
         observe,
         cancelled,
+        part.is_none(),
     )?;
+    if let Some(part) = part {
+        part.layer = layer;
+    }
     let Building {
         physical,
         mut scene,
         bindings,
     } = building;
     if visual {
-        let items = ItemOutput::new(scene)
-            .map_err(|message| physical.root().fail("AML_ITEM", message))?;
+        let items =
+            ItemOutput::new(scene).map_err(|message| physical.root().fail("AML_ITEM", message))?;
         let items = if appearance == Visual::DraftLocal {
             items.retain_local_draws(physical.world_space_lod_owners())
         } else {
@@ -253,7 +273,9 @@ pub(crate) fn compile_prepared(
         if !bindings.is_empty()
             || physical.visual_placements("foliage").next().is_some()
             || physical.visual_placements("visual-item").next().is_some()
-            || physical.visual_placements("stairs").any(|node| node.source.text("src").is_some())
+            || physical
+                .visual_placements("stairs")
+                .any(|node| node.source.text("src").is_some())
             || physical.windows().next().is_some()
         {
             let local;

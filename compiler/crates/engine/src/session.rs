@@ -172,7 +172,7 @@ impl Session {
         }
     }
     /// The settings an item build can read besides its request.
-    fn item_settings(&self) -> String {
+    pub(crate) fn item_settings(&self) -> String {
         format!(
             "{:?}",
             (

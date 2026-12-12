@@ -6,7 +6,9 @@ use std::sync::Mutex;
 use superspec_profiles::{StandardPalette, standard_theme};
 use superspec_types::diagnostic::Diagnostic;
 
-fn selected_theme(root: &superspec_types::architecture::Node) -> Result<Standard, Diagnostic> {
+pub(super) fn selected_theme(
+    root: &superspec_types::architecture::Node,
+) -> Result<Standard, Diagnostic> {
     match root.text("theme") {
         None | Some("standard") => Ok(Standard::default()),
         Some(name) => {
@@ -100,6 +102,7 @@ pub fn compile_with_registry(
         Some(office),
         None,
         crate::authoring::Profile::Preview,
+        None,
     )
 }
 
@@ -126,7 +129,7 @@ pub fn compile_collision_with_assets(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn compile_target(
+pub(super) fn compile_target(
     placements: &[superspec_model::instances::Model],
     source: &str,
     revision: u32,
@@ -157,6 +160,7 @@ fn compile_target(
         Some(office),
         catalog_session,
         material_profile,
+        None,
     )
 }
 
@@ -187,6 +191,7 @@ impl Session {
             &|| false,
             false,
             &|_| {},
+            false,
         )
     }
 
@@ -204,10 +209,15 @@ impl Session {
             source,
             revision,
             assets,
-            if draft { assembly::Visual::Draft } else { assembly::Visual::Finished },
+            if draft {
+                assembly::Visual::Draft
+            } else {
+                assembly::Visual::Finished
+            },
             &|| false,
             false,
             &|_| {},
+            false,
         )
     }
 
@@ -226,6 +236,7 @@ impl Session {
             &|| false,
             false,
             &|_| {},
+            false,
         )
     }
 
@@ -246,6 +257,7 @@ impl Session {
             cancelled,
             false,
             &|_| {},
+            false,
         )
     }
 
@@ -266,6 +278,7 @@ impl Session {
             cancelled,
             false,
             &|_| {},
+            false,
         )
     }
 
@@ -278,7 +291,36 @@ impl Session {
         observe: &dyn Fn(&str),
     ) -> Result<Scene, Diagnostic> {
         self.compile_request(
-            &[], source, revision, assets, assembly::Visual::DraftLocal, cancelled, false, observe,
+            &[],
+            source,
+            revision,
+            assets,
+            assembly::Visual::DraftLocal,
+            cancelled,
+            false,
+            observe,
+            true,
+        )
+    }
+
+    /// The compact Draft scene of the document built whole, which the retained parts must equal.
+    #[cfg(test)]
+    pub(crate) fn compile_draft_whole(
+        &self,
+        source: &str,
+        revision: u32,
+        assets: &dyn Fn(&str) -> Result<Vec<u8>, String>,
+    ) -> Result<Scene, Diagnostic> {
+        self.compile_request(
+            &[],
+            source,
+            revision,
+            assets,
+            assembly::Visual::DraftLocal,
+            &|| false,
+            false,
+            &|_| {},
+            false,
         )
     }
 
@@ -299,6 +341,7 @@ impl Session {
             cancelled,
             true,
             &|_| {},
+            false,
         )
     }
 
@@ -320,6 +363,7 @@ impl Session {
             cancelled,
             false,
             observe,
+            false,
         )
     }
 
@@ -334,6 +378,7 @@ impl Session {
         cancelled: &(dyn Fn() -> bool + Sync),
         retain_solids: bool,
         observe: &dyn Fn(&str),
+        retained: bool,
     ) -> Result<Scene, Diagnostic> {
         let epoch = self.begin_build();
         let runtime = &self.runtime;
@@ -351,6 +396,22 @@ impl Session {
                     session.world_limits = self.world_limits;
                     session.material_bake = self.material_bake.clone();
                     session.begin_world_build();
+                }
+                if retained {
+                    return super::retained::compile(
+                        self,
+                        self.item_settings(),
+                        source,
+                        &super::retained::Inputs {
+                            revision,
+                            assets,
+                            validate_image: &|bytes| self.validate_image(bytes),
+                            catalog,
+                            material_profile: self.world_material_profile,
+                            cancelled: &|| cancelled() || !runtime.current(epoch),
+                            observe,
+                        },
+                    );
                 }
                 compile_target(
                     placements,

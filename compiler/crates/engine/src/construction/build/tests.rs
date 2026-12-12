@@ -43,6 +43,7 @@ fn compile_with_assets(
         None,
         None,
         crate::authoring::Profile::Preview,
+        None,
     )
 }
 

@@ -1,0 +1,887 @@
+//! The retained Draft scene.
+//!
+//! A top-level element that nothing else names, and that names nothing else, is a part of its
+//! own: its build reads its subtree, the declarations and the assets it asks for. Everything
+//! else is one more part, built as a whole. An edit rebuilds the parts whose inputs changed,
+//! moves the source ranges of the others, and joins all of them into the scene a host receives.
+//! What is true only of the joined scene (the architectural review, identity clashes, budgets)
+//! is decided on the joined scene; where that cannot be done the document is built whole.
+use super::shipped::{compile_target, selected_theme};
+use crate::{
+    Scene, Session,
+    assets::image_admission::ImageInfo,
+    construction::{
+        build::{self, PhysicalLayer},
+        standard::office_asset,
+    },
+    source::PreparedDocument,
+    studiospec::assembly::{self, Part, Visual},
+};
+use std::{
+    cell::RefCell,
+    collections::{BTreeMap, HashMap, HashSet},
+    sync::Mutex,
+};
+use superspec_aml::architecture::{Document, Node, Value};
+use superspec_model::{Mesh, architecture::Context, review::Finding};
+use superspec_types::diagnostic::{Diagnostic, SourceLocation};
+
+/// Elements whose build reads the scene around them by position, not by name: with one of
+/// these anywhere, no element is known to stand alone.
+const SCENE_READERS: &[&str] = &[
+    "building",
+    "water",
+    "clearance",
+    "shared-edge",
+    "enclosure",
+    "retaining-wall",
+    "terrain",
+    "grade",
+    "zone",
+    "room",
+    "volume",
+];
+/// Metadata that reads only the elements it names.
+const NAMING_METADATA: &[&str] = &[
+    "marker",
+    "player",
+    "light",
+    "sky",
+    "reference",
+    "review-suppression",
+    "route",
+    "link",
+    "no-spawn-los",
+    "assembly-lod",
+];
+
+/// The parts of the last scene built, with what each was built from.
+#[derive(Default)]
+pub(crate) struct Store {
+    settings: String,
+    root: Option<Node>,
+    declarations: BTreeMap<String, Node>,
+    rest: Option<Kept>,
+    chunks: HashMap<String, Kept>,
+    assets: Assets,
+    serials: u64,
+    reviewed: Option<Reviewed>,
+}
+
+struct Kept {
+    elements: Vec<Node>,
+    metadata: Vec<Node>,
+    /// The assets the build asked for, with the version each returned.
+    reads: Vec<(String, u64)>,
+    scene: Scene,
+    layer: PhysicalLayer,
+    /// Names this build of the part and no other.
+    serial: u64,
+}
+
+/// The review of the joined physical layers of the parts named by `parts`.
+struct Reviewed {
+    parts: Vec<u64>,
+    findings: Vec<Finding>,
+    diagnostics: Vec<Diagnostic>,
+}
+
+/// What each asset name last returned. A version names one answer.
+#[derive(Default)]
+struct Assets {
+    known: HashMap<String, (Result<Vec<u8>, String>, u64)>,
+    /// Names asked for in the build in progress. The host is asked once per build and name.
+    checked: HashSet<String>,
+    versions: u64,
+}
+
+impl Assets {
+    fn read(
+        &mut self,
+        name: &str,
+        assets: &dyn Fn(&str) -> Result<Vec<u8>, String>,
+    ) -> &(Result<Vec<u8>, String>, u64) {
+        if self.checked.insert(name.to_owned()) {
+            let now = assets(name);
+            if self.known.get(name).is_none_or(|(known, _)| *known != now) {
+                self.versions += 1;
+                self.known.insert(name.to_owned(), (now, self.versions));
+            }
+        }
+        &self.known[name]
+    }
+}
+
+/// Equal but for where they were written.
+fn same(a: &Node, b: &Node) -> bool {
+    a.kind == b.kind
+        && a.id == b.id
+        && a.attributes == b.attributes
+        && a.children.len() == b.children.len()
+        && a.children.iter().zip(&b.children).all(|(a, b)| same(a, b))
+}
+
+fn same_all(a: &[Node], b: &[Node]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).all(|(a, b)| same(a, b))
+}
+
+/// Where each node of `old` was written, and where the node it became in `new` is.
+fn moves(old: &Node, new: &Node, pairs: &mut Vec<(SourceLocation, SourceLocation)>) {
+    pairs.push((old.source.clone(), new.source.clone()));
+    for (old, new) in old.children.iter().zip(&new.children) {
+        moves(old, new, pairs);
+    }
+}
+
+fn bare(root: &Node) -> Node {
+    Node {
+        kind: root.kind.clone(),
+        id: root.id.clone(),
+        source: root.source.clone(),
+        attributes: root.attributes.clone(),
+        children: vec![],
+    }
+}
+
+/// The identities an attribute value may name. An identity may hold `/` and `:`, which also
+/// join identities into paths and scoped names, so every run of a word's segments is one: the
+/// word itself, and each stretch of it that starts and ends at such a joint.
+fn names(value: &str, mut each: impl FnMut(&str)) {
+    for word in value.split(|c: char| c.is_whitespace() || ",;\"'{}[]()=".contains(c)) {
+        let joints: Vec<usize> = word.match_indices(['/', ':']).map(|(at, _)| at).collect();
+        let starts = std::iter::once(0).chain(joints.iter().map(|at| at + 1));
+        for start in starts {
+            let ends = joints.iter().copied().chain([word.len()]);
+            for end in ends.filter(|end| *end > start) {
+                each(&word[start..end]);
+            }
+        }
+    }
+}
+
+fn visit<'a>(node: &'a Node, each: &mut impl FnMut(&'a Node)) {
+    each(node);
+    for child in &node.children {
+        visit(child, each);
+    }
+}
+
+/// Which top-level elements stand alone: a plaza floor or a plant that no other node names,
+/// and that names no other element.
+fn independent(document: &Document) -> Vec<bool> {
+    let none = vec![false; document.elements.len()];
+    let candidate = |node: &Node| {
+        matches!(node.kind.as_str(), "floor" | "foliage")
+            && node.children.is_empty()
+            && !node.id.is_empty()
+    };
+    if !document.elements.iter().any(candidate)
+        || document
+            .metadata
+            .iter()
+            .any(|node| !NAMING_METADATA.contains(&node.kind.as_str()))
+    {
+        return none;
+    }
+    let mut readers = false;
+    let mut elements = HashSet::new();
+    let mut named = HashMap::<&str, usize>::new();
+    let count = |node: &'_ Node, named: &mut HashMap<&str, usize>| {
+        for value in node.attributes.values() {
+            if let Value::Text(text) = value {
+                names(text, |name| {
+                    if let Some(count) = named.get_mut(name) {
+                        *count += 1;
+                    }
+                });
+            }
+        }
+    };
+    for node in document.elements.iter().filter(|node| candidate(node)) {
+        named.insert(&node.id, 0);
+    }
+    for node in &document.elements {
+        visit(node, &mut |node| {
+            readers |= SCENE_READERS.contains(&node.kind.as_str())
+                || node.attributes.contains_key("subtheme")
+                || node.kind == "wall" && node.boolean("span-floors", false);
+            elements.insert(node.id.as_str());
+        });
+    }
+    for node in document.declarations.values() {
+        visit(node, &mut |node| {
+            readers |= SCENE_READERS.contains(&node.kind.as_str())
+                || node.attributes.contains_key("subtheme")
+                || node.kind == "wall" && node.boolean("span-floors", false);
+        });
+    }
+    if readers {
+        return none;
+    }
+    for node in document
+        .elements
+        .iter()
+        .chain(document.declarations.values())
+        .chain(&document.metadata)
+    {
+        visit(node, &mut |node| count(node, &mut named));
+    }
+    count(&document.root, &mut named);
+    document
+        .elements
+        .iter()
+        .map(|node| {
+            if !candidate(node) {
+                return false;
+            }
+            // A candidate has no children, so what it names is in its own attributes.
+            let mut own = 0;
+            let mut others = false;
+            for value in node.attributes.values() {
+                if let Value::Text(text) = value {
+                    names(text, |name| {
+                        own += usize::from(name == node.id);
+                        others |= name != node.id && elements.contains(name);
+                    });
+                }
+            }
+            !others && named[node.id.as_str()] == own
+        })
+        .collect()
+}
+
+/// What a build reads besides its document.
+pub(crate) struct Inputs<'a> {
+    pub(crate) revision: u32,
+    pub(crate) assets: &'a dyn Fn(&str) -> Result<Vec<u8>, String>,
+    pub(crate) validate_image: &'a dyn Fn(&[u8]) -> Result<ImageInfo, String>,
+    pub(crate) catalog: &'a Mutex<Session>,
+    pub(crate) material_profile: crate::authoring::Profile,
+    pub(crate) cancelled: &'a (dyn Fn() -> bool + Sync),
+    pub(crate) observe: &'a dyn Fn(&str),
+}
+
+/// Compiles a compact Draft scene from the parts `session` keeps of the last one.
+pub(super) fn compile(
+    session: &Session,
+    settings: String,
+    source: &str,
+    inputs: &Inputs<'_>,
+) -> Result<Scene, Diagnostic> {
+    let whole = || {
+        compile_target(
+            &[],
+            source,
+            inputs.revision,
+            inputs.assets,
+            Visual::DraftLocal,
+            inputs.validate_image,
+            Some(inputs.catalog),
+            inputs.material_profile,
+            inputs.cancelled,
+            false,
+            inputs.observe,
+        )
+    };
+    (inputs.observe)("parse-resolve");
+    let document = crate::source::prepare(source, superspec_profiles::default_registry())?.document;
+    session.producer_states.with(
+        || Mutex::new(Store::default()),
+        |store| {
+            let mut store = store
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            let alone = independent(&document);
+            if !alone.contains(&true) {
+                store.forget();
+                return whole();
+            }
+            match store.build(&settings, &document, &alone, inputs)? {
+                Some(scene) => Ok(scene),
+                None => whole(),
+            }
+        },
+    )
+}
+
+impl Kept {
+    /// Moves the source ranges of an unchanged part to where its nodes are now written.
+    /// `shared` holds the moves of the root and of every declaration. False when the part
+    /// names a range that is none of its nodes', which leaves it unusable.
+    fn relocate(
+        &mut self,
+        shared: &[(SourceLocation, SourceLocation)],
+        elements: &[&Node],
+        metadata: &[Node],
+    ) -> Option<bool> {
+        let mut pairs = Vec::new();
+        for (old, new) in self.elements.iter().zip(elements) {
+            moves(old, new, &mut pairs);
+        }
+        for (old, new) in self.metadata.iter().zip(metadata) {
+            moves(old, new, &mut pairs);
+        }
+        if shared.iter().chain(&pairs).all(|(old, new)| old == new) {
+            return Some(false);
+        }
+        let known: HashMap<usize, &(SourceLocation, SourceLocation)> = shared
+            .iter()
+            .chain(&pairs)
+            .map(|pair| (pair.0.offset, pair))
+            .collect();
+        self.scene
+            .manifest
+            .visit_sources_mut(|location| {
+                // Generated records can have a synthetic origin without an authored range.
+                if location.end.is_none()
+                    && (location.line, location.column, location.offset) == (1, 1, 0)
+                {
+                    return Ok(());
+                }
+                match known.get(&location.offset) {
+                    Some((old, new)) if old == location => {
+                        location.clone_from(new);
+                        Ok(())
+                    }
+                    _ => Err(()),
+                }
+            })
+            .ok()?;
+        self.elements = elements.iter().map(|node| (*node).clone()).collect();
+        self.metadata = metadata.to_vec();
+        Some(true)
+    }
+}
+
+impl Store {
+    fn forget(&mut self) {
+        self.rest = None;
+        self.chunks.clear();
+        self.reviewed = None;
+        self.root = None;
+    }
+
+    /// The scene of the document from its parts, or None when it has to be built whole.
+    fn build(
+        &mut self,
+        settings: &str,
+        document: &Document,
+        alone: &[bool],
+        inputs: &Inputs<'_>,
+    ) -> Result<Option<Scene>, Diagnostic> {
+        (inputs.observe)("chunk-keys");
+        let root = bare(&document.root);
+        let mut shared = Vec::new();
+        let declared = |known: &BTreeMap<String, Node>| {
+            known.len() == document.declarations.len()
+                && known
+                    .iter()
+                    .zip(&document.declarations)
+                    .all(|((a, old), (b, new))| a == b && same(old, new))
+        };
+        if self.settings == settings
+            && self.root.as_ref().is_some_and(|old| same(old, &root))
+            && declared(&self.declarations)
+        {
+            moves(self.root.as_ref().expect("compared"), &root, &mut shared);
+            for (old, new) in self
+                .declarations
+                .values()
+                .zip(document.declarations.values())
+            {
+                moves(old, new, &mut shared);
+            }
+        } else {
+            self.forget();
+            self.settings = settings.to_owned();
+        }
+        self.root = Some(root);
+        self.declarations.clone_from(&document.declarations);
+        self.assets.checked.clear();
+        let chunks: Vec<&Node> = document
+            .elements
+            .iter()
+            .zip(alone)
+            .filter(|(_, alone)| **alone)
+            .map(|(node, _)| node)
+            .collect();
+        let rest: Vec<&Node> = document
+            .elements
+            .iter()
+            .zip(alone)
+            .filter(|(_, alone)| !**alone)
+            .map(|(node, _)| node)
+            .collect();
+        // Every part kept is either still current, and moved to this document's ranges, or gone.
+        let mut moved = false;
+        let mut old = std::mem::take(&mut self.chunks);
+        for node in &chunks {
+            if let Some(mut kept) = old.remove(&node.id)
+                && same(&kept.elements[0], node)
+                && self.current(&kept.reads, inputs.assets)
+                && let Some(shifted) = kept.relocate(&shared, std::slice::from_ref(node), &[])
+            {
+                moved |= shifted;
+                self.chunks.insert(node.id.clone(), kept);
+            }
+        }
+        drop(old);
+        if let Some(mut kept) = self.rest.take()
+            && kept.elements.len() == rest.len()
+            && kept
+                .elements
+                .iter()
+                .zip(&rest)
+                .all(|(old, new)| same(old, new))
+            && same_all(&kept.metadata, &document.metadata)
+            && self.current(&kept.reads, inputs.assets)
+            && let Some(shifted) = kept.relocate(&shared, &rest, &document.metadata)
+        {
+            moved |= shifted;
+            self.rest = Some(kept);
+        }
+        if moved {
+            self.reviewed = None;
+        }
+        for node in &chunks {
+            if self.chunks.contains_key(&node.id) {
+                continue;
+            }
+            let Some((kept, part)) = self.part(document, &[node], false, inputs)? else {
+                return Ok(None);
+            };
+            // Lighting is the rest's. No plaza or plant makes lights today; one that did
+            // could not stand alone.
+            if part.lights {
+                return Ok(None);
+            }
+            self.chunks.insert(node.id.clone(), kept);
+        }
+        if self.rest.is_none() {
+            let Some((kept, _)) = self.part(document, &rest, true, inputs)? else {
+                return Ok(None);
+            };
+            self.rest = Some(kept);
+        }
+        // Every asset a kept part read was asked for in this build; the others have no reader.
+        let Assets { known, checked, .. } = &mut self.assets;
+        known.retain(|name, _| checked.contains(name));
+        (inputs.observe)("chunk-composition");
+        let Ok(mut scene) = self.join(document, alone, inputs.revision) else {
+            return Ok(None);
+        };
+        match self.review(&mut scene, &document.root, inputs) {
+            Ok(()) => {}
+            Err(error) if error.code == "CANCELLED" => return Err(error),
+            Err(_) => return Ok(None),
+        }
+        (inputs.observe)("complete");
+        Ok(Some(scene))
+    }
+
+    /// Whether every asset a part read still returns what it returned then. Asking again
+    /// also tells the host that this build depends on the asset.
+    fn current(
+        &mut self,
+        reads: &[(String, u64)],
+        assets: &dyn Fn(&str) -> Result<Vec<u8>, String>,
+    ) -> bool {
+        // Every read is asked for, so the host's record of this build's inputs is complete.
+        reads.iter().fold(true, |current, (name, version)| {
+            (self.assets.read(name, assets).1 == *version) & current
+        })
+    }
+
+    /// Builds one part: the given elements with every declaration, and for the rest of the
+    /// document its metadata too. None when the part fails, which the whole build reports.
+    fn part(
+        &mut self,
+        document: &Document,
+        elements: &[&Node],
+        rest: bool,
+        inputs: &Inputs<'_>,
+    ) -> Result<Option<(Kept, Part)>, Diagnostic> {
+        let mut root = bare(&document.root);
+        if rest {
+            // The rest keeps the root's view of every node that is not a part of its own.
+            let own: HashSet<&str> = elements.iter().map(|node| node.id.as_str()).collect();
+            let apart: HashSet<&str> = document
+                .elements
+                .iter()
+                .map(|node| node.id.as_str())
+                .filter(|id| !own.contains(id))
+                .collect();
+            root.children = document
+                .root
+                .children
+                .iter()
+                .filter(|node| !apart.contains(node.id.as_str()))
+                .cloned()
+                .collect();
+        }
+        let metadata = if rest {
+            document.metadata.clone()
+        } else {
+            vec![]
+        };
+        let prepared = PreparedDocument {
+            document: Document {
+                root,
+                declarations: document.declarations.clone(),
+                elements: elements.iter().map(|node| (*node).clone()).collect(),
+                metadata: metadata.clone(),
+            },
+        };
+        let reads = RefCell::new(BTreeMap::<String, u64>::new());
+        let table = RefCell::new(&mut self.assets);
+        let read = |name: &str| {
+            let mut table = table.borrow_mut();
+            let (now, version) = table.read(name, inputs.assets);
+            reads.borrow_mut().insert(name.to_owned(), *version);
+            now.clone()
+        };
+        // A catalog output kept from an earlier part of this build is answered without asking
+        // for its assets again; the memo names them, and this part depends on them as well.
+        let memo = inputs
+            .catalog
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .item_memo
+            .clone();
+        let open = || {
+            memo.lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+        };
+        open().start_reading();
+        let mut part = Part::default();
+        let built = selected_theme(&prepared.document.root).and_then(|mut theme| {
+            let office = office_asset(&prepared.document.root);
+            assembly::compile_prepared(
+                &[],
+                prepared,
+                inputs.revision,
+                &read,
+                Visual::DraftLocal,
+                inputs.validate_image,
+                inputs.cancelled,
+                false,
+                inputs.observe,
+                &mut theme,
+                Some(office),
+                Some(inputs.catalog),
+                inputs.material_profile,
+                Some(&mut part),
+            )
+        });
+        let through = open().finish_reading();
+        let scene = match built {
+            Ok(scene) => scene,
+            Err(error) if error.code == "CANCELLED" => return Err(error),
+            Err(_) => return Ok(None),
+        };
+        let mut reads = reads.into_inner();
+        for name in through {
+            let version = self.assets.read(&name, inputs.assets).1;
+            reads.insert(name, version);
+        }
+        self.serials += 1;
+        Ok(Some((
+            Kept {
+                elements: elements.iter().map(|node| (*node).clone()).collect(),
+                metadata,
+                reads: reads.into_iter().collect(),
+                scene,
+                layer: part.layer,
+                serial: self.serials,
+            },
+            part,
+        )))
+    }
+
+    /// Joins the parts into the scene of the whole document: the rest first, then each
+    /// independent element in document order. Source context is in document order throughout.
+    fn join(&self, document: &Document, alone: &[bool], revision: u32) -> Result<Scene, String> {
+        let rest = self.rest.as_ref().ok_or("No scene remainder.")?;
+        let chunks: Vec<&Kept> = document
+            .elements
+            .iter()
+            .zip(alone)
+            .filter(|(_, alone)| **alone)
+            .map(|(node, _)| self.chunks.get(&node.id).ok_or("A scene part is missing."))
+            .collect::<Result<_, _>>()?;
+        let parts: Vec<&Kept> = std::iter::once(rest)
+            .chain(chunks.iter().copied())
+            .collect();
+        // A whole build shares these budgets between all elements. Well inside them, the
+        // parts cannot have passed where the whole would not.
+        if parts.iter().map(|part| part.layer.vertices).sum::<usize>() > 3_000_000
+            || parts.iter().map(|part| part.layer.indices).sum::<usize>() > 3_000_000
+        {
+            return Err("The parts approach a budget of the whole scene.".into());
+        }
+        let scenes: Vec<&Scene> = parts.iter().map(|part| &part.scene).collect();
+        let base = &rest.scene.manifest;
+        let mut scene = superspec_model::composition::join(revision, base.compiler, &scenes)?;
+        if scene.image_pixels() > crate::MAX_SCENE_IMAGE_PIXELS as u64 {
+            return Err("The parts exceed the image budget of the whole scene.".into());
+        }
+        let manifest = &mut scene.manifest;
+        manifest.id.clone_from(&base.id);
+        manifest.name.clone_from(&base.name);
+        manifest.success = parts.iter().all(|part| part.scene.manifest.success);
+        manifest.geometry_validation = base.geometry_validation;
+        manifest.navigation_validation = base.navigation_validation;
+        manifest.validation.clone_from(&base.validation);
+        manifest.lighting.clone_from(&base.lighting);
+        manifest.style.clone_from(&base.style);
+        let mut contexts = Vec::with_capacity(parts.len());
+        for part in &parts {
+            let from = &part.scene.manifest;
+            manifest
+                .diagnostics
+                .extend(from.diagnostics.iter().cloned());
+            manifest.sign_plans.extend(from.sign_plans.iter().cloned());
+            manifest
+                .ground_plans
+                .extend(from.ground_plans.iter().cloned());
+            manifest.openings.extend(from.openings.iter().cloned());
+            manifest.render_visibility.extend(
+                from.render_visibility
+                    .iter()
+                    .map(|(id, tier)| (id.clone(), *tier)),
+            );
+            if let Some(world) = &from.game_objects {
+                let joined =
+                    manifest
+                        .game_objects
+                        .get_or_insert_with(|| superspec_model::prefab::World {
+                            format: world.format,
+                            version: world.version,
+                            prefabs: BTreeMap::new(),
+                            placements: vec![],
+                        });
+                joined
+                    .prefabs
+                    .extend(world.prefabs.iter().map(|(k, v)| (k.clone(), v.clone())));
+                joined.placements.extend(world.placements.iter().cloned());
+            }
+            contexts.push(from.architecture.as_ref().ok_or("A part has no context.")?);
+        }
+        let context = context(document, alone, &contexts)?;
+        if context.objects.len() > crate::resolve::MAX_EXPANDED_ELEMENTS / 2 {
+            return Err("The parts approach the element budget of the whole scene.".into());
+        }
+        let position: HashMap<&str, usize> = context
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(_, object)| !object.id.is_empty())
+            .map(|(index, object)| (object.id.as_str(), index))
+            .collect();
+        if position.len() != context.objects.iter().filter(|o| !o.id.is_empty()).count()
+            || context
+                .declarations
+                .iter()
+                .chain(&document.metadata)
+                .any(|node| position.contains_key(node.id.as_str()))
+        {
+            return Err("Parts repeat a source identity.".into());
+        }
+        if let Some(world) = &mut manifest.game_objects {
+            world.placements.sort_by_key(|placement| {
+                position
+                    .get(placement.id.as_str())
+                    .copied()
+                    .unwrap_or(usize::MAX)
+            });
+        }
+        drop(position);
+        manifest.architecture = Some(context);
+        Ok(scene)
+    }
+
+    /// Reviews the joined physical layers as a whole build reviews its own: collision meshes,
+    /// then structure, each in source order. Findings are kept while no part's layer changes.
+    fn review(
+        &mut self,
+        scene: &mut Scene,
+        root: &Node,
+        inputs: &Inputs<'_>,
+    ) -> Result<(), Diagnostic> {
+        let parts: Vec<&Kept> = self.rest.iter().chain(self.chunks.values()).collect();
+        let mut serials: Vec<u64> = parts.iter().map(|part| part.serial).collect();
+        serials.sort_unstable();
+        if let Some(reviewed) = self.reviewed.as_ref().filter(|r| r.parts == serials) {
+            scene.manifest.reviews.clone_from(&reviewed.findings);
+            scene
+                .manifest
+                .diagnostics
+                .extend(reviewed.diagnostics.iter().cloned());
+            return Ok(());
+        }
+        (inputs.observe)("architectural-review");
+        let context = scene.manifest.architecture.take();
+        let position: HashMap<&str, usize> = context
+            .iter()
+            .flat_map(|context| &context.objects)
+            .enumerate()
+            .map(|(index, object)| (object.id.as_str(), index))
+            .collect();
+        let mut order = Vec::new();
+        for (index, part) in parts.iter().enumerate() {
+            let manifest = &part.scene.manifest;
+            let colliders: HashSet<&str> = manifest.colliders[..part.layer.colliders]
+                .iter()
+                .map(String::as_str)
+                .collect();
+            for (at, mesh) in manifest.meshes[..part.layer.meshes].iter().enumerate() {
+                order.push((
+                    !colliders.contains(mesh.id.as_str()),
+                    position
+                        .get(mesh.object_id.as_str())
+                        .copied()
+                        .unwrap_or(usize::MAX),
+                    index,
+                    at,
+                ));
+            }
+        }
+        order.sort_unstable();
+        let mut view = Scene::empty(scene.manifest.revision, scene.manifest.compiler);
+        for (render, _, part, at) in order {
+            let from = &parts[part].scene;
+            let mesh = &from.manifest.meshes[at];
+            let vertices = mesh.vertex_start * 3..(mesh.vertex_start + mesh.vertex_count) * 3;
+            if !render {
+                view.manifest.colliders.push(mesh.id.clone());
+            }
+            view.manifest.meshes.push(Mesh {
+                vertex_start: view.positions.len() / 3,
+                index_start: view.indices.len(),
+                ..mesh.clone()
+            });
+            view.positions.extend_from_slice(&from.positions[vertices]);
+            view.indices.extend_from_slice(
+                &from.indices[mesh.index_start..mesh.index_start + mesh.index_count],
+            );
+        }
+        drop(position);
+        view.manifest.vertex_count = view.positions.len() / 3;
+        view.manifest.index_count = view.indices.len();
+        view.manifest.architecture = context;
+        let reviewed = build::review(&mut view, root, inputs.cancelled);
+        scene.manifest.architecture = view.manifest.architecture.take();
+        reviewed?;
+        scene.manifest.reviews.clone_from(&view.manifest.reviews);
+        scene
+            .manifest
+            .diagnostics
+            .extend(view.manifest.diagnostics.iter().cloned());
+        self.reviewed = Some(Reviewed {
+            parts: serials,
+            findings: view.manifest.reviews,
+            diagnostics: view.manifest.diagnostics,
+        });
+        Ok(())
+    }
+}
+
+/// The source context of the whole document from its parts' (the rest's first): objects in
+/// document order, as one resolution of the whole document lists them.
+fn context(document: &Document, alone: &[bool], parts: &[&Context]) -> Result<Context, String> {
+    let (rest, chunks) = parts.split_first().ok_or("No scene remainder.")?;
+    // The rest's objects are runs, one per top-level element in order. An object written
+    // inside an element starts or continues that element's run; one written elsewhere (in a
+    // definition its element instances, say) continues the run it follows.
+    let written: Vec<_> = document
+        .elements
+        .iter()
+        .zip(alone)
+        .filter(|(_, alone)| !**alone)
+        .map(|(node, _)| node.source.offset..node.source.end.unwrap_or(node.source.offset))
+        .collect();
+    let mut runs = vec![0..0; written.len()];
+    let mut element = None;
+    for (index, object) in rest.objects.iter().enumerate() {
+        let at = object.source.offset;
+        let found = written
+            .partition_point(|range| range.start <= at)
+            .checked_sub(1)
+            .filter(|found| written[*found].contains(&at));
+        if found.is_some_and(|found| element.is_some_and(|element| found < element)) {
+            return Err("The scene remainder's objects are not in document order.".into());
+        }
+        element = found.or(element);
+        let run = &mut runs[element.ok_or("An object of the scene remainder has no element.")?];
+        if run.start == run.end {
+            run.start = index;
+        }
+        run.end = index + 1;
+    }
+    let mut objects = Vec::with_capacity(parts.iter().map(|part| part.objects.len()).sum());
+    let (mut runs, mut chunk) = (runs.into_iter(), chunks.iter());
+    for alone in alone {
+        if *alone {
+            let part = chunk.next().ok_or("A scene part is missing.")?;
+            objects.extend(part.objects.iter().cloned());
+        } else {
+            let run = runs.next().ok_or("A scene part is missing.")?;
+            objects.extend(rest.objects[run].iter().cloned());
+        }
+    }
+    let position: HashMap<&str, usize> = objects
+        .iter()
+        .enumerate()
+        .map(|(index, object)| (object.id.as_str(), index))
+        .collect();
+    let place = |id: &str| position.get(id).copied().unwrap_or(usize::MAX);
+    let mut floors: Vec<_> = parts
+        .iter()
+        .flat_map(|part| part.floors.iter().cloned())
+        .collect();
+    floors.sort_by_key(|floor| place(&floor.id));
+    // A declaration that several elements generate is the first element's in a whole build.
+    let mut declarations = BTreeMap::<&str, &Node>::new();
+    for node in parts.iter().flat_map(|part| &part.declarations) {
+        match declarations.entry(node.id.as_str()) {
+            std::collections::btree_map::Entry::Vacant(entry) => {
+                entry.insert(node);
+            }
+            std::collections::btree_map::Entry::Occupied(mut entry) => {
+                if !same(entry.get(), node) {
+                    return Err(format!("Parts declare {} differently.", node.id));
+                }
+                if node.source.offset < entry.get().source.offset {
+                    entry.insert(node);
+                }
+            }
+        }
+    }
+    let mut joined = Context {
+        metadata: vec![],
+        item_parameters: BTreeMap::new(),
+        declarations: declarations.into_values().cloned().collect(),
+        floors,
+        water: rest.water.clone(),
+        water_obstacles: rest.water_obstacles.clone(),
+        connections: rest.connections.clone(),
+        connection_obstructions: rest.connection_obstructions.clone(),
+        volumes: vec![],
+        objects: vec![],
+    };
+    for part in parts {
+        joined.metadata.extend(part.metadata.iter().cloned());
+        joined.volumes.extend(part.volumes.iter().cloned());
+        joined.item_parameters.extend(
+            part.item_parameters
+                .iter()
+                .map(|(id, values)| (id.clone(), values.clone())),
+        );
+    }
+    drop(position);
+    joined.objects = objects;
+    Ok(joined)
+}
+
+#[cfg(test)]
+mod tests;

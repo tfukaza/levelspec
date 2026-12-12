@@ -259,7 +259,7 @@ export const features = {
     owns: ["crates/profiles/src/modern_industrial.rs", "crates/engine/tests/modern_industrial*.rs", "crates/engine/tests/support/catalog_asset.rs", "crates/engine/tests/support/industrial_entry.rs", "crates/engine/src/worldspec/*.rs", "crates/engine/src/construction/**", "crates/engine/src/studiospec/**", "crates/engine/src/worldspec/layouts/**", "crates/engine/src/worldspec/fixtures/**", "crates/engine/src/worldspec/themes/sci_fi_industrial/**", "crates/engine/src/session.rs", "crates/engine/src/runtime/**", "crates/engine/src/assets/**", "crates/engine/src/authoring/**", "crates/engine/src/reconstruction/**", "crates/engine/src/tracing/**", "crates/engine/src/lib.rs", "tests/framed-window-bundle.mjs"],
     smoke: [
       engine("floor_gap_review", "hosted_window", "shared_session", "session_cache", "independent_theme", "modern_industrial", "modern_industrial_frontage"),
-      engineLib("architecture::assembly_lod", "construction::build", "construction::composition_tests", "construction::framed_shell", "construction::graphic_pop", "construction::interior", "construction::procedural::massing", "construction::visual_lod", "studiospec::assembly::reflections", "studiospec::preview", "studiospec::audit", "runtime::"),
+      engineLib("architecture::assembly_lod", "construction::build", "construction::composition_tests", "construction::framed_shell", "construction::graphic_pop", "construction::interior", "construction::procedural::massing", "construction::visual_lod", "studiospec::assembly::reflections", "studiospec::preview", "studiospec::audit", "worldspec::retained", "runtime::"),
     ],
     full: [
       engine("modern_industrial_elevations"),
