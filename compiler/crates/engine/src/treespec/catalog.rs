@@ -45,6 +45,22 @@ pub(crate) fn plant_model(
             "site",
             &serde_json::to_vec(site).map_err(|error| error.to_string())?,
         );
+        // Clump meshes and turf textures depend on the definition alone, so every site of a
+        // definition shares them and a resized bed only scatters again.
+        graph.push(Node {
+            id: "grass-species".into(),
+            implementation: "grass-species-v1".into(),
+            inputs: vec![],
+            dependencies: vec![Dependency {
+                role: "definition".into(),
+                node: "plant-input/0".into(),
+            }],
+            source: None,
+        });
+        dependencies.push(Dependency {
+            role: "species".into(),
+            node: "grass-species".into(),
+        });
     } else {
         for path in scene::dependencies(key, source)? {
             if cancelled() {
@@ -67,12 +83,23 @@ pub(crate) fn plant_model(
         session.build_epoch(),
         &plan,
         cancelled,
-        |node, _, stopped| {
+        |node, inputs, stopped| {
+            if node.id == "grass-species" {
+                let species = scene::grass_species(key, source, stopped)?.map(Arc::new);
+                let bytes = species
+                    .as_ref()
+                    .map_or(64, |species| species.retained_bytes());
+                return Ok((Artifact::GrassSpecies(species), bytes));
+            }
             if node.id != "plant" {
                 return Ok((Artifact::Source, 64));
             }
             let mut model = if let Some(site) = site {
-                scene::grass_model_with_atlases(key, source, site, atlases, stopped)
+                let species = match inputs.get("species").map(AsRef::as_ref) {
+                    Some(Artifact::GrassSpecies(species)) => species.as_deref(),
+                    _ => None,
+                };
+                scene::grass_model_with_species(key, source, site, species, atlases, stopped)
             } else {
                 scene::tree_visual_model(
                     key,

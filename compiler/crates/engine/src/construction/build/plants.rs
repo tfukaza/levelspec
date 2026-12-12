@@ -13,12 +13,24 @@ use std::{
     sync::Arc,
 };
 use superspec_aml::architecture::Document;
+use superspec_model::instances::Model;
 use superspec_types::{
     architecture::Node,
     asset::{ImportBase, resolve},
     collision::CollisionBox,
-    diagnostic::Diagnostic,
+    diagnostic::{Diagnostic, SourceLocation},
+    plant::PlantRow,
 };
+
+/// Trees of one species written by one source element: one set of batches, a row per tree.
+struct RowGroup {
+    key: String,
+    species: Arc<Model>,
+    source: SourceLocation,
+    /// The error a failure to place the rows reports: at the group's element.
+    failure: Diagnostic,
+    rows: Vec<PlantRow>,
+}
 
 fn source_key(node: &Node, theme: &dyn ThemeAdapter) -> Result<String, Diagnostic> {
     let reference = node
@@ -194,31 +206,78 @@ pub(crate) fn place<'a>(
     cancelled: &dyn Fn() -> bool,
 ) -> Result<ItemOutput, Diagnostic> {
     let mut grass_atlases = BTreeMap::new();
+    // A tree's model depends on its source alone, so placements of one source share it
+    // without hashing the definition or listing its companions again.
+    let mut trees = BTreeMap::<String, Arc<Model>>::new();
+    // Keyed by species and by the element's source range, so a pick still names its element.
+    let mut groups = BTreeMap::<(String, usize, Option<usize>), RowGroup>::new();
     for node in physical.visual_placements("foliage") {
         physical.check_cancelled()?;
         let fail = |error: String| node.source.fail("AML_FOLIAGE", error);
         let key = source_key(&node.source, theme)?;
-        let bytes;
-        let text = if key.starts_with('@') {
-            catalog_source(&key).map_err(&fail)?
+        let local = if let Some(local) = trees.get(&key) {
+            local.clone()
         } else {
-            bytes = physical.asset(&key).map_err(&fail)?;
-            local_source(&key, &bytes).map_err(&fail)?
+            let bytes;
+            let text = if key.starts_with('@') {
+                catalog_source(&key).map_err(&fail)?
+            } else {
+                bytes = physical.asset(&key).map_err(&fail)?;
+                local_source(&key, &bytes).map_err(&fail)?
+            };
+            let site = key
+                .ends_with(".grass.json")
+                .then(|| grass_site(&node.source))
+                .transpose()?;
+            let local = plant_model(
+                session,
+                &key,
+                text,
+                site.as_ref(),
+                &mut grass_atlases,
+                &|path| physical.asset(path),
+                cancelled,
+            )
+            .map_err(&fail)?;
+            if site.is_none() {
+                trees.insert(key.clone(), local.clone());
+            }
+            local
         };
-        let site = key
-            .ends_with(".grass.json")
-            .then(|| grass_site(&node.source))
-            .transpose()?;
-        let local = plant_model(
-            session,
-            &key,
-            text,
-            site.as_ref(),
-            &mut grass_atlases,
-            &|path| physical.asset(path),
-            cancelled,
-        )
-        .map_err(&fail)?;
+        // A tree with its species' own wind and an unsheared pose is a row of that species, when
+        // each of the species' batches draws it once: a renderer then finds the whole plant at
+        // each instance's placement.
+        if !key.ends_with(".grass.json")
+            && local
+                .batches
+                .iter()
+                .all(|batch| batch.placements.len() == 1)
+            && WIND
+                .iter()
+                .all(|name| node.source.number(name, f64::NAN).is_nan())
+            && let Ok(placement) = crate::treespec::batches::placement(&node.matrix.0)
+        {
+            let location = &node.source.source;
+            groups
+                .entry((key.clone(), location.offset, location.end))
+                .or_insert_with(|| RowGroup {
+                    key: key.clone(),
+                    species: local.clone(),
+                    source: location.clone(),
+                    failure: node.source.fail("AML_FOLIAGE", ""),
+                    rows: Vec::new(),
+                })
+                .rows
+                .push(PlantRow {
+                    id: node.id.clone(),
+                    variant: 0,
+                    placement,
+                    random: row_random(placement.translation),
+                    tint: None,
+                    wind: None,
+                });
+            continue;
+        }
         // The piece a placement adds is a function of its plant model, pose and wind.
         let pose: Vec<u64> = node
             .matrix
@@ -271,7 +330,116 @@ pub(crate) fn place<'a>(
         }
         .map_err(&fail)?;
     }
+    for group in groups.into_values() {
+        let failure = group.failure.clone();
+        items = place_rows(items, group, session).map_err(|error| Diagnostic {
+            message: error.into_boxed_str(),
+            ..failure
+        })?;
+    }
     Ok(items)
+}
+
+/// Place a group's rows as one model. Every batch draws one placement per row, so with more
+/// than one row each batch names its rows' owners in order, as repeated catalog items do.
+fn place_rows(items: ItemOutput, group: RowGroup, session: &Session) -> Result<ItemOutput, String> {
+    use crate::treespec::species::{PlantSpecies, instance};
+    use superspec_types::batch::attribute::TILE;
+    let owner = group.rows[0].id.clone();
+    let open = || {
+        session
+            .item_memo
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    };
+    // The piece is a function of the species model and its rows; the source range is rewritten.
+    let pose = items
+        .keeps(&owner)
+        .map(|world| rows_pose(&group.rows, world));
+    if let Some(pose) = &pose
+        && let Some(kept) = open().plant(&owner, &group.species, pose)
+    {
+        return items.append_kept(&owner, &group.source, kept);
+    }
+    let local = group.species.clone();
+    let source = group.source.clone();
+    let species = PlantSpecies {
+        id: group.key.clone(),
+        key: group.key,
+        variants: vec![group.species],
+    };
+    let mut model = instance(&species, &owner, &group.rows)?;
+    // `instance` names its owner on every transport record, one run of records per row.
+    let per_row = model.tree_transport.len() / group.rows.len();
+    if per_row > 0 {
+        for (records, row) in model.tree_transport.chunks_mut(per_row).zip(&group.rows) {
+            for record in records {
+                record.owner.clone_from(&row.id);
+            }
+        }
+    }
+    for local in &mut model.instances {
+        local.source.clone_from(&group.source);
+    }
+    let shared = group.rows.len() > 1;
+    // Shared rows are tiles of their batches, one per row: a renderer culls and chooses a level
+    // for each tree, and finds each tree's base at its own placement.
+    let tiles: Vec<f32> = (0..group.rows.len()).map(|row| row as f32).collect();
+    for batch in &mut model.batches {
+        batch.source.clone_from(&group.source);
+        if shared {
+            batch.template = Some(batch.id.clone());
+            batch.scalars.insert(TILE.into(), tiles.clone());
+        }
+    }
+    let owners: Vec<String> = group.rows.iter().map(|row| row.id.clone()).collect();
+    let hosts = owners.iter().cloned().collect();
+    let batch_owners = if shared {
+        BTreeMap::from([(owner.clone(), owners)])
+    } else {
+        BTreeMap::new()
+    };
+    let keep = pose.map(|pose| {
+        let owner = owner.clone();
+        move |scene| open().keep_plant(&owner, local, pose, scene, None, source)
+    });
+    items.attach_shared(&hosts, model, batch_owners, keep)
+}
+
+/// Everything about a group's rows that its scene piece depends on.
+fn rows_pose(rows: &[PlantRow], world: bool) -> Vec<u64> {
+    let mut pose = vec![1 << 63, u64::from(world)];
+    for row in rows {
+        let placement = &row.placement;
+        pose.extend(
+            placement
+                .translation
+                .iter()
+                .chain(&placement.rotation)
+                .chain(&placement.scale)
+                .map(|value| value.to_bits()),
+        );
+        pose.push(u64::from(row.random.to_bits()));
+        pose.push(row.id.len() as u64);
+        pose.extend(row.id.as_bytes().chunks(8).map(|chunk| {
+            chunk
+                .iter()
+                .fold(0u64, |word, byte| (word << 8) | u64::from(*byte))
+        }));
+    }
+    pose
+}
+
+/// A value in [0, 1) for a tree's wind phase. It follows where the tree stands, so the same
+/// tree draws the same however it is written: directly, from a prefab, or renamed.
+fn row_random(at: [f64; 3]) -> f32 {
+    let hash = at
+        .iter()
+        .flat_map(|value| value.to_bits().to_le_bytes())
+        .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+            (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
+        });
+    (hash >> 40) as f32 / (1u64 << 24) as f32
 }
 
 /// The attributes [`override_wind`] reads.

@@ -433,7 +433,7 @@ interface LevelMesh {
 }
 
 /** One field of foliage: its levels, its tiles' bounds and the level each tile draws. */
-interface Patch { id: string; levels: LevelMesh[]; tiles: Map<number, THREE.Box3>; far: number; visibility: FoliageVisibility; origin?: THREE.Vector3 }
+interface Patch { id: string; levels: LevelMesh[]; tiles: Map<number, THREE.Box3>; far: number; visibility: FoliageVisibility; origin?: THREE.Vector3; rows?: boolean }
 
 /** The stated look with what the page overrides. */
 function drawnProfile(look: FoliageLook, override: FoliageProfile | null): FoliageProfile { return override ?? look.profile; }
@@ -757,11 +757,13 @@ export class FoliageView {
         }
         patch.tiles.set(index, box);
       }
-      // The plant sways about its base: where its bark stands.
+      // The plant sways about its base: where its bark stands. A plant patch with tiles is several plants, one per
+      // tile (species rows): each then stands on its own placement.
       if (look.family === "bark" && count) {
         matrix.fromArray(mesh.instanceMatrix.array, 0);
         patch.origin = new THREE.Vector3().setFromMatrixPosition(matrix);
       }
+      if (isPlant(look) && tile && count) patch.rows = true;
       const element = geometry.getAttribute(batchAttributeName("vertex", ATTRIBUTES.element));
       let blades = 1;
       if (element) { const ids = new Set<number>(); for (let vertex = 0; vertex < element.count; vertex++) ids.add(element.getX(vertex)); blades = ids.size; }
@@ -802,6 +804,7 @@ export class FoliageView {
         (level.level.msFoliageLevel.value as THREE.Vector4).set(level.look.distance, level.look.keep, next.distance, next.keep);
         level.level.msFoliageFar.value = patch.far;
         if (patch.origin && level.level.msFoliageOrigin) (level.level.msFoliageOrigin.value as THREE.Vector3).copy(patch.origin);
+        if (level.level.msFoliageRows) level.level.msFoliageRows.value = patch.rows ? 1 : 0;
       }
       const visibility = new FoliageVisibility(patch.tiles, starts.map(([index, look]) => [index, look.distance]), patch.far);
       return { ...patch, visibility };

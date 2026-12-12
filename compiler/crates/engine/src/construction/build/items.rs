@@ -122,7 +122,8 @@ impl ItemOutput {
                 }
             }
         }
-        self.append_visual(kept.scene, BTreeMap::new(), true)
+        let owners = std::mem::take(&mut kept.scene.manifest.batch_placement_owners);
+        self.append_visual(kept.scene, owners, true)
     }
 
     /// Attaches a render-only model of `host` and hands `keep` its piece of the scene with
@@ -142,6 +143,27 @@ impl ItemOutput {
             .next_back();
         keep(visual.clone(), receiver);
         self.append_visual(visual, BTreeMap::new(), false)
+    }
+
+    /// Attaches a render-only model of several hosts. A batch named in `batch_owners` (by its
+    /// object) draws one placement per listed owner, in order. `keep` receives the piece, owners
+    /// included, for [`Self::append_kept`] in a later build.
+    pub(crate) fn attach_shared(
+        mut self,
+        hosts: &BTreeSet<String>,
+        model: Model,
+        batch_owners: BTreeMap<String, Vec<String>>,
+        keep: Option<impl FnOnce(Scene)>,
+    ) -> Result<Self, String> {
+        let mut visual = self.build_visual(hosts, &model)?;
+        if let Some(keep) = keep {
+            visual
+                .manifest
+                .batch_placement_owners
+                .clone_from(&batch_owners);
+            keep(visual.clone());
+        }
+        self.append_visual(visual, batch_owners, false)
     }
 
     fn attach_visuals(

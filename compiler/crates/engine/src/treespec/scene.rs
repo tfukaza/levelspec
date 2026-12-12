@@ -2,7 +2,10 @@
 use super::{grass, key, tree};
 use crate::{Session, authoring::Request};
 use foliage::{companion_paths, read_tree};
-pub use foliage::{grass_model, grass_model_with_atlases, place_tree};
+pub use foliage::{
+    GrassLawnSpecies, grass_model, grass_model_with_atlases, grass_model_with_species, grass_species,
+    place_tree,
+};
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,

@@ -252,6 +252,8 @@ export function canopyUniforms(canopy: FoliageCanopy, look: Pick<FoliageLook, "f
     msFoliageLit: { value: new THREE.Vector3(canopy.translucency, canopy.glint, canopy.wrap) },
     // The plant's base, which the patch sets from its bark's placement.
     msFoliageOrigin: { value: new THREE.Vector3() },
+    // Set when the patch holds several plants, one per instance (foliage.ts).
+    msFoliageRows: { value: 0 },
     // The canopy surface's leafy outline (prototype, from the query): x: meters the surface swells at its outline,
     // y: meters across one tile of the leaf brush there, z: how much of the outline band the brush cuts.
     msFoliageFringe: { value: new THREE.Vector3(FRINGE.width, FRINGE.tile, FRINGE.cut) },
@@ -291,6 +293,8 @@ uniform vec4 msFoliageCanopy;
 uniform vec3 msFoliageCanopyHighlight;
 uniform vec3 msFoliageLit;
 uniform vec3 msFoliageOrigin;
+// 1: each instance is a whole plant (a species row), standing on its own placement; 0: one plant, on msFoliageOrigin.
+uniform float msFoliageRows;
 uniform vec3 msFoliageSunLight;
 uniform vec3 msFoliageJagParams;
 uniform vec3 msFoliageFringe;
@@ -383,9 +387,10 @@ void msFoliageVertex(inout vec3 objectNormal) {
   place = modelMatrix * instanceMatrix;
 #endif
   vec3 anchor = (place * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+  vec3 base = msFoliageRows > 0.5 ? anchor : msFoliageOrigin;
   vec3 original = (place * vec4(position, 1.0)).xyz;
   vec3 point = original;
-  float away = length(cameraPosition - ${leaves ? "anchor" : "msFoliageOrigin"});
+  float away = length(cameraPosition - ${leaves ? "anchor" : "base"});
   // Thinning toward the next level's share by the stable threshold; nothing past far.
   bool keep = msGrassKeep(away, ${threshold}, msFoliageLevel, msFoliageFar);
   msFoliageRejected = !keep;
@@ -429,10 +434,10 @@ ${leaves ? `  shade = normalize(${shadeNormal});
   }
 ` : ""}  // Sway: the plant leans about its base by a gust at the base, each point by its bend weight.
   if (msFoliageWind.x > 0.0) {
-    vec3 lean = msPlantWind(msFoliageOrigin, weight, msFoliageTime, msFoliageWind, travel);
+    vec3 lean = msPlantWind(base, weight, msFoliageTime, msFoliageWind, travel);
     vec2 direction = lean.xy;
     float sway = lean.z;
-    point = msFoliageOrigin + msFoliageTurn(point - msFoliageOrigin, direction, sway);
+    point = base + msFoliageTurn(point - base, direction, sway);
     normalWorld = msFoliageTurn(normalWorld, direction, sway);
     shade = msFoliageTurn(shade, direction, sway);
   }
@@ -463,7 +468,7 @@ ${leaves ? (chunk ? `  {
 #ifdef USE_INSTANCING_COLOR
     tint = instanceColor;
 #endif
-    msFoliageJag = msFoliageJagAt(centre - msFoliageOrigin);
+    msFoliageJag = msFoliageJagAt(centre - base);
     // The whole plant shaded as one mass (the painterly study's cluster shade): the farther a point lies from the
     // plant's middle on the side away from the sun, the higher its band threshold, so its clumps step darker.
     msFoliageJag += msPlantDepthShade(centre, msFoliagePlantMass, normalize(msFoliageSun), msFoliagePlantShade);
@@ -603,12 +608,13 @@ ${hull ? `    // The outline painted with the leaf brush, as if the surface were
     // vertex stage swelled it there) and biting into it.
     float tone = msPlantHullTone(root);
     {
-      vec3 toCamera = normalize(cameraPosition - msFoliageOrigin);
-      vec2 plane = msPlantHullChart(root, msFoliageOrigin, toCamera, msFoliageFringe.y);
+      vec3 base = msFoliageRows > 0.5 ? vFoliageAnchor : msFoliageOrigin;
+      vec3 toCamera = normalize(cameraPosition - base);
+      vec2 plane = msPlantHullChart(root, base, toCamera, msFoliageFringe.y);
       float leaves = texture(msFoliageBrush, plane).r;
       if (leaves < msPlantHullCut(ground, normalize(cameraPosition - root), msFoliageFringe.z)) discard;
     }
-` : ""}${hull ? "    msFoliageJag = msFoliageJagAt(root - msFoliageOrigin) + (msFoliagePlantMass.w > 0.0 ? msFoliageBackingShade : 0.0);\n" : ""}${chunk ? `    ${chunk.inputs}
+` : ""}${hull ? "    msFoliageJag = msFoliageJagAt(root - (msFoliageRows > 0.5 ? vFoliageAnchor : msFoliageOrigin)) + (msFoliagePlantMass.w > 0.0 ? msFoliageBackingShade : 0.0);\n" : ""}${chunk ? `    ${chunk.inputs}
     msFoliageBand = 1.0;
     ms_evaluate();
 ` : ""}    diffuseColor.rgb = ${evaluated}${hull ? " * tone" : ""};

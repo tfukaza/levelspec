@@ -23,6 +23,8 @@ pub(crate) enum Artifact {
     MaterialMip(String, superspec_model::instances::ImageResource),
     Item(Arc<crate::geometry_recipes::definition::GeneratedItem>),
     Plant(Arc<superspec_model::instances::Model>),
+    /// The site-independent part of a grass definition; none for representations without one.
+    GrassSpecies(Option<Arc<crate::treespec::scene::GrassLawnSpecies>>),
 }
 
 /// Bounded in-memory artifact reuse shared by native preview and the browser worker.

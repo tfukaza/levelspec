@@ -301,3 +301,35 @@ fn office_asset_selects_a_dressed_building_in_a_plain_scene() {
             .any(|m| m.object_id == "office/body")
     );
 }
+
+#[test]
+fn a_planted_plaza_draws_each_species_once_with_one_owner_per_tree() {
+    // A garden's trees of one species are rows of that species' batches: one batch per part,
+    // its instances the trees, each tree still its own owner for selection and moves.
+    let aml = r#"<architecture version="1" id="site" theme="standard">
+      <floor id="garden" points="0 0;30 0;30 30;0 30" program="garden" density="dense"/>
+    </architecture>"#;
+    let scene = Session::default().compile(aml, 0, &catalog_asset).unwrap();
+    let owners = &scene.manifest.batch_placement_owners;
+    let shared: Vec<_> = scene
+        .manifest
+        .batches
+        .iter()
+        .filter(|b| b.template.is_some() && owners.contains_key(&b.object_id))
+        .filter(|b| b.object_id.starts_with("garden/") && b.instance_count > 1)
+        .collect();
+    assert!(!shared.is_empty(), "no shared plant batch");
+    for batch in shared {
+        let rows = &owners[&batch.object_id];
+        assert_eq!(rows.len(), batch.instance_count, "{}", batch.id);
+        let distinct: std::collections::BTreeSet<_> = rows.iter().collect();
+        assert_eq!(distinct.len(), rows.len(), "{} repeats an owner", batch.id);
+        assert!(rows.iter().all(|row| row.starts_with("garden/")));
+        // Each row is its own tile, so a renderer culls each tree and finds its base.
+        assert!(
+            batch.attributes.iter().any(|attribute| attribute.name == "tile"),
+            "{} has no tiles",
+            batch.id
+        );
+    }
+}
