@@ -14,7 +14,6 @@ import { checkScaleSpecular, scaleSpecularFixtures } from "../studio/test-scene/
 import { checkGrazingFalloff, grazingFalloffFixtures } from "../studio/test-scene/grazing-falloff.mjs";
 import { checkVirtualSky, virtualSkyFixtures } from "../studio/test-scene/virtual-sky.mjs";
 import { crownSolidPoint, crownFringePoint, paintedCrownFixture } from "../studio/test-scene/painted-crown.mjs";
-import { paintedLawnFixture } from "../studio/test-scene/painted-lawn.mjs";
 import { tintedPartsGlb } from "./tinted-instances.fixture.ts";
 
 const root = resolve(process.env.STUDIO_UI_ROOT ?? "generated/native-viewer");
@@ -626,19 +625,13 @@ const lawnWorld = structuredClone(styledWorld);
 lawnWorld.extras.superspec.lighting = {
   ...lighting, lights: [{ ...lighting.lights[0], castsShadow: false }], environment: { source: "none", intensity: 0 },
 };
-lawnWorld.scenes[lawnWorld.scene ?? 0].extras.worldSpecRender.style.foliage = { lawn: "strokes" };
-const lawnBytes = paintedLawnFixture(lawnWorld);
-const staticLawnWorld = structuredClone(lawnWorld);
-staticLawnWorld.scenes[staticLawnWorld.scene ?? 0].extras.worldSpecRender.style.foliage.lawn = "tufts";
-const illustratedLawnWorld = structuredClone(lawnWorld);
-const illustratedLawnStyle = illustratedLawnWorld.scenes[illustratedLawnWorld.scene ?? 0].extras.worldSpecRender.style;
-illustratedLawnStyle.shadow = { look: "illustration" };
-illustratedLawnStyle.post = ["bloom"];
-illustratedLawnWorld.extras.superspec.lighting.lights = [{ ...lighting.lights[0], direction: [.8, 0, .6] }];
-illustratedLawnWorld.materials[0].extras = { grassField: true };
-illustratedLawnWorld.materials[0].pbrMetallicRoughness.baseColorFactor = [.12, .16, .03, 1];
-const illustratedTurfWorld = structuredClone(illustratedLawnWorld);
-illustratedTurfWorld.scenes[illustratedTurfWorld.scene ?? 0].extras.worldSpecRender.style.foliage.lawn = "tufts";
+const illustratedTurfWorld = structuredClone(lawnWorld);
+const illustratedTurfStyle = illustratedTurfWorld.scenes[illustratedTurfWorld.scene ?? 0].extras.worldSpecRender.style;
+illustratedTurfStyle.shadow = { look: "illustration" };
+illustratedTurfStyle.post = ["bloom"];
+illustratedTurfWorld.extras.superspec.lighting.lights = [{ ...lighting.lights[0], direction: [.8, 0, .6] }];
+illustratedTurfWorld.materials[0].extras = { grassField: true };
+illustratedTurfWorld.materials[0].pbrMetallicRoughness.baseColorFactor = [.12, .16, .03, 1];
 const grassRoleControl = structuredClone(illustratedTurfWorld);
 delete grassRoleControl.materials[0].extras.grassField;
 const crownWorld = structuredClone(styledWorld);
@@ -729,9 +722,6 @@ const fixtures = new Map([
   ["/fixtures/probe-atlas.bin", atlasProbeBuf],
   ...probePaintScenarios.map(({ path, value }) => [`/fixtures/${path}`, value]),
   ...Array.from(probeFloorScenarios, ([name, value]) => [`/fixtures/${name}`, value]),
-  ["/fixtures/lawn.gltf", JSON.stringify(lawnWorld)], ["/fixtures/static-lawn.gltf", JSON.stringify(staticLawnWorld)],
-  ["/fixtures/painted-lawn.bin", lawnBytes],
-  ["/fixtures/illustrated-lawn.gltf", JSON.stringify(illustratedLawnWorld)],
   ["/fixtures/illustrated-turf.gltf", JSON.stringify(illustratedTurfWorld)],
   ["/fixtures/grass-role-control.gltf", JSON.stringify(grassRoleControl)],
   ["/fixtures/crown.gltf", JSON.stringify(crownWorld)], ["/fixtures/crown-control.gltf", JSON.stringify(crownControl)],
@@ -1755,16 +1745,12 @@ try {
   }
   console.log(JSON.stringify({ probePaintReport }));
   await page.addInitScript(() => {
-    window.__strokeLayouts = [];
     window.__crownLayouts = [];
     if (typeof GPUDevice === "undefined") return;
     for (const name of ["createRenderPipeline", "createRenderPipelineAsync"]) {
       const create = GPUDevice.prototype[name];
       GPUDevice.prototype[name] = function (description) {
         const buffers = description.vertex.buffers ?? [];
-        if (buffers.some(buffer => buffer.stepMode === "instance" && buffer.arrayStride === 52)) {
-          window.__strokeLayouts.push({ limit: [this.limits.maxVertexBuffers, this.limits.maxVertexAttributes], buffers: [...buffers] });
-        }
         const blend = description.fragment?.targets?.[0]?.blend;
         if (blend?.color.srcFactor === "one" && blend.color.dstFactor === "zero" && blend.alpha.dstFactor === "one-minus-src-alpha") {
           window.__crownLayouts.push({ samples: description.multisample?.count ?? 1,
@@ -1774,52 +1760,18 @@ try {
       };
     }
   });
-  const lawnReport = {};
-  for (const backend of ["webgl", "webgpu"]) {
-    await open(page, "static-lawn.gltf", backend, backend, probeCamera);
-    const plain = await image();
-    const status = await open(page, "lawn.gltf", backend === "webgpu" ? "auto" : "webgl", backend, probeCamera);
-    assert.equal(status.appearance, "standard");
-    const painted = await image();
-    let drawn = 0;
-    for (let i = 0; i < painted.data.length; i += 4) {
-      if ([0, 1, 2].some(channel => Math.abs(painted.data[i + channel] - plain.data[i + channel]) > 4)) drawn++;
-    }
-    assert.ok(drawn > 500, `${backend} should draw the lawn brush layers (${drawn} covered pixels)`);
-    lawnReport[backend] = drawn;
-  }
-  assert.ok(Math.abs(lawnReport.webgpu - lawnReport.webgl) < lawnReport.webgl * .1, JSON.stringify(lawnReport));
-  const strokeLayouts = await page.evaluate(() => window.__strokeLayouts);
-  assert.ok(strokeLayouts.length >= 3, `Expected a real shader for each brush layer (${strokeLayouts.length})`);
-  for (const { limit, buffers } of strokeLayouts) {
-    assert.ok(buffers.length <= limit[0]);
-    assert.ok(buffers.reduce((sum, buffer) => sum + buffer.attributes.length, 0) <= limit[1]);
-    const stream = buffers.find(buffer => buffer.stepMode === "instance" && buffer.arrayStride === 52);
-    assert.deepEqual(stream.attributes.map(({ offset, format }) => [offset, format]).sort((a, b) => a[0] - b[0]),
-      [[0, "float32x3"], [12, "float32x3"], [24, "float32x3"], [36, "float32x4"]]);
-  }
-  console.log(JSON.stringify({ lawnReport, strokeLayouts }));
   const grassReport = {};
   for (const backend of ["webgl", "webgpu"]) {
     await open(page, "grass-role-control.gltf", backend, backend, probeCamera);
     const ordinary = (await readProbeColors())[2];
     const turfStatus = await open(page, "illustrated-turf.gltf", backend === "webgpu" ? "auto" : "webgl", backend, probeCamera);
     assert.equal(turfStatus.appearance, "standard");
-    const turf = (await readProbeColors())[2], turfImage = await image();
+    const turf = (await readProbeColors())[2];
     const shade = turf.map((level, channel) => level - ordinary[channel]);
     assert.ok(shade.some(level => Math.abs(level) > 8), `${backend} should shade the authored turf differently (${shade})`);
-    const lawnStatus = await open(page, "illustrated-lawn.gltf", backend === "webgpu" ? "auto" : "webgl", backend, probeCamera);
-    assert.equal(lawnStatus.appearance, "standard");
-    const strokes = await image();
-    let coverage = 0;
-    for (let pixel = 0; pixel < strokes.data.length; pixel += 4) {
-      if ([0, 1, 2].some(channel => Math.abs(strokes.data[pixel + channel] - turfImage.data[pixel + channel]) > 4)) coverage++;
-    }
-    assert.ok(coverage > 500, `${backend} should draw shaded lawn strokes (${coverage} pixels)`);
-    grassReport[backend] = { turf, shade, coverage };
+    grassReport[backend] = { turf, shade };
   }
   assert.ok(grassReport.webgpu.turf.every((level, i) => Math.abs(level - grassReport.webgl.turf[i]) <= 5), JSON.stringify(grassReport));
-  assert.ok(Math.abs(grassReport.webgpu.coverage - grassReport.webgl.coverage) < .15 * grassReport.webgl.coverage, JSON.stringify(grassReport));
   console.log(JSON.stringify({ grassReport }));
   const crownReport = {};
   const crownViews = ["4 -1.28 1.55", ".65 -1.28 1.55"].map(camera => ({ camera, target: "1.45 -1.28 1.55", fov: "42" }));

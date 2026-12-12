@@ -217,7 +217,7 @@ test("a preset can state its own switch distances for the levels it delivers", (
 
 test("a mobile pack discards resources exclusive to omitted primitives and keeps shared and LOD resources", () => {
   const doc = {
-    scenes: [{ nodes: [0], extras: { paintedLawn: { buffer: 3 }, superspec: { lighting: { version: 1,
+    scenes: [{ nodes: [0], extras: { superspec: { lighting: { version: 1,
       probes: { version: 1, encoding: "rgb16f", bufferView: 8 }, lightmapPages: [{ id: 0, version: 1, transport: 7, shadow: 9 }] } } } }],
     nodes: [{ mesh: 0, extensions: { MSFT_lod: { ids: [1] } } }, { mesh: 1 }],
     meshes: [{ primitives: [
@@ -243,7 +243,6 @@ test("a mobile pack discards resources exclusive to omitted primitives and keeps
   for (const view of resources.views) view.bufferView = indices.get(view.bufferView);
   assert.deepEqual(doc.scenes[0].extras.superspec.lighting.probes, { version: 1, encoding: "rgb16f", bufferView: 5 });
   assert.deepEqual(doc.scenes[0].extras.superspec.lighting.lightmapPages[0], { id: 0, version: 1, transport: 4, shadow: 6 });
-  assert.deepEqual(resources.raw, [{ buffer: 3 }]);
 });
 
 test("a mobile pack keeps every lightmap page a merged primitive's light coordinates name", () => {

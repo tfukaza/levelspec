@@ -258,7 +258,6 @@ export async function stageMobileCity(source, destination, preset, { gpuTextures
         mergedDraws: drawGroups.sourceDraws, kept: drawGroups.kept } };
     }, policyFor, { minimumSourceLevel: meshLevelOffset });
   const atlasStarted = performance.now();
-  if (preset === "very-low") delete scene.paintedLawn; // The opaque turf and its tips remain.
   scene.worldSpecDelivery = { version: 1, preset };
   // Optional: each building's atlas pages merged into a few per material class (mobile-atlas.mjs).
   // Profiled entities carry independent bounds and switches. Merge charts within
@@ -279,7 +278,7 @@ export async function stageMobileCity(source, destination, preset, { gpuTextures
     currentBytes, add, policyFor, { retainSource: compactProvenance });
   const packStarted = performance.now();
   if (profile?.probeBounds !== undefined) await cropProbeVolumes(json, profile.probeBounds, currentBytes, add);
-  const { views, materialViews, raw, prunedMeshes, prunedImages } = pruneMobileResources(json);
+  const { views, materialViews, prunedMeshes, prunedImages } = pruneMobileResources(json);
   const sharedGeometryViews = graphicsDelivery ? sharePackedGeometryViews(json, replacement) : 0;
   const compressedLightmap = new Set(), probeCodecs = new Map();
   // Lightmap planes and probes compress without loss, so every tier takes them.
@@ -436,15 +435,6 @@ export async function stageMobileCity(source, destination, preset, { gpuTextures
       end += align(bytes.length);
     }
     await publishBuffer(Buffer.concat(parts, end));
-  }
-  const rawBuffers = new Map();
-  for (const record of raw) {
-    const original = record.buffer;
-    if (!rawBuffers.has(original)) {
-      rawBuffers.set(original, buffers.length);
-      await publishBuffer(await sourceBuffer(original));
-    }
-    record.buffer = rawBuffers.get(original);
   }
   json.bufferViews = [...liveViews.keys()].map(id => json.bufferViews[id]);
   for (const reference of views) reference.bufferView = liveViews.get(reference.bufferView);

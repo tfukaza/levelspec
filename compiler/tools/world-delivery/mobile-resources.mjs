@@ -149,6 +149,5 @@ export function pruneMobileResources(json) {
     ...json.scenes.flatMap(scene => bakedLightingBufferViews(scene.extras)),
     ...materialViews,
   ].filter(value => value.bufferView !== undefined);
-  const raw = json.scenes.map(scene => scene.extras?.paintedLawn).filter(record => record?.buffer !== undefined);
-  return { views, materialViews, raw, prunedMeshes: oldMeshes - json.meshes.length, prunedImages: oldImages - json.images.length };
+  return { views, materialViews, prunedMeshes: oldMeshes - json.meshes.length, prunedImages: oldImages - json.images.length };
 }
