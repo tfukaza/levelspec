@@ -60,7 +60,7 @@ styledScene.extras = { worldSpec: true, worldSpecRender: { version: 1, style: { 
 styledWorld.materials[0].extras = { ...styledWorld.materials[0].extras, worldSpecConcrete: true };
 const materialEdgeWorld = structuredClone(styledWorld);
 materialEdgeWorld.materials[0].extras.materialSpec = {
-  live: [{ id: "edgeGlint", version: 1, stage: "shading-normal", arguments: { mask: { value: 1 }, diffuse: { value: .5 } } }],
+  live: [{ id: "edgeGlint", version: 2, stage: "shading-normal", arguments: { mask: { value: 1 }, diffuse: { value: .5 } } }],
 };
 const sceneEdgeWorld = structuredClone(styledWorld);
 sceneEdgeWorld.scenes[sceneEdgeWorld.scene ?? 0].extras.worldSpecRender.style.edges = { light: true };
@@ -82,7 +82,7 @@ for (const [scope, worldSpec] of [["ordinary", false], ["world", true]]) {
     const slab = fixture.materials[0];
     slab.pbrMetallicRoughness.baseColorTexture = { index: 0 };
     if (mask) slab.extras = { ...slab.extras, materialSpec: {
-      live: [{ id: "edgeGlint", version: 1, stage: "shading-normal", arguments: { mask, diffuse: { value: .5 } } }],
+      live: [{ id: "edgeGlint", version: 2, stage: "shading-normal", arguments: { mask, diffuse: { value: .5 } } }],
     } };
     portableEdges.set(`portable-edge-${scope}-${mode}.gltf`, fixture);
   }
@@ -91,8 +91,8 @@ for (const [scope, worldSpec] of [["ordinary", false], ["world", true]]) {
     const slab = fixture.materials[0];
     delete slab.pbrMetallicRoughness.baseColorTexture;
     if (mask) slab.extras = { ...slab.extras, materialSpec: { live: [
-      { id: "edgeGlint", version: 1, stage: "shading-normal", arguments: { mask, diffuse: { value: .5 } } },
-      { id: "lightFloor", version: 1, stage: "lighting-composition", arguments: { mask, red: { value: .22 }, green: { value: .16 }, blue: { value: .1 } } },
+      { id: "edgeGlint", version: 2, stage: "shading-normal", arguments: { mask, diffuse: { value: .5 } } },
+      { id: "lightFloor", version: 2, stage: "lighting-composition", arguments: { mask, color: { components: [{ value: .22 }, { value: .16 }, { value: .1 }] } } },
     ] } };
     if (mode === "missing-uv") {
       for (const mesh of fixture.meshes) for (const part of mesh.primitives) {
@@ -115,7 +115,7 @@ for (const scope of ["ordinary", "world"]) {
         record.ambient.intensity = .8;
       }
       const material = fixture.materials[0];
-      material.extras = { ...material.extras, materialSpec: { live: [{ id: "edgeGlint", version: 1, stage: "shading-normal", arguments: {
+      material.extras = { ...material.extras, materialSpec: { live: [{ id: "edgeGlint", version: 2, stage: "shading-normal", arguments: {
         mask: edgeValue, diffuse: { value: 0 }, specular: { value: 0 }, directDiffuse: { value: mode === "on" ? .6 : 0 },
       } }] } };
       directEdgeDiffuse.set(`/fixtures/direct-edge-diffuse-${scope}-${light}-${mode}.gltf`, JSON.stringify(fixture));
@@ -142,7 +142,7 @@ for (const [light, scope, modes] of [
       fixture.scenes[0].nodes = [fixture.nodes.findIndex(node => node.mesh === slabMesh)];
     }
     if (mode === "numeric" || mode === "packed") slab.extras = { ...slab.extras, materialSpec: { live: [
-      { id: "modulateDiffuse", version: 1, stage: "lighting-composition", arguments: mode === "packed" ? { factor: diffuseFactor, mask: edgeMask } : { factor: diffuseScalar, mask: edgeValue } },
+      { id: "modulateDiffuse", version: 2, stage: "lighting-composition", arguments: mode === "packed" ? { factor: diffuseFactor, mask: edgeMask } : { factor: diffuseScalar, mask: edgeValue } },
     ] } };
     portableDiffuse.set(`portable-diffuse-${light}-${scope}-${mode}.gltf`, fixture);
   }
@@ -168,6 +168,8 @@ for (const mode of ["off", "constant"]) {
 const floorChannels = { red: 31, green: 209, blue: 128, mask: 255 };
 const floorConstants = Object.fromEntries(Object.entries(floorChannels).map(([name, value]) => [name, { value: value / 510 }]));
 const floorPacked = Object.fromEntries(Object.keys(floorChannels).map((name, channel) => [name, { texture: 1, channel, scale: .5, offset: 0 }]));
+/** The light floor's color is one vector argument. */
+const floorColor = ({ red, green, blue, ...rest }) => ({ ...rest, color: { components: [red, green, blue] } });
 for (const scope of ["ordinary", "world"]) for (const mode of ["off", "constant", "packed", "missing"]) {
   const fixture = structuredClone(portableEdges.get(`portable-edge-${scope}-off.gltf`));
   fixture.extras.superspec.lighting.lights = [];
@@ -176,7 +178,7 @@ for (const scope of ["ordinary", "world"]) for (const mode of ["off", "constant"
   else if (mode === "packed") args = floorPacked;
   else if (mode === "missing") args = { ...floorConstants, mask: { ...floorPacked.mask, texture: 99 } };
   const slab = fixture.materials[0];
-  if (args) slab.extras = { ...slab.extras, materialSpec: { live: [{ id: "lightFloor", version: 1, stage: "lighting-composition", arguments: args }] } };
+  if (args) slab.extras = { ...slab.extras, materialSpec: { live: [{ id: "lightFloor", version: 2, stage: "lighting-composition", arguments: floorColor(args) }] } };
   floorFixtures.set(`light-floor-matte-${scope}-${mode}.gltf`, fixture);
 }
 const environmentFixtures = new Map();
@@ -207,14 +209,14 @@ for (const scope of ["ordinary", "world"]) for (const mode of ["off", "neutral",
   // UNORM endpoints exercise the real texture channels without vendor-specific interior UNORM rounding.
   const packed = (channel, value) => mode === "packed" ? { texture: 1, channel, scale: value, offset: 0 } : { value };
   const operations = [];
-  if (mode === "neutral") operations.push({ id: "filterEnvironment", version: 1, stage: "environment-reflection", arguments: { spread: { value: 0 } } });
+  if (mode === "neutral") operations.push({ id: "filterEnvironment", version: 2, stage: "environment-reflection", arguments: { spread: { value: 0 } } });
   if (["roughness", "wide", "joint", "packed", "no-env", "diffuse-effect", "clearcoat-effect"].includes(mode)) operations.push({ id: "filterEnvironment",
-    version: 1, stage: "environment-reflection",
+    version: 2, stage: "environment-reflection",
     arguments: { roughness: packed(0, .12), spread: packed(2, mode === "roughness" ? 0 : .41) } });
   if (["band", "joint", "packed", "no-env", "diffuse-effect", "clearcoat-effect"].includes(mode)) operations.push({ id: "bandLuminance",
-    version: 1, stage: "reflection-response",
+    version: 2, stage: "reflection-response",
     arguments: { spacing: packed(3, .25), softness: { value: .045 }, mask: { value: 1 },
-      brightSoftness: { value: .14 }, liftRed: { value: .025 }, liftBlue: { value: .07 } } });
+      brightSoftness: { value: .14 }, lift: { components: [{ value: .025 }, { value: 0 }, { value: .07 }] } } });
   if (operations.length) duct.extras.materialSpec = { live: operations };
   environmentFixtures.set(`environment-look-${scope}-${mode}.gltf`, fixture);
 }
@@ -241,7 +243,7 @@ serviceEdge.occlusionTexture = { index: (serviceEdgeWorld.textures ??= []).push(
 serviceEdge.extras.materialSpecEdge = { from: 0.8, to: 0.2, gain: .65 };
 const combinedSunEdgeWorld = structuredClone(serviceEdgeWorld);
 combinedSunEdgeWorld.materials.find(material => material.name === "duct").extras.materialSpec = { live: [{
-  id: "grazingFalloff", version: 1, stage: "shading-normal",
+  id: "grazingFalloff", version: 2, stage: "shading-normal",
   arguments: { from: { value: .8 }, to: { value: .2 }, mask: { value: 0 } },
 }] };
 const satinOperations = new Map();
@@ -258,7 +260,7 @@ for (const [scope, modes] of [["world", ["typed", "retired", "zero"]], ["ordinar
         const texture = (fixture.textures ??= []).push({ source }) - 1;
         amount = { channel: 0, texture, scale: .3, offset: 0 };
       }
-      extras.materialSpec = { live: [{ id: "satin", version: 1, stage: "surface-response", arguments: { amount } }] };
+      extras.materialSpec = { live: [{ id: "satin", version: 2, stage: "surface-response", arguments: { amount } }] };
     }
     satinOperations.set(`satin-${scope}-${mode}.gltf`, fixture);
   }
@@ -269,7 +271,7 @@ for (const [surface, metallicFactor] of [["metal", .7], ["dielectric", 0]]) {
     const scene = structuredClone(serviceWorld);
     const duct = scene.materials.find(material => material.name === "duct");
     duct.pbrMetallicRoughness.metallicFactor = metallicFactor;
-    if (bands) duct.extras.materialSpec = { live: [{ id: "specularBands", version: 1, stage: "lighting-composition",
+    if (bands) duct.extras.materialSpec = { live: [{ id: "specularBands", version: 2, stage: "lighting-composition",
       arguments: bands === true ? {} : { amount: { value: bands } } }] };
     specularBandWorlds.set(`specular-${surface}-${amount}.gltf`, scene);
   }
@@ -316,7 +318,7 @@ radialWorld.textures = grainWorld.textures;
 const radialDrain = radialWorld.materials.find(material => material.name === "drain");
 Object.assign(radialDrain.pbrMetallicRoughness, { baseColorTexture: { index: 0 }, metallicFactor: 1, roughnessFactor: .45 });
 radialDrain.extras = { ...radialDrain.extras, materialSpec: { live: [{
-  id: "virtualSky", version: 1, stage: "environment-reflection", arguments: { intensity: { value: .75 }, radial: { value: 1.7 } },
+  id: "virtualSky", version: 2, stage: "environment-reflection", arguments: { intensity: { value: .75 }, radial: { value: 1.7 } },
 }] } };
 const drainAttributes = radialWorld.meshes.find(mesh => mesh.name === "drain").primitives[0].attributes;
 const drainPositions = radialWorld.accessors[drainAttributes.POSITION];
@@ -445,7 +447,7 @@ const worktopReflections = { version: 1, width: 2, height: 2, encoding: "kuwahar
     rgb: Buffer.from([240, 62, 32, 240, 62, 32, 240, 62, 32, 240, 62, 32]).toString("base64") }],
 };
 worktopProbeWorld.materials.find(material => material.name === worktopDrain.name).extras = { materialSpec: {
-  live: [{ id: "reflectionProbe", version: 1, stage: "environment-reflection", arguments: { brightness: { value: 1.8 } } }],
+  live: [{ id: "reflectionProbe", version: 2, stage: "environment-reflection", arguments: { brightness: { value: 1.8 } } }],
 } };
 const portableReflectionFiles = new Map();
 for (const scope of ["ordinary", "world"]) for (const mode of ["off", "local", "unavailable", "legacy"]) {
@@ -585,7 +587,7 @@ const probeFloorScenarios = new Map(["off", "emission", "floor"].map(mode => {
   delete material.extras.worldSpecConcrete;
   if (mode === "emission") material.emissiveFactor = [red, green, blue];
   if (mode === "floor") material.extras.materialSpec = {
-    live: [{ id: "lightFloor", version: 1, stage: "lighting-composition", arguments: { red: { value: red }, green: { value: green }, blue: { value: blue } } }],
+    live: [{ id: "lightFloor", version: 2, stage: "lighting-composition", arguments: { color: { components: [{ value: red }, { value: green }, { value: blue }] } } }],
   };
   return [`probe-floor-${mode}.gltf`, JSON.stringify(world)];
 }));

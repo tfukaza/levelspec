@@ -17,5 +17,5 @@ export default defineMaterial({
   name: "Courtyard leaf",
   base: { baseColor: vec3(0.22, 0.33, 0.09), roughness: 1, metalness: 0 },
   doubleSided: true,
-  live: [diffuseTransmission({ strength, red: tint.x, green: tint.y, blue: tint.z, mask })],
+  live: [diffuseTransmission({ strength, color: tint, mask })],
 });

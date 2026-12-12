@@ -216,9 +216,11 @@ export interface SceneMaterial {
   textureSamplers?: TextureSamplers;
   alphaMode?: "OPAQUE" | "MASK" | "BLEND" | null; doubleSided?: boolean | null;
   castsShadow?: boolean; shadowOnly?: boolean; outline?: boolean;
-  foliageClusterNormals?: boolean; foliagePaintCoverage?: boolean;
-  foliageAngleFade?: [number, number];
-  foliageLighting?: { shade: string; mid: string; sun: string; strength: number };
+  /** `shared`: both faces of a double-sided surface keep the authored normal. */
+  faces?: { normal: "flipped" | "shared" };
+  /** Fractional alpha as MSAA coverage, and a fade between two angles in degrees from face-on. */
+  coverage?: { alphaToCoverage?: boolean; grazingFade?: [number, number] };
+  bounce?: "full" | "coarse" | "smooth";
   baseColorFactor?: number[] | null; emissiveFactor?: number[] | null;
   /** Live renderer operations applied on top of the baked maps, in order. */
   live?: LiveOperation[];
@@ -236,7 +238,9 @@ export interface LiveProgram {
   wgsl?: PublishedMaterialWgsl;
 }
 /** A live argument: one value, or a channel of a linear texture on UV0 decoded as byte/255 * scale + offset. */
-export type LiveArgument = { value: number } | { texture: string; channel: number; scale: number; offset: number };
+export type LiveScalarArgument = { value: number } | { texture: string; channel: number; scale: number; offset: number };
+/** A vector argument, such as a color, holds three scalar components. */
+export type LiveArgument = LiveScalarArgument | { components: [LiveScalarArgument, LiveScalarArgument, LiveScalarArgument] };
 /** A live renderer operation recorded with a baked material (`extras.materialSpec` in GLB). */
 export interface LiveOperation { id: string; version: number; stage: string; requires: string[]; arguments: Record<string, LiveArgument> }
 export interface ScenePacket {
@@ -409,12 +413,9 @@ export function validatePacketData(packet: ScenePacket, layout?: "rust"): SceneP
       || (material.doubleSided != null && typeof material.doubleSided !== "boolean")
       || (material.castsShadow !== undefined && typeof material.castsShadow !== "boolean")
       || (material.shadowOnly !== undefined && typeof material.shadowOnly !== "boolean")
-      || (material.foliageClusterNormals !== undefined && typeof material.foliageClusterNormals !== "boolean")
-      || (material.foliagePaintCoverage !== undefined && typeof material.foliagePaintCoverage !== "boolean")
-      || (material.foliageAngleFade !== undefined && (!Array.isArray(material.foliageAngleFade) || material.foliageAngleFade.length !== 2
-        || !material.foliageAngleFade.every(angle => typeof angle === "number")
-        || !(0 <= material.foliageAngleFade[0] && material.foliageAngleFade[0] + .1 <= material.foliageAngleFade[1] && material.foliageAngleFade[1] <= 90)
-        || (material.alphaMode != null && material.alphaMode !== "MASK") || material.alphaCutoff === 0))
+      || (material.faces !== undefined && !["flipped", "shared"].includes(material.faces?.normal))
+      || (material.coverage !== undefined && !validCoverage(material))
+      || (material.bounce !== undefined && !["full", "coarse", "smooth"].includes(material.bounce))
       || (material.outline !== undefined && typeof material.outline !== "boolean")
       || (material.baseColorFactor != null && (material.baseColorFactor.length !== 3 || !material.baseColorFactor.every(factor)))
       || (material.emissiveFactor != null && (material.emissiveFactor.length !== 3 || !material.emissiveFactor.every(value => Number.isFinite(value) && value >= 0)))
@@ -581,6 +582,15 @@ export function finiteChannel(values: Float32Array, nonnegative = false): boolea
 function integer(value: number): boolean { return Number.isSafeInteger(value) && value >= 0; }
 /** PBR factors must be finite and normalized. */
 function factor(value: number): boolean { return Number.isFinite(value) && value >= 0 && value <= 1; }
+
+/** A grazing fade has angles in [0, 90] degrees at least 0.1 apart and needs masked coverage. */
+function validCoverage({ coverage, alphaMode, alphaCutoff }: SceneMaterial): boolean {
+  if (typeof coverage !== "object" || coverage === null) return false;
+  const { alphaToCoverage, grazingFade: fade } = coverage;
+  return (alphaToCoverage === undefined || typeof alphaToCoverage === "boolean")
+    && (fade === undefined || Array.isArray(fade) && fade.length === 2 && fade.every(angle => typeof angle === "number")
+      && 0 <= fade[0] && fade[0] + .1 <= fade[1] && fade[1] <= 90 && (alphaMode == null || alphaMode === "MASK") && alphaCutoff !== 0);
+}
 /** Source offsets are UTF-16, while line and column numbers start at one. */
 function location(value: SourceLocation): boolean {
   return !!value && integer(value.line) && value.line > 0 && integer(value.column) && value.column > 0

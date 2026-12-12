@@ -52,9 +52,9 @@ export default defineMaterial({
       verticalScale: probeVerticalScale,
     }),
     virtualSky({ intensity: mul(probeBrightness, 1.5), painted: skyPaint, verticals: 0.14, coating: reflectionCoating,
-      red: 0.99, green: 1.02, blue: 1.06 }),
+      tint: vec3(0.99, 1.02, 1.06) }),
     specularBands({ amount: reflectionBands }),
-    pigmentLod({ red: tint.x, green: tint.y, blue: tint.z,
+    pigmentLod({ color: tint,
       transition: 0.023, middleSize: 1.6, farSize: 5.8, middleContrast: 0.014, farContrast: 0.02, edgeStrength: 0 }),
   ],
 });

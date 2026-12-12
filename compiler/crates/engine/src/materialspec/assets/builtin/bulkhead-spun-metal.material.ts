@@ -14,8 +14,8 @@ export default defineImageMaterial({
   "normalScale": 1,
   "metallicRoughnessTexture": "@standard/images/bulkhead-spun-metal-properties.png",
   "live": [
-    {"id":"virtualSky","version":1,"stage":"environment-reflection","requires":["reflection-direction","specular-contribution"],"arguments":{"intensity":{"value":0.75},"radial":{"value":1.7}}},
-    {"id":"lightFloor","version":1,"stage":"lighting-composition","requires":["view-direction","lit-radiance"],"arguments":{"from":{"value":0.17},"to":{"value":0.015},"red":{"value":0.2},"green":{"value":0.23},"blue":{"value":0.26}}}
+    {"id":"virtualSky","version":2,"stage":"environment-reflection","requires":["reflection-direction","specular-contribution"],"arguments":{"intensity":{"value":0.75},"radial":{"value":1.7}}},
+    {"id":"lightFloor","version":2,"stage":"lighting-composition","requires":["view-direction","lit-radiance"],"arguments":{"from":{"value":0.17},"to":{"value":0.015},"color":{"components":[{"value":0.2},{"value":0.23},{"value":0.26}]}}}
   ],
   "lods": [
     {

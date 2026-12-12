@@ -16,7 +16,7 @@ fn native_gpu_mixed_courtyard_live_arguments_keep_checked_classification() {
     let source = r#"import { add, defineMaterial, diffuseTransmission, mul, noise, seed, surface, vec3 } from "@superspec/material/v1";
 const grain=noise(mul(surface,6),seed("grain"));
 export default defineMaterial({base:{baseColor:vec3(0.4)},live:[diffuseTransmission({
- strength:add(0.5,mul(grain,0.00000001)),red:add(0.5,mul(grain,0.0000000001)),green:0.5,blue:0.5,mask:grain
+ strength:add(0.5,mul(grain,0.00000001)),color:vec3(add(0.5,mul(grain,0.0000000001)),0.5,0.5),mask:grain
 })]});"#;
     let concrete = "@standard/concrete/painterly.material.ts";
     for (name, source, native) in [
@@ -164,7 +164,10 @@ export default defineMaterial({base:{baseColor:vec3(0.4)},live:[diffuseTransmiss
                     a.arguments["strength"],
                     LiveArgument::Texture { .. }
                 ));
-                assert!(matches!(a.arguments["red"],LiveArgument::Constant{value} if value>0.5));
+                let LiveArgument::Vector { components } = &a.arguments["color"] else {
+                    panic!("diffuse transmission records its color as one vector");
+                };
+                assert!(matches!(components[0],LiveArgument::Constant{value} if value>0.5));
             }
         }
     }

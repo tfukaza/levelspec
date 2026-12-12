@@ -40,12 +40,12 @@
     "gaussianLook": { "densityShade": 0.4, "flatLeaves": true, "interiorOpacity": 0.72, "interiorTint": "#6b8565", "interiorKeep": 0.88 },
     "bark": { "id": "pine-bark", "color": "#73594b", "roughness": 0.98, "outline": false },
     "leaves": {
-      "id": "pine-brush-needles", "color": "#b5dcd3", "roughness": 0.97, "foliageAngleFade": [62, 84],
-      "foliageLighting": { "shade": "#253c48", "mid": "#487362", "sun": "#8a9a68", "strength": 0.95 }
+      "id": "pine-brush-needles", "color": "#b5dcd3", "roughness": 0.97, "coverage": { "grazingFade": [62, 84] },
+      "live": [{ "id": "lightRamp", "version": 2, "stage": "lighting-composition", "requires": ["diffuse-contribution", "lit-radiance"], "arguments": { "shade": { "components": [{ "value": 0.0185 }, { "value": 0.045186 }, { "value": 0.064803 }] }, "mid": { "components": [{ "value": 0.064803 }, { "value": 0.171441 }, { "value": 0.122139 }] }, "sun": { "components": [{ "value": 0.254152 }, { "value": 0.323143 }, { "value": 0.138432 }] }, "strength": { "value": 0.95 } } }]
     },
     "hull": {
       "id": "pine-crown", "color": "#496a5d", "roughness": 0.98, "repeat": 3, "outline": false,
-      "foliageLighting": { "shade": "#253c48", "mid": "#487362", "sun": "#8a9a68", "strength": 0.95 }
+      "live": [{ "id": "lightRamp", "version": 2, "stage": "lighting-composition", "requires": ["diffuse-contribution", "lit-radiance"], "arguments": { "shade": { "components": [{ "value": 0.0185 }, { "value": 0.045186 }, { "value": 0.064803 }] }, "mid": { "components": [{ "value": 0.064803 }, { "value": 0.171441 }, { "value": 0.122139 }] }, "sun": { "components": [{ "value": 0.254152 }, { "value": 0.323143 }, { "value": 0.138432 }] }, "strength": { "value": 0.95 } } }]
     }
   }
 }

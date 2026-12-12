@@ -58,7 +58,7 @@ export default defineMaterial({
   },
   live: [
     waterRipples({ size: rippleScale, strength: rippleStrength, speed: rippleSpeed, flow: flowSpeed, direction: flowDirection,
-      red: tint.x, green: tint.y, blue: tint.z }),
-    waterOptics({ clarity, deepRed: deepTint.x, deepGreen: deepTint.y, deepBlue: deepTint.z, reflectionStrength }),
+      tint }),
+    waterOptics({ clarity, deepColor: deepTint, reflectionStrength }),
   ],
 });

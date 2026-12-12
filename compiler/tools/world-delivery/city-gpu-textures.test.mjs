@@ -323,7 +323,7 @@ async function fixture(t, { meshopt = false, cutout = false, packedSurface = fal
   }
   if (packedSurface) {
     const texture = index("surface");
-    json.materials[0].extras.materialSpec = { live: [{ id: "lightFloor", arguments: { red: { texture, channel: 1 } } }] };
+    json.materials[0].extras.materialSpec = { live: [{ id: "lightFloor", arguments: { color: { components: [{ value: 0 }, { texture, channel: 1 }, { value: 0 }] } } }] };
     json.materials[1].pbrMetallicRoughness.metallicRoughnessTexture = { index: texture };
     for (const [part, view] of packedUvs.entries()) {
       json.meshes[0].primitives[part].attributes.TEXCOORD_0 = json.accessors.push({ bufferView: view, componentType: 5126, count: 3, type: "VEC2" }) - 1;
@@ -667,7 +667,7 @@ test("Very Low packed data keeps exact bytes and the shared roughness map keeps 
     assert.equal(pbr.metallicRoughnessTexture, undefined);
     assert.deepEqual([pbr.roughnessFactor, pbr.metallicFactor], expected);
   }
-  const { texture } = json.materials[0].extras.materialSpec.live[0].arguments.red;
+  const { texture } = json.materials[0].extras.materialSpec.live[0].arguments.color.components[1];
   const target = json.images[json.textures[texture].source];
   const input = await readFile(join(dirname(f.source), f.json.buffers[0].uri));
   const source = f.json.bufferViews[f.json.images.find(image => image.name === "surface").bufferView];

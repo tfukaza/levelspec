@@ -40,7 +40,7 @@ export default defineMaterial({
   live: [
     edgeGlint({ mask: polished, specular: glint, pull: 0.22, diffuse: 0,
       distance: edge.profileDistance, coverage: polish, screenWidth: edgeScreenWidth }),
-    pigmentLod({ red: tint.x, green: tint.y, blue: tint.z, transition: 0.007,
+    pigmentLod({ color: tint, transition: 0.007,
       middleSize: select(coarseAtDistance, 0.55, 0), farSize: 3.2,
       middleContrast: select(brushed, 0.027, 0), farContrast: select(brushed, 0.019, 0), edgeStrength: 0 }),
   ],

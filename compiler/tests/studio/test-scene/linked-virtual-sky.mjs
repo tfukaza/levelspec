@@ -31,7 +31,7 @@ const painted = param.scalar({ label: "${panorama}", default: 0.45, range: [0, 1
 const radial = param.scalar({ label: "${radial}", default: 1.5, range: [0, 2] });
 export default defineMaterial({ delivery: "linked",
   base: { baseColor: vec3(0.66), roughness: 0.18, metalness: 1 },
-  live: [virtualSky({ intensity, painted, radial, verticals: 1, red: 0.35, green: mix(0.65, 1, uv.x), blue: 0.55 })],
+  live: [virtualSky({ intensity, painted, radial, verticals: 1, tint: vec3(0.35, mix(0.65, 1, uv.x), 0.55) })],
 });`,
   };
   const drainId = `test-scene/node/${meshes.indexOf(drain)}/mesh/${meshes.indexOf(drain)}/primitive/0`;
@@ -91,8 +91,8 @@ export async function checkLinkedVirtualSky({ page, status, host, canvas, origin
     .find(spec => spec?.wgslLive?.shader.live?.some(op => op.id === "virtualSky"));
   const linkedOnly = reviseGlb(glb, document => {
     const spec = specOf(document);
-    assert.equal(spec.live[0].version, 1);
-    assert.deepEqual(Object.keys(spec.wgslLive.shader.live[0].arguments).sort(), ["blue", "green", "intensity", "painted", "radial", "red", "verticals"]);
+    assert.equal(spec.live[0].version, 2);
+    assert.deepEqual(Object.keys(spec.wgslLive.shader.live[0].arguments).sort(), ["intensity", "painted", "radial", "tint.x", "tint.y", "tint.z", "verticals"]);
     assert.ok(document.meshes.some(mesh => mesh.primitives.some(primitive => primitive.attributes._MS_UV !== undefined)));
     delete spec.live;
   });

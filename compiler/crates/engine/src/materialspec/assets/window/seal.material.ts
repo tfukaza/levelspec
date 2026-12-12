@@ -16,6 +16,6 @@ export default defineMaterial({
     roughness: mul(roughness, mix(0.90, 1.10, grain)),
     metalness,
   },
-  live: [pigmentLod({ red: tint.x, green: tint.y, blue: tint.z, transition: 0.0025,
+  live: [pigmentLod({ color: tint, transition: 0.0025,
     middleSize: select(coarseAtDistance, 0.11, 0), farSize: 0.52, middleContrast: 0.018, farContrast: 0.012, edgeStrength: 0 })],
 });

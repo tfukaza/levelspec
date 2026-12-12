@@ -40,7 +40,7 @@ export function paintedCrownFixture(gltf) {
   gltf.images = [{ uri: "crown.png" }];
   gltf.textures = [{ source: 0 }];
   const material = gltf.materials.push({ name: "Rustwater crown sample", doubleSided: true, alphaMode: "MASK", alphaCutoff: .5,
-    extras: { foliageClusterNormals: true, foliagePaintCoverage: true },
+    extras: { materialSpec: { version: 2, faces: { normal: "shared" }, coverage: { alphaToCoverage: true } } },
     pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: 1 } }) - 1;
   const mesh = gltf.meshes.push({ primitives: [{ attributes, indices, material }] }) - 1;
   const node = gltf.nodes.push({ name: "Rustwater crown sample", mesh }) - 1;

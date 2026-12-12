@@ -32,7 +32,7 @@ export default defineMaterial({
     edgeGlint({ specular: edgeSpecular, pull: 0.12, diffuse: 0, directDiffuse: edgeDiffuse, bounce: edgeBounce, mask: glintMask,
       distance: screenDistance, coverage: mul(edgeShine, exposed), screenWidth: edgeScreenWidth }),
     surfaceDetail({ cellSize: grainSize, relief: grainRelief, pigment: grainPigment }),
-    pigmentLod({ red: broadPigment.x, green: broadPigment.y, blue: broadPigment.z,
+    pigmentLod({ color: broadPigment,
       transition: pigmentTransition, middleSize: middlePigmentSize, farSize: farPigmentSize,
       middleContrast: middlePigmentContrast, farContrast: farPigmentContrast, edgeDistance: stainDistance,
       nearWidth: nearStainWidth, middleWidth: middleStainWidth, farWidth: farStainWidth, edgeStrength: stainStrength }),

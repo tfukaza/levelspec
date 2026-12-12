@@ -126,7 +126,7 @@ export default defineMaterial({
     bandLuminance({
       spacing: div(1, 5.5), softness: mix(0.04, 0.48, paintedValues), mask: glossWeight,
       brightSoftness: mix(0.04, 0.035, paintedValues),
-      liftRed: mul(0.105, paintedValues), liftGreen: mul(0.135, paintedValues), liftBlue: mul(0.16, paintedValues),
+      lift: vec3(mul(0.105, paintedValues), mul(0.135, paintedValues), mul(0.16, paintedValues)),
     }),
     edgeGlint({ mask: polishedRim, pull: glintPull, threshold: glintThreshold, specular: glintGain }),
   ],

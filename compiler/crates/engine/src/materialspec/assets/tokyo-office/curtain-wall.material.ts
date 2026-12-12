@@ -79,9 +79,9 @@ export default defineMaterial({
     grazingFalloff({ from: 0.78, to: 0.22, mask: sub(1, rails) }),
     filterEnvironment({ roughness: glassRoughness, spread: reflectionSpread }),
     virtualSky({ intensity: mul(skyReflection, 3.2), verticals: 0.25, painted: skyPaint,
-      coating: mul(reflectionCoating, sub(1, rails)), red: 0.99, green: 1.02, blue: 1.06 }),
+      coating: mul(reflectionCoating, sub(1, rails)), tint: vec3(0.99, 1.02, 1.06) }),
     specularBands({ amount: reflectionBands }),
-    pigmentLod({ red: broadPigment.x, green: broadPigment.y, blue: broadPigment.z,
+    pigmentLod({ color: broadPigment,
       transition: 0.034, middleSize: 3.4, farSize: 11, middleContrast: 0.025, farContrast: 0.036, edgeStrength: 0 }),
   ],
 });

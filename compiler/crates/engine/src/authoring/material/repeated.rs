@@ -677,7 +677,9 @@ fn live_operations(
         .map(|argument| match argument {
             LiveArgument::Constant { value } => vec![*value],
             LiveArgument::Curve { values, .. } => vec![values.last().copied().unwrap_or(0.)],
-            LiveArgument::Texture { .. } => unreachable!("curves and constants only"),
+            LiveArgument::Texture { .. } | LiveArgument::Vector { .. } => {
+                unreachable!("scalar curves and constants only")
+            }
         })
         .collect::<Vec<_>>();
     let mut operations = super::encode::live_operations(program, &fields, &far, 1, &mut |_| {
@@ -691,7 +693,25 @@ fn live_operations(
         for (name, field) in &declared.inputs {
             let at = fields.iter().position(|f| *f == field.as_str());
             if let Some(curve @ LiveArgument::Curve { .. }) = at.map(|at| &arguments[at]) {
-                operation.arguments.insert(name.clone(), curve.clone());
+                // A vector argument's lane is one of its components.
+                let lane = name.rsplit_once('.').and_then(|(vector, component)| {
+                    Some((
+                        vector,
+                        ["x", "y", "z"].iter().position(|c| *c == component)?,
+                    ))
+                });
+                match lane {
+                    Some((vector, index)) => {
+                        if let Some(LiveArgument::Vector { components }) =
+                            operation.arguments.get_mut(vector)
+                        {
+                            components[index] = curve.clone();
+                        }
+                    }
+                    None => {
+                        operation.arguments.insert(name.clone(), curve.clone());
+                    }
+                }
             }
         }
     }

@@ -43,9 +43,12 @@ fn calm_water_delivers_blended_surfaces_with_shared_metric_normals() {
         .unwrap();
     assert!(matches!(motion.arguments["speed"], LiveArgument::Constant { value } if value == 0.06));
     assert!(matches!(motion.arguments["flow"], LiveArgument::Constant { value } if value == 0.));
-    for (channel, linear) in [("red", 0.05951), ("green", 0.22323), ("blue", 0.26225)] {
+    let LiveArgument::Vector { components: tint } = &motion.arguments["tint"] else {
+        panic!("water ripples record their tint as one vector");
+    };
+    for (channel, linear) in tint.iter().zip([0.05951, 0.22323, 0.26225]) {
         assert!(
-            matches!(motion.arguments[channel], LiveArgument::Constant { value } if (value - linear).abs() < 1e-5)
+            matches!(channel, LiveArgument::Constant { value } if (value - linear).abs() < 1e-5)
         );
     }
     let optics = fountain
@@ -53,15 +56,18 @@ fn calm_water_delivers_blended_surfaces_with_shared_metric_normals() {
         .iter()
         .find(|operation| operation.id == "waterOptics")
         .unwrap();
-    for (name, expected) in [
-        ("clarity", 0.72),
-        ("reflectionStrength", 1.0),
-        ("deepRed", 0.017642),
-        ("deepGreen", 0.109462),
-        ("deepBlue", 0.130136),
+    let LiveArgument::Vector { components: deep } = &optics.arguments["deepColor"] else {
+        panic!("water optics records its deep color as one vector");
+    };
+    for (argument, expected) in [
+        (&optics.arguments["clarity"], 0.72),
+        (&optics.arguments["reflectionStrength"], 1.0),
+        (&deep[0], 0.017642),
+        (&deep[1], 0.109462),
+        (&deep[2], 0.130136),
     ] {
         assert!(
-            matches!(optics.arguments[name], LiveArgument::Constant { value } if (value - expected).abs() < 1e-6)
+            matches!(argument, LiveArgument::Constant { value } if (value - expected).abs() < 1e-6)
         );
     }
     assert!(
@@ -642,7 +648,7 @@ export default defineMaterial({{ base: {{ baseColor: vec3(0.5) }}, live: [{live}
     assert!(compile_detail("surfaceDetail({ cellSize: size, relief: 0.1 })").is_ok());
     assert!(
         compile_detail(
-            "pigmentLod({ transition: size, red: surface.x, edgeDistance: creaseDistance(\"convex\", 35, 2) })"
+            "pigmentLod({ transition: size, color: vec3(surface.x, 0.22, 0.22), edgeDistance: creaseDistance(\"convex\", 35, 2) })"
         )
         .is_ok()
     );

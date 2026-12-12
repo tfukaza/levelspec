@@ -1839,11 +1839,11 @@ impl Session {
             let linked = material.published_wgsl();
             let radial_sky_chart = material.live.iter().any(|operation| {
                 operation.id == "virtualSky"
-                    && operation.version == 1
+                    && operation.version == superspec_types::material::LIVE_OPERATION_VERSION
                     && operation.stage == "environment-reflection"
                     && match operation.arguments.get("radial") {
                         Some(LiveArgument::Constant { value }) => *value > 0.,
-                        Some(LiveArgument::Texture { .. } | LiveArgument::Curve { .. }) => true,
+                        Some(_) => true,
                         None => false,
                     }
             });

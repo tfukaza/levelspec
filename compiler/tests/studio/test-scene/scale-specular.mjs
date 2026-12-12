@@ -24,7 +24,7 @@ export function scaleSpecularFixtures(portableEdges, lighting) {
       slab.extras = { ...slab.extras, worldSpecSurface: {} };
       const factor = mode === "cut" ? { value: .45 } : mode === "negative" ? { value: -.2 }
         : mode === "packed" ? scaleFactor : mode === "missing" ? { ...scaleFactor, texture: 99 } : scaleValue;
-      if (mode !== "off") slab.extras.materialSpec = { live: [{ id: "scaleSpecular", version: 1, stage: "lighting-composition", arguments: { factor } }] };
+      if (mode !== "off") slab.extras.materialSpec = { live: [{ id: "scaleSpecular", version: 2, stage: "lighting-composition", arguments: { factor } }] };
       fixtures.set(`scale-specular-${scope}-${illumination}-${mode}.gltf`, fixture);
     }
   }

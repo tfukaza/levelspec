@@ -67,7 +67,7 @@ function plain(definition: SceneMaterial) {
     && !definition.alphaCutoff && !definition.program && !definition.lods?.length && !definition.live?.length
     && !definition.texture && !definition.heightTexture && !definition.normalTexture && !definition.metallicRoughnessTexture
     && !definition.emissiveTexture && !definition.occlusionTexture && !definition.shadowOnly
-    && !definition.foliageLighting && !definition.foliageAngleFade && !definition.foliagePaintCoverage && !definition.foliageClusterNormals;
+    && !definition.faces && !definition.coverage && !definition.bounce;
 }
 
 export function eligibleGeometry(mesh: THREE.Mesh) {

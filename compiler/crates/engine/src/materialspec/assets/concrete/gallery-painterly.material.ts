@@ -16,7 +16,7 @@ import {
 
 import { precomputedAvailable } from "@standard/modules/gallery-pigment-availability.material";
 
-export const meta = {"label":"Gallery cast concrete","version":1,"tags":["concrete"],"precomputed":{"replaces":{"entry":"@standard/concrete/painterly.material.ts","sha256":"4450bc99ea5f8625b6c6c8ae186e4b4df2c322592167ff5858826147d11400a8"},"parameter":"sharedPigment","availability":"@standard/modules/gallery-pigment-availability.material.ts","inputs":{"@standard/modules/painterly-concrete-fields.material.ts":"81760f2a48499e9bc6ed9096bade5ab515192ce3a6413cacb1631d34a2775f9a","@standard/modules/concrete-hue.material.ts":"41af1a9ff6dfeb856f02ee2124de3c36eb83eb16cc0ef98a5291955913032272","@standard/modules/noise.material.ts":"f7652f3cde0925b508b3efab35aa80a49456d11c24f228f7e9c6ddc3ad875b38","@standard/textures/concrete-hue-blur-noise.png":"5c27970c74102c131240baa9c906e15bb73803776e1a33005c4ceda2991e9d3c","@standard/textures/concrete-painterly-pigment.png":"9b51612d535eb50a938348692352110dcd65cb38b48586be96a6bc898302bda2"}}};
+export const meta = {"label":"Gallery cast concrete","version":1,"tags":["concrete"],"precomputed":{"replaces":{"entry":"@standard/concrete/painterly.material.ts","sha256":"f03b01bd1cb054032939a3744e8dfab8c80e7561bb767298c8a37b3eb1153a26"},"parameter":"sharedPigment","availability":"@standard/modules/gallery-pigment-availability.material.ts","inputs":{"@standard/modules/painterly-concrete-fields.material.ts":"81760f2a48499e9bc6ed9096bade5ab515192ce3a6413cacb1631d34a2775f9a","@standard/modules/concrete-hue.material.ts":"41af1a9ff6dfeb856f02ee2124de3c36eb83eb16cc0ef98a5291955913032272","@standard/modules/noise.material.ts":"f7652f3cde0925b508b3efab35aa80a49456d11c24f228f7e9c6ddc3ad875b38","@standard/textures/concrete-hue-blur-noise.png":"5c27970c74102c131240baa9c906e15bb73803776e1a33005c4ceda2991e9d3c","@standard/textures/concrete-painterly-pigment.png":"9b51612d535eb50a938348692352110dcd65cb38b48586be96a6bc898302bda2"}}};
 const sharedPigment = param.bool({ default: false, label: "Use shared concrete pigment" });
 // This named hash is bijective in the input seed. Its stock value and both
 // neighboring integers are exactly representable by a shader scalar.
@@ -47,7 +47,7 @@ export default defineMaterial({
     edgeGlint({ specular: edgeSpecular, pull: 0.12, diffuse: 0, directDiffuse: edgeDiffuse, bounce: edgeBounce, mask: glintMask,
       distance: screenDistance, coverage: mul(edgeShine, exposed), screenWidth: edgeScreenWidth }),
     surfaceDetail({ cellSize: grainSize, relief: grainRelief, pigment: grainPigment }),
-    pigmentLod({ red: broadPigment.x, green: broadPigment.y, blue: broadPigment.z,
+    pigmentLod({ color: broadPigment,
       transition: pigmentTransition, middleSize: middlePigmentSize, farSize: farPigmentSize,
       middleContrast: middlePigmentContrast, farContrast: farPigmentContrast, edgeDistance: stainDistance,
       nearWidth: nearStainWidth, middleWidth: middleStainWidth, farWidth: farStainWidth, edgeStrength: stainStrength }),

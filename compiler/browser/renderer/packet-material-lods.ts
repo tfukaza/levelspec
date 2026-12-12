@@ -38,10 +38,10 @@ export async function configurePacketMaterial(material: THREE.MeshStandardMateri
   if (!definition || !context.visible) return [];
   material.userData.castsShadow = definition.castsShadow;
   material.userData.shadowOnly = definition.shadowOnly;
-  material.userData.foliageClusterNormals = definition.foliageClusterNormals;
-  material.userData.foliagePaintCoverage = definition.foliagePaintCoverage;
-  material.userData.foliageAngleFade = definition.foliageAngleFade;
-  material.userData.foliageLighting = definition.foliageLighting;
+  // The adapter reads these record fields as a glTF carries them. This editor applies the other live
+  // operations itself (`applyLiveOperations`); only the light ramp is the foliage crown's.
+  material.userData.materialSpec = { faces: definition.faces, coverage: definition.coverage, bounce: definition.bounce,
+    live: definition.live?.filter(operation => operation.id === "lightRamp") };
   material.userData.worldSpecOutline = definition.outline;
   if (definition.emissiveFactor) material.emissive.fromArray(definition.emissiveFactor);
   else material.emissive.set(definition.emissive ?? "#000000");

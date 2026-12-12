@@ -16,7 +16,7 @@ board.quad([-4, 0, 0], [4, 0, 0], [4, 0, 6], [-4, 0, 6], [0, -1, 0]);
 const plain = writeGlb([board], "Surface detail fixture");
 const end = 20 + plain.readUInt32LE(12);
 const gltf = JSON.parse(plain.subarray(20, end));
-gltf.materials[0].extras = { materialSpec: { version: 1, live: [{ id: "surfaceDetail", version: 1, stage: "surface-detail",
+gltf.materials[0].extras = { materialSpec: { version: 1, live: [{ id: "surfaceDetail", version: 2, stage: "surface-detail",
   arguments: { cellSize: { value: .012 }, relief: { value: .15 }, pigment: { value: .25 } } }] } };
 const bytes = Buffer.from(JSON.stringify(gltf));
 const json = Buffer.alloc(Math.ceil(bytes.length / 4) * 4, 0x20);

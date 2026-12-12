@@ -101,7 +101,7 @@ fn native_gpu_publication_evaluates_image_and_filtered_noise_groups() {
     fixture.profile = Profile::Production;
     fixture.source=fixture.source
         .replace("add, defineMaterial", "diffuseTransmission, sampleColor, mix, uv, add, defineMaterial")
-        .replace("  base: {", "  live: [diffuseTransmission({strength: 0.7, red: 1, green: 0.6, blue: 0.2, mask: grain})],\n  base: {")
+        .replace("  base: {", "  live: [diffuseTransmission({strength: 0.7, color: vec3(1, 0.6, 0.2), mask: grain})],\n  base: {")
         .replace("vec3(mul(glow, 0.2))","vec3(mul(grain, 5))")
         .replace("vec3(mul(tint, add(0.4, mul(0.6, grain))))","mix(sampleColor(\"pigment.png\", uv), vec3(tint), grain)");
     let bytes: Arc<[u8]> = superspec_codec::image::encode_small_cancellable(
@@ -302,7 +302,7 @@ fn editing_translucency_rebuilds_only_the_live_arguments() {
     leaf.entry = "leaf.material.ts".into();
     leaf.source = leaf.source
         .replace("add, defineMaterial", "diffuseTransmission, add, defineMaterial")
-        .replace("  base: {", "  live: [diffuseTransmission({ strength: 0.7, red: 1, green: 0.6, blue: 0.2, mask: grain })],\n  base: {");
+        .replace("  base: {", "  live: [diffuseTransmission({ strength: 0.7, color: vec3(1, 0.6, 0.2), mask: grain })],\n  base: {");
     let mut session = Session::default();
     build(&mut session, 1, &leaf);
     let mut paper = leaf.clone();

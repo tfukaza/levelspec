@@ -3,7 +3,7 @@ export { visitVisualNodes } from "./visual-graph.mjs";
 import { selectEntityLevels, surfaceFor } from "superspec/tools/publication/level-selection.mjs";
 export { selectEntityLevels } from "superspec/tools/publication/level-selection.mjs";
 import { entityDelivery } from "./graphics-delivery.mjs";
-import { textureImage } from "./material-resources.mjs";
+import { omitRuntimeProgram, textureImage } from "./material-resources.mjs";
 
 const srgb = value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
 
@@ -41,7 +41,7 @@ export async function prepareEntityVisuals(json, preset, record, read, sharp, ba
       reducedMaterials.set(key, (async () => {
         // The portable glTF finish is already baked to the receiver UVs. Omit
         // its optional runtime program without filtering any shader operands.
-        if (material.extras) delete material.extras.materialSpec;
+        omitRuntimeProgram(material);
         if (requested === "baked-pbr") {
           if (chain) chain.ids = await alternatives;
           return next;

@@ -51,7 +51,7 @@ const brightnesses = { off: null, zero: { value: 0 }, half: { value: .5 }, impli
 const ambientOnly = { "dark-base": .12, "dark-edge": .12, "bright-base": 1.3, "bright-edge": 1.3 };
 for (const [name, brightness] of Object.entries(brightnesses)) {
   const model = structuredClone(fixture);
-  if (brightness !== null) model.materials[0].extras = { materialSpec: { version: 1, live: [{ id: "edgeGlint", version: 1,
+  if (brightness !== null) model.materials[0].extras = { materialSpec: { version: 1, live: [{ id: "edgeGlint", version: 2,
     stage: "shading-normal", arguments: { ...args, ...(brightness === undefined ? {} : { brightness }) } }] } };
   await writeFile(join(out, `${name}.gltf`), JSON.stringify(model));
 }
@@ -59,7 +59,7 @@ for (const [name, intensity] of Object.entries(ambientOnly)) {
   const model = structuredClone(fixture);
   model.extras.superspec.lighting.lights[0].intensity = 0.00001;
   model.extras.superspec.lighting.ambient.intensity = intensity;
-  if (name.endsWith("edge")) model.materials[0].extras = { materialSpec: { version: 1, live: [{ id: "edgeGlint", version: 1,
+  if (name.endsWith("edge")) model.materials[0].extras = { materialSpec: { version: 1, live: [{ id: "edgeGlint", version: 2,
     stage: "shading-normal", arguments: args }] } };
   await writeFile(join(out, `${name}.gltf`), JSON.stringify(model));
 }

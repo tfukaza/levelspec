@@ -11,7 +11,7 @@ export default defineImageMaterial({
   "normalTexture": "@standard/images/cabinet-enamel-normal.png",
   "normalScale": 0.54,
   "live": [
-    {"id":"virtualSky","version":1,"stage":"environment-reflection","requires":["reflection-direction","specular-contribution"],"arguments":{"intensity":{"value":0.28}}}
+    {"id":"virtualSky","version":2,"stage":"environment-reflection","requires":["reflection-direction","specular-contribution"],"arguments":{"intensity":{"value":0.28}}}
   ],
   "lods": [
     {

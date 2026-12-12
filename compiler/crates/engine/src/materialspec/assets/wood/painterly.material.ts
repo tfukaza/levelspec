@@ -29,6 +29,6 @@ export default defineMaterial({
     metalness: 0,
   },
   channels: { receiverNormal: edges.receiverNormal },
-  live: [pigmentLod({ red: tint.x, green: tint.y, blue: tint.z, transition: 0.006,
+  live: [pigmentLod({ color: tint, transition: 0.006,
     middleSize: select(coarseAtDistance, 0.38, 0), farSize: 1.9, middleContrast: 0.032, farContrast: 0.021, edgeStrength: 0 })],
 });

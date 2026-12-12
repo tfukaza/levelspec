@@ -179,16 +179,8 @@
       "id": "boxwood-leaf-strokes",
       "color": "#e3ebcf",
       "roughness": 0.96,
-      "foliageAngleFade": [
-        62,
-        84
-      ],
-      "foliageLighting": {
-        "shade": "#213d39",
-        "mid": "#54764b",
-        "sun": "#9ba664",
-        "strength": 0.9
-      }
+      "coverage": { "grazingFade": [62, 84] },
+      "live": [{ "id": "lightRamp", "version": 2, "stage": "lighting-composition", "requires": ["diffuse-contribution", "lit-radiance"], "arguments": { "shade": { "components": [{ "value": 0.015209 }, { "value": 0.046665 }, { "value": 0.040915 }] }, "mid": { "components": [{ "value": 0.088656 }, { "value": 0.181164 }, { "value": 0.07036 }] }, "sun": { "components": [{ "value": 0.327778 }, { "value": 0.381326 }, { "value": 0.127438 }] }, "strength": { "value": 0.9 } } }]
     },
     "hull": {
       "id": "boxwood-crown-shell",
@@ -196,12 +188,7 @@
       "roughness": 0.98,
       "repeat": 2.5,
       "outline": false,
-      "foliageLighting": {
-        "shade": "#213d39",
-        "mid": "#54764b",
-        "sun": "#9ba664",
-        "strength": 0.9
-      }
+      "live": [{ "id": "lightRamp", "version": 2, "stage": "lighting-composition", "requires": ["diffuse-contribution", "lit-radiance"], "arguments": { "shade": { "components": [{ "value": 0.015209 }, { "value": 0.046665 }, { "value": 0.040915 }] }, "mid": { "components": [{ "value": 0.088656 }, { "value": 0.181164 }, { "value": 0.07036 }] }, "sun": { "components": [{ "value": 0.327778 }, { "value": 0.381326 }, { "value": 0.127438 }] }, "strength": { "value": 0.9 } } }]
     }
   }
 }

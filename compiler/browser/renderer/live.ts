@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import type { LiveOperation } from "../model/packet.ts";
+import type { LiveOperation, LiveScalarArgument } from "../model/packet.ts";
 import { applyWaterOptics, waterOpticsNames, type WaterOpticsValues, applyWaterRipples, waterRippleNames, type WaterRippleValues } from "#render-engine/webgl";
-import { applyEnvironmentLook, applySatinRoughness, bindMaterialArgumentUv0, editableTransmission, edgeGlintDefaults, edgeGlintScreenNames, edgeGlintWebGlArguments,
+import { applyEnvironmentLook, applySatinRoughness, bindMaterialArgumentUv0, editableTransmission, edgeGlintDefaults, edgeGlintScreenNames,
   applySurfaceDetail, bindPigmentLodGlsl, materialArgumentUv0, pigmentLodGlslCall, satinDefaultAmount, shadowStyleKey, specularBandDefaultAmount, surfaceDetailArguments,
   withDiffuseTransmission, withSpecularBands, type SurfaceDetailInputs, type SurfaceDetailQuality, type TransmissionArguments } from "#render-engine/webgl";
 import { applyLocalReflectionProbe, diffuseGainGlsl, edgeFacingGlsl, edgeGlintHook, grazingF90Glsl, lightFloorGlsl,
@@ -13,8 +13,16 @@ export const SUPPORTED_LIVE_OPERATIONS = ["modulateDiffuse", "diffuseTransmissio
 
 const virtualSkyShader = virtualStudioSkyShader("z");
 
-function argumentsForWebGl(operation: LiveOperation): LiveOperation["arguments"] {
-  return operation.id === "edgeGlint" ? edgeGlintWebGlArguments(operation.arguments) : operation.arguments;
+type LaneArgument = LiveScalarArgument | { glsl: string };
+
+/** Each argument as scalar lanes: a vector's components become `name.x`, `name.y` and `name.z`, as linked shaders name them. */
+function argumentsForWebGl(operation: LiveOperation): Record<string, LaneArgument> {
+  const lanes: Record<string, LaneArgument> = {};
+  for (const [name, argument] of Object.entries(operation.arguments)) {
+    if ("components" in argument) argument.components.forEach((component, index) => { lanes[`${name}.${"xyz"[index]}`] = component; });
+    else lanes[name] = argument;
+  }
+  return lanes;
 }
 
 /** Texture identities a material's live operations sample. */
@@ -35,11 +43,12 @@ export function liveTextures(operations: LiveOperation[] | undefined): string[] 
  *   softening bright bands toward `brightSoftness` and lifting dark ones by `lift*`;
  * - scaleSpecular keeps authored reductions and gives increases a restrained, direct-sun response;
  * - specularBands steps the accumulated direct and indirect specular light by the authored amount;
- * - lightFloor adds (red, green, blue) * mask, ramped by view facing from `from` to `to` when they differ.
+ * - lightFloor adds color * mask, ramped by view facing from `from` to `to` when they differ.
  * Texture arguments are sampled on the material's base color UVs. Returns the executed operation identities.
  */
-export function applyLiveOperations(material: THREE.MeshStandardMaterial, operations: LiveOperation[],
+export function applyLiveOperations(material: THREE.MeshStandardMaterial, authored: LiveOperation[],
   texture: (id: string) => THREE.Texture | null | undefined, probe?: ReflectionField, detailQuality: SurfaceDetailQuality = { value: 1 }): string[] {
+  const operations = authored.map(operation => ({ ...operation, arguments: argumentsForWebGl(operation) }));
   const args = operations.find(operation => operation.id === "surfaceDetail")?.arguments;
   const detail = surfaceDetailArguments(args) ?? editableSurfaceDetail(args);
   if (detail) applySurfaceDetail(material, detail, detailQuality);
@@ -60,8 +69,7 @@ export function applyLiveOperations(material: THREE.MeshStandardMaterial, operat
     applyWaterOptics(material, optics as WaterOpticsValues<{ value: number } | { glsl: string }>, "z", probe);
     applied.push("waterOptics");
   }
-  const usable = operations.map(operation => operation.id === "edgeGlint"
-    ? { ...operation, arguments: argumentsForWebGl(operation) } : operation).filter(operation => ((SUPPORTED_LIVE_OPERATIONS as readonly string[]).includes(operation.id)
+  const usable = operations.filter(operation => ((SUPPORTED_LIVE_OPERATIONS as readonly string[]).includes(operation.id)
     || (operation.id === "reflectionProbe" && probe))
     && Object.values(operation.arguments).every(argument => !("texture" in argument)
       || ((material.map || operation.id === "diffuseTransmission" || operation.id === "pigmentLod") && texture(argument.texture))));
@@ -77,7 +85,7 @@ export function applyLiveOperations(material: THREE.MeshStandardMaterial, operat
   const symbols = usable.map((operation, index) => {
     const named: Record<string, string> = {};
     for (const [name, argument] of Object.entries(operation.arguments)) {
-      const symbol = `msLive${index}_${name}`;
+      const symbol = `msLive${index}_${name.replace(".", "_")}`;
       named[name] = symbol;
       declarations.push(`float ${symbol};`);
       if ("glsl" in argument) {
@@ -152,7 +160,7 @@ export function applyLiveOperations(material: THREE.MeshStandardMaterial, operat
         reflectedLight.directDiffuse *= k; reflectedLight.indirectDiffuse *= k; }`);
     } else if (operation.id === "diffuseTransmission") {
       transmission ??= { strength: arg("strength", "0.0"), mask: arg("mask", "1.0"),
-        tint: `vec3(${arg("red", "1.0")}, ${arg("green", "1.0")}, ${arg("blue", "1.0")})` };
+        tint: `vec3(${arg("color.x", "1.0")}, ${arg("color.y", "1.0")}, ${arg("color.z", "1.0")})` };
     } else if (operation.id === "edgeGlint") {
       const glint = (name: keyof typeof edgeGlintDefaults) => {
         const value = edgeGlintDefaults[name];
@@ -186,12 +194,12 @@ export function applyLiveOperations(material: THREE.MeshStandardMaterial, operat
         ${arg("factor", "1.0")}, ${arg("mask", "1.0")}, msSunEdge);`);
     } else if (operation.id === "lightFloor") {
       lighting.push(`totalEmissiveRadiance += msLightFloor(abs(dot(normal, normalize(vViewPosition))),
-        vec3(${arg("red", "0.0")}, ${arg("green", "0.0")}, ${arg("blue", "0.0")}),
+        vec3(${arg("color.x", "0.0")}, ${arg("color.y", "0.0")}, ${arg("color.z", "0.0")}),
         ${arg("from", "0.0")}, ${arg("to", "0.0")}, ${arg("mask", "1.0")});`);
     } else if (operation.id === "filterEnvironment") {
       filter = { roughness: arg("roughness", "-1.0"), spread: arg("spread", "0.0") };
     } else if (operation.id === "virtualSky") {
-      const tint = `vec3(${arg("red","1.")},${arg("green","1.")},${arg("blue","1.")})`;
+      const tint = `vec3(${arg("tint.x","1.")},${arg("tint.y","1.")},${arg("tint.z","1.")})`;
       const painted = arg("painted", "0.0");
       const coating = arg("coating", "0.0");
       const strength = arg("intensity", "1.0");
@@ -224,7 +232,7 @@ export function applyLiveOperations(material: THREE.MeshStandardMaterial, operat
       }
     } else if (operation.id === "bandLuminance") {
       band = { spacing: arg("spacing", "0.25"), softness: arg("softness", "0.05"), mask: arg("mask", "1.0"),
-        bright: arg("brightSoftness", "-1.0"), lift: `vec3(${arg("liftRed", "0.0")}, ${arg("liftGreen", "0.0")}, ${arg("liftBlue", "0.0")})` };
+        bright: arg("brightSoftness", "-1.0"), lift: `vec3(${arg("lift.x", "0.0")}, ${arg("lift.y", "0.0")}, ${arg("lift.z", "0.0")})` };
     }
   });
   const previous = material.onBeforeCompile;
@@ -293,7 +301,7 @@ export function applyLiveOperations(material: THREE.MeshStandardMaterial, operat
   return [...applied, ...usable.map(operation => operation.id)];
 }
 
-function editableSurfaceDetail(args: LiveOperation["arguments"] | undefined): SurfaceDetailInputs | undefined {
+function editableSurfaceDetail(args: Record<string, LaneArgument> | undefined): SurfaceDetailInputs | undefined {
   if (!args) return;
   const { cellSize, relief, pigment } = args;
   const input = (arg: unknown): arg is { glsl: string } | { value: number } =>

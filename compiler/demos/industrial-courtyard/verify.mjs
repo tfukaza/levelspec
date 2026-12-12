@@ -186,12 +186,12 @@ async function verifyDeliveredVisual(file, bake, painterly, delivery, preset) {
           assert.ok(surface.occlusionTexture, `${file} is missing ${plant}'s authored leaf occlusion map`);
         }
       }
-      assert.equal(surface.extras?.foliageClusterNormals, true);
+      assert.equal(surface.extras?.materialSpec?.faces?.normal, "shared");
       assert.equal(surface.extras?.castsShadow, false);
-      if (painterly) assert.ok(surface.extras?.foliageLighting?.strength > 0);
+      if (painterly) assert.ok(surface.extras?.materialSpec?.live?.find(operation => operation.id === "lightRamp")?.arguments.strength.value > 0);
       else if (!compact) {
         const transmission = surface.extras?.materialSpec?.live?.find(operation => operation.id === "diffuseTransmission");
-        assert.equal(transmission?.version, 1, `${file} is missing ${plant}'s leaf transmission`);
+        assert.equal(transmission?.version, 2, `${file} is missing ${plant}'s leaf transmission`);
         assert.ok(model.textures[transmission.arguments.mask.texture], `${file} is missing ${plant}'s transmission mask`);
       }
     }

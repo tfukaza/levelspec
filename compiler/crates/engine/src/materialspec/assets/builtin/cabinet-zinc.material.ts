@@ -11,7 +11,7 @@ export default defineImageMaterial({
   "normalTexture": "@standard/images/brushed-metal-normal.png",
   "normalScale": 0.43,
   "live": [
-    {"id":"virtualSky","version":1,"stage":"environment-reflection","requires":["reflection-direction","specular-contribution"],"arguments":{"intensity":{"value":0.5}}}
+    {"id":"virtualSky","version":2,"stage":"environment-reflection","requires":["reflection-direction","specular-contribution"],"arguments":{"intensity":{"value":0.5}}}
   ],
   "lods": [
     {

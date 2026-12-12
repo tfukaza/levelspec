@@ -342,7 +342,13 @@ mod material_tests {
         assert!(!materials["bulkhead-spun-metal"].live.is_empty());
         for material in materials.values() {
             for operation in &material.live {
-                assert_eq!(operation.version, 1, "{}: {}", material.id, operation.id);
+                assert_eq!(
+                    operation.version,
+                    superspec_types::material::LIVE_OPERATION_VERSION,
+                    "{}: {}",
+                    material.id,
+                    operation.id
+                );
             }
         }
     }

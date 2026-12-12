@@ -31,6 +31,6 @@ export default defineMaterial({
     opacity: mix(sub(1, transparency), 1, wire),
     height: add(mul(wire, 0.00035), mul(stroke, 0.00004)),
   },
-  live: [pigmentLod({ red: coarseTint.x, green: coarseTint.y, blue: coarseTint.z,
+  live: [pigmentLod({ color: coarseTint,
     transition: 0.006, middleSize: 0.66, farSize: 2.8, middleContrast: 0.024, farContrast: 0.019, edgeStrength: 0 })],
 });

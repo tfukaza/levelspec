@@ -73,7 +73,7 @@ export function faceTransmission(corners, uv, transform, diffuse, args) {
       return unit((a * (1 - dy) + b * dy) * input.scale + input.offset);
     };
     const share = argument("strength") * argument("mask");
-    for (const [channel, name] of ["red", "green", "blue"].entries()) {
+    for (const [channel, name] of ["color.x", "color.y", "color.z"].entries()) {
       reflection[channel] += 0.25 * diffuse[channel] * (1 - share);
       transmission[channel] += 0.25 * diffuse[channel] * share * argument(name);
     }

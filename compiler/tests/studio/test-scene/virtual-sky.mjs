@@ -16,7 +16,7 @@ function binaryFixture(document) {
 
 export function virtualSkyFixtures(base) {
   const sample = [31, 209, 128];
-  const tint = Object.fromEntries(["red", "green", "blue"].map((color, i) => [color, { value: sample[i] / 255 }]));
+  const tint = { tint: { components: sample.map(value => ({ value: value / 255 })) } };
   const boxes = { intensity: { value: 1 }, verticals: { value: 1 }, ...tint };
   const cases = [
     ["zero", false, { intensity: { value: 0 } }],
@@ -49,14 +49,14 @@ export function virtualSkyFixtures(base) {
     if (name === "packed") {
       const source = fixture.images.push({ uri: "edge-arguments.png" }) - 1;
       const texture = fixture.textures.push({ source }) - 1;
-      for (const [channel, key] of ["red", "green", "blue"].entries()) arguments_[key] = { texture, channel, scale: 1, offset: 0 };
+      arguments_.tint = { components: [0, 1, 2].map(channel => ({ texture, channel, scale: 1, offset: 0 })) };
     }
     if (name.endsWith("-unavailable")) {
       for (const primitive of fixture.meshes.find(mesh => mesh.name === "drain").primitives) delete primitive.attributes.TEXCOORD_0;
     }
     if (arguments_) {
       drain.extras.materialSpec = { version: 1, live: [{ id: "virtualSky",
-        ...(name !== "retired-world" && { version: 1 }), stage: "environment-reflection", arguments: arguments_ }] };
+        ...(name !== "retired-world" && { version: 2 }), stage: "environment-reflection", arguments: arguments_ }] };
     } else delete drain.extras.materialSpec;
     return [`/fixtures/virtual-sky-${name}.glb`, binaryFixture(fixture)];
   });

@@ -40,7 +40,7 @@ export default defineMaterial({
     filterEnvironment({ roughness: satin, spread: 0.102 }),
     reflectionProbe({ brightness: probeBrightness, filterStrength: probeFilterStrength }),
     specularBands({ amount: 0.93 }),
-    pigmentLod({ red: tint.x, green: tint.y, blue: tint.z,
+    pigmentLod({ color: tint,
       transition: 0.004, middleSize: 0.42, farSize: 2.1, middleContrast: 0.018, farContrast: 0.014, edgeStrength: 0 }),
   ],
 });

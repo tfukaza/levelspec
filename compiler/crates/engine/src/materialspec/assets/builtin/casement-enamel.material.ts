@@ -12,8 +12,8 @@ export default defineImageMaterial({
   "normalScale": 0.63,
   "metallicRoughnessTexture": "@standard/images/casement-enamel-properties.png",
   "live": [
-    {"id":"virtualSky","version":1,"stage":"environment-reflection","requires":["reflection-direction","specular-contribution"],"arguments":{"intensity":{"value":0.48}}},
-    {"id":"lightFloor","version":1,"stage":"lighting-composition","requires":["view-direction","lit-radiance"],"arguments":{"from":{"value":0.23},"to":{"value":0.01},"red":{"value":1.1},"green":{"value":1.14},"blue":{"value":1.16}}}
+    {"id":"virtualSky","version":2,"stage":"environment-reflection","requires":["reflection-direction","specular-contribution"],"arguments":{"intensity":{"value":0.48}}},
+    {"id":"lightFloor","version":2,"stage":"lighting-composition","requires":["view-direction","lit-radiance"],"arguments":{"from":{"value":0.23},"to":{"value":0.01},"color":{"components":[{"value":1.1},{"value":1.14},{"value":1.16}]}}}
   ],
   "lods": [
     {

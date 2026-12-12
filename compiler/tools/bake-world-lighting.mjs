@@ -436,10 +436,14 @@ async function stageMeshes(parts, materials, json, readPackedImage) {
   const live = new Map();
   async function transmissionArguments(material) {
     const operation = material.extras?.materialSpec?.live?.find(operation => operation.id === "diffuseTransmission"
-      && (operation.version ?? 1) === 1 && (operation.stage ?? "direct-diffuse") === "direct-diffuse");
+      && operation.version === 2 && operation.stage === "direct-diffuse");
     if (!operation?.arguments?.strength) return;
-    const names = ["strength", "red", "green", "blue", "mask"];
-    return Object.fromEntries(await Promise.all(Object.entries(operation.arguments).map(async ([name, input]) => {
+    const names = ["strength", "color.x", "color.y", "color.z", "mask"];
+    // The color vector's components are read as the lanes `color.x`, `color.y` and `color.z`.
+    const lanes = Object.entries(operation.arguments).flatMap(([name, input]) => name === "color" && Array.isArray(input?.components)
+      && input.components.length === 3 ? input.components.map((component, index) => [`color.${"xyz"[index]}`, component])
+      : [[name, input]]);
+    return Object.fromEntries(await Promise.all(lanes.map(async ([name, input]) => {
       const invalid = () => Error(`Material ${material.name ?? "(unnamed)"} has an invalid diffuseTransmission ${name}.`);
       if (!names.includes(name) || !input) throw invalid();
       if (Number.isFinite(input.value)) return [name, input];

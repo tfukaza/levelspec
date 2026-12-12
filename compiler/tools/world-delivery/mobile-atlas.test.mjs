@@ -292,7 +292,7 @@ test("mobile atlas composition keeps original charts when a material samples an 
   const chart = { x: 64, y: 72, w: 48, h: 32, color: [80, 140, 210] };
   const { primitives } = await building([
     { charts: [chart] }, { charts: [chart] },
-    { charts: [chart], materialSpec: texture => ({ live: [{ id: "lightFloor", arguments: { red: { texture, channel: 1 } } }] }) },
+    { charts: [chart], materialSpec: texture => ({ live: [{ id: "lightFloor", arguments: { color: { components: [{ value: 0 }, { texture, channel: 1 }, { value: 0 }] } } }] }) },
     { charts: [chart], materialSpec: () => ({ wgsl: { version: 1 } }) },
   ]);
   assert.equal(primitives.length, 3);

@@ -165,16 +165,8 @@
       "id": "dogwood-leaf-strokes",
       "color": "#f5e7bd",
       "roughness": 0.95,
-      "foliageAngleFade": [
-        62,
-        84
-      ],
-      "foliageLighting": {
-        "shade": "#34473e",
-        "mid": "#76804a",
-        "sun": "#b5a762",
-        "strength": 0.88
-      }
+      "coverage": { "grazingFade": [62, 84] },
+      "live": [{ "id": "lightRamp", "version": 2, "stage": "lighting-composition", "requires": ["diffuse-contribution", "lit-radiance"], "arguments": { "shade": { "components": [{ "value": 0.03434 }, { "value": 0.06301 }, { "value": 0.048172 }] }, "mid": { "components": [{ "value": 0.181164 }, { "value": 0.215861 }, { "value": 0.068478 }] }, "sun": { "components": [{ "value": 0.462077 }, { "value": 0.386429 }, { "value": 0.122139 }] }, "strength": { "value": 0.88 } } }]
     }
   }
 }

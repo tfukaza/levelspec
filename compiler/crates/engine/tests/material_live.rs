@@ -830,7 +830,7 @@ export default defineMaterial({
     let operation = &operations[0];
     assert_eq!(operation.id, "modulateDiffuse");
     assert_eq!(operation.stage, "lighting-composition");
-    assert_eq!(operation.version, 1);
+    assert_eq!(operation.version, 2);
     assert_ne!(operation.arguments["factor"], operation.arguments["mask"]);
     assert!(shader.entry.source.contains("(ms_uv).x"));
     assert!(
@@ -846,7 +846,7 @@ export default defineMaterial({
         .replace("modulateDiffuse,", "edgeGlint, lightFloor, modulateDiffuse, specularBands,")
         .replace(
             "mask: uv.x })]",
-            "mask: uv.x }), lightFloor({ red: gain, green: 0.1, blue: 0.2 }), edgeGlint({ specular: gain, mask: uv.y }), specularBands({ amount: gain })]",
+            "mask: uv.x }), lightFloor({ color: vec3(gain, 0.1, 0.2) }), edgeGlint({ specular: gain, mask: uv.y }), specularBands({ amount: gain })]",
         );
     let shader = compile(entry, &composed).unwrap().wgsl_shader().unwrap();
     let operations = shader.entry.live.unwrap();
@@ -866,7 +866,7 @@ export default defineMaterial({
     );
     assert_eq!(operations[3].id, "specularBands");
     assert_eq!(operations[3].stage, "lighting-composition");
-    assert_eq!(operations[3].version, 1);
+    assert_eq!(operations[3].version, 2);
     assert_eq!(operations[3].arguments.len(), 1);
 
     let screen_filter = source.replace("modulateDiffuse,", "kuwahara,").replace(
@@ -930,10 +930,10 @@ export default defineMaterial({
 }
 
 #[test]
-fn edge_glint_shapes_are_optional_scalar_fields_with_unchanged_zero_programs() {
+fn edge_glint_renderer_defaults_are_optional_scalar_fields_with_unchanged_programs() {
     let entry = "linked-glint.material.ts";
     let source = r#"import { defineMaterial, edgeGlint, param, uv, vec3 } from "@superspec/material/v1";
-const haloAmount = param.scalar({ default: 0.0, range: [0, 1] });
+const bounceAmount = param.scalar({ default: 0.0, range: [0, 3] });
 export default defineMaterial({
   delivery: "linked",
   base: { baseColor: vec3(0.5), roughness: 0.4, metalness: 1 },
@@ -941,11 +941,11 @@ export default defineMaterial({
 });"#;
     let zero = source.replace(
         "mask: uv.x",
-        "mask: uv.x, brightness: 1, softness: 0, halo: 0, breakup: 0",
+        "mask: uv.x, brightness: 1, bounce: 0, coverage: 0",
     );
     let shaped = source.replace(
         "mask: uv.x",
-        "mask: uv.x, brightness: uv.y, softness: uv.y, halo: haloAmount, breakup: 0.5",
+        "mask: uv.x, brightness: uv.y, bounce: bounceAmount, coverage: 0.5",
     );
     let bind = |text: &str| compile(entry, text).unwrap().wgsl_shader().unwrap().entry;
     let baseline = bind(source);
@@ -957,10 +957,18 @@ export default defineMaterial({
     let changed = bind(&shaped);
     let original_arguments = &baseline.live.as_ref().unwrap()[0].arguments;
     let shaped_arguments = &changed.live.as_ref().unwrap()[0].arguments;
-    for name in ["brightness", "softness", "halo", "breakup"] {
+    for name in ["brightness", "bounce", "coverage"] {
         assert!(!original_arguments.contains_key(name));
         assert!(shaped_arguments[name].starts_with("ms_live"));
     }
+    assert!(
+        compile(
+            entry,
+            &source.replace("mask: uv.x", "mask: uv.x, halo: 0.5")
+        )
+        .is_err(),
+        "edgeGlint no longer takes the unused shaping arguments"
+    );
     assert!(
         bind(&source.replace("mask: uv.x", "mask: uv.x, brightness: 0"))
             .live
@@ -970,7 +978,7 @@ export default defineMaterial({
     );
     assert!(changed.source.contains("(ms_uv).y"));
     assert!(changed.inputs.iter().any(
-        |input| matches!(input, program::WgslInput::Parameter { name, .. } if name == "haloAmount")
+        |input| matches!(input, program::WgslInput::Parameter { name, .. } if name == "bounceAmount")
     ));
 }
 
@@ -989,7 +997,7 @@ export default defineMaterial({
     let live = &wgsl.live.as_ref().unwrap()[0];
     assert_eq!(live.id, "satin");
     assert_eq!(live.stage, "surface-response");
-    assert_eq!(live.version, 1);
+    assert_eq!(live.version, 2);
     assert_eq!(live.arguments.len(), 1);
     assert!(live.arguments["amount"].starts_with("ms_live"));
     assert!(wgsl.source.contains("(ms_uv).x") && wgsl.source.contains("(ms_uv).y"));

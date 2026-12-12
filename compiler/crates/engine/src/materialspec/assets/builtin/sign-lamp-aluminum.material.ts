@@ -12,7 +12,7 @@ export default defineImageMaterial({
   "emissive": "#626760",
   "emissiveStrength": 0.58,
   "live": [
-    {"id":"virtualSky","version":1,"stage":"environment-reflection","requires":["reflection-direction","specular-contribution"],"arguments":{"intensity":{"value":0.55}}}
+    {"id":"virtualSky","version":2,"stage":"environment-reflection","requires":["reflection-direction","specular-contribution"],"arguments":{"intensity":{"value":0.55}}}
   ],
   "lods": [
     {

@@ -5,7 +5,7 @@ import { waitForFrames } from "../../../tools/browser.mjs";
 
 const entry = "linked-environment-look.material.ts";
 const filter = "filterEnvironment({ roughness: 0.13, spread })";
-const band = "bandLuminance({ spacing: 0.28, softness: 0.06, mask: mul(weight, mix(0.5, 1, step(0.48, uv.y))), liftBlue: 0.16 })";
+const band = "bandLuminance({ spacing: 0.28, softness: 0.06, mask: mul(weight, mix(0.5, 1, step(0.48, uv.y))), lift: vec3(0, 0, 0.16) })";
 const source = `import { bandLuminance, defineMaterial, filterEnvironment, mix, mul, param, step, uv, vec3 } from "@superspec/material/v1";
 const spread = param.scalar({ label: "Reflection spread", default: 0.42, range: [0, 1] });
 const weight = param.scalar({ label: "Luminance band weight", default: 1, range: [0, 1] });

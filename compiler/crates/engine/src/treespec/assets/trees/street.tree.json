@@ -46,7 +46,7 @@
     "sprigPalette": ["#747750", "#a9a570"],
     "sprigHull": { "fit": 0.74, "shade": 0.45 },
     "bark": { "id": "street-bark", "color": "#776957", "roughness": 0.89, "outline": false },
-    "leaves": { "id": "street-sprigs", "color": "#ffffff", "roughness": 1, "outline": false, "foliageAngleFade": [64, 84] },
+    "leaves": { "id": "street-sprigs", "color": "#ffffff", "roughness": 1, "outline": false, "coverage": { "grazingFade": [64, 84] } },
     "hull": { "id": "street-crown", "color": "#ffffff", "roughness": 1, "repeat": 3, "outline": false }
   }
 }

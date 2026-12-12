@@ -20,7 +20,7 @@ export function grazingFalloffFixtures(portableEdges, lighting) {
         const packed = { texture: mode === "missing" ? 99 : 1, channel: 1, scale: 1, offset: 0 };
         const mask = mode === "constant" || mode === "uncovered-constant" ? { value: 209 / 255 } : packed;
         slab.extras = { ...slab.extras, worldSpecSurface: {}, materialSpec: { live: [
-          { id: "grazingFalloff", version: 1, stage: "shading-normal", arguments: { from: { value: .3 }, to: { value: .06 }, mask } },
+          { id: "grazingFalloff", version: 2, stage: "shading-normal", arguments: { from: { value: .3 }, to: { value: .06 }, mask } },
         ] } };
       }
       fixtures.push([`/fixtures/grazing-falloff-${scope}-${mode}.gltf`, JSON.stringify(fixture)]);

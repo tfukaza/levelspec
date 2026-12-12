@@ -427,7 +427,7 @@ test("viewport counts material changes and the first observed difference between
     repeatedPairDifferences: { "surface factors": 1, "base-color map": 1, "same geometry and material": 1 },
   });
   const edge = base.clone();
-  edge.userData.materialSpec = { live: [{ id: "edgeGlint", version: 1, stage: "shading-normal",
+  edge.userData.materialSpec = { live: [{ id: "edgeGlint", version: 2, stage: "shading-normal",
     arguments: { mask: { texture: 3, scale: 0.5, offset: 0, channel: 1 } } }] };
   const masks = drawDiagnostics();
   for (const material of [base, edge]) masks.record(new THREE.Mesh(geometry, material), geometry, material, 1);

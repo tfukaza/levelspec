@@ -58,7 +58,7 @@ export async function normalFrameReference() {
       const source = () => {
         const material = new THREE.MeshStandardMaterial({ normalMap, normalScale: new THREE.Vector2(0.9, 0.75), side });
         material.userData.materialSpecNormalFrame = carrier;
-        if (crown) material.userData.foliageClusterNormals = true;
+        if (crown) material.userData.materialSpec = { faces: { normal: "shared" } };
         return material;
       };
       const gpuScene = new THREE.Scene();

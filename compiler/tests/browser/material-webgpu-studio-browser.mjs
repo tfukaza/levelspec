@@ -592,16 +592,13 @@ try {
 const factor = param.scalar({ label: "Diffuse factor", default: 0.2, range: [0, 1] });
 const radiance = param.scalar({ label: "Floor radiance", default: 0.2, range: [0, 1] });
 const glint = param.scalar({ label: "Edge glint", default: 6, range: [0, 8] });
-const softness = param.scalar({ label: "Glint softness", default: 0, range: [0, 1] });
-const halo = param.scalar({ label: "Glint halo", default: 0, range: [0, 1] });
-const breakup = param.scalar({ label: "Glint breakup", default: 0, range: [0, 1] });
 const bands = param.scalar({ label: "Specular band strength", default: 0.75, range: [0, 1] });
 export default defineMaterial({
   delivery: "linked",
   base: { baseColor: vec3(0.54), roughness: 0.65, metalness: 0 },
   live: [modulateDiffuse({ factor, mask: uv.x }),
-    lightFloor({ red: radiance, green: radiance, blue: radiance, from: 0.96, to: 0.2, mask: uv.y }),
-    edgeGlint({ specular: glint, mask: uv.x, pull: 1, diffuse: 0, softness, halo, breakup }), specularBands({ amount: bands })],
+    lightFloor({ color: vec3(radiance), from: 0.96, to: 0.2, mask: uv.y }),
+    edgeGlint({ specular: glint, mask: uv.x, pull: 1, diffuse: 0 }), specularBands({ amount: bands })],
 });`;
   diffuseProject.materials = diffuseProject.materials.map(material => material.id === "concrete-slab"
     ? { ...material, entry: diffuseEntry, parameters: {} } : material);
@@ -643,21 +640,6 @@ export default defineMaterial({
   await bandControl.fill("0.75");
   await bandControl.press("Tab");
   await ready(restoreBands);
-  const shapeChanges = {};
-  for (const label of ["Glint softness", "Glint halo", "Glint breakup"]) {
-    const input = page.getByRole("spinbutton", { name: label, exact: true });
-    for (const value of ["1", "0"]) {
-      const beforeShape = await revision();
-      await input.fill(value);
-      await input.press("Tab");
-      await ready(beforeShape);
-      const pixels = PNG.sync.read(await canvas.screenshot());
-      if (value === "1") {
-        shapeChanges[label] = bandsChanged(dark, pixels);
-        assert.ok(shapeChanges[label] > 100, `${label} changed only ${shapeChanges[label]} RGB levels`);
-      } else assert.ok(dark.data.equals(pixels.data), `Restoring ${label} recovered the exact unshaped frame`);
-    }
-  }
   const beforeFactor = await revision();
   const factor = page.getByRole("spinbutton", { name: "Diffuse factor", exact: true });
   await factor.fill("1");
@@ -738,34 +720,7 @@ export default defineMaterial({
   });
   assert.ok(cloneKeepsLiveKey, "material clones preserve the linked pipeline identity and mutable band binding");
   const energyError = await checkEdgeGlintEnergy(page);
-  const linkedShape = reviseGlb(diffuseGlb, document => Object.assign(linkedSpec(document).wgslLive.values,
-    { softness: .85, halo: .7, breakup: 1 }));
-  const activeLinkedShape = await capturePublished("linked-shaped-glint-rustwater.glb", linkedShape);
-  assert.ok(bandsChanged(linkedDiffuse, activeLinkedShape) > 500, "Published linked shape controls affect Rustwater.");
-
-  const portableShape = (shape, missingShape = false) => reviseGlb(diffuseGlb, document => {
-    const spec = linkedSpec(document);
-    delete spec.wgslLive;
-    const args = spec.live.find(operation => operation.id === "edgeGlint").arguments;
-    assert.ok("texture" in args.mask, "Portable Rustwater uses its exported packed mask.");
-    for (const name of ["softness", "halo", "breakup"]) delete args[name];
-    if (shape === "zero") Object.assign(args, { softness: { value: 0 }, halo: { value: 0 }, breakup: { value: 0 } });
-    else if (shape) Object.assign(args, {
-      softness: missingShape ? { ...args.mask, texture: 99999 } : args.mask,
-      halo: { value: .7 }, breakup: { value: 1 },
-    });
-  });
-  const sharpPortable = portableShape(false);
-  const shapedPortable = portableShape(true);
-  const sharpImage = await capturePublished("sharp-portable-glint-rustwater.glb", sharpPortable);
-  const zeroImage = await capturePublished("zero-portable-glint-rustwater.glb", portableShape("zero"));
-  assert.ok(sharpImage.data.equals(zeroImage.data), "Explicit zeros preserve the historical packed glint.");
-  const shapedImage = await capturePublished("shaped-portable-glint-rustwater.glb", shapedPortable);
-  assert.ok(bandsChanged(sharpImage, shapedImage) > 500, "Portable shaping draws with the original packed mask.");
-  const glslSharp = await capturePublished("webgl-sharp-glint-rustwater.glb", sharpPortable, "webgl");
-  const glslShaped = await capturePublished("webgl-shaped-glint-rustwater.glb", portableShape(true, true), "webgl");
-  assert.ok(glslSharp.data.equals(glslShaped.data), "WebGL keeps its original glint without the shaping texture.");
-  console.log(`Rustwater edge shaping RGB changes ${JSON.stringify(shapeChanges)} and maximum normalized lobe error ${energyError}.`);
+  console.log(`Rustwater maximum normalized edge lobe error ${energyError}.`);
   const neutralDiffuse = await capturePublished("neutral-diffuse-rustwater.glb", neutral);
   const neutralFloor = await capturePublished("neutral-floor-rustwater.glb", withoutFloor);
   const neutralEdge = await capturePublished("neutral-edge-rustwater.glb", withoutEdge);

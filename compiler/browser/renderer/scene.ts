@@ -169,10 +169,13 @@ function shadingReceiver(source: SceneMesh | SceneBatch): string {
   return ("template" in source && source.template) || source.id;
 }
 
+/** The foliage crown draws a light ramp on both backends; the editor's GLSL applies every other operation. */
+const glslOperations = (live: readonly { id: string }[] | undefined) => (live ?? []).filter(operation => operation.id !== "lightRamp");
+
 /** Portable effects on packet receivers are currently supported by the full WebGL editor. */
 export function editablePacketFallback(packet: ScenePacket, shading: SceneShading): string | undefined {
   const live = new Set(packet.manifest.materials
-    .filter(material => material.live?.length || material.lods?.some(level => level.material.live?.length))
+    .filter(material => glslOperations(material.live).length || material.lods?.some(level => glslOperations(level.material.live).length))
     .map(material => material.id));
   if (!live.size) return;
   for (const source of [...packet.manifest.meshes, ...(packet.manifest.batches ?? [])]) {
@@ -2413,7 +2416,7 @@ export class RustScene {
           // the alternate can be bound with the same receiver contract.
           if (receiver && shading.materials[receiver.material]) return;
           if (definition.program || definition.shading === "painted" || definition.heightTexture
-              || definition.live?.some(operation => operation.id !== "diffuseTransmission")
+              || glslOperations(definition.live).some(operation => operation.id !== "diffuseTransmission")
               || !(material instanceof THREE.MeshStandardMaterial)) return;
           return this.editableRenderer!.preparePortableMaterial(mesh, material) ?? null;
         },

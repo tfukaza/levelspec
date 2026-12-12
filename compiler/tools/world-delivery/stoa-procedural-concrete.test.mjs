@@ -14,10 +14,10 @@ test("the Stoa concrete pilot removes only unshared maps and keeps receiver and 
   const concrete = {
     pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicRoughnessTexture: { index: 2 } },
     normalTexture: { index: 3 },
-    extras: { materialSpec: { version: 1, live: [
+    extras: { materialSpec: { version: 2, live: [
       { id: "edgeGlint", arguments: { screenWidth: { value: 1 }, directDiffuse: { value: 0.2 } } },
       { id: "surfaceDetail", arguments: {} },
-      { id: "pigmentLod", arguments: { red: { value: 0.2 }, green: { value: 0.3 }, blue: { value: 0.4 }, edgeDistance: { texture: 4 } } },
+      { id: "pigmentLod", arguments: { color: { components: [{ value: 0.2 }, { value: 0.3 }, { value: 0.4 }] }, edgeDistance: { texture: 4 } } },
     ] } },
   };
   const json = {

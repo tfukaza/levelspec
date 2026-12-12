@@ -61,7 +61,7 @@ export default defineMaterial({
       directDiffuse: add(mul(0.16, edgeDirectionality), edgeLight), bounce: mul(edgeBounce, edgeDirectionality),
       distance: edge.profileDistance, coverage: edgeCoverage, screenWidth: 1.95 }),
     surfaceDetail({ cellSize: 0.012, relief: mul(closeGrain, 0.45), pigment: closeGrain }),
-    pigmentLod({ red: coarseTint.x, green: coarseTint.y, blue: coarseTint.z,
+    pigmentLod({ color: coarseTint,
       transition: 0.009, middleSize: 0.95, farSize: 4.1,
       middleContrast: mul(0.029, distanceVariation), farContrast: mul(0.027, distanceVariation), edgeStrength: 0 }),
   ],

@@ -14,7 +14,7 @@ export default defineImageMaterial({
   "normalTexture": "@standard/images/extraction-grille-frame-normal.png",
   "normalScale": 0.62,
   "live": [
-    {"id":"virtualSky","version":1,"stage":"environment-reflection","requires":["reflection-direction","specular-contribution"],"arguments":{"intensity":{"value":0.46}}}
+    {"id":"virtualSky","version":2,"stage":"environment-reflection","requires":["reflection-direction","specular-contribution"],"arguments":{"intensity":{"value":0.46}}}
   ],
   "lods": [
     {

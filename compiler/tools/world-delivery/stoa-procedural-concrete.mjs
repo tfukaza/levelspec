@@ -44,8 +44,8 @@ function stoaTint(material) {
       || detail?.id !== "surfaceDetail" || pigment?.id !== "pigmentLod" || !pigment.arguments.edgeDistance
       || Object.keys(material.extensions ?? {}).some(key => key !== "MSFT_lod")
       || !material.pbrMetallicRoughness?.baseColorTexture) return;
-  const tint = ["red", "green", "blue"].map(channel => pigment.arguments[channel]?.value);
-  if (tint.every(value => Number.isFinite(value) && value >= 0 && value <= 1)) return tint;
+  const tint = pigment.arguments.color?.components?.map(channel => channel?.value);
+  if (tint?.length === 3 && tint.every(value => Number.isFinite(value) && value >= 0 && value <= 1)) return tint;
 }
 
 function surfaceProgram({ json: recipe, tail }) {
@@ -93,7 +93,7 @@ export function replaceStoaConcrete(json, program) {
     for (const argument of materialResources(material).textures) textures.add(argument.texture);
     delete material.normalTexture;
     material.pbrMetallicRoughness = { baseColorFactor: [...tint, 1], metallicFactor: 0, roughnessFactor: program.values.roughness };
-    material.extras.materialSpec = { version: 1, surfaceMaps: "procedural", wgslRef: programId, values: { tint } };
+    material.extras.materialSpec = { version: 2, surfaceMaps: "procedural", wgslRef: programId, values: { tint } };
     replaced.add(index);
   }
   if (!replaced.size) throw Error("The Stoa cast concrete material signature was absent.");

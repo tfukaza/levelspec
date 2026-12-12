@@ -119,17 +119,9 @@
       "id": "rosette-leaf-strokes",
       "color": "#cedfc1",
       "roughness": 0.94,
-      "foliageAngleFade": [
-        78,
-        89
-      ],
+      "coverage": { "grazingFade": [78, 89] },
       "castsShadow": true,
-      "foliageLighting": {
-        "shade": "#27463f",
-        "mid": "#64865c",
-        "sun": "#abb674",
-        "strength": 0.86
-      }
+      "live": [{ "id": "lightRamp", "version": 2, "stage": "lighting-composition", "requires": ["diffuse-contribution", "lit-radiance"], "arguments": { "shade": { "components": [{ "value": 0.020289 }, { "value": 0.061246 }, { "value": 0.049707 }] }, "mid": { "components": [{ "value": 0.127438 }, { "value": 0.238398 }, { "value": 0.107023 }] }, "sun": { "components": [{ "value": 0.40724 }, { "value": 0.467784 }, { "value": 0.174647 }] }, "strength": { "value": 0.86 } } }]
     }
   }
 }

@@ -179,9 +179,13 @@ fn painterly_marks_keep_flat_pigment_and_add_a_soft_midtone() {
         .collect::<Vec<_>>();
     assert_eq!(colors.len(), 1);
     assert_eq!(colors[0].alpha_mode, Some(AlphaMode::Blend));
+    let shade = brush
+        .constant_vector("lightRamp", "shade")
+        .unwrap()
+        .map(|channel| superspec_types::color::byte(channel).unwrap());
     assert_ne!(
         colors[0].color,
-        brush.foliage_lighting.as_ref().unwrap().shade
+        format!("#{:02x}{:02x}{:02x}", shade[0], shade[1], shade[2])
     );
 }
 
@@ -214,7 +218,12 @@ fn tussock_strands_inherit_their_fan_at_every_lod() {
         let fan = draw("/fans/");
         let fan_material = &model.materials[fan.material.as_deref().unwrap()];
         assert_eq!(fan_material.alpha_mode, Some(AlphaMode::Mask));
-        assert_eq!(fan_material.foliage_paint_coverage, Some(true));
+        assert_eq!(
+            fan_material
+                .coverage
+                .and_then(|coverage| coverage.alpha_to_coverage),
+            Some(true)
+        );
         assert!(
             model
                 .images
@@ -574,7 +583,7 @@ fn industrial_street_tree_binds_the_baked_transmission_mask_only_to_sprigs() {
     let leaf = &model.materials["street-sprigs"];
     let operation = &leaf.live[0];
     assert_eq!(operation.id, "diffuseTransmission");
-    assert_eq!(operation.version, 1);
+    assert_eq!(operation.version, 2);
     assert_eq!(
         operation.arguments["strength"],
         LiveArgument::Constant { value: 0.28 }
@@ -854,7 +863,12 @@ fn courtyard_trees_share_a_planting_envelope_and_use_distinct_crown_topology() {
     }
     let patterned_material = &painterly.materials[patterned.material.as_ref().unwrap()];
     assert_eq!(patterned_material.alpha_mode, Some(AlphaMode::Mask));
-    assert_eq!(patterned_material.foliage_angle_fade, Some([58., 80.]));
+    assert_eq!(
+        patterned_material
+            .coverage
+            .and_then(|coverage| coverage.grazing_fade),
+        Some([58., 80.])
+    );
     let patterned_pigment = read_brush_image(&patterned_material.texture);
     let patterned_normals = read_brush_image(&patterned_material.normal_texture);
     assert_eq!(
