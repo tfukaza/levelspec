@@ -7,19 +7,45 @@ export const COMPACT_UPDATE_MAGIC = 0x4c535532;
 type SourceKey = [number, number, number, number | null];
 type Change = [0, unknown] | [1, Record<string, Change>] | [2, [number, Change][]];
 type Placement = [string, number[]];
+/** A base record by index with new ranges and, when it moved, its new source; or a whole record. */
+type MeshRow = [number, number, number, SourceLocation | null] | SceneMesh;
+type BatchRow = [number, [number, number, number, number | null, number | null], number[], SourceLocation | null] | SceneBatch;
+
+/** Rebuilds a batch table whose identities moved (`compact.rs` `Row`). Ranges are checked later by `validatePacketData`. */
+function batchRows(rows: BatchRow[], from: readonly SceneBatch[] | undefined): SceneBatch[] {
+  if (!Array.isArray(rows) || !from) throw Error("Invalid batch rows.");
+  return rows.map(row => {
+    if (!Array.isArray(row)) return row;
+    const [index, ranges, starts, source] = row;
+    const old = from[index];
+    if (!old || !Array.isArray(ranges) || ranges.length !== 5 || !Array.isArray(starts)
+      || starts.length !== (old.attributes?.length ?? 0)) throw Error("Invalid kept batch row.");
+    const [vertexStart, indexStart, instanceStart, valueStart, tintStart] = ranges;
+    if ((valueStart === null) !== (old.valueStart === undefined) || (tintStart === null) !== (old.tintStart === undefined)) throw Error("Invalid kept batch row.");
+    const batch: SceneBatch = { ...old, vertexStart, indexStart, instanceStart, source: source ?? old.source };
+    if (valueStart !== null) batch.valueStart = valueStart;
+    if (tintStart !== null) batch.tintStart = tintStart;
+    if (old.attributes) batch.attributes = old.attributes.map((attribute, i) => ({ ...attribute, start: starts[i] }));
+    return batch;
+  });
+}
 
 export interface CompactHeader {
   manifest: Manifest;
   baseRevision: number | null;
   retainedScene: boolean;
   batchSpans: [number, number][] | null;
+  /** Present when batch data is keyed (`superspec_model::updates::batch_meshes`): the meshes the payload carries. */
+  batchMeshes?: string[] | null;
   foliageMassRefs: [number, number][];
   meshRecords: SceneMesh[] | null;
+  /** The mesh table by identity (`compact.rs` `MeshRow`), instead of records and positional changes. */
+  meshRows?: MeshRow[];
   meshChanges: [number, SceneMesh][];
   sourceChanges: [SourceKey, SourceLocation][];
   geometryLods: Manifest["geometryLods"] | null;
   architecture: Change | null;
-  batches: { records: SceneBatch[] | null; sources: [number, SourceLocation][]; changes: [number, SceneBatch][] };
+  batches: { records: SceneBatch[] | null; sources: [number, SourceLocation][]; changes: [number, SceneBatch][]; rows?: BatchRow[] };
   geometryRefs: (number | null)[] | null;
   changedGeometry: [number, number | null][];
   assets: (number | null)[];
@@ -68,7 +94,16 @@ export function compactManifest(header: CompactHeader, base?: ScenePacket) {
   }
   const from = header.baseRevision === null ? undefined : base?.manifest;
   let meshes = header.meshRecords;
-  if (meshes === null) {
+  if (header.meshRows) {
+    if (!from || !Array.isArray(header.meshRows) || header.meshRows.length > MAX_PREVIEW_MESHES) throw Error("Invalid mesh rows.");
+    meshes = header.meshRows.map(row => {
+      if (!Array.isArray(row)) return row;
+      const [index, vertexStart, indexStart, source] = row;
+      const old = from.meshes[index];
+      if (!old) throw Error("Invalid kept mesh row.");
+      return { ...old, vertexStart, indexStart, source: source ?? old.source };
+    });
+  } else if (meshes === null) {
     if (!from || !Array.isArray(header.sourceChanges) || header.sourceChanges.length > MAX_PREVIEW_MESHES) throw Error("Invalid mesh patch base.");
     const sources = new Map(header.sourceChanges.map(([before, after]) => [before.join("/"), after]));
     const moves = new Map<SourceLocation, SourceLocation | undefined>();
@@ -86,14 +121,16 @@ export function compactManifest(header: CompactHeader, base?: ScenePacket) {
   const manifest: Manifest = { ...header.manifest, meshes };
   if (geometryLods?.length) manifest.geometryLods = geometryLods;
   if (architecture) manifest.architecture = architecture;
-  const batches = header.batches.records ?? patchRows(
+  const rows = header.batches.rows;
+  const batches = header.batches.records ?? (rows ? batchRows(rows, from?.batches) : null) ?? patchRows(
     patchRows(from?.batches ?? [], header.batches.sources, (batch, source) => ({ ...batch, source })),
     header.batches.changes, (_, batch) => batch);
   if (!Array.isArray(batches)) throw Error("Invalid compact batch table.");
   if (batches.length) {
     // Hydration writes only to the new revision, including rows whose indices shifted.
     const hydrated = new Set(header.foliageMassRefs?.map(([to]) => to));
-    const supplied = new Set(header.batches.changes.map(([index]) => index));
+    const supplied = new Set(rows ? rows.flatMap((row, index) => Array.isArray(row) ? [] : [index])
+      : header.batches.changes.map(([index]) => index));
     manifest.batches = batches.map((batch, i) => {
       if (!hydrated.has(i) || !batch.foliage) return batch;
       const foliage = { ...batch.foliage };

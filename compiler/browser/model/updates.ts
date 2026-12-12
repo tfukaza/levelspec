@@ -1,4 +1,4 @@
-import { type BatchBuffers, type Manifest, type ScenePacket, batchByteLength, copyPacketWords, decodePacket, readBatches, validateManifestHeader, validatePacketData } from "./packet.ts";
+import { type BatchBuffers, type Manifest, type SceneBatch, type ScenePacket, PLACEMENT_FLOATS, batchByteLength, copyPacketWords, decodePacket, readBatches, validateManifestHeader, validatePacketData } from "./packet.ts";
 import { SCENE_SCHEMA_VERSION, UPDATE_MAGIC } from "../../generated/contracts/index.ts";
 import { type MeshAttribute, meshAttributeWords, readMeshAttributes } from "./mesh-attributes.ts";
 import { COMPACT_UPDATE_MAGIC, compactLocals, compactManifest, type CompactHeader } from "./compact-preview.ts";
@@ -46,6 +46,65 @@ function sameBatchBytes(view: DataView, offset: number, packet: ScenePacket): bo
     for (let i = 0; i < bits.length; i++, offset += 4) if (bits[i] !== view.getUint32(offset, true)) return false;
   }
   return true;
+}
+
+/**
+ * Batch data keyed by mesh artifact (`superspec_model::updates::batch_meshes`): a mesh the update does not carry is copied
+ * from the first batch of the accepted packet with the same artifact; instance data always travels. Ranges are checked
+ * against their destination here and against the records by `validatePacketData`.
+ */
+function keyedBatches(manifest: Manifest, carried: string[], prior: ScenePacket | undefined,
+  read: (target: Float32Array | Uint32Array, start: number, count: number) => void): BatchBuffers {
+  const previous = prior?.batches, counts = manifest.batchCounts!;
+  if (!previous || !Array.isArray(carried) || carried.some(id => typeof id !== "string")) throw new Error("Invalid keyed batch base.");
+  const sent = new Set(carried);
+  const sources = new Map<string, SceneBatch>();
+  for (const batch of prior!.manifest.batches ?? []) if (!sources.has(batch.meshArtifactId!)) sources.set(batch.meshArtifactId!, batch);
+  const floats = (length: number) => new Float32Array(length);
+  const batches: BatchBuffers = {
+    positions: floats(counts.vertices * 3), normals: floats(counts.vertices * 3), uvs: floats(counts.vertices * 2),
+    colors: floats(counts.vertices * 3), indices: new Uint32Array(counts.indices), placements: floats(counts.instances * PLACEMENT_FLOATS),
+    values: floats(counts.values * 4), tints: floats(counts.tints * 3), attributes: floats(counts.attributes ?? 0),
+  };
+  const copy = (target: Float32Array | Uint32Array, start: number, source: Float32Array | Uint32Array, from: number, count: number) => {
+    if (!Number.isSafeInteger(start) || start < 0 || start + count > target.length || from < 0 || from + count > source.length) throw new Error("Keyed batch range exceeds its buffers.");
+    target.set(source.subarray(from, from + count), start);
+  };
+  const filled = new Set<number>();
+  for (const batch of manifest.batches ?? []) {
+    const vertex = (batch.attributes ?? []).filter(attribute => attribute.domain === "vertex");
+    const n = batch.vertexCount;
+    if (!filled.has(batch.vertexStart)) {
+      filled.add(batch.vertexStart);
+      if (sent.has(batch.meshArtifactId!)) {
+        read(batches.positions, batch.vertexStart * 3, n * 3);
+        read(batches.normals, batch.vertexStart * 3, n * 3);
+        read(batches.uvs, batch.vertexStart * 2, n * 2);
+        read(batches.colors, batch.vertexStart * 3, n * 3);
+        read(batches.indices, batch.indexStart, batch.indexCount);
+        for (const attribute of vertex) read(batches.attributes, attribute.start, attribute.components * n);
+      } else {
+        const from = sources.get(batch.meshArtifactId!);
+        if (!from || from.vertexCount !== n || from.indexCount !== batch.indexCount) throw new Error("Keyed batch mesh is unavailable.");
+        for (const [name, size] of [["positions", 3], ["normals", 3], ["uvs", 2], ["colors", 3]] as const) {
+          copy(batches[name], batch.vertexStart * size, previous[name], from.vertexStart * size, n * size);
+        }
+        copy(batches.indices, batch.indexStart, previous.indices, from.indexStart, batch.indexCount);
+        const old = (from.attributes ?? []).filter(attribute => attribute.domain === "vertex");
+        if (old.length !== vertex.length) throw new Error("Keyed batch mesh attributes differ.");
+        vertex.forEach((attribute, i) => {
+          if (old[i].name !== attribute.name || old[i].components !== attribute.components) throw new Error("Keyed batch mesh attributes differ.");
+          copy(batches.attributes, attribute.start, previous.attributes, old[i].start, attribute.components * n);
+        });
+      }
+    }
+    const count = batch.instanceCount;
+    read(batches.placements, batch.instanceStart * PLACEMENT_FLOATS, count * PLACEMENT_FLOATS);
+    if (batch.valueStart !== undefined) read(batches.values, batch.valueStart * 4, count * 4);
+    if (batch.tintStart !== undefined) read(batches.tints, batch.tintStart * 3, count * 3);
+    for (const attribute of batch.attributes ?? []) if (attribute.domain === "instance") read(batches.attributes, attribute.start, attribute.components * count);
+  }
+  return batches;
 }
 
 /** Owns the last accepted transport snapshot, independently of the visible scene's lifecycle. */
@@ -210,6 +269,8 @@ export class SceneUpdates {
         }
       });
       packet.batches = batches;
+    } else if (compact?.batchMeshes && manifest.batchCounts) {
+      packet.batches = keyedBatches(manifest, compact.batchMeshes, prior, read);
     } else if (manifest.batchCounts) {
       const length = batchByteLength(manifest.batchCounts);
       if (cursor + length > payloadEnd) throw new Error("Scene update batches exceed their payload.");

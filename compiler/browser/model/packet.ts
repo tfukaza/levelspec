@@ -462,26 +462,33 @@ function validateBatches(packet: ScenePacket, meshIds: ReadonlySet<string>, mate
   let vertices = 0, elements = 0, instances = 0, values = 0, tints = 0, named = 0, previous: string | undefined;
   const bounds = (value: unknown): boolean => Array.isArray(value) && value.length === 2
     && value.every(point => Array.isArray(point) && point.length === 3 && point.every(Number.isFinite));
+  // A batch may name the stored mesh of an earlier batch with the same artifact (`superspec_model::batches::check`).
+  const stored = new Map<string, string>();
+  const meshRanges = (batch: SceneBatch) => JSON.stringify([batch.vertexStart, batch.vertexCount, batch.indexStart, batch.indexCount,
+    (batch.attributes ?? []).filter(attribute => attribute.domain === "vertex").map(a => [a.name, a.components, a.start])]);
   for (const batch of manifest.batches!) {
+    const shared = typeof batch.meshArtifactId === "string" && stored.get(batch.meshArtifactId) === meshRanges(batch);
     if (typeof batch.id !== "string" || !batch.id || meshIds.has(batch.id) || (previous !== undefined && !(previous < batch.id))
       || (batch.worldSpecOutline !== undefined && typeof batch.worldSpecOutline !== "boolean")
       || typeof batch.objectId !== "string" || !batch.objectId || typeof batch.visible !== "boolean" || !location(batch.source)
       || !["none", "instances"].includes(batch.collision) || (batch.material !== null && !materialIds.has(batch.material))
       || (batch.template !== undefined && (typeof batch.template !== "string" || !batch.template))
-      || batch.vertexStart !== vertices || batch.indexStart !== elements || batch.instanceStart !== instances
+      || (!shared && (batch.vertexStart !== vertices || batch.indexStart !== elements
+        || vertices + batch.vertexCount > counts.vertices || elements + batch.indexCount > counts.indices))
+      || batch.instanceStart !== instances
       || !integer(batch.vertexCount) || !integer(batch.indexCount) || !integer(batch.instanceCount)
       || batch.vertexCount === 0 || batch.indexCount === 0 || batch.indexCount % 3 || batch.instanceCount === 0
-      || vertices + batch.vertexCount > counts.vertices || elements + batch.indexCount > counts.indices || instances + batch.instanceCount > counts.instances
+      || instances + batch.instanceCount > counts.instances
       || (batch.valueStart !== undefined && batch.valueStart !== values) || (batch.tintStart !== undefined && batch.tintStart !== tints)
       || !bounds(batch.localBounds) || !bounds(batch.bounds)) throw new Error("Invalid batch range or identity.");
     if (batch.foliage !== undefined && !validFoliage(batch.foliage)) throw new Error("Invalid batch foliage look.");
     if (batch.attributes !== undefined && (!Array.isArray(batch.attributes) || batch.attributes.length > 24)) throw new Error("Invalid batch attributes.");
-    if (batch.foliageWind !== undefined && (!validFoliageWind(batch.foliageWind) || batch.instanceCount !== 1
+    if (batch.foliageWind !== undefined && (!validFoliageWind(batch.foliageWind)
       || !batchAttributeRecord(batch, {name: "windBend", domain: "vertex", components: 1})
       || !batchAttributeRecord(batch, {name: "windPhase", domain: "vertex", components: 1})
       || !batchAttributeRecord(batch, {name: "windPivot", domain: "vertex", components: 3})))
       throw new Error("Invalid portable batch wind.");
-    for (let i = elements; i < elements + batch.indexCount; i++) if (batches.indices[i] >= batch.vertexCount) throw new Error("Batch index exceeds its mesh.");
+    if (!shared) for (let i = elements; i < elements + batch.indexCount; i++) if (batches.indices[i] >= batch.vertexCount) throw new Error("Batch index exceeds its mesh.");
     for (let i = instances; i < instances + batch.instanceCount; i++) {
       const at = i * PLACEMENT_FLOATS, p = batches.placements;
       if (Math.abs(Math.hypot(p[at + 3], p[at + 4], p[at + 5], p[at + 6]) - 1) > 1e-3 || !(p[at + 7] > 0 && p[at + 8] > 0 && p[at + 9] > 0)) throw new Error("Invalid batch placement.");
@@ -490,12 +497,19 @@ function validateBatches(packet: ScenePacket, meshIds: ReadonlySet<string>, mate
     for (const attribute of batch.attributes ?? []) {
       const key = `${attribute.domain}:${attribute.name}`;
       if (typeof attribute.name !== "string" || !/^[A-Za-z][A-Za-z0-9]{0,31}$/.test(attribute.name) || names.has(key)
-        || !["instance", "vertex"].includes(attribute.domain) || ![1, 3].includes(attribute.components) || attribute.start !== named) throw new Error("Invalid batch attributes.");
+        || !["instance", "vertex"].includes(attribute.domain) || ![1, 3].includes(attribute.components)) throw new Error("Invalid batch attributes.");
       names.add(key);
+      // A shared mesh's vertex attributes were checked with the batch that stored it.
+      if (shared && attribute.domain === "vertex") continue;
+      if (attribute.start !== named) throw new Error("Invalid batch attributes.");
       named += attribute.components * (attribute.domain === "instance" ? batch.instanceCount : batch.vertexCount);
     }
     previous = batch.id;
-    vertices += batch.vertexCount; elements += batch.indexCount; instances += batch.instanceCount;
+    if (!shared) {
+      vertices += batch.vertexCount; elements += batch.indexCount;
+      if (typeof batch.meshArtifactId === "string" && !stored.has(batch.meshArtifactId)) stored.set(batch.meshArtifactId, meshRanges(batch));
+    }
+    instances += batch.instanceCount;
     if (batch.valueStart !== undefined) values += batch.instanceCount;
     if (batch.tintStart !== undefined) tints += batch.instanceCount;
   }
