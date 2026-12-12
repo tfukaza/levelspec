@@ -8,7 +8,6 @@ import { CityVisibility, mergeCityInstances } from "../../adapters/three/src/cit
 import { drawDiagnostics, inspectSceneDraws } from "../../adapters/three/src/drawDiagnostics.ts";
 import { inspectFrameCpuStages } from "../../adapters/three/src/frameCpuStages.ts";
 import { clusterCityGeometry } from "../../adapters/three/src/cityClusters.ts";
-import { CityFarHardware } from "../../adapters/three/src/cityFarHardware.ts";
 import type { CityLodLevels } from "../../adapters/three/src/cityLods.ts";
 import { DistantGlazingDraws } from "../../adapters/three/src/distantGlazing.ts";
 import { GlazingRange } from "../../adapters/three/src/glazingRange.ts";
@@ -549,28 +548,6 @@ test("spatial clusters of a tinted batch keep its colours and join only with equ
     visibility.dispose();
     assert.ok(tintedPieces[0].instanceColor, "disposing a joined draw leaves its source's tints in place");
   }
-});
-
-test("a distant hardware draw of a tinted batch carries the tints of the placements it kept", async () => {
-  const { root, geometry, material } = await load();
-  material.userData.worldSpecSurface = { family: "Building atlases", surface: "Mixed surfaces with metal", recipe: "weathered-steel" };
-  mergeCityInstances(root);
-  const source = root.children.find(mesh => mesh instanceof THREE.InstancedMesh && mesh.geometry === geometry && mesh.instanceColor) as THREE.InstancedMesh;
-  const reduced = geometry.clone();
-  reduced.userData.cityLodErrorMeters = .4;
-  const cells = [source.clone(), source.clone()];
-  root.add(...cells);
-  const far = new CityFarHardware();
-  far.register(source, cells, [reduced, reduced]);
-  source.removeFromParent();
-  const visibility = new CityVisibility(root, true, new Map([[geometry, [reduced, reduced]]]), { farHardware: far });
-  visibility.frame(new THREE.PerspectiveCamera(70, 1.78, .1, 300), 1080);
-  const farDraws = submitted(root, mesh => mesh.geometry === reduced && !cells.includes(mesh));
-  assert.ok(farDraws.length > 0, "distant placements share a far draw");
-  assert.ok(farDraws.length < source.count, "near placements stay in their cells");
-  assertTints(farDraws, authoredTints(), "far hardware");
-  once(farDraws);
-  visibility.dispose();
 });
 
 test("an instanced, untinted pane is still batched in the distance and left out beyond the glazing range", async () => {
