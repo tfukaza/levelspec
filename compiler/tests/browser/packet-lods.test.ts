@@ -651,3 +651,47 @@ test("packet color batches retain source triangles and unwind on edits, selectio
   assert.equal(models.children, originals);
 });
 
+
+test("instanced plant levels sharing rows choose a level per row, keep it for shadows and pick level 0", () => {
+  const scene = new THREE.Scene(), root = new THREE.Group(); scene.add(root);
+  const count = 30;
+  const meshes = [8, 1].map((segments, i) => {
+    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1, segments, segments, segments), new THREE.MeshStandardMaterial(), count);
+    for (let row = 0; row < count; row++) mesh.setMatrixAt(row, new THREE.Matrix4().makeTranslation(0, 0, -row * 4));
+    mesh.name = ["plants-near", "plants-far"][i];
+    mesh.userData.source = { id: mesh.name, visible: true };
+    root.add(mesh);
+    return mesh;
+  });
+  const lods = new PacketLods(scene, root, [{ id: "plants", levels: [
+    { distance: 0, batches: ["plants-near"] }, { distance: 30, batches: ["plants-far"] }] }]);
+  const camera = new THREE.PerspectiveCamera(60, 1, .1, 1000);
+  camera.position.set(0, 0, 5); camera.lookAt(0, 0, -50); camera.updateMatrixWorld();
+  lods.frame(camera, 1080, false, 1080, false, 0, { mode: "distance", distances: [0, 30] });
+  const [near, far] = meshes;
+  assert.ok(near.count > 0 && far.count > 0, "near rows are fine and far rows coarse in one view");
+  assert.equal(near.count + far.count, count);
+  assert.equal(lods.isCanonical(near), true);
+  assert.equal(lods.isCanonical(far), false);
+  // A shadow capture restores whole-mesh groups but leaves the pool's rows in place.
+  const before = scene.children[0];
+  before.onBeforeShadow(undefined as never, scene, camera, before.geometry as never, before.material as never, undefined as never);
+  assert.equal(near.count + far.count, count);
+  assert.ok(far.count > 0);
+  const hits = new THREE.Raycaster(new THREE.Vector3(.13, .17, 5), new THREE.Vector3(0, 0, -1)).intersectObject(near);
+  assert.equal(hits.length, count, "every row picks through level 0");
+  assert.equal(lods.canPick(near), true);
+  // A drag edits rows in place: the pool shows them all, then reads them again.
+  const fine = near.count;
+  lods.setEditingSources(new Set(["plants"]));
+  assert.equal(near.count, count);
+  near.setMatrixAt(count - 1, new THREE.Matrix4().makeTranslation(0, 0, 0));
+  lods.setEditingSources(new Set());
+  lods.frame(camera, 1080, false, 1080, false, 0, { mode: "distance", distances: [0, 30] });
+  assert.equal(near.count, fine + 1, "the far row dragged beside the camera now draws fine");
+  lods.frame(camera, 1080, true);
+  assert.equal(near.count, count, "item editing shows every row at level 0");
+  assert.equal(far.visible, false);
+  lods.dispose();
+  assert.equal(far.count, count);
+});

@@ -1,8 +1,10 @@
 import * as THREE from "three";
 import type { AssemblyLodGroup, GeometryLodGroup } from "../model/geometry-lods.ts";
-import { AssemblyLods, assemblyHint, assemblyMemberLods, selectRepresentationLod, type AuthoredLodHint, type LodDebugMark, type LodSelectionPolicy } from "#render-engine";
+import { AssemblyLods, FoliagePool, assemblyHint, assemblyMemberLods, selectRepresentationLod, type AuthoredLodHint, type LodDebugMark, type LodSelectionPolicy } from "#render-engine";
 
 type Assembly = AssemblyLods["choices"][number];
+/** Metres around the view in which pooled plants stay drawn, so ones just outside still cast into it. */
+const POOL_SHADOW_MARGIN = 12;
 type Group = { levels: THREE.Mesh[][]; reduced: THREE.Mesh[][]; members: Set<THREE.Mesh>; hint?: AuthoredLodHint; level: number; active?: THREE.Mesh[]; stableBounds?: THREE.Box3; assembly?: Assembly };
 export type PacketLodMaterials = {
   restoreMaterials?: () => void;
@@ -16,8 +18,13 @@ export class PacketLods {
   private selectionRevision = 0;
   /** Assemblies have their own visibility controller. Their members use per-frame visibility checks. */
   get cameraVisibilityRevision(): number | undefined {
-    return this.assemblies.choices.length || this.placementEditing ? undefined : this.selectionRevision;
+    return this.assemblies.choices.length || this.pools.length || this.placementEditing ? undefined : this.selectionRevision;
   }
+  /** Instanced plant levels sharing rows: Super Render's pool picks a level per row. */
+  private readonly pools: FoliagePool[] = [];
+  private readonly pooled = new Set<THREE.Object3D>();
+  /** Pools show every row while a drag edits placements, then read them again. */
+  private poolsPaused = false;
   private readonly canonical = new Map<THREE.Object3D, Group | Assembly>();
   private readonly raycasts = new Map<THREE.Mesh, THREE.Mesh["raycast"]>();
   private readonly sourceVisibility = new Map<THREE.Mesh, boolean>();
@@ -42,6 +49,10 @@ export class PacketLods {
     batchOwners: Record<string, string[]> = {}, private readonly cacheStaticBounds = false) {
     this.assemblies = new AssemblyLods(models, false);
     const objects = new Map(models.children.filter((object): object is THREE.Mesh => object instanceof THREE.Mesh).map(object => [object.name, object]));
+    // An assembly hides what it covers; a pool would show it again, so covered sources are not pooled.
+    const assembled = new Set(assemblyDefinitions.flatMap(definition => definition.coveredSourceIds));
+    const ownedByAssembly = (mesh: THREE.Mesh) => (batchOwners[mesh.name]?.length ? batchOwners[mesh.name] : [mesh.userData.source?.objectId ?? mesh.name])
+      .some(id => assembled.has(id));
     for (const definition of definitions) {
       const levels = definition.levels.map(level => [...(level.meshes ?? []), ...(level.batches ?? [])].map(id => objects.get(id)!));
       const reduced = definition.levels.map((level, index) => level.reducedBatches
@@ -60,6 +71,18 @@ export class PacketLods {
       if (levels.some(level => level.some(object => object.userData.foliage))) {
         for (const object of members) object.userData.foliageLodSelection = { hint };
         continue;
+      }
+      // Instanced levels with shared rows choose per row, not as one mesh.
+      if (!definition.levels.some(level => level.reducedBatches)
+        && levels.every(level => level.every(object => object instanceof THREE.InstancedMesh
+          && (object.userData.source?.visible ?? object.visible) && !ownedByAssembly(object)))) {
+        const pool = FoliagePool.create(levels as THREE.InstancedMesh[][], { hint, shadowMargin: POOL_SHADOW_MARGIN,
+          shown: mesh => mesh.userData.source?.visible !== false });
+        if (pool) {
+          this.pools.push(pool);
+          for (const object of levels[0]) this.pooled.add(object);
+          continue;
+        }
       }
       const group = { levels, reduced, members, level: 0, hint };
       this.groups.push(group);
@@ -134,19 +157,21 @@ export class PacketLods {
     const material = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
     this.before = new THREE.Mesh(geometry, material); this.after = new THREE.Mesh(geometry, material);
     for (const marker of [this.before, this.after]) { marker.castShadow = true; marker.frustumCulled = false; marker.raycast = () => {}; marker.layers.enableAll(); }
-    this.before.onBeforeShadow = () => this.restore();
+    // Pools keep the camera's rows for shadows (see POOL_SHADOW_MARGIN).
+    this.before.onBeforeShadow = () => this.restoreGroups();
     this.after.onBeforeShadow = () => { if (this.camera) this.frame(this.camera, this.height, this.editing, this.materialHeight, this.reduced, this.meshLevelOffset, this.policy); };
-    if (this.groups.length || this.assemblies.choices.length || materials.restoreMaterials || materials.frameMaterials) {
+    if (this.groups.length || this.pools.length || this.assemblies.choices.length || materials.restoreMaterials || materials.frameMaterials) {
       scene.add(this.before, this.after);
       scene.children.splice(scene.children.indexOf(this.before), 1); scene.children.unshift(this.before);
     }
     this.restore();
   }
 
-  isCanonical(object: THREE.Object3D): boolean { return this.canonical.has(object); }
+  isCanonical(object: THREE.Object3D): boolean { return this.canonical.has(object) || this.pooled.has(object); }
   /** A source hidden by the user's edit stays unpickable; a displayed substitute delegates to its source. */
   canPick(object: THREE.Object3D): boolean {
-    if (object.visible) return true;
+    // A pool's level 0 picks every row, whichever level draws it.
+    if (object.visible || this.pooled.has(object) && object.userData.source?.visible !== false) return true;
     const owner = this.canonical.get(object);
     if (!owner) return false;
     if ("members" in owner) return !!owner.assembly?.resident || !!owner.active && !owner.active.includes(object as THREE.Mesh);
@@ -158,6 +183,13 @@ export class PacketLods {
   setEditingSources(owners: ReadonlySet<string>): void {
     // Scene-owned packet coordinates stay fixed between published revisions. A drag
     // changes those coordinates before its next frame, including on rollback.
+    if (owners.size && !this.poolsPaused) {
+      this.poolsPaused = true;
+      for (const pool of this.pools) pool.restore();
+    } else if (!owners.size && this.poolsPaused) {
+      this.poolsPaused = false;
+      for (const pool of this.pools) pool.resnapshot();
+    }
     if (this.cacheStaticBounds && (owners.size || this.placementEditing)) {
       this.placementEditing = owners.size > 0;
       for (const group of this.groups) group.stableBounds = undefined;
@@ -184,6 +216,7 @@ export class PacketLods {
       const index = Math.max(group.levels.indexOf(group.active), group.reduced.indexOf(group.active));
       if (index >= 0) for (const mesh of group.active) if (mesh.visible) mark(mesh, index);
     }
+    for (const pool of this.pools) pool.forEachLevel((mesh, level) => { if (mesh.visible) mark(mesh, level); });
     for (const choice of this.assemblies.choices) {
       if (choice.resident) for (const root of choice.replacements[choice.resident - 1]) {
         if (root.visible) mark(root, choice.resident);
@@ -209,6 +242,7 @@ export class PacketLods {
     camera.updateWorldMatrix(true, false);
     this.models.updateWorldMatrix(true, false);
     this.assemblies.frame(camera, height, meshLevelOffset, policy);
+    if (!this.poolsPaused) for (const pool of this.pools) pool.frame(camera, height, { policy, minLevel: meshLevelOffset });
     const worldSpace = this.models.matrixWorld.equals(this.identity);
     for (const group of this.groups) {
       if (group.assembly?.resident || group.assembly?.editing) continue;
@@ -251,6 +285,11 @@ export class PacketLods {
   }
 
   restore(): void {
+    this.restoreGroups();
+    for (const pool of this.pools) pool.restore();
+  }
+
+  private restoreGroups(): void {
     this.assemblies.restore();
     this.materials.restoreMaterials?.();
     for (const group of this.groups) this.select(group, 0, false);
@@ -271,6 +310,8 @@ export class PacketLods {
     this.restore();
     for (const [mesh, original] of this.assemblyVisibility) mesh.visible = original;
     for (const [object, raycast] of this.raycasts) object.raycast = raycast;
+    for (const pool of this.pools) pool.dispose();
+    this.pools.length = 0; this.pooled.clear();
     this.before.removeFromParent(); this.after.removeFromParent();
     this.before.geometry.dispose(); (this.before.material as THREE.Material).dispose();
     this.groups.length = 0; this.canonical.clear(); this.raycasts.clear(); this.sourceVisibility.clear();
