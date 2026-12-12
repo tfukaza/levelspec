@@ -664,7 +664,9 @@ mod tests {
                 .iter()
                 .filter_map(|mesh| {
                     let material = scene.manifest.materials.iter().find(|material| {
-                        material.wax_flipbook == Some(true)
+                        // The wax is the lamp's emissive, textured material.
+                        material.emissive_factor.is_some()
+                            && material.texture.is_some()
                             && mesh.material.as_deref() == Some(material.id.as_str())
                     })?;
                     let uv = scene.uvs[mesh.vertex_start as usize * 2 + 1];

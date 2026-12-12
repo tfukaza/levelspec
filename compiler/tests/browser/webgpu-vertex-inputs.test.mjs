@@ -14,7 +14,6 @@ import RenderObject from "three/src/renderers/common/RenderObject.js";
 import { packWebGpuAttributes, webGpuAttribute } from "../../adapters/three/src/webgpu/namedAttributes.ts";
 import { normalFrameNode } from "../../adapters/three/src/webgpu/normalFrame.ts";
 import { publishedMaterialArguments } from "../../adapters/three/src/webgpu/publishedMaterialArguments.ts";
-import { waxFlipbookPatch } from "../../adapters/three/src/webgpu/waxFlipbook.ts";
 import { libraryPath } from "../../tools/libraries.mjs";
 import { buildProject } from "../studio/test-scene/build.mjs";
 
@@ -70,31 +69,6 @@ test("packed channels share a WGSL texture read across operations at the same UV
       } finally { node.dispose(); }
     }
   } finally { geometry.dispose(); source.dispose(); packed.dispose(); }
-});
-
-test("animated wax reuses a fragment sample only when pigment and glow share the same texture", () => {
-  const map = new DataTexture(Uint8Array.of(90, 60, 180, 200), 1, 1);
-  map.minFilter = map.magFilter = LinearFilter;
-  map.colorSpace = SRGBColorSpace;
-  const shifted = map.clone();
-  shifted.offset.x = 0.25;
-  shifted.updateMatrix();
-  const geometry = new BoxGeometry();
-  try {
-    for (const [glow, reads] of [[map, 1], [shifted, 2]]) {
-      const source = new MeshStandardMaterial({ map, emissiveMap: glow });
-      const node = new MeshStandardNodeMaterial({ alphaTest: .36 });
-      const mesh = new Mesh(geometry, node);
-      try {
-        waxFlipbookPatch().dress({ source, node, mesh });
-        const builder = renderer.backend.createNodeBuilder(mesh, renderer);
-        Object.assign(builder, { scene, material: node, camera });
-        builder.context.material = node;
-        builder.build();
-        assert.equal(builder.fragmentShader.match(/\btextureSample\w*\(/g)?.length ?? 0, reads);
-      } finally { source.dispose(); node.dispose(); }
-    }
-  } finally { geometry.dispose(); map.dispose(); shifted.dispose(); }
 });
 
 test("Three counts interleaved shader inputs once per buffer and only binds attributes the shader reads", () => {

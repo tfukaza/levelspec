@@ -66,7 +66,7 @@ function plain(definition: SceneMaterial) {
   return (!definition.alphaMode || definition.alphaMode === "OPAQUE") && (definition.opacity ?? 1) === 1
     && !definition.alphaCutoff && !definition.program && !definition.lods?.length && !definition.live?.length
     && !definition.texture && !definition.heightTexture && !definition.normalTexture && !definition.metallicRoughnessTexture
-    && !definition.emissiveTexture && !definition.occlusionTexture && !definition.shadowOnly && !definition.waxFlipbook
+    && !definition.emissiveTexture && !definition.occlusionTexture && !definition.shadowOnly
     && !definition.foliageLighting && !definition.foliageAngleFade && !definition.foliagePaintCoverage && !definition.foliageClusterNormals;
 }
 

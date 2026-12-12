@@ -16,7 +16,6 @@ export const PACKET_MATERIAL_MAPS = [
 
 /** The camera color and shadow cutouts must agree on the same coverage. */
 export function exactPacketMap(definition: SceneMaterial, role: TextureSamplerRole): boolean {
-  if (definition.waxFlipbook && (role === "baseColor" || role === "emissive")) return true;
   return role === "baseColor" && (definition.alphaMode === "MASK" || definition.alphaMode == null && (definition.alphaCutoff ?? 0) > 0);
 }
 
@@ -44,7 +43,6 @@ export async function configurePacketMaterial(material: THREE.MeshStandardMateri
   material.userData.foliageAngleFade = definition.foliageAngleFade;
   material.userData.foliageLighting = definition.foliageLighting;
   material.userData.worldSpecOutline = definition.outline;
-  material.userData.worldSpecWaxFlipbook = definition.waxFlipbook;
   if (definition.emissiveFactor) material.emissive.fromArray(definition.emissiveFactor);
   else material.emissive.set(definition.emissive ?? "#000000");
   material.emissiveIntensity = definition.emissiveStrength ?? 1;

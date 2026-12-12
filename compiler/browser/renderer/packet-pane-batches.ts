@@ -164,7 +164,7 @@ export class PacketPaneBatches {
 
   constructor(private readonly models: THREE.Group, definitions: readonly SceneMaterial[], gpu: ReadonlyMap<THREE.Mesh, THREE.Material>, neutralTint = false) {
     const ids = new Set(definitions.filter(d => (d.alphaMode === "BLEND" || !d.alphaMode && (d.opacity ?? 1) < 1)
-      && !d.program && !d.live?.length && !d.lods?.length && !d.shadowOnly && !d.waxFlipbook && !d.foliageLighting).map(d => d.id));
+      && !d.program && !d.live?.length && !d.lods?.length && !d.shadowOnly && !d.foliageLighting).map(d => d.id));
     const equivalent = new Map(definitions.map(({ id, color, opacity, baseColorFactor, ...rest }) => [id, JSON.stringify(rest)]));
     const groups = new Map<string, Source[]>();
     for (const child of models.children) {

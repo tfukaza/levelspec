@@ -46,7 +46,7 @@ import { retainedPlants } from "./plant-reuse.ts";
 import { rigidMaterialTranslation, type MaterialOrigin } from "./material-translation.ts";
 import { PacketLods } from "./packet-lods.ts";
 import { configurePacketMaterial, exactPacketMap, PACKET_MATERIAL_MAPS, PacketMaterialLods, type PreparedPacketMaterialLod } from "./packet-material-lods.ts";
-import { LodDebugView, WaxFlipbook, type LodDebugMode, type LodDebugVisit } from "#render-engine";
+import { LodDebugView, type LodDebugMode, type LodDebugVisit } from "#render-engine";
 import { featureBinding, featureTexture, featureUniforms } from "./feature-texture.ts";
 import { LEAF_STROKE_NORMALS } from "../../generated/contracts/index.ts";
 import { beginFoliageWindFrame, compileWorldStage, defaultLighting, defaultStyle, hasDepthShadowCaster, hasFoliageWind, isShadowOnly, lightingOverridesQuery,
@@ -458,7 +458,6 @@ export class RustScene {
 
   /** Draws one frame now: through the ambient occlusion when it is on, else straight to the canvas. */
   private draw(): void {
-    this.waxFlipbook?.frame();
     if (this.foliageWind) beginFoliageWindFrame();
     if (this.pendingPlacement) {
       const { moves, revision } = this.pendingPlacement;
@@ -1285,7 +1284,7 @@ export class RustScene {
             batch: !!batch, visible: descriptor.visible, wireframe: this.view.wireframe, texture, lookup, reflectionProbe: this.reflectionPreview?.probe,
             surfaceDetailQuality: this.surfaceDetailQuality,
           });
-        const materialLease = local && !decorate && !definition?.lods?.length && !definition?.waxFlipbook
+        const materialLease = local && !decorate && !definition?.lods?.length
           ? this.localMaterials.acquire(signature, value => {
             this.shadowStyle?.apply(value);
             return configure(value);
@@ -1480,7 +1479,6 @@ export class RustScene {
       this.packetMaterialLods?.dispose();
       this.staticBatches?.dispose();
       this.paneBatches?.dispose();
-      this.waxFlipbook?.dispose();
       // LOD pools and drag previews have given every kept batch its base rows back: its changed rows go in now.
       let batchRowsApplied = 0;
       for (const item of reused) if (item.rows && applyBatchRows(item.mesh as THREE.InstancedMesh, item.rows.change, packet, item.source as SceneBatch, item.rows.before)) batchRowsApplied++;
@@ -1493,7 +1491,6 @@ export class RustScene {
       this.staticBatches = this.batchPacketDraws && this.editableLook
         ? new PacketStaticBatches(next, packet.manifest.materials, packet.manifest.geometryLods ?? [], this.editableLook.materials, this.packetBatchCellMeters, this.compactPacketBatches, this.packetBatchMaxSources, this.batchPacketInstances)
         : undefined;
-      this.waxFlipbook = new WaxFlipbook(next, this.invalidate, -1);
       this.foliageWind = hasFoliageWind(next);
       this.host.dispatchEvent(new Event("lighting-inspection-clear"));
       this.packetMaterialLods = new PacketMaterialLods(preparedLodMaterials);
@@ -2415,7 +2412,7 @@ export class RustScene {
           // parameters absent from the portable raster. Keep that binding until
           // the alternate can be bound with the same receiver contract.
           if (receiver && shading.materials[receiver.material]) return;
-          if (definition.program || definition.shading === "painted" || definition.waxFlipbook || definition.heightTexture
+          if (definition.program || definition.shading === "painted" || definition.heightTexture
               || definition.live?.some(operation => operation.id !== "diffuseTransmission")
               || !(material instanceof THREE.MeshStandardMaterial)) return;
           return this.editableRenderer!.preparePortableMaterial(mesh, material) ?? null;
@@ -2949,7 +2946,6 @@ export class RustScene {
   private readonly batchStress = Math.max(0, Math.min(1_000_000, Math.floor(Number(new URLSearchParams(location.search).get("batchstress")) || 0)));
 
   private continuous = false;
-  private waxFlipbook?: WaxFlipbook;
   private foliageWind = false;
   private profiling = false;
   /** Timing of the time-driven mode: the frame before, the frames of the window being summed and the GPU's timer queries in flight. */
@@ -3061,7 +3057,6 @@ export class RustScene {
     this.clearItemGuides();
     this.itemOverlays.dispose();
     cancelAnimationFrame(this.frame);
-    this.waxFlipbook?.dispose();
     document.removeEventListener("visibilitychange", this.visibilityChanged);
     this.packetLods?.dispose();
     this.packetMaterialLods?.dispose();

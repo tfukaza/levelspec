@@ -131,10 +131,6 @@ async function capImages({ json, tail, directory, placed, fractions, density, ma
   }
   for (const material of json.materials ?? []) {
     for (const arg of materialResources(material).textures) protectTexture(arg.texture);
-    if (material.extras?.worldSpecWaxFlipbook === true) {
-      protectTexture(material.pbrMetallicRoughness?.baseColorTexture?.index);
-      protectTexture(material.emissiveTexture?.index);
-    }
     protectTexture(material.extras?.worldSpecSurface?.detailTexture);
     extensionInputs(material.extensions);
   }

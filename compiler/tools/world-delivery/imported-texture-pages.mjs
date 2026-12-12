@@ -60,7 +60,7 @@ function pageGrid(json, material, primitive, selected, edge) {
     return [sampler?.wrapS ?? 10497, sampler?.wrapT ?? 10497];
   };
   const [wrapS, wrapT] = wraps(first);
-  if (material.extras?.worldSpecWaxFlipbook === true || containsTextureBinding(material.extensions) || containsTextureBinding(material.extras))
+  if (containsTextureBinding(material.extensions) || containsTextureBinding(material.extras))
     throw new UnsupportedTexturePaging("additional material texture bindings require the original layout");
   if (material.alphaMode === "MASK") throw new UnsupportedTexturePaging("the source mip chain preserves cutout coverage");
   if ((wrapS === 33648 || wrapT === 33648) && selected.some(s => s.info === material.normalTexture)

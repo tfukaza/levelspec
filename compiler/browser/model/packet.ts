@@ -215,7 +215,7 @@ export interface SceneMaterial {
   emissiveTexture?: string | null; occlusionTexture?: string | null; occlusionStrength?: number | null;
   textureSamplers?: TextureSamplers;
   alphaMode?: "OPAQUE" | "MASK" | "BLEND" | null; doubleSided?: boolean | null;
-  castsShadow?: boolean; shadowOnly?: boolean; outline?: boolean; waxFlipbook?: boolean;
+  castsShadow?: boolean; shadowOnly?: boolean; outline?: boolean;
   foliageClusterNormals?: boolean; foliagePaintCoverage?: boolean;
   foliageAngleFade?: [number, number];
   foliageLighting?: { shade: string; mid: string; sun: string; strength: number };
