@@ -86,6 +86,8 @@ let displayedSource = "";
 let displayedPacketRevision: number | undefined;
 let resyncPacketRevision: number | undefined;
 let acceptedTransforms = new Map<string, number[][]>();
+/** The architecture record last shown; a chunked update keeps the very record while its section is unchanged. */
+let acceptedArchitecture: unknown;
 let acceptedLightingSlot: string | undefined;
 let inspected: SceneMesh | undefined;
 let renamedMesh: string | undefined;
@@ -237,18 +239,22 @@ const compiler = worldCompiler(async result => {
       for (const id of ["#assets", "#asset-folder"]) document.querySelector<HTMLInputElement>(id)!.value = "";
       pendingOpen = undefined;
     } else if (!assets[studioPostProcessingAsset]) syncProjectPostProcessing();
-    const startMarker = walkStart.value;
-    walkMarkers.clear();
-    walkStart.replaceChildren(new Option("Pick a surface", ""));
-    for (const marker of packet.manifest.architecture?.metadata ?? []) {
-      const { position, label } = marker.attributes;
-      if (marker.kind === "marker" && Array.isArray(position) && position.length === 3 && position.every(Number.isFinite)) {
-        walkMarkers.set(marker.id, position as [number, number, number]);
-        walkStart.add(new Option(typeof label === "string" ? label : marker.id, marker.id));
+    const architecture = packet.manifest.architecture;
+    const sameArchitecture = architecture !== undefined && architecture === acceptedArchitecture;
+    if (!sameArchitecture) {
+      const startMarker = walkStart.value;
+      walkMarkers.clear();
+      walkStart.replaceChildren(new Option("Pick a surface", ""));
+      for (const marker of architecture?.metadata ?? []) {
+        const { position, label } = marker.attributes;
+        if (marker.kind === "marker" && Array.isArray(position) && position.length === 3 && position.every(Number.isFinite)) {
+          walkMarkers.set(marker.id, position as [number, number, number]);
+          walkStart.add(new Option(typeof label === "string" ? label : marker.id, marker.id));
+        }
       }
+      if (walkMarkers.has(startMarker)) walkStart.value = startMarker;
+      walkStart.hidden = !walkMarkers.size;
     }
-    if (walkMarkers.has(startMarker)) walkStart.value = startMarker;
-    walkStart.hidden = !walkMarkers.size;
     displayedSource = source.value;
     sitePlan?.document(displayedSource, [...packet.manifest.meshes, ...(packet.manifest.batches ?? [])]);
     windOwners = new Set((packet.manifest.batches ?? [])
@@ -265,8 +271,10 @@ const compiler = worldCompiler(async result => {
     walkButton.disabled = false;
     if (levelPlan) levelPlan.appearance.disabled = false;
     const slot = openedLightingSlot ?? `world/${packet.manifest.id}`;
-    const transforms = new Map((packet.manifest.architecture?.objects ?? []).map(({ id, matrix }) => [id, matrix]));
-    const moved = !opening && slot === acceptedLightingSlot && [...transforms].some(([id, matrix]) => {
+    // Unchanged architecture has unchanged transforms.
+    const transforms = sameArchitecture ? acceptedTransforms : new Map((architecture?.objects ?? []).map(({ id, matrix }) => [id, matrix]));
+    acceptedArchitecture = architecture;
+    const moved = !opening && !sameArchitecture && slot === acceptedLightingSlot && [...transforms].some(([id, matrix]) => {
       const previous = acceptedTransforms.get(id);
       return previous && matrix.some((axis, i) => axis.some((value, j) => value !== previous[i][j]));
     });

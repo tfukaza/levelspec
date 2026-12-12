@@ -148,7 +148,7 @@ export const features = {
     owns: ["crates/aml/**", "crates/engine/src/source/**", "crates/engine/src/source.rs", "crates/engine/src/resolve.rs", "crates/engine/src/validation/**", "crates/engine/src/validation.rs", "crates/engine/src/review.rs", "crates/engine/src/visibility.rs", "crates/engine/src/updates.rs", "crates/engine/src/architecture/**", "crates/engine/src/architecture.rs", "crates/engine/tests/tokyo_stair.rs", "schema/**", "tests/fixtures/aml/**"],
     smoke: [
       pkg("superspec-aml"),
-      engine("scene_contract", "source_registry", "updates", "profile_admission", "composition_validation", "architecture", "visual_scene", "physical_routes", "tokyo_stair"),
+      engine("scene_contract", "source_registry", "updates", "preview_rows", "profile_admission", "composition_validation", "architecture", "visual_scene", "physical_routes", "tokyo_stair"),
     ],
     full: [],
   },
@@ -343,7 +343,7 @@ export const features = {
       script("tests/browser/shared-instancing-browser.mjs", { args: ["--allow-missing-software-adapter"] }),
       node(["tests/browser/webgpu-vertex-inputs.test.mjs"], { needs: ["cli"] }),
       node(["tests/published-city-bench.test.mjs", "tests/published-city-throughput.test.mjs"], { needs: ["contracts"] }),
-      ts(["tests/browser/packet-lods.test.ts", "tests/browser/packet-meshes.test.ts", "tests/browser/compact-preview.test.ts", "tests/browser/preview-worker.test.ts", "tests/browser/packet-pane-batches.test.ts", "tests/browser/packet-material-lods.test.ts","tests/browser/first-frame-programs.test.ts", "tests/browser/tinted-instances.test.ts"], { needs: ["contracts"] }),
+      ts(["tests/browser/packet-lods.test.ts", "tests/browser/packet-meshes.test.ts", "tests/browser/compact-preview.test.ts", "tests/browser/chunk-preview.test.ts", "tests/browser/batch-rows.test.ts", "tests/browser/preview-worker.test.ts", "tests/browser/packet-pane-batches.test.ts", "tests/browser/packet-material-lods.test.ts","tests/browser/first-frame-programs.test.ts"], { needs: ["contracts"] }), ts(["tests/browser/tinted-instances.test.ts"], { needs: ["contracts"], flags: ["--experimental-transform-types", "--preserve-symlinks"] }),
       script("tests/browser/tinted-instances-browser.mjs", { needs: ["contracts"] }),
       script("tests/browser/bake-graph-browser.mjs", { needs: ["contracts"] }),
       script("tests/browser/rust-scene-browser.mjs", { needs: ["cli", "wasm", "wasm-tests", "contracts"] }),

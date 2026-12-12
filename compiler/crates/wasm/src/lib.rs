@@ -224,6 +224,11 @@ impl Compiler {
         )
     }
 
+    /// Sends compact Draft updates as one flat scene each instead of chunks of the kept parts.
+    pub fn set_flat_draft(&mut self, flat: bool) {
+        self.preview.flat_draft = flat;
+    }
+
     /// Sends an editor-only Draft update with shared local draw resources.
     pub fn preview_compact_packet(
         &mut self,
@@ -242,7 +247,9 @@ impl Compiler {
                 Some(true),
             )
             .unwrap_or_else(|error| superspec_engine::result_packet(Err(error), revision));
-        if bytes.starts_with(&superspec_model::updates::compact::MAGIC) {
+        if bytes.starts_with(&superspec_model::updates::compact::MAGIC)
+            || bytes.starts_with(&superspec_model::updates::chunks::MAGIC)
+        {
             Ok(bytes)
         } else {
             admitted_packet(bytes)

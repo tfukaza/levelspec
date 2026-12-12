@@ -2,7 +2,7 @@ import type { FindingDiagnostic, ReviewFinding } from "./validation.ts";
 import type { MaterialMapping, PublishedMaterialWgsl } from "../../generated/contracts/index.ts";
 import { MAX_BATCHES, MAX_BATCH_ATTRIBUTE_FLOATS, MAX_BATCH_INDICES, MAX_BATCH_VERTICES, MAX_INSTANCES, MAX_MATERIAL_LOD_ALTERNATIVES,
   MAX_PREVIEW_INDICES, MAX_PREVIEW_MESHES, MAX_PREVIEW_VERTICES, MAX_SCENE_IMAGES, MAX_SCENE_IMAGE_BYTES } from "./limits.ts";
-import { validateGeometryLods } from "./geometry-lods.ts";
+import { type AssemblyLodGroup, type GeometryLodGroup, validateGeometryLods } from "./geometry-lods.ts";
 import { validFoliageWind, type FoliageWind } from "#render-engine";
 import { type MeshAttributeLayout, type MeshAttributes, meshAttributeWords, readMeshAttributes, validateMeshAttributes } from "./mesh-attributes.ts";
 import { type TextureSamplers, validTextureSamplers } from "./texture-samplers.ts";
@@ -246,9 +246,27 @@ export interface ScenePacket {
   assetIdentities?: Map<string, Promise<string>>;
   /** Present exactly when the manifest has batches. */
   batches?: BatchBuffers;
+  /** How an update's batches relate to those of the revision it was decoded against (`superspec_model::updates::rows`). */
+  batchRows?: BatchRows;
   meshAttributes?: MeshAttributes;
   localDraws?: ReadonlyMap<string, LocalDraw>;
+  /** Present on a chunked update (`chunk-preview.ts`): the parts the scene's meshes come from. */
+  chunks?: PacketChunks;
 }
+
+/**
+ * The instance sets an update kept from its base revision. A batch with an entry has its base batch's mesh, material
+ * layout and identity; its rows are the base's rows `kept` (runs of `[new start, base start, count]`) and the rows
+ * that arrived (`changed`: `[new index, replaced base index or null]`). Base rows neither names were removed.
+ */
+export interface BatchRows {
+  base: number;
+  /** Per batch: the base batch's index and instance count, kept runs `[start, from, count]` and changed rows `[row, from | null]`. */
+  batches: ({ from: number; before: number; kept: readonly (readonly [number, number, number])[]; changed: readonly (readonly [number, number | null])[] } | undefined)[];
+}
+
+/** Batch buffers whose numeric data the decoder already checked: every range came from a checked base or was checked as it arrived. */
+export const checkedBatchData = new WeakSet<BatchBuffers>();
 
 export interface LocalGeometry {
   id: string;
@@ -262,6 +280,39 @@ export interface LocalGeometry {
 export interface LocalDraw {
   geometry: LocalGeometry;
   transform: readonly number[];
+}
+
+/**
+ * One part of a chunked scene (`superspec_model::updates::chunks`) with its own geometry and the records of its meshes, in
+ * its own ranges. A chunk kept from the base is the base's very record, so `geometry` (an identity token) tells a renderer
+ * that its meshes' data did not change; source moves give a new record with the same token.
+ */
+export interface PacketChunk {
+  key: string; serial: number;
+  meshes: readonly SceneMesh[]; vertexCount: number; indexCount: number;
+  positions: Float32Array; normals: Float32Array; uvs: Float32Array; colors: Float32Array; indices: Uint32Array;
+  colliders: readonly string[]; decals: readonly string[];
+  meshTangents?: Record<string, number[][]>; meshAttributes?: MeshAttributeLayout; attributes: MeshAttributes;
+  geometryLods: readonly GeometryLodGroup[]; assemblyLods: readonly AssemblyLodGroup[];
+  /** Local draws by mesh identity. */
+  draws: ReadonlyMap<string, LocalDraw>;
+  /** The materials its meshes name. */
+  materials: ReadonlySet<string>;
+  geometry: object;
+  /** Its records in the scene's ranges, for the place it last sat at. */
+  placed?: { vertexBase: number; indexBase: number; meshes: readonly SceneMesh[] };
+}
+
+export interface PacketChunks {
+  list: readonly PacketChunk[];
+  /** Where each chunk's vertices and indices start in the scene's ranges. */
+  vertexBases: readonly number[]; indexBases: readonly number[];
+  /** The compact update of everything but the chunks, as decoded against the base's tail. */
+  tail: ScenePacket;
+  /** Each versioned section's version and value. */
+  sections: Readonly<Record<string, readonly [number, unknown]>>;
+  /** The keys of chunks whose records arrived or moved in this update. */
+  changed: ReadonlySet<string>;
 }
 
 /** Checks metadata and allocation limits before decoding either complete packets or updates. */
@@ -457,8 +508,9 @@ function validateBatches(packet: ScenePacket, meshIds: ReadonlySet<string>, mate
     || batches.uvs.length !== counts.vertices * 2 || batches.colors.length !== counts.vertices * 3 || batches.indices.length !== counts.indices
     || batches.placements.length !== counts.instances * PLACEMENT_FLOATS || batches.values.length !== counts.values * 4
     || batches.tints.length !== counts.tints * 3 || batches.attributes.length !== (counts.attributes ?? 0)) throw new Error("Scene batch arrays do not match their manifest.");
-  if (![batches.positions, batches.normals, batches.uvs, batches.placements, batches.values, batches.attributes].every(channel => finiteChannel(channel))
-    || !finiteChannel(batches.colors, true) || !finiteChannel(batches.tints, true)) throw new Error("Invalid batch numeric data.");
+  const checked = checkedBatchData.has(batches);
+  if (!checked && (![batches.positions, batches.normals, batches.uvs, batches.placements, batches.values, batches.attributes].every(channel => finiteChannel(channel))
+    || !finiteChannel(batches.colors, true) || !finiteChannel(batches.tints, true))) throw new Error("Invalid batch numeric data.");
   let vertices = 0, elements = 0, instances = 0, values = 0, tints = 0, named = 0, previous: string | undefined;
   const bounds = (value: unknown): boolean => Array.isArray(value) && value.length === 2
     && value.every(point => Array.isArray(point) && point.length === 3 && point.every(Number.isFinite));
@@ -488,10 +540,9 @@ function validateBatches(packet: ScenePacket, meshIds: ReadonlySet<string>, mate
       || !batchAttributeRecord(batch, {name: "windPhase", domain: "vertex", components: 1})
       || !batchAttributeRecord(batch, {name: "windPivot", domain: "vertex", components: 3})))
       throw new Error("Invalid portable batch wind.");
-    if (!shared) for (let i = elements; i < elements + batch.indexCount; i++) if (batches.indices[i] >= batch.vertexCount) throw new Error("Batch index exceeds its mesh.");
-    for (let i = instances; i < instances + batch.instanceCount; i++) {
-      const at = i * PLACEMENT_FLOATS, p = batches.placements;
-      if (Math.abs(Math.hypot(p[at + 3], p[at + 4], p[at + 5], p[at + 6]) - 1) > 1e-3 || !(p[at + 7] > 0 && p[at + 8] > 0 && p[at + 9] > 0)) throw new Error("Invalid batch placement.");
+    if (!shared && !checked) for (let i = elements; i < elements + batch.indexCount; i++) if (batches.indices[i] >= batch.vertexCount) throw new Error("Batch index exceeds its mesh.");
+    if (!checked) for (let i = instances; i < instances + batch.instanceCount; i++) {
+      if (!validPlacement(batches.placements, i * PLACEMENT_FLOATS)) throw new Error("Invalid batch placement.");
     }
     const names = new Set<string>();
     for (const attribute of batch.attributes ?? []) {
@@ -516,7 +567,12 @@ function validateBatches(packet: ScenePacket, meshIds: ReadonlySet<string>, mate
   if (vertices !== counts.vertices || elements !== counts.indices || instances !== counts.instances || values !== counts.values || tints !== counts.tints || named !== (counts.attributes ?? 0)) throw new Error("Batch records do not cover their buffers.");
 }
 
-function finiteChannel(values: Float32Array, nonnegative = false): boolean {
+/** A placement at float `at`: a unit rotation and a positive scale (its translation is checked as a finite channel). */
+export function validPlacement(p: Float32Array, at: number): boolean {
+  return Math.abs(Math.hypot(p[at + 3], p[at + 4], p[at + 5], p[at + 6]) - 1) <= 1e-3 && p[at + 7] > 0 && p[at + 8] > 0 && p[at + 9] > 0;
+}
+
+export function finiteChannel(values: Float32Array, nonnegative = false): boolean {
   for (let i = 0; i < values.length; i++) if (!Number.isFinite(values[i]) || (nonnegative && values[i] < 0)) return false;
   return true;
 }

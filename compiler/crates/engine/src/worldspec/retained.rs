@@ -6,6 +6,11 @@
 //! moves the source ranges of the others, and joins all of them into the scene a host receives.
 //! What is true only of the joined scene (the architectural review, identity clashes, budgets)
 //! is decided on the joined scene; where that cannot be done the document is built whole.
+//!
+//! The parts stay the authority after joining: the joined scene is a tail (materials, images,
+//! batches, context and findings) beside the parts' own geometry, which is not copied. A host
+//! sends each part as a chunk ([`superspec_model::updates::chunks`]) and flattens only when it
+//! needs one scene ([`Draft::into_scene`]).
 use super::shipped::{compile_target, selected_theme};
 use crate::{
     Scene, Session,
@@ -20,7 +25,10 @@ use crate::{
 use std::{
     cell::RefCell,
     collections::{BTreeMap, HashMap, HashSet},
-    sync::Mutex,
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicU64, Ordering},
+    },
 };
 use superspec_aml::architecture::{Document, Node, Value};
 use superspec_model::{Mesh, architecture::Context, review::Finding};
@@ -55,6 +63,43 @@ const NAMING_METADATA: &[&str] = &[
     "assembly-lod",
 ];
 
+/// A compact Draft scene: built whole, or kept as parts beside the tail that joins them.
+pub(crate) enum Draft {
+    Whole(Scene),
+    /// The tail holds everything but the parts' geometry and the records of their meshes
+    /// ([`superspec_model::composition::join_without_geometry`]). Each part has its key (the
+    /// element's identity, or [`REST`] for the remainder), the serial of its build, and its
+    /// scene, in scene order: the remainder, then each independent element in document order.
+    Parts {
+        tail: Scene,
+        parts: Vec<(String, u64, Arc<Scene>)>,
+    },
+}
+
+/// The key of the part that holds everything that does not stand alone. An element that stands
+/// alone has an identity, which is never empty.
+pub(crate) const REST: &str = "";
+
+impl Draft {
+    /// The scene as one: the tail with each part's geometry appended in order, which is what
+    /// joining the parts whole gives.
+    pub(crate) fn into_scene(self) -> Scene {
+        match self {
+            Self::Whole(scene) => scene,
+            Self::Parts { mut tail, parts } => {
+                for (_, _, part) in &parts {
+                    superspec_model::composition::append_part_geometry(&mut tail, part);
+                }
+                tail
+            }
+        }
+    }
+}
+
+/// Names every part build of every session, so a host's record of a part never matches a build
+/// it did not receive.
+static SERIALS: AtomicU64 = AtomicU64::new(0);
+
 /// The parts of the last scene built, with what each was built from.
 #[derive(Default)]
 pub(crate) struct Store {
@@ -64,7 +109,6 @@ pub(crate) struct Store {
     rest: Option<Kept>,
     chunks: HashMap<String, Kept>,
     assets: Assets,
-    serials: u64,
     reviewed: Option<Reviewed>,
 }
 
@@ -73,7 +117,8 @@ struct Kept {
     metadata: Vec<Node>,
     /// The assets the build asked for, with the version each returned.
     reads: Vec<(String, u64)>,
-    scene: Scene,
+    /// Shared with the host while it encodes the update; held only here otherwise.
+    scene: Arc<Scene>,
     layer: PhysicalLayer,
     /// Names this build of the part and no other.
     serial: u64,
@@ -141,6 +186,15 @@ fn bare(root: &Node) -> Node {
         attributes: root.attributes.clone(),
         children: vec![],
     }
+}
+
+/// The root as the parts' builds read it. Its title is only the scene's displayed metadata (as
+/// the preview's metadata edit holds), which the tail takes from the document itself. Its
+/// identity stays: a build reads it (a floor's profiles are resolved under it).
+fn keyed_root(root: &Node) -> Node {
+    let mut root = bare(root);
+    root.attributes.remove("name");
+    root
 }
 
 /// The identities an attribute value may name. An identity may hold `/` and `:`, which also
@@ -267,7 +321,7 @@ pub(super) fn compile(
     settings: String,
     source: &str,
     inputs: &Inputs<'_>,
-) -> Result<Scene, Diagnostic> {
+) -> Result<Draft, Diagnostic> {
     let whole = || {
         compile_target(
             &[],
@@ -282,6 +336,7 @@ pub(super) fn compile(
             false,
             inputs.observe,
         )
+        .map(Draft::Whole)
     };
     (inputs.observe)("parse-resolve");
     let document = crate::source::prepare(source, superspec_profiles::default_registry())?.document;
@@ -297,7 +352,7 @@ pub(super) fn compile(
                 return whole();
             }
             match store.build(&settings, &document, &alone, inputs)? {
-                Some(scene) => Ok(scene),
+                Some(draft) => Ok(draft),
                 None => whole(),
             }
         },
@@ -329,7 +384,7 @@ impl Kept {
             .chain(&pairs)
             .map(|pair| (pair.0.offset, pair))
             .collect();
-        self.scene
+        Arc::make_mut(&mut self.scene)
             .manifest
             .visit_sources_mut(|location| {
                 // Generated records can have a synthetic origin without an authored range.
@@ -368,9 +423,9 @@ impl Store {
         document: &Document,
         alone: &[bool],
         inputs: &Inputs<'_>,
-    ) -> Result<Option<Scene>, Diagnostic> {
+    ) -> Result<Option<Draft>, Diagnostic> {
         (inputs.observe)("chunk-keys");
-        let root = bare(&document.root);
+        let root = keyed_root(&document.root);
         let mut shared = Vec::new();
         let declared = |known: &BTreeMap<String, Node>| {
             known.len() == document.declarations.len()
@@ -476,7 +531,25 @@ impl Store {
             Err(_) => return Ok(None),
         }
         (inputs.observe)("complete");
-        Ok(Some(scene))
+        let parts = std::iter::once((REST, self.rest.as_ref().expect("joined")))
+            .chain(
+                document
+                    .elements
+                    .iter()
+                    .zip(alone)
+                    .filter(|(_, alone)| **alone)
+                    .map(|(node, _)| (node.id.as_str(), &self.chunks[&node.id])),
+            )
+            .map(|(key, part)| (key.to_owned(), part.serial, part.scene.clone()))
+            .collect();
+        let draft = Draft::Parts { tail: scene, parts };
+        // A scene that did not succeed carries its diagnostics in one piece.
+        Ok(Some(match draft {
+            Draft::Parts { ref tail, .. } if !tail.manifest.success => {
+                Draft::Whole(draft.into_scene())
+            }
+            draft => draft,
+        }))
     }
 
     /// Whether every asset a part read still returns what it returned then. Asking again
@@ -584,22 +657,22 @@ impl Store {
             let version = self.assets.read(&name, inputs.assets).1;
             reads.insert(name, version);
         }
-        self.serials += 1;
         Ok(Some((
             Kept {
                 elements: elements.iter().map(|node| (*node).clone()).collect(),
                 metadata,
                 reads: reads.into_iter().collect(),
-                scene,
+                scene: Arc::new(scene),
                 layer: part.layer,
-                serial: self.serials,
+                serial: SERIALS.fetch_add(1, Ordering::Relaxed) + 1,
             },
             part,
         )))
     }
 
-    /// Joins the parts into the scene of the whole document: the rest first, then each
-    /// independent element in document order. Source context is in document order throughout.
+    /// Joins the parts into the tail of the whole document's scene: everything but their
+    /// geometry, with the rest first and then each independent element in document order.
+    /// Source context is in document order throughout.
     fn join(&self, document: &Document, alone: &[bool], revision: u32) -> Result<Scene, String> {
         let rest = self.rest.as_ref().ok_or("No scene remainder.")?;
         let chunks: Vec<&Kept> = document
@@ -619,15 +692,17 @@ impl Store {
         {
             return Err("The parts approach a budget of the whole scene.".into());
         }
-        let scenes: Vec<&Scene> = parts.iter().map(|part| &part.scene).collect();
+        let scenes: Vec<&Scene> = parts.iter().map(|part| &*part.scene).collect();
         let base = &rest.scene.manifest;
-        let mut scene = superspec_model::composition::join(revision, base.compiler, &scenes)?;
+        let mut scene =
+            superspec_model::composition::join_without_geometry(revision, base.compiler, &scenes)?;
         if scene.image_pixels() > crate::MAX_SCENE_IMAGE_PIXELS as u64 {
             return Err("The parts exceed the image budget of the whole scene.".into());
         }
         let manifest = &mut scene.manifest;
-        manifest.id.clone_from(&base.id);
-        manifest.name.clone_from(&base.name);
+        // The parts' builds do not read the title (see `keyed_root`), so both come from the document.
+        manifest.id.clone_from(&document.root.id);
+        manifest.name = document.root.string("name", &document.root.id);
         manifest.success = parts.iter().all(|part| part.scene.manifest.success);
         manifest.geometry_validation = base.geometry_validation;
         manifest.navigation_validation = base.navigation_validation;

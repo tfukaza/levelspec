@@ -1,4 +1,5 @@
 //! Last accepted AML preview, shared by the native editor and the Wasm worker.
+use crate::worldspec::retained::Draft;
 use crate::{Manifest, Scene, Session};
 use sha2::{Digest, Sha256};
 use std::{cell::RefCell, collections::BTreeMap};
@@ -6,16 +7,20 @@ use superspec_aml::{
     extensions::Element,
     source::{AmlSource, SourceLimits, parse_source},
 };
-use superspec_model::updates::{PreviewBase, compact, encode_preview};
+use superspec_model::updates::{PreviewBase, chunks, compact, encode_preview};
 use superspec_types::diagnostic::{Diagnostic, SourceLocation};
 
 struct Accepted {
     source: String,
     inputs: BTreeMap<String, Input>,
+    /// The whole scene, or for a chunked update the tail its chunks were sent beside.
     scene: Scene,
     draft_materials: bool,
     compact: bool,
     metadata_base: Option<Manifest>,
+    /// What the client holds of a chunked update's chunks and sections. The parts themselves
+    /// stay only with the Draft store, which moves a kept part's sources in place.
+    chunks: Option<chunks::Base>,
 }
 
 impl Accepted {
@@ -59,6 +64,9 @@ pub struct Preview {
     pub draft_materials: bool,
     /// Editor transport supporting retained local meshes and sparse descriptors.
     pub compact: bool,
+    /// Sends a compact Draft scene whole (one flat scene per update) instead of as chunks of its
+    /// kept parts, for clients without chunked updates and for comparing the two.
+    pub flat_draft: bool,
     /// Receives the name of each compact Draft build phase as it starts, for host timing.
     pub observe: Option<std::sync::Arc<dyn Fn(&str) + Send + Sync>>,
     /// Set by a host that knows when an asset changes: a name returns the same bytes for as
@@ -108,6 +116,9 @@ impl Preview {
             && previous.draft_materials == self.draft_materials
             && previous.compact == self.compact
             && (!self.compact || base_revision.is_none() || previous.manifest_at(base_revision).is_some())
+            // A chunked scene's sources live in its parts: only an unchanged source is retained here.
+            && (previous.chunks.is_none()
+                || previous.source == source && base_revision == Some(previous.scene.manifest.revision))
             && let Some(mut manifest) =
                 metadata_edit(&previous.source, source, &previous.scene.manifest)
             && previous.inputs.iter().all(|(name, input)| {
@@ -121,6 +132,13 @@ impl Preview {
             manifest.revision = revision;
             let old = std::mem::replace(&mut previous.scene.manifest, manifest);
             previous.source = source.to_owned();
+            if let Some(held) = previous.chunks.as_mut() {
+                let packet = chunks::encode_retained(&mut previous.scene, held, &old);
+                held.retain_at(revision);
+                previous.metadata_base = Some(old);
+                self.previous = None;
+                return Ok(packet);
+            }
             if self.compact {
                 if Some(base) == base_revision {
                     previous.metadata_base = Some(old);
@@ -157,17 +175,25 @@ impl Preview {
             }
             bytes
         };
-        let mut scene = if self.draft_materials && self.compact {
+        let draft = if self.draft_materials && self.compact {
             let observe = self.observe.clone();
-            session.compile_draft_local(source, revision, &read, cancelled, &|phase| {
-                if let Some(observe) = &observe {
-                    observe(phase);
-                }
-            })?
+            session
+                .compile_draft_parts(source, revision, &read, cancelled, &|phase| {
+                    if let Some(observe) = &observe {
+                        observe(phase);
+                    }
+                })
+                .map(|draft| {
+                    if self.flat_draft {
+                        Draft::Whole(draft.into_scene())
+                    } else {
+                        draft
+                    }
+                })?
         } else if self.draft_materials {
-            session.compile_draft(source, revision, &read, cancelled)?
+            Draft::Whole(session.compile_draft(source, revision, &read, cancelled)?)
         } else {
-            session.compile_cancellable(source, revision, &read, true, cancelled)?
+            Draft::Whole(session.compile_cancellable(source, revision, &read, true, cancelled)?)
         };
         if cancelled() {
             return Err(Diagnostic {
@@ -184,28 +210,35 @@ impl Preview {
                 spatial: None,
             });
         }
-        let base = self
-            .accepted
-            .as_ref()
-            .into_iter()
-            .chain(&self.previous)
-            .filter(|a| a.compact == self.compact)
-            .find_map(|a| {
-                a.manifest_at(base_revision)
-                    .map(|manifest| (&a.scene, manifest))
+        let held = || self.accepted.iter().chain(&self.previous);
+        let (packet, scene, chunked) = if let Draft::Parts { tail, parts } = draft {
+            // A chunked update is encoded against a chunked base at the client's revision only.
+            let base = held().filter(|a| a.compact).find_map(|a| {
+                a.chunks
+                    .as_ref()
+                    .filter(|chunks| Some(chunks.revision()) == base_revision)
+                    .map(|chunks| (&a.scene, chunks))
             });
-        let packet = if self.compact {
-            compact::encode(&mut scene, base, None)
+            let list: Vec<chunks::Part<'_>> = parts
+                .iter()
+                .map(|(key, serial, scene)| chunks::Part {
+                    key,
+                    serial: *serial,
+                    scene,
+                })
+                .collect();
+            let (packet, held, tail) = chunks::encode(tail, &list, base);
+            (packet, tail, Some(held))
         } else {
-            encode_preview(
-                &mut scene,
-                PreviewBase::Compare(
-                    base.filter(|(scene, manifest)| scene.manifest.revision == manifest.revision)
-                        .map(|(scene, _)| scene),
-                ),
-                self.batch_spans,
-                self.foliage_mass_refs,
-            )
+            let mut scene = draft.into_scene();
+            let base = held()
+                .filter(|a| a.compact == self.compact && a.chunks.is_none())
+                .find_map(|a| {
+                    a.manifest_at(base_revision)
+                        .map(|manifest| (&a.scene, manifest))
+                });
+            let packet = self.encode_whole(&mut scene, base);
+            (packet, scene, None)
         };
         let accepted = Accepted {
             source: source.to_owned(),
@@ -214,6 +247,7 @@ impl Preview {
             draft_materials: self.draft_materials,
             compact: self.compact,
             metadata_base: None,
+            chunks: chunked,
         };
         let holds_base =
             |a: &Accepted| a.compact == self.compact && a.manifest_at(base_revision).is_some();
@@ -224,6 +258,23 @@ impl Preview {
         }
         self.accepted = Some(accepted);
         Ok(packet)
+    }
+
+    /// The update of a scene built whole, against the client's base when it holds one.
+    fn encode_whole(&self, scene: &mut Scene, base: Option<(&Scene, &Manifest)>) -> Vec<u8> {
+        if self.compact {
+            compact::encode(scene, base, None)
+        } else {
+            encode_preview(
+                scene,
+                PreviewBase::Compare(
+                    base.filter(|(scene, manifest)| scene.manifest.revision == manifest.revision)
+                        .map(|(scene, _)| scene),
+                ),
+                self.batch_spans,
+                self.foliage_mass_refs,
+            )
+        }
     }
 }
 

@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { PLACEMENT_FLOATS, batchAttribute, type SceneBatch, type ScenePacket } from "../model/packet.ts";
+import { PLACEMENT_FLOATS, batchAttribute, type BatchRows, type SceneBatch, type ScenePacket } from "../model/packet.ts";
 import { BATCH_INPUTS } from "../../generated/contracts/index.ts";
-import { batchAttributeName, batchShaderAttribute, glslAttribute } from "#render-engine";
+import { InstanceSet, batchAttributeName, batchShaderAttribute, glslAttribute, type InstanceId } from "#render-engine";
 
 /**
  * Instanced batches in the viewer (`superspec_model::batches`): one geometry, one material and one `InstancedMesh` per
@@ -86,8 +86,18 @@ export function stressInstances(source: BatchInstances, count: number, volume: T
  * instance (three.js derives them from the instance matrices), so frustum culling, shadow fitting and camera framing
  * see the whole batch.
  */
-export function instancedBatch(geometry: THREE.BufferGeometry, material: THREE.Material, instances: BatchInstances): THREE.InstancedMesh {
-  const mesh = new THREE.InstancedMesh(geometry, material, instances.count);
+export function instancedBatch(geometry: THREE.BufferGeometry, material: THREE.Material, instances: BatchInstances, rows = false): THREE.InstancedMesh {
+  // A batch that may take rows from later updates (`applyBatchRows`) gets room for more instances, so adding one does not
+  // reallocate its instance streams; the spare rows are not drawn (`count`).
+  const capacity = rows ? instances.count + Math.max(8, Math.ceil(instances.count / 4)) : instances.count;
+  const roomy = (values: Float32Array, width: number) => {
+    if (capacity === instances.count) return values;
+    const array = new Float32Array(capacity * width);
+    array.set(values.subarray(0, instances.count * width));
+    return array;
+  };
+  const mesh = new THREE.InstancedMesh(geometry, material, capacity);
+  mesh.count = instances.count;
   const matrix = new THREE.Matrix4(), translation = new THREE.Vector3(), rotation = new THREE.Quaternion(), scale = new THREE.Vector3();
   const p = instances.placements;
   for (let index = 0; index < instances.count; index++) {
@@ -99,9 +109,9 @@ export function instancedBatch(geometry: THREE.BufferGeometry, material: THREE.M
   }
   mesh.instanceMatrix.needsUpdate = true;
   // Tints are linear RGB multipliers, as vertex colors are.
-  if (instances.tints) mesh.instanceColor = new THREE.InstancedBufferAttribute(instances.tints, 3);
-  if (instances.values) geometry.setAttribute(INSTANCE_ATTRIBUTE, new THREE.InstancedBufferAttribute(instances.values, 4));
-  for (const attribute of instances.named ?? []) geometry.setAttribute(batchAttributeName("instance", attribute.name), new THREE.InstancedBufferAttribute(attribute.values, attribute.components));
+  if (instances.tints) mesh.instanceColor = new THREE.InstancedBufferAttribute(roomy(instances.tints, 3), 3);
+  if (instances.values) geometry.setAttribute(INSTANCE_ATTRIBUTE, new THREE.InstancedBufferAttribute(roomy(instances.values, 4), 4));
+  for (const attribute of instances.named ?? []) geometry.setAttribute(batchAttributeName("instance", attribute.name), new THREE.InstancedBufferAttribute(roomy(attribute.values, attribute.components), attribute.components));
   mesh.computeBoundingBox();
   mesh.computeBoundingSphere();
   return mesh;
@@ -134,4 +144,83 @@ export function shareInstanceAttributes(source: THREE.BufferGeometry, target: TH
   for (const [name, attribute] of Object.entries(source.attributes)) {
     if ((attribute as THREE.InstancedBufferAttribute).isInstancedBufferAttribute) target.setAttribute(name, attribute);
   }
+}
+
+/** One batch's rows as an update keeps them from its base (`ScenePacket.batchRows`). */
+export type BatchRowChange = NonNullable<BatchRows["batches"][number]>;
+
+/** Whether two records of one batch draw alike: everything but storage ranges, source, instance count and bounds. */
+export function sameBatchDraw(a: SceneBatch, b: SceneBatch): boolean {
+  const { source: _s, vertexStart: _v, indexStart: _i, instanceStart: _n, valueStart, tintStart, attributes, instanceCount: _c, bounds: _b, ...rest } = a;
+  const { source: _s2, vertexStart: _v2, indexStart: _i2, instanceStart: _n2, valueStart: value2, tintStart: tint2, attributes: attributes2, instanceCount: _c2, bounds: _b2, ...other } = b;
+  const layout = (list: SceneBatch["attributes"]) => JSON.stringify((list ?? []).map(({ name, domain, components }) => [name, domain, components]));
+  return (valueStart === undefined) === (value2 === undefined) && (tintStart === undefined) === (tint2 === undefined)
+    && layout(attributes) === layout(attributes2) && JSON.stringify(rest) === JSON.stringify(other);
+}
+
+/**
+ * The batches of an update whose drawn meshes stay: the update was decoded against the displayed revision, and the batch
+ * keeps its base's mesh, look and instance layout (`superspec_model::updates::rows`). Foliage looks are left to their own
+ * reuse (plant-reuse.ts). A batch whose rows changed is kept only where its rows can be edited in place: not drawn
+ * through a baked look's own geometry.
+ */
+export function keptBatches(packet: ScenePacket, displayed: number | undefined, previous: ReadonlyMap<string, THREE.Mesh>):
+  Map<string, { mesh: THREE.InstancedMesh; rows: BatchRowChange; before: number }> {
+  const kept = new Map<string, { mesh: THREE.InstancedMesh; rows: BatchRowChange; before: number }>();
+  const reuse = packet.batchRows, batches = packet.manifest.batches ?? [];
+  if (!reuse || displayed === undefined || reuse.base !== displayed || reuse.batches.length !== batches.length) return kept;
+  batches.forEach((batch, index) => {
+    const rows = reuse.batches[index], mesh = previous.get(batch.id) as THREE.InstancedMesh | undefined;
+    const old = mesh?.userData.source as SceneBatch | undefined;
+    if (!rows || !mesh?.isInstancedMesh || batch.foliage || !old || old.id !== batch.id || old.instanceCount === undefined || !sameBatchDraw(old, batch)) return;
+    // The rows name the base's rows: a displayed batch with another count is not that base, so it is built again.
+    if (rows.before !== old.instanceCount) return;
+    const changed = rows.changed.length > 0 || batch.instanceCount !== old.instanceCount || rows.kept.length !== 1 || rows.kept[0][1] !== 0;
+    const baked = mesh.userData.sourceGeometry && mesh.userData.sourceGeometry !== mesh.geometry;
+    if (changed && (baked || mesh.userData.paintedMass || InstanceSet.refusal([mesh]))) return;
+    kept.set(batch.id, { mesh, rows, before: old.instanceCount });
+  });
+  return kept;
+}
+
+/**
+ * Applies a kept batch's row changes to its displayed mesh through Super Render's instance store: the rows the update
+ * replaced are upserted under their ids, new rows are added, rows it dropped are removed, and the rows are then laid out
+ * in the batch's new order, so instance indices stay the packet's (picking, placement owners and LOD pools read them).
+ * The mesh must hold its base rows, in order: call this once LOD pools and drag previews have given its rows back.
+ */
+export function applyBatchRows(mesh: THREE.InstancedMesh, rows: BatchRowChange, packet: ScenePacket, batch: SceneBatch, before: number): boolean {
+  if (rows.before !== before) throw Error(`Batch ${batch.id} rows name ${rows.before} base rows; the mesh holds ${before}.`);
+  const unchanged = rows.changed.length === 0 && batch.instanceCount === before && rows.kept.length === 1 && rows.kept[0][1] === 0;
+  if (unchanged) return false;
+  const ids: InstanceId[] = (mesh.userData.instanceRows as InstanceId[] | undefined)?.length === before
+    ? mesh.userData.instanceRows : Array.from({ length: before }, (_, row) => row);
+  let next = Math.max(before, (mesh.userData.nextInstanceRow as number | undefined) ?? 0);
+  mesh.count = before;
+  const set = new InstanceSet([[mesh]], { ids, ordered: true });
+  const order: InstanceId[] = new Array(batch.instanceCount), named = new Uint8Array(before);
+  for (const [start, from, count] of rows.kept) for (let k = 0; k < count; k++) { order[start + k] = ids[from + k]; named[from + k] = 1; }
+  const data = packet.batches!, matrix = new THREE.Matrix4(), translation = new THREE.Vector3(), rotation = new THREE.Quaternion(), scale = new THREE.Vector3();
+  const instanceLanes = (batch.attributes ?? []).filter(attribute => attribute.domain === "instance");
+  for (const [row, from] of rows.changed) {
+    const id = from === null ? next++ : ids[from];
+    if (from !== null) named[from] = 1;
+    order[row] = id;
+    const p = data.placements, at = (batch.instanceStart + row) * PLACEMENT_FLOATS;
+    matrix.compose(translation.set(p[at], p[at + 1], p[at + 2]), rotation.set(p[at + 3], p[at + 4], p[at + 5], p[at + 6]), scale.set(p[at + 7], p[at + 8], p[at + 9]));
+    const lanes: Record<string, ArrayLike<number>> = {};
+    if (batch.valueStart !== undefined) lanes[INSTANCE_ATTRIBUTE] = data.values.subarray((batch.valueStart + row) * 4, (batch.valueStart + row + 1) * 4);
+    for (const attribute of instanceLanes) lanes[batchAttributeName("instance", attribute.name)] = data.attributes.subarray(attribute.start + row * attribute.components, attribute.start + (row + 1) * attribute.components);
+    const color = batch.tintStart === undefined ? undefined : data.tints.subarray((batch.tintStart + row) * 3, (batch.tintStart + row + 1) * 3);
+    set.upsert(id, { matrix, lanes, ...(color ? { color } : {}) });
+  }
+  for (let row = 0; row < before; row++) if (!named[row]) set.remove(ids[row]);
+  set.arrange(order);
+  set.dispose();
+  mesh.userData.instanceRows = order;
+  mesh.userData.nextInstanceRow = next;
+  // Culling and shadow fitting read bounds that cover every instance.
+  mesh.computeBoundingBox();
+  mesh.computeBoundingSphere();
+  return true;
 }

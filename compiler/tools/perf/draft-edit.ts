@@ -6,7 +6,8 @@
  *   node --experimental-transform-types tools/perf/draft-edit.ts <scene.aml> [rounds]
  *
  * DRAFT_EDIT_SCENARIOS names a JSON file of setup edits and named edits, each built and restored.
- * DRAFT_EDIT_VERIFY=1 decodes every update as the editor does and compares it with a full packet of the same source.
+ * DRAFT_EDIT_VERIFY=1 applies every update of the run to one client, as the editor does, and compares the scene it holds
+ * after each with a full packet of the same source from a second compiler (so the first keeps its base throughout).
  *
  * Each request clears and remounts its assets as the worker does. Shipped companions are read
  * from the engine's library roots; the files of the scene's folder are supplied with each request.
@@ -45,6 +46,8 @@ function assetFile(name: string): string | undefined {
 
 initSync({ module: readFileSync(resolve(compilerRoot, "generated/wasm/superspec_wasm_bg.wasm")) });
 const compiler = new Compiler();
+// DRAFT_EDIT_FLAT=1 sends each update as one flat scene, as before chunked updates.
+if (process.env.DRAFT_EDIT_FLAT) compiler.set_flat_draft(true);
 const mounted = new Map<string, Uint8Array>();
 let texturesReady = false;
 let discovered: string | undefined;
@@ -110,7 +113,14 @@ function breakdown(bytes: Uint8Array): string {
   const c = header.manifest?.batchCounts;
   const spans = header.batchSpans as [number, number][] | null;
   // A keyed update carries listed meshes and every instance; its size is the payload left after scene meshes.
-  if (header.batchMeshes) return `header ${(size / 1e6).toFixed(2)} MB (batch records ${(JSON.stringify(header.batches).length / 1e6).toFixed(2)} MB, mesh records ${(JSON.stringify(header.meshRecords ?? header.meshRows ?? header.meshChanges).length / 1e6).toFixed(2)} MB), keyed batches with ${header.batchMeshes.length} new meshes and payload ${((bytes.length - 8 - size) / 1e6).toFixed(2)} MB`;
+  if (header.batchMeshes) {
+    // Instance sets the base holds: unchanged ([base]) or sending rows ([base, kept, changed]); the rest travel whole.
+    const travel = (header.batchInstances ?? []) as (null | unknown[])[];
+    const same = travel.filter(entry => entry?.length === 1).length;
+    const rowSets = travel.filter(entry => entry?.length === 3) as [number, unknown[], unknown[]][];
+    const rows = rowSets.length ? `, ${same} sets unchanged, ${rowSets.length} sending ${rowSets.reduce((n, entry) => n + entry[2].length, 0)} rows` : same ? `, ${same} sets unchanged` : "";
+    return `header ${(size / 1e6).toFixed(2)} MB (batch records ${(JSON.stringify(header.batches).length / 1e6).toFixed(2)} MB, mesh records ${(JSON.stringify(header.meshRecords ?? header.meshRows ?? header.meshChanges).length / 1e6).toFixed(2)} MB), keyed batches with ${header.batchMeshes.length} new meshes${rows} and payload ${((bytes.length - 8 - size) / 1e6).toFixed(2)} MB`;
+  }
   const batches = spans ? 4 * spans.reduce((sum, span) => sum + span[1], 0)
     : c ? 4 * (c.vertices * 11 + c.indices + c.instances * 10 + c.values * 4 + c.tints * 3 + (c.attributes ?? 0)) : 0;
   const mb = (n: number) => `${(n / 1e6).toFixed(2)} MB`;
@@ -121,15 +131,32 @@ function breakdown(bytes: Uint8Array): string {
   return `header ${mb(size)} (batch records ${mb(JSON.stringify(header.batches).length)}, mesh records ${mb(JSON.stringify(header.meshRecords ?? header.meshRows ?? header.meshChanges).length)}), batch data ${mb(batches)}, other ${mb(bytes.length - 8 - size - batches)}${batchMeshes}`;
 }
 
+/** The editor's client: it applies every update of the run in turn, as the editor does, and never starts again. */
 const updates = new SceneUpdates();
+/** A second compiler builds the full packets compared against, so the first keeps its own base from edit to edit. */
+const reference = process.env.DRAFT_EDIT_VERIFY ? new Compiler() : undefined;
+let chain = 0;
 
-/** The editor's decoded update must equal a standalone packet of the same source. */
+/** The scene the client holds after this update must equal a standalone packet of the same source. */
 function verify(label: string, bytes: Uint8Array, source: string, revision: number): void {
   const decoded = updates.decodePreview(bytes.slice().buffer);
-  const full = new SceneUpdates().decodePreview(compiler.preview_compact_packet(source, revision, undefined).slice().buffer);
+  chain++;
+  reference!.clear_assets();
+  for (const [name, asset] of mounted) reference!.set_asset(name, asset);
+  const full = new SceneUpdates().decodePreview(reference!.preview_compact_packet(source, revision, undefined).slice().buffer);
   const differs = (a: ScenePacket, b: ScenePacket): string | undefined => {
     if (JSON.stringify(a.manifest.batches) !== JSON.stringify(b.manifest.batches)) return "batch records";
     if (JSON.stringify(a.manifest.meshes) !== JSON.stringify(b.manifest.meshes)) return "mesh records";
+    // Everything else the editor reads from the manifest, field by field (a chunked update joins it from chunks and sections).
+    const { meshes: _a, batches: _b, ...restA } = a.manifest, { meshes: _c, batches: _d, ...restB } = b.manifest;
+    for (const name of new Set([...Object.keys(restA), ...Object.keys(restB)])) {
+      if (JSON.stringify((restA as Record<string, unknown>)[name]) !== JSON.stringify((restB as Record<string, unknown>)[name])) return `manifest ${name}`;
+    }
+    const draws = (packet: ScenePacket) => JSON.stringify([...packet.localDraws ?? []].sort(([x], [y]) => x < y ? -1 : x > y ? 1 : 0)
+      .map(([id, draw]) => [id, draw.geometry.id, draw.geometry.positions.length, draw.geometry.indices.length, [...draw.transform]]));
+    if (draws(a) !== draws(b)) return "local draws";
+    const inputs = (packet: ScenePacket) => JSON.stringify([...packet.meshAttributes ?? []].map(([id, list]) => [id, list.map(input => [input.name, input.components, [...input.values]])]));
+    if (inputs(a) !== inputs(b)) return "mesh inputs";
     for (const name of ["positions", "normals", "uvs", "colors", "indices", "placements", "values", "tints", "attributes"] as const) {
       const x = a.batches?.[name], y = b.batches?.[name];
       if (!x || !y) { if (x !== y) return name; continue; }
@@ -142,8 +169,8 @@ function verify(label: string, bytes: Uint8Array, source: string, revision: numb
     return undefined;
   };
   const difference = differs(decoded, full);
-  if (difference) throw Error(`${label}: the decoded update differs from a full packet in its ${difference}.`);
-  console.log("  verified against a full packet");
+  if (difference) throw Error(`${label}: after ${chain} updates the client's scene differs from a full packet in its ${difference}.`);
+  console.log(`  verified against a full packet after ${chain} updates in one chain`);
 }
 
 function replaced(source: string, from: string, to: string): string {

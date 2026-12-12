@@ -2,6 +2,8 @@
 //! preview, reporting wall time per build phase and how many artifacts each build produced.
 //!
 //! `cargo run --release --example draft_edit_bench -- <scene.aml> [rounds]`
+//!
+//! `DRAFT_EDIT_DUMP=<dir>` also writes each packet to `<dir>/<revision>.bin`, for inspection.
 use std::{
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
@@ -66,12 +68,15 @@ fn main() {
     let mut preview = Preview::default();
     preview.draft_materials = true;
     preview.compact = true;
+    // `DRAFT_EDIT_FLAT=1` sends each update as one flat scene, as before chunked updates.
+    preview.flat_draft = std::env::var_os("DRAFT_EDIT_FLAT").is_some();
     preview.observe = Some(Arc::new(move |phase: &str| {
         recorded
             .lock()
             .unwrap()
             .push((phase.to_owned(), Instant::now()));
     }));
+    let dump = std::env::var_os("DRAFT_EDIT_DUMP").map(PathBuf::from);
     let mut revision = 0;
     let mut build = |label: &str, source: &str| {
         revision += 1;
@@ -90,6 +95,11 @@ fn main() {
             .unwrap_or_else(|error| panic!("{label}: {} {}", error.code, error.message));
         let end = Instant::now();
         let after = session.artifact_usage();
+        if let Some(directory) = &dump {
+            std::fs::create_dir_all(directory).expect("dump directory");
+            std::fs::write(directory.join(format!("{revision}.bin")), &packet)
+                .expect("dumped packet");
+        }
         println!(
             "{label}: {:.0} ms, packet {} bytes, produced {} world + {} catalog artifacts, catalog store {} entries {:.1} MB",
             (end - start).as_secs_f64() * 1000.,

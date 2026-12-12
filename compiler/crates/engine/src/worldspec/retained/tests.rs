@@ -677,3 +677,130 @@ fn a_part_answered_from_the_catalog_depends_on_what_the_answer_read() {
     editor.check("species file restored", &grove);
     assert_eq!(editor.built.get(), 2);
 }
+
+/// The retained scene kept as parts: the tail and, in scene order, each part's key and build.
+fn parts(editor: &Editor, source: &str) -> (Scene, Vec<(String, u64)>) {
+    editor.revision.set(editor.revision.get() + 1);
+    let draft = editor
+        .session
+        .compile_draft_parts(
+            source,
+            editor.revision.get(),
+            &|name| editor.read(name),
+            &|| false,
+            &|_| {},
+        )
+        .unwrap();
+    let super::Draft::Parts { tail, parts } = draft else {
+        panic!("the scene was built whole");
+    };
+    assert!(tail.manifest.meshes.is_empty() && tail.positions.is_empty());
+    let keys = parts
+        .into_iter()
+        .map(|(key, serial, _)| (key, serial))
+        .collect();
+    (tail, keys)
+}
+
+#[test]
+fn a_kept_scene_names_each_part_and_the_build_it_came_from() {
+    let editor = Editor::new();
+    let open = park(&two_plazas("north", "south"), "44 6 0", "");
+    let (_, first) = parts(&editor, &open);
+    let keys: Vec<&str> = first.iter().map(|(key, _)| key.as_str()).collect();
+    assert_eq!(keys, [super::REST, "north", "south", "oak", "patch"]);
+    // An edit builds one part again; the others keep their builds.
+    let edited = open.replace(
+        r#"id="south" src="kit.prefab.json" points="20 0; 34 0; 34 12; 20 12""#,
+        r#"id="south" src="kit.prefab.json" points="20 0; 33 0; 33 12; 20 12""#,
+    );
+    let (_, second) = parts(&editor, &edited);
+    for ((key, before), (_, after)) in first.iter().zip(&second) {
+        assert_eq!(before == after, key != "south", "{key}");
+    }
+    // The scene's title is the document's, and changing it builds nothing again.
+    let renamed = edited.replace(r#"name="Park""#, r#"name="Pocket park""#);
+    let (tail, third) = parts(&editor, &renamed);
+    assert_eq!(third, second);
+    assert_eq!(
+        (tail.manifest.id.as_str(), tail.manifest.name.as_str()),
+        ("park", "Pocket park")
+    );
+    // Parts from another session never share a build.
+    let other = Editor::new();
+    let (_, elsewhere) = parts(&other, &renamed);
+    assert!(elsewhere.iter().all(|part| !third.contains(part)));
+}
+
+#[test]
+fn a_preview_sends_the_parts_built_again_as_chunks() {
+    use crate::studiospec::preview::Preview;
+    use superspec_model::updates::{chunks, compact};
+    let editor = Editor::new();
+    let read = |name: &str| editor.read(name);
+    let header = |bytes: &[u8]| -> Value {
+        let length = u32::from_le_bytes(bytes[4..8].try_into().unwrap()) as usize;
+        serde_json::from_slice(&bytes[8..8 + length]).unwrap()
+    };
+    let sent = |header: &Value| -> Vec<String> {
+        header["chunks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|entry| entry["key"].as_str().map(str::to_owned))
+            .collect()
+    };
+    let mut preview = Preview::default();
+    preview.draft_materials = true;
+    preview.compact = true;
+    let open = park(&two_plazas("north", "south"), "44 6 0", "");
+    let first = preview
+        .update(&editor.session, &open, 1, None, &read, &|| false)
+        .unwrap();
+    assert_eq!(&first[..4], &chunks::MAGIC);
+    assert!(header(&first)["baseRevision"].is_null());
+    assert_eq!(sent(&header(&first)).len(), 5);
+    let edited = open.replace(
+        r#"id="south" src="kit.prefab.json" points="20 0; 34 0; 34 12; 20 12""#,
+        r#"id="south" src="kit.prefab.json" points="20 0; 33 0; 33 12; 20 12""#,
+    );
+    let edit = preview
+        .update(&editor.session, &edited, 2, Some(1), &read, &|| false)
+        .unwrap();
+    assert_eq!(header(&edit)["baseRevision"], 1);
+    assert_eq!(sent(&header(&edit)), ["south"]);
+    assert!(edit.len() < first.len());
+    // A client without the base is sent every chunk again.
+    let fresh = preview
+        .update(&editor.session, &open, 3, None, &read, &|| false)
+        .unwrap();
+    assert_eq!(sent(&header(&fresh)).len(), 5);
+    // A host that asks for flat scenes gets one, and no chunked base is used for it.
+    preview.flat_draft = true;
+    let flat = preview
+        .update(&editor.session, &edited, 4, Some(3), &read, &|| false)
+        .unwrap();
+    assert_eq!(&flat[..4], &compact::MAGIC);
+    assert!(header(&flat)["baseRevision"].is_null());
+}
+
+#[test]
+fn a_root_identity_edit_rebuilds_parts_that_resolve_profiles_under_it() {
+    let editor = Editor::new();
+    // The plaza's outline is a profile, which its build resolves under the document's root.
+    let outlined = |root: &str| {
+        park(
+            r#"  <floor id="north" src="kit.prefab.json" profile="north-outline" elevation="0.05" program="garden" density="sparse" seed="3" use="plaza" thickness="0.05"/>"#,
+            "44 6 0",
+            r#"  <profile id="north-outline" points="0 0; 14 0; 14 12; 0 12"/>"#,
+        )
+        .replace(r#"id="park""#, &format!(r#"id="{root}""#))
+    };
+    editor.check("open", &outlined("park"));
+    let renamed = editor.check("root identity edited", &outlined("pocket"));
+    assert_eq!(renamed.manifest.id, "pocket");
+    assert!(
+        editor.built.get() > 0,
+        "parts that read the root identity are built again"
+    );
+}

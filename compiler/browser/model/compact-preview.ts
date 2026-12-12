@@ -5,11 +5,13 @@ import { MAX_PREVIEW_INDICES, MAX_PREVIEW_MESHES, MAX_PREVIEW_VERTICES } from ".
 export const COMPACT_UPDATE_MAGIC = 0x4c535532;
 
 type SourceKey = [number, number, number, number | null];
-type Change = [0, unknown] | [1, Record<string, Change>] | [2, [number, Change][]];
+export type Change = [0, unknown] | [1, Record<string, Change>] | [2, [number, Change][]];
 type Placement = [string, number[]];
 /** A base record by index with new ranges and, when it moved, its new source; or a whole record. */
 type MeshRow = [number, number, number, SourceLocation | null] | SceneMesh;
-type BatchRow = [number, [number, number, number, number | null, number | null], number[], SourceLocation | null] | SceneBatch;
+type Ranges = [number, number, number, number | null, number | null];
+/** `Kept` (four entries) or `Resized` (six: with a new instance count and bounds), or a whole record. */
+type BatchRow = [number, Ranges, number[], SourceLocation | null] | [number, Ranges, number[], SourceLocation | null, number, SceneBatch["bounds"]] | SceneBatch;
 
 /** Rebuilds a batch table whose identities moved (`compact.rs` `Row`). Ranges are checked later by `validatePacketData`. */
 function batchRows(rows: BatchRow[], from: readonly SceneBatch[] | undefined): SceneBatch[] {
@@ -18,17 +20,25 @@ function batchRows(rows: BatchRow[], from: readonly SceneBatch[] | undefined): S
     if (!Array.isArray(row)) return row;
     const [index, ranges, starts, source] = row;
     const old = from[index];
-    if (!old || !Array.isArray(ranges) || ranges.length !== 5 || !Array.isArray(starts)
+    if (!old || (row.length !== 4 && row.length !== 6) || !Array.isArray(ranges) || ranges.length !== 5 || !Array.isArray(starts)
       || starts.length !== (old.attributes?.length ?? 0)) throw Error("Invalid kept batch row.");
     const [vertexStart, indexStart, instanceStart, valueStart, tintStart] = ranges;
     if ((valueStart === null) !== (old.valueStart === undefined) || (tintStart === null) !== (old.tintStart === undefined)) throw Error("Invalid kept batch row.");
     const batch: SceneBatch = { ...old, vertexStart, indexStart, instanceStart, source: source ?? old.source };
+    if (row.length === 6) { batch.instanceCount = row[4]; batch.bounds = row[5]; }
     if (valueStart !== null) batch.valueStart = valueStart;
     if (tintStart !== null) batch.tintStart = tintStart;
     if (old.attributes) batch.attributes = old.attributes.map((attribute, i) => ({ ...attribute, start: starts[i] }));
     return batch;
   });
 }
+
+/**
+ * One batch's instance transport (`superspec_model::updates::rows`): `null` travels whole, `[base]` is the base batch's
+ * instances, `[base, kept, changed]` copies runs `[new start, base start, count]` and reads each changed row
+ * `[new index, replaced base index or null]` from the payload.
+ */
+export type BatchInstances = null | [number] | [number, [number, number, number][], [number, number | null][]];
 
 export interface CompactHeader {
   manifest: Manifest;
@@ -37,6 +47,8 @@ export interface CompactHeader {
   batchSpans: [number, number][] | null;
   /** Present when batch data is keyed (`superspec_model::updates::batch_meshes`): the meshes the payload carries. */
   batchMeshes?: string[] | null;
+  /** With keyed batch data, how each batch's instances travel (`superspec_model::updates::rows`); absent: all whole. */
+  batchInstances?: BatchInstances[];
   foliageMassRefs: [number, number][];
   meshRecords: SceneMesh[] | null;
   /** The mesh table by identity (`compact.rs` `MeshRow`), instead of records and positional changes. */
@@ -45,7 +57,9 @@ export interface CompactHeader {
   sourceChanges: [SourceKey, SourceLocation][];
   geometryLods: Manifest["geometryLods"] | null;
   architecture: Change | null;
-  batches: { records: SceneBatch[] | null; sources: [number, SourceLocation][]; changes: [number, SceneBatch][]; rows?: BatchRow[] };
+  batches: { records: SceneBatch[] | null; sources: [number, SourceLocation][]; changes: [number, SceneBatch][];
+    /** Records that differ only in instance count and bounds: index, count, bounds. */
+    instances?: [number, number, SceneBatch["bounds"]][]; rows?: BatchRow[] };
   geometryRefs: (number | null)[] | null;
   changedGeometry: [number, number | null][];
   assets: (number | null)[];
@@ -57,7 +71,7 @@ export interface CompactHeader {
 }
 
 /** Copies only changed containers while applying a patch to read-only architectural data. */
-function applyChange(base: unknown, change: Change, depth = 0): unknown {
+export function applyChange(base: unknown, change: Change, depth = 0): unknown {
   if (depth > 256 || !Array.isArray(change) || change.length !== 2) throw Error("Invalid architecture patch.");
   if (change[0] === 0) return change[1];
   if (change[0] === 1 && base && typeof base === "object" && !Array.isArray(base)) {
@@ -85,6 +99,12 @@ function patchRows<T, U>(base: readonly T[], changes: readonly [number, U][], me
     result[index] = merge(result[index], value);
   }
   return result;
+}
+
+function instanceChanges(changes: CompactHeader["batches"]["instances"]): [number, [number, SceneBatch["bounds"]]][] {
+  if (changes === undefined) return [];
+  if (!Array.isArray(changes) || changes.some(change => !Array.isArray(change) || change.length !== 3)) throw Error("Invalid batch instance changes.");
+  return changes.map(([index, count, bounds]) => [index, [count, bounds]]);
 }
 
 /** Resolves mesh, source and architecture tables against the exact accepted revision. */
@@ -122,8 +142,9 @@ export function compactManifest(header: CompactHeader, base?: ScenePacket) {
   if (geometryLods?.length) manifest.geometryLods = geometryLods;
   if (architecture) manifest.architecture = architecture;
   const rows = header.batches.rows;
-  const batches = header.batches.records ?? (rows ? batchRows(rows, from?.batches) : null) ?? patchRows(
+  const batches = header.batches.records ?? (rows ? batchRows(rows, from?.batches) : null) ?? patchRows(patchRows(
     patchRows(from?.batches ?? [], header.batches.sources, (batch, source) => ({ ...batch, source })),
+    instanceChanges(header.batches.instances), (batch, [instanceCount, bounds]) => ({ ...batch, instanceCount, bounds })),
     header.batches.changes, (_, batch) => batch);
   if (!Array.isArray(batches)) throw Error("Invalid compact batch table.");
   if (batches.length) {

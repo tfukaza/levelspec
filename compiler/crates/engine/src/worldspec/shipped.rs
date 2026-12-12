@@ -282,6 +282,8 @@ impl Session {
         )
     }
 
+    /// The compact Draft scene as one flat scene: what the retained parts deliver joined.
+    #[cfg(test)]
     pub(crate) fn compile_draft_local(
         &self,
         source: &str,
@@ -290,7 +292,21 @@ impl Session {
         cancelled: &(dyn Fn() -> bool + Sync),
         observe: &dyn Fn(&str),
     ) -> Result<Scene, Diagnostic> {
-        self.compile_request(
+        self.compile_draft_parts(source, revision, assets, cancelled, observe)
+            .map(super::retained::Draft::into_scene)
+    }
+
+    /// The compact Draft scene from the parts kept since the last build, with the parts left
+    /// apart from the tail that joins them, for a host that sends them as chunks.
+    pub(crate) fn compile_draft_parts(
+        &self,
+        source: &str,
+        revision: u32,
+        assets: &dyn Fn(&str) -> Result<Vec<u8>, String>,
+        cancelled: &(dyn Fn() -> bool + Sync),
+        observe: &dyn Fn(&str),
+    ) -> Result<super::retained::Draft, Diagnostic> {
+        self.request(
             &[],
             source,
             revision,
@@ -380,6 +396,32 @@ impl Session {
         observe: &dyn Fn(&str),
         retained: bool,
     ) -> Result<Scene, Diagnostic> {
+        self.request(
+            placements,
+            source,
+            revision,
+            assets,
+            visual,
+            cancelled,
+            retain_solids,
+            observe,
+            retained,
+        )
+        .map(super::retained::Draft::into_scene)
+    }
+
+    fn request(
+        &self,
+        placements: &[superspec_model::instances::Model],
+        source: &str,
+        revision: u32,
+        assets: &dyn Fn(&str) -> Result<Vec<u8>, String>,
+        visual: assembly::Visual,
+        cancelled: &(dyn Fn() -> bool + Sync),
+        retain_solids: bool,
+        observe: &dyn Fn(&str),
+        retained: bool,
+    ) -> Result<super::retained::Draft, Diagnostic> {
         let epoch = self.begin_build();
         let runtime = &self.runtime;
         self.producer_states.with(
@@ -426,6 +468,7 @@ impl Session {
                     retain_solids,
                     observe,
                 )
+                .map(super::retained::Draft::Whole)
             },
         )
     }

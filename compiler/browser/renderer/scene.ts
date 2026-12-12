@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { disposePacketMesh, LocalGeometryPool, LocalMaterialPool, publishPacketMeshes } from "./packet-meshes.ts";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import type { LiveProgram, SceneBatch, SceneMaterial, SceneMesh, ScenePacket } from "../model/packet.ts";
+import type { LiveProgram, PacketChunk, SceneBatch, SceneMaterial, SceneMesh, ScenePacket } from "../model/packet.ts";
+import { chunkOf } from "../model/chunk-preview.ts";
 import { TEXTURE_SAMPLER_CHANNELS, type TextureSampler } from "../model/texture-samplers.ts";
 import { canopyInput, decodeCanopy, type CanopyDraw } from "../runtime/canopy.ts";
 import { decodePaintedMass, massInput, type PaintedMassDraw } from "../runtime/painted-mass.ts";
@@ -11,7 +12,7 @@ import type { FoliageCompiler, FoliageRequest } from "../runtime/foliage-compile
 import { GroundFields, findGround, missingSceneFields, reportMissingField } from "./scene-fields.ts";
 import { PacketPaneBatches } from "./packet-pane-batches.ts";
 import { PacketStaticBatches } from "./packet-static-batches.ts";
-import { SHADE_NORMAL, batchGeometry, batchInstances, instancedBatch, lightByShadeNormal, stressInstances } from "./batch.ts";
+import { SHADE_NORMAL, applyBatchRows, batchGeometry, batchInstances, instancedBatch, keptBatches, lightByShadeNormal, stressInstances, type BatchRowChange } from "./batch.ts";
 import { bindMeshAttributes, matchesMeshAttributes } from "./mesh-attributes.ts";
 import type { NavigationMesh, ValidationReport } from "../model/validation.ts";
 import { ProgramTextureCache, TexturePool, imageIdentity, textureViewKey } from "./textures.ts";
@@ -73,8 +74,31 @@ function navigationSurface(data: NavigationMesh, color: number): THREE.Mesh {
   return surface;
 }
 
+/** Where a mesh's geometry lives: its chunk's own arrays in a chunked packet (no scene-wide join), else the scene's. */
+interface MeshArrays {
+  positions: Float32Array; normals: Float32Array; uvs: Float32Array; colors: Float32Array; indices: Uint32Array;
+  vertexStart: number; indexStart: number; chunk?: PacketChunk;
+}
+function meshArrays(packet: ScenePacket, source: SceneMesh): MeshArrays {
+  const at = packet.chunks && chunkOf(packet, source);
+  if (at) {
+    const { chunk } = at;
+    return { positions: chunk.positions, normals: chunk.normals, uvs: chunk.uvs, colors: chunk.colors, indices: chunk.indices,
+      vertexStart: at.vertexStart, indexStart: at.indexStart, chunk };
+  }
+  return { positions: packet.positions, normals: packet.normals, uvs: packet.uvs, colors: packet.colors, indices: packet.indices,
+    vertexStart: source.vertexStart, indexStart: source.indexStart };
+}
+
+/** The identity of a mesh's geometry in a chunked packet: its chunk's data and its place there. A chunk kept by an update
+ * keeps its data token, so its meshes are kept without comparing their values. */
+function chunkGeometry(arrays: MeshArrays): string | undefined {
+  return arrays.chunk && `${arrays.vertexStart}/${arrays.indexStart}`;
+}
+
 /** Compares uploaded attributes against current Rust buffers without allocating replacement geometry. */
-function sameGeometry(mesh: THREE.Mesh, packet: ScenePacket, source: SceneMesh): boolean {
+function sameGeometry(mesh: THREE.Mesh, packet: ScenePacket, source: SceneMesh, arrays = meshArrays(packet, source)): boolean {
+  if (arrays.chunk && mesh.userData.chunkGeometry === arrays.chunk.geometry) return mesh.userData.chunkRange === chunkGeometry(arrays);
   const matches = (current: ArrayLike<number>, incoming: ArrayLike<number>, start: number, count: number): boolean => {
     if (current.length !== count) return false;
     for (let i = 0; i < count; i++) if (current[i] !== incoming[start + i]) return false;
@@ -94,11 +118,12 @@ function sameGeometry(mesh: THREE.Mesh, packet: ScenePacket, source: SceneMesh):
       }
     }
   }
-  return matches(geometry.getAttribute("position").array, packet.positions, source.vertexStart * 3, source.vertexCount * 3)
-    && matches(geometry.getAttribute("normal").array, packet.normals, source.vertexStart * 3, source.vertexCount * 3)
-    && matches(geometry.getAttribute("uv").array, packet.uvs, source.vertexStart * 2, source.vertexCount * 2)
-    && matches(geometry.getAttribute("color").array, packet.colors, source.vertexStart * 3, source.vertexCount * 3)
-    && matches(geometry.getIndex()!.array, packet.indices, source.indexStart, source.indexCount);
+  const { vertexStart, indexStart } = arrays;
+  return matches(geometry.getAttribute("position").array, arrays.positions, vertexStart * 3, source.vertexCount * 3)
+    && matches(geometry.getAttribute("normal").array, arrays.normals, vertexStart * 3, source.vertexCount * 3)
+    && matches(geometry.getAttribute("uv").array, arrays.uvs, vertexStart * 2, source.vertexCount * 2)
+    && matches(geometry.getAttribute("color").array, arrays.colors, vertexStart * 3, source.vertexCount * 3)
+    && matches(geometry.getIndex()!.array, arrays.indices, indexStart, source.indexCount);
 }
 
 /** A shaded material as the viewer holds it: the uniforms every mesh of it shares, and its plan's when it bakes from one. */
@@ -1067,7 +1092,7 @@ export class RustScene {
     const leases = new Set<string>();
     const identities = packet.assetIdentities ??= new Map<string, Promise<string>>();
     const previousMeshes = new Map(this.models.children.map(object => [object.name, object as THREE.Mesh]));
-    const reused: { mesh: THREE.Mesh; source: SceneMesh; transform?: readonly number[] }[] = [];
+    const reused: { mesh: THREE.Mesh; source: SceneMesh; transform?: readonly number[]; rows?: { change: BatchRowChange; before: number } }[] = [];
     const ordered: THREE.Mesh[] = [];
     const preparedLodMaterials: PreparedPacketMaterialLod[] = [];
     let look: SceneLook | undefined;
@@ -1114,6 +1139,8 @@ export class RustScene {
       const requests = new Map<string, { id: string; color: boolean; sampler?: TextureSampler; exact?: boolean }>();
       // Instanced batches are drawn beside the meshes: a batch's record has a mesh's fields, and its data is its own.
       const batches = packet.manifest.batches ?? [];
+      // Batches whose instance sets the update kept keep their meshes; changed rows are applied at commit.
+      const keptSets = this.batchStress ? new Map() : keptBatches(packet, this.displayedRevision, previousMeshes);
       const retained = !this.batchStress && retainedPlants(this.previousPlantPacket, packet, batch => {
         const mesh = previousMeshes.get(batch.id);
         const mass = batch.foliage?.mass;
@@ -1230,13 +1257,22 @@ export class RustScene {
         }
         const previous = previousMeshes.get(descriptor.id);
         const local = packet.localDraws?.get(descriptor.id);
+        const keptSet = batch && keptSets.get(batch.id);
+        if (keptSet && previous && previous === keptSet.mesh && previous.userData.materialSignature === signature) {
+          reused.push({ mesh: previous, source: descriptor, rows: { change: keptSet.rows, before: keptSet.before } });
+          ordered.push(previous);
+          continue;
+        }
         if (batch && previous && retained && retained.has(batch.id)) {
           reused.push({ mesh: previous, source: descriptor });
           ordered.push(previous);
           continue;
         }
+        const arrays = batch || local ? undefined : meshArrays(packet, descriptor);
         if (!batch && previous && !(previous as THREE.InstancedMesh).isInstancedMesh && (previous.userData.source?.visible ?? previous.visible) === descriptor.visible && previous.userData.materialSignature === signature
-          && (local ? previous.userData.localGeometry === local.geometry : !previous.userData.localGeometry && sameGeometry(previous, packet, descriptor))) {
+          && (local ? previous.userData.localGeometry === local.geometry : !previous.userData.localGeometry && sameGeometry(previous, packet, descriptor, arrays))) {
+          // A mesh of a rebuilt chunk with the same values now belongs to the new chunk's data.
+          if (arrays?.chunk) { previous.userData.chunkGeometry = arrays.chunk.geometry; previous.userData.chunkRange = chunkGeometry(arrays); }
           reused.push({ mesh: previous, source: descriptor, transform: local?.transform });
           ordered.push(previous);
           continue;
@@ -1261,7 +1297,8 @@ export class RustScene {
         if (batch) {
           const own = batchInstances(packet, batch);
           const center = new THREE.Vector3(...batch.localBounds[0]).add(new THREE.Vector3(...batch.localBounds[1])).multiplyScalar(0.5);
-          mesh = instancedBatch(geometry, material, stress && !volume.isEmpty() ? stressInstances(own, stress, volume, center) : own);
+          // Foliage batches never take rows (`keptBatches`), so only the others get room for added instances.
+          mesh = instancedBatch(geometry, material, stress && !volume.isEmpty() ? stressInstances(own, stress, volume, center) : own, !stress && !batch.foliage);
           // A batch shown as it is (no material) is lit by its instances' shade normals where it has them.
           if (!definition && !stress && own.named?.some(attribute => attribute.name === SHADE_NORMAL && attribute.components === 3)) lightByShadeNormal(material);
         } else mesh = new THREE.Mesh(geometry, material);
@@ -1277,15 +1314,17 @@ export class RustScene {
         mesh.receiveShadow = this.shadows;
         ordered.push(mesh);
         created.push(mesh);
-        if (!batch && !local) {
-          geometry.setAttribute("position", new THREE.BufferAttribute(packet.positions.slice(descriptor.vertexStart * 3, (descriptor.vertexStart + descriptor.vertexCount) * 3), 3));
-          geometry.setAttribute("normal", new THREE.BufferAttribute(packet.normals.slice(descriptor.vertexStart * 3, (descriptor.vertexStart + descriptor.vertexCount) * 3), 3));
-          geometry.setAttribute("uv", new THREE.BufferAttribute(packet.uvs.slice(descriptor.vertexStart * 2, (descriptor.vertexStart + descriptor.vertexCount) * 2), 2));
-          geometry.setAttribute("color", new THREE.BufferAttribute(packet.colors.slice(descriptor.vertexStart * 3, (descriptor.vertexStart + descriptor.vertexCount) * 3), 3));
+        if (!batch && !local && arrays) {
+          const { vertexStart, indexStart } = arrays, vertexEnd = vertexStart + descriptor.vertexCount;
+          geometry.setAttribute("position", new THREE.BufferAttribute(arrays.positions.slice(vertexStart * 3, vertexEnd * 3), 3));
+          geometry.setAttribute("normal", new THREE.BufferAttribute(arrays.normals.slice(vertexStart * 3, vertexEnd * 3), 3));
+          geometry.setAttribute("uv", new THREE.BufferAttribute(arrays.uvs.slice(vertexStart * 2, vertexEnd * 2), 2));
+          geometry.setAttribute("color", new THREE.BufferAttribute(arrays.colors.slice(vertexStart * 3, vertexEnd * 3), 3));
+          if (arrays.chunk) { mesh.userData.chunkGeometry = arrays.chunk.geometry; mesh.userData.chunkRange = chunkGeometry(arrays); }
           const tangents = packet.manifest.meshTangents?.[descriptor.id];
           if (tangents) geometry.setAttribute("tangent", new THREE.Float32BufferAttribute(tangents.flat(), 4));
           bindMeshAttributes(geometry, packet.meshAttributes?.get(descriptor.id));
-          geometry.setIndex(new THREE.BufferAttribute(packet.indices.slice(descriptor.indexStart, descriptor.indexStart + descriptor.indexCount), 1));
+          geometry.setIndex(new THREE.BufferAttribute(arrays.indices.slice(indexStart, indexStart + descriptor.indexCount), 1));
           geometry.computeBoundingBox();
           geometry.computeBoundingSphere();
         }
@@ -1442,6 +1481,9 @@ export class RustScene {
       this.staticBatches?.dispose();
       this.paneBatches?.dispose();
       this.waxFlipbook?.dispose();
+      // LOD pools and drag previews have given every kept batch its base rows back: its changed rows go in now.
+      let batchRowsApplied = 0;
+      for (const item of reused) if (item.rows && applyBatchRows(item.mesh as THREE.InstancedMesh, item.rows.change, packet, item.source as SceneBatch, item.rows.before)) batchRowsApplied++;
       const next = this.models;
       publishPacketMeshes(next, ordered);
       committed = true;
@@ -1463,6 +1505,8 @@ export class RustScene {
       this.refreshSceneFields();
       this.host.dataset.reusedMeshes = String(reused.length);
       this.host.dataset.reusedPlantBatches = String(retained ? retained.size : 0);
+      // Batches drawn on from the previous revision, and how many of them took row changes.
+      this.host.dataset.keptBatches = JSON.stringify({ kept: reused.filter(item => item.rows).length, rowsApplied: batchRowsApplied });
       // Counts of uploaded material maps by kind: "compressed" (KTX2) or "image" (PNG, JPEG).
       const kinds: Record<string, number> = {};
       for (const mesh of ordered) {
