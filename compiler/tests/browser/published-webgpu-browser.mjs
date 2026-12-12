@@ -433,37 +433,9 @@ const shopScene = shopWorld.scenes[shopWorld.scene ?? 0];
 shopScene.extras.worldSpecRender.style.surfaces = { shop: "paint" };
 const shopRoot = shopWorld.nodes.push({ translation: [16, .04, -6.25], children: shopScene.nodes }) - 1;
 shopScene.nodes = [shopRoot];
-const finishZones = {
-  stock: { name: "builtin:grocer-props", z: 8, color: [180, 145, 115], metal: .04 },
-  hero: { name: "builtin:market-hero-props", z: 8, color: [105, 200, 180], metal: .04 },
-  steel: { name: "builtin:kitchen-metal", z: -6.25, color: [180, 165, 140], metal: .84 },
-};
-const shopMaterialWorld = (finish, outside = false) => {
-  const { name, z, metal } = finishZones[finish];
-  const world = structuredClone(wearWorld);
-  const scene = world.scenes[world.scene ?? 0];
-  delete scene.extras.worldSpecFinishes;
-  world.images = [{ uri: `shop-material-${finish}.png` }];
-  world.textures = [{ source: 0 }];
-  const duct = world.materials.find(material => material.name === "duct");
-  duct.name = name;
-  delete duct.extras;
-  duct.pbrMetallicRoughness = { baseColorFactor: [1, 1, 1, 1], baseColorTexture: { index: 0 }, metallicFactor: metal, roughnessFactor: .31 };
-  scene.nodes = [world.nodes.push({ translation: [outside ? 0 : 16, .04, z], children: scene.nodes }) - 1];
-  return world;
-};
-const stockOutside = shopMaterialWorld("stock", true);
-const displayGlassWorld = structuredClone(styledWorld);
-const displayDuct = displayGlassWorld.materials.find(material => material.name === "duct");
-displayDuct.name = "builtin:display-glass";
-displayGlassWorld.scenes[displayGlassWorld.scene ?? 0].extras.shopLightPositions = [[1.25, 2.8, .3]];
-displayGlassWorld.extras.superspec.lighting = {
-  version: 1, lights: [], ambient: { intensity: .06 }, environment: { source: "none" }, toneMapping: "none",
-};
 const worktopWorld = structuredClone(radialWorld);
 const worktopScene = worktopWorld.scenes[worktopWorld.scene ?? 0];
 const worktopDrain = worktopWorld.materials.find(material => material.name === "drain");
-worktopDrain.name = "builtin:kitchen-worktop";
 delete worktopDrain.extras;
 worktopDrain.pbrMetallicRoughness = { baseColorFactor: [.46, .40, .29, 1], metallicFactor: 1, roughnessFactor: .27 };
 worktopScene.nodes = [worktopWorld.nodes.push({ translation: [17.06, .936, -4.69], children: worktopScene.nodes }) - 1];
@@ -694,9 +666,6 @@ const fixtures = new Map([
   ["/fixtures/standalone-physical-cast.gltf", JSON.stringify(standalonePhysicalCast)],
   ["/fixtures/standalone-shade.gltf", JSON.stringify(standaloneShade)],
   ["/fixtures/shop.gltf", JSON.stringify(shopWorld)],
-  ["/fixtures/shop-stock-outside.gltf", JSON.stringify(stockOutside)],
-  ["/fixtures/shop-display-glass.gltf", JSON.stringify(displayGlassWorld)], ["/fixtures/shop-worktop.gltf", JSON.stringify(worktopWorld)],
-  ["/fixtures/shop-worktop-probe.gltf", JSON.stringify(worktopProbeWorld)],
   ...portableReflectionFiles,
   ["/fixtures/world-outline.gltf", JSON.stringify(outlineWorld)],
   ["/fixtures/ordinary-outline.gltf", JSON.stringify(outlineOrdinary)],
@@ -704,12 +673,6 @@ const fixtures = new Map([
   ["/fixtures/world-outline-exclusion.gltf", JSON.stringify(excludedOutlineWorld)],
   ["/fixtures/world-outline-nonreflective.gltf", JSON.stringify(specularOutlineWorld(0))],
   ["/fixtures/world-outline-reflective.gltf", JSON.stringify(specularOutlineWorld(6))],
-  ...Object.entries(finishZones).flatMap(([finish, { color }]) => {
-    const tile = new PNG({ width: 2, height: 2 });
-    for (let i = 0; i < tile.data.length; i += 4) tile.data.set([...color, 255], i);
-    return [[`/fixtures/shop-material-${finish}.gltf`, JSON.stringify(shopMaterialWorld(finish))],
-      [`/fixtures/shop-material-${finish}.png`, PNG.sync.write(tile)]];
-  }),
   ["/fixtures/sky.gltf", JSON.stringify(skyWorld)], ["/fixtures/legacy-sky.gltf", JSON.stringify(legacySkyWorld)],
   ["/fixtures/sky-reflection-red.gltf", JSON.stringify(reflectionWorld([.8, .13, .05]))],
   ["/fixtures/sky-reflection-blue.gltf", JSON.stringify(reflectionWorld([.05, .13, .8]))],
@@ -1226,56 +1189,12 @@ try {
     });
     assert.ok((await image()).data.equals(outsideBase.data), `${backend} leaving the shop restores the same frame without a reload`);
   }
-  const shopMaterialReport = {};
   const changes = (a, b, threshold = 3) => {
     let pixels = 0;
     for (let i = 0; i < a.data.length; i += 4)
       if ([0, 1, 2].some(c => Math.abs(a.data[i + c] - b.data[i + c]) > threshold)) pixels++;
     return pixels;
   };
-  for (const backend of ["webgl", "webgpu"]) {
-    const report = shopMaterialReport[backend] = {};
-    for (const [finish, zone] of Object.entries(finishZones)) {
-      const view = { camera: `18.4 ${-2.6 - zone.z} 2.44`, target: `16.75 ${-.25 - zone.z} 1.94`, fov: "37" };
-      await open(page, `shop-material-${finish}.gltf`, backend, backend, { ...view, shopfinish: "off" });
-      const plain = await image();
-      await open(page, `shop-material-${finish}.gltf`, backend === "webgpu" ? "auto" : backend, backend, view);
-      report[finish] = changes(plain, await image());
-      assert.ok(report[finish] > 250, `${backend} ${finish} only affected ${report[finish]} pixels`);
-    }
-    const outside = { camera: "2.4 -10.6 2.44", target: ".75 -8.25 1.94", fov: "37" };
-    await open(page, "shop-stock-outside.gltf", backend, backend, { ...outside, shopfinish: "off" });
-    const outsidePlain = await image();
-    await open(page, "shop-stock-outside.gltf", backend, backend, outside);
-    assert.equal(changes(outsidePlain, await image(), 0), 0, `${backend} the stock effect stays in the shop`);
-    const display = { camera: "2.4 -2.6 2.4", target: ".75 -.25 1.9", fov: "37", shadows: "off" };
-    await open(page, "shop-display-glass.gltf", backend, backend, { ...display, shopfinish: "off" });
-    const directLit = await image();
-    await open(page, "shop-display-glass.gltf", backend, backend, display);
-    report.display = changes(directLit, await image());
-    assert.ok(report.display > 700, `${backend} the pane should reject ${report.display} spotlight pixels`);
-    const worktop = { camera: "18.58 3.15 1.35", target: "18.31 3.44 .945", fov: "36" };
-    await open(page, "shop-worktop.gltf", backend, backend, { ...worktop, worktopreflection: "strip" });
-    const strip = await image();
-    await open(page, "shop-worktop.gltf", backend, backend, worktop);
-    const painted = await image();
-    await open(page, "shop-worktop.gltf", backend, backend, { ...worktop, worktopreflection: "raw" });
-    const raw = await image();
-    report.worktop = changes(strip, painted);
-    report.filtered = changes(painted, raw, 0);
-    assert.ok(report.worktop > 100, `${backend} needs the box-projected worktop reflection (${report.worktop} pixels)`);
-    assert.ok(report.filtered > 100, `${backend} the raw panorama should omit filtering (${report.filtered} pixels)`);
-    await open(page, "shop-worktop-probe.gltf", backend, backend, { ...worktop, worktopreflection: "strip" });
-    const local = await image();
-    await open(page, "shop-worktop-probe.gltf", backend, backend, { ...worktop, worktopreflection: "raw" });
-    assert.equal(changes(local, await image(), 0), 0, `${backend} the authored probe overrides the legacy worktop panorama`);
-    assert.ok(changes(strip, local) > 100, `${backend} the worktop should read the authored probe`);
-  }
-  for (const look of Object.keys(shopMaterialReport.webgl)) {
-    const ratio = shopMaterialReport.webgpu[look] / shopMaterialReport.webgl[look];
-    assert.ok(ratio > .6 && ratio < 1.67, `${look} should reach the same receivers: ${JSON.stringify(shopMaterialReport)}`);
-  }
-  console.log(JSON.stringify({ shopMaterialReport }));
   for (const backend of ["webgl", "webgpu"]) {
     const view = { camera: "18.58 3.15 1.35", target: "18.31 3.44 .945", fov: "36", edgeboost: "off", ao: "off", aa: "off",
       profile: "/fixtures/portable-diffuse-profile.json" };

@@ -185,7 +185,7 @@ Grouped by the resource each one spends. "Now" is where the value lives today.
 | `gpu.bounce` | `off`, `smooth`, `painted` | `materials.bounce` |
 | `gpu.reflectionProbes` | On or off | `materials.reflectionProbes` |
 | `gpu.ambientOcclusion` | `off`, `on` | `lighting.ambientOcclusion` |
-| `gpu.contours`, `gpu.outline`, `gpu.bloom`, `gpu.edgeBoost`, `gpu.grain`, `gpu.shopFinish`, `gpu.shopArt` | On or off | `renderProfile.ts` groups |
+| `gpu.contours`, `gpu.outline`, `gpu.bloom`, `gpu.edgeBoost`, `gpu.grain`, `gpu.shopArt` | On or off | `renderProfile.ts` groups |
 | `gpu.antialiasing` | `none`, `display`, `msaa` | `effects.displayAA`, and the host's context |
 | `gpu.anisotropy` | 1 to 16, or authored | `materialAnisotropy` |
 | `gpu.materialLodBias` | 0.5 to 1.5 | `materialLodBias` |

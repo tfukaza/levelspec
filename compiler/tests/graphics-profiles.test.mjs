@@ -446,7 +446,7 @@ function diagnosticsBefore(preset, overrides = {}) {
   return {
     ...base,
     visibility: { ...base.visibility, ...(mobile(overrides.geometry ?? preset) ? { occlusionGrid: "coarse" } : {}) },
-    materials: { ...base.materials, ...(mobile(materials) ? { grain: false, reflectionProbes: false, shopFinish: materials === "low" } : {}) },
+    materials: { ...base.materials, ...(mobile(materials) ? { grain: false, reflectionProbes: false } : {}) },
     lighting: { ...base.lighting, ...(mobile(preset) ? { ambientOcclusion: "off", contours: "off" } : {}) },
     effects: { ...base.effects, ...(mobile(preset) ? { bloom: "off", outline: "off", edgeBoost: "off", displayAA: false, shopArt: "off" } : {}) },
     // One deliberate change from before: the first view's shaders are linked ahead of its first
