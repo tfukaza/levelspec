@@ -18,7 +18,7 @@ import { inspectSurfaceLighting, visibleLightingSurface } from "../../adapters/t
 import { resolveRenderDiagnostics } from "../../adapters/three/src/renderProfile.ts";
 import { prepareFirstColor, shadowDepthStage } from "../../adapters/three/src/worldWarmup.ts";
 import { GlazingSides, glazingSideStage } from "../../adapters/three/src/glazing.ts";
-import { applyInstanceRoles, hasInstanceRoles, INSTANCE_ROLE_ATTRIBUTE } from "../../adapters/three/src/worldSpecMaterials.ts";
+import { applyInstanceRoles, hasInstanceRoles, INSTANCE_ROLE_ATTRIBUTE } from "../../adapters/three/src/instanceRoles.ts";
 import { recordingRenderer } from "./first-frame-programs.fixture.ts";
 import { defaultPanes, defaultParts, tintedPartsGlb, type Batch, type Vec3 } from "./tinted-instances.fixture.ts";
 

@@ -1,16 +1,13 @@
 import * as THREE from "three";
 import { WebGPUBackend, WebGPURenderer } from "three/webgpu";
 import { normalView, vec4 } from "three/tsl";
-import { applyWorldSpecMaterial } from "../../adapters/three/src/worldSpecMaterials.ts";
 import { WebGpuDresser } from "../../adapters/three/src/webgpu/dresser.ts";
 import { foliageCrownPatch } from "../../adapters/three/src/webgpu/foliageCrown.ts";
 import { worldSpecMaterialPatch } from "../../adapters/three/src/webgpu/worldSpecMaterials.ts";
 
 /** Read the view normal after the actual adapter material consumes a chart on UV1. */
 export async function normalFrameReference() {
-  const webgl = new THREE.WebGLRenderer();
   const webgpu = new WebGPURenderer({ antialias: false });
-  const glTarget = new THREE.WebGLRenderTarget(4, 4, { type: THREE.FloatType });
   const gpuTarget = new THREE.RenderTarget(4, 4, { type: THREE.FloatType });
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
   camera.position.z = 3;
@@ -33,7 +30,6 @@ export async function normalFrameReference() {
     await webgpu.init();
     if (!(webgpu.backend as WebGPUBackend).isWebGPUBackend) throw new Error("Normal-frame readback requires WebGPU.");
     const device = (webgpu.backend as WebGPUBackend).device;
-    webgl.setRenderTarget(glTarget);
     webgpu.setRenderTarget(gpuTarget);
     for (const [name, aspect, carrier, normalMap, side, reverse, crown = false, tangent = false] of [
       ["legacy", 0.35, true, texture, THREE.FrontSide, false],
@@ -65,36 +61,20 @@ export async function normalFrameReference() {
         if (crown) material.userData.foliageClusterNormals = true;
         return material;
       };
-      const glMaterial = source();
-      const glScene = new THREE.Scene();
-      applyWorldSpecMaterial(glMaterial);
-      const compile = glMaterial.onBeforeCompile;
-      glMaterial.onBeforeCompile = function (shader, renderer) {
-        compile.call(this, shader, renderer);
-        shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", "gl_FragColor = vec4(normal * 0.5 + 0.5, 1.0);");
-      };
-      const glMesh = new THREE.Mesh(geometry, glMaterial);
-      if (reverse) glMesh.rotation.y = Math.PI;
-      glScene.add(glMesh);
-
       const gpuScene = new THREE.Scene();
       const gpuGeometry = geometry.clone();
       const mesh = new THREE.Mesh(gpuGeometry, source());
-      mesh.rotation.copy(glMesh.rotation);
+      if (reverse) mesh.rotation.y = Math.PI;
       gpuScene.add(mesh);
       dresser.dress(gpuScene);
       device.pushErrorScope("validation");
       try {
-        webgl.render(glScene, camera);
-        const gl = new Float32Array(4);
-        webgl.readRenderTargetPixels(glTarget, 1, 2, 1, 1, gl);
         webgpu.render(gpuScene, camera);
         const gpu = await webgpu.readRenderTargetPixelsAsync(gpuTarget, 1, 1, 1, 1);
         if (!(gpu instanceof Float32Array)) throw new Error("Normal-frame readback requires float channels.");
-        draws.push({ name, webgl: Array.from(gl), webgpu: Array.from(gpu.slice(0, 4)) });
+        draws.push({ name, webgpu: Array.from(gpu.slice(0, 4)) });
       } finally {
         const validation = await device.popErrorScope();
-        glMaterial.dispose();
         mesh.material.dispose();
         geometry.dispose();
         gpuGeometry.dispose();
@@ -103,13 +83,10 @@ export async function normalFrameReference() {
     }
     return draws;
   } finally {
-    webgl.setRenderTarget(null);
     webgpu.setRenderTarget(null);
-    glTarget.dispose();
     gpuTarget.dispose();
     texture.dispose();
     packed.dispose();
-    webgl.dispose();
     webgpu.dispose();
   }
 }

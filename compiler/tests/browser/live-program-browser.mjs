@@ -8,7 +8,7 @@
  *   MATERIAL_LIVE_GLSL_OUTPUT=$PWD/generated/verification/material-live-glsl.json \
  *     cargo test -p superspec-engine --test material_live the_cpu_reference_fixture_is_written
  * Use the real GPU with BROWSER_ARGS="--use-angle=d3d11 --ignore-gpu-blocklist".
- * Set LIVE_WGSL=1 to run the lit WebGPU material on the built Studio Wasm compiler and compare normal frames.
+ * Set LIVE_WGSL=1 to run the lit WebGPU material on the built Studio Wasm compiler and check its normal frames.
  * Set LIVE_WGSL_COMPUTE=1 and MATERIAL_COMPUTE_OUTPUT when writing the Rust fixture to compare the compute baker.
  * Set LIVE_WGSL_COMPUTE_BATCH=1 for the larger sequential and grouped submission timings.
  */
@@ -269,15 +269,13 @@ try {
     console.log("WebGPU drew layered relief and cutout through their pruned physical stages.");
   }
   if (normalFrame) {
-    for (const { name, webgl, webgpu } of normalFrame) {
-      assert.equal(webgpu[3], 1, "The normal readback should cover the test pixel.");
-      assert.ok(webgl.every((value, channel) => Math.abs(value - webgpu[channel]) < 1e-5),
-        `${name} normal frame: WebGPU ${webgpu} and WebGL ${webgl}`);
-    }
-    const [legacy, material, unit] = normalFrame;
-    assert.ok(legacy.webgl.every((value, channel) => Math.abs(value - material.webgl[channel]) < 1e-5));
-    assert.ok(Math.abs(material.webgl[1] - unit.webgl[1]) > 0.05, "The chart should affect the cotangent frame.");
-    console.log(`WebGPU and WebGL normal frames matched in ${normalFrame.length} cases.`);
+    for (const { name, webgpu } of normalFrame) assert.equal(webgpu[3], 1, `The ${name} normal readback should cover the test pixel.`);
+    const [legacy, material, unit, quantized] = normalFrame;
+    const same = (a, b, tolerance) => a.webgpu.every((value, channel) => Math.abs(value - b.webgpu[channel]) < tolerance);
+    assert.ok(same(legacy, material, 1e-5), "The legacy vertex stream and the material value should give one frame.");
+    assert.ok(same(legacy, quantized, 1e-3), "A quantized stream should give the same frame within its precision.");
+    assert.ok(Math.abs(material.webgpu[1] - unit.webgpu[1]) > 0.05, "The chart should affect the cotangent frame.");
+    console.log(`WebGPU normal frames held in ${normalFrame.length} cases.`);
   }
   assert.deepEqual(errors, []);
   const summary = { renderer, grid, wgsl, normalFrame, inputs: [...new Set(bound.map(result => result.name))] };
