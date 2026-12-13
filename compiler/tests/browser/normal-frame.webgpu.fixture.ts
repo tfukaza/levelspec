@@ -3,7 +3,7 @@ import { WebGPUBackend, WebGPURenderer } from "three/webgpu";
 import { normalView, vec4 } from "three/tsl";
 import { WebGpuDresser } from "../../adapters/three/src/webgpu/dresser.ts";
 import { foliageCrownPatch } from "../../adapters/three/src/webgpu/foliageCrown.ts";
-import { worldSpecMaterialPatch } from "../../adapters/three/src/webgpu/worldSpecMaterials.ts";
+import { publishedMaterialTermsPatch } from "../../adapters/three/src/webgpu/publishedMaterialTerms.ts";
 
 /** Read the view normal after the actual adapter material consumes a chart on UV1. */
 export async function normalFrameReference() {
@@ -21,7 +21,7 @@ export async function normalFrameReference() {
   packed.repeat.copy(texture.repeat);
   packed.rotation = texture.rotation;
   packed.needsUpdate = true;
-  const dresser = new WebGpuDresser(webgpu).add(worldSpecMaterialPatch()).add(foliageCrownPatch()).add({
+  const dresser = new WebGpuDresser(webgpu).add(publishedMaterialTermsPatch()).add(foliageCrownPatch()).add({
     name: "capture-mapped-normal", applies: () => true,
     dress({ node }) { node.outputNode = vec4(normalView.mul(0.5).add(0.5), 1); },
   });
