@@ -186,6 +186,11 @@ def ease(low, high, value):
     return t * t * (3 - 2 * t)
 
 
+def srgb_encode(linear):
+    linear = min(max(linear, 0), 1)
+    return 12.92 * linear if linear <= 0.0031308 else 1.055 * linear ** (1 / 2.4) - 0.055
+
+
 def dusk_frame(u, v):
     cloud = (
         0.5 + 0.22 * math.sin(11 * u + 21 * v) * math.sin(7 * v - 4 * u)
@@ -226,8 +231,11 @@ def program_finish(label, picture, tint):
     if picture is None:
         return material
     size = (480, 352)
+    # glTF colour images are sRGB and readers ignore PNG colour metadata, so a
+    # linear-tagged image would be read as darker sRGB samples. Encode the
+    # linear-light picture as sRGB samples in an sRGB image.
     image = bpy.data.images.new(label, *size, alpha=False)
-    image.colorspace_settings.name = "Linear Rec.709"
+    image.colorspace_settings.name = "sRGB"
     pixels = array("f")
     for row in range(size[1]):
         v = (row + 0.5) / size[1]
@@ -236,7 +244,7 @@ def program_finish(label, picture, tint):
             u = (column + 0.5) / size[0]
             falloff = 1 - 0.39 * ease(.4, 1.7, (2 * u - 1) ** 2 + (2 * v - 1) ** 2)
             brightness = picture(u, v) * falloff * raster
-            pixels.extend((*[brightness * channel for channel in tint], 1.0))
+            pixels.extend((*[srgb_encode(brightness * channel) for channel in tint], 1.0))
     image.pixels.foreach_set(pixels)
     image.pack()
     shader = material.node_tree.nodes.get("Principled BSDF")
