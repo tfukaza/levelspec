@@ -11,6 +11,12 @@
 //! batches, context and findings) beside the parts' own geometry, which is not copied. A host
 //! sends each part as a chunk ([`superspec_model::updates::chunks`]) and flattens only when it
 //! needs one scene ([`Draft::into_scene`]).
+//!
+//! The whole-scene passes (the joined architecture context and the review that reads it) can
+//! wait: a build asked to defer them leaves the tail's findings and context out
+//! ([`Draft::Parts`] `settling`) and keeps what they need ([`Pending`]) until [`settle`]
+//! runs them, or the next build drops it. Everything that can fail the joined scene is still
+//! decided in the build, so a settle only reports findings.
 use super::shipped::{compile_target, selected_theme};
 use crate::{
     Scene, Session,
@@ -31,7 +37,12 @@ use std::{
     },
 };
 use superspec_aml::architecture::{Document, Node, Value};
-use superspec_model::{Mesh, architecture::Context, review::Finding};
+use superspec_model::{
+    Mesh,
+    architecture::{Context, Object},
+    review::Finding,
+    updates::chunks::Settled,
+};
 use superspec_types::diagnostic::{Diagnostic, SourceLocation};
 
 /// Elements whose build reads the scene around them by position, not by name: with one of
@@ -73,6 +84,8 @@ pub(crate) enum Draft {
     Parts {
         tail: Scene,
         parts: Vec<(String, u64, Arc<Scene>)>,
+        /// The tail's findings and context are left out until [`settle`] supplies them.
+        settling: bool,
     },
 }
 
@@ -86,7 +99,12 @@ impl Draft {
     pub(crate) fn into_scene(self) -> Scene {
         match self {
             Self::Whole(scene) => scene,
-            Self::Parts { mut tail, parts } => {
+            Self::Parts {
+                mut tail,
+                parts,
+                settling,
+            } => {
+                assert!(!settling, "a settling scene is flattened only once settled");
                 for (_, _, part) in &parts {
                     superspec_model::composition::append_part_geometry(&mut tail, part);
                 }
@@ -110,6 +128,17 @@ pub(crate) struct Store {
     chunks: HashMap<String, Kept>,
     assets: Assets,
     reviewed: Option<Reviewed>,
+    /// What the whole-scene passes of the last build need, when it deferred them.
+    pending: Option<Pending>,
+}
+
+/// The whole-scene passes a build deferred: its document, which elements stood alone, and its
+/// parts in scene order (the rest first) with their physical layers and builds.
+struct Pending {
+    revision: u32,
+    document: Document,
+    alone: Vec<bool>,
+    parts: Vec<(Arc<Scene>, PhysicalLayer, u64)>,
 }
 
 struct Kept {
@@ -313,6 +342,8 @@ pub(crate) struct Inputs<'a> {
     pub(crate) material_profile: crate::authoring::Profile,
     pub(crate) cancelled: &'a (dyn Fn() -> bool + Sync),
     pub(crate) observe: &'a dyn Fn(&str),
+    /// Leave the whole-scene passes to [`settle`].
+    pub(crate) defer: bool,
 }
 
 /// Compiles a compact Draft scene from the parts `session` keeps of the last one.
@@ -351,7 +382,7 @@ pub(super) fn compile(
                 store.forget();
                 return whole();
             }
-            match store.build(&settings, &document, &alone, inputs)? {
+            match store.build(&settings, document, &alone, inputs)? {
                 Some(draft) => Ok(draft),
                 None => whole(),
             }
@@ -414,17 +445,22 @@ impl Store {
         self.chunks.clear();
         self.reviewed = None;
         self.root = None;
+        self.pending = None;
     }
 
     /// The scene of the document from its parts, or None when it has to be built whole.
     fn build(
         &mut self,
         settings: &str,
-        document: &Document,
+        document: Document,
         alone: &[bool],
         inputs: &Inputs<'_>,
     ) -> Result<Option<Draft>, Diagnostic> {
         (inputs.observe)("chunk-keys");
+        // The deferred passes of the last build share its parts; dropping them first lets a
+        // kept part move its sources in place.
+        self.pending = None;
+        let document = &document;
         let root = keyed_root(&document.root);
         let mut shared = Vec::new();
         let declared = |known: &BTreeMap<String, Node>| {
@@ -522,34 +558,99 @@ impl Store {
         let Assets { known, checked, .. } = &mut self.assets;
         known.retain(|name, _| checked.contains(name));
         (inputs.observe)("chunk-composition");
-        let Ok(mut scene) = self.join(document, alone, inputs.revision) else {
+        let Ok(mut scene) = self.join(document, alone, inputs.revision, inputs.observe) else {
             return Ok(None);
         };
-        match self.review(&mut scene, &document.root, inputs) {
-            Ok(()) => {}
-            Err(error) if error.code == "CANCELLED" => return Err(error),
-            Err(_) => return Ok(None),
+        let ordered: Vec<(&str, &Kept)> =
+            std::iter::once((REST, self.rest.as_ref().expect("joined")))
+                .chain(
+                    document
+                        .elements
+                        .iter()
+                        .zip(alone)
+                        .filter(|(_, alone)| **alone)
+                        .map(|(node, _)| (node.id.as_str(), &self.chunks[&node.id])),
+                )
+                .collect();
+        // An invalid review acknowledgment fails the document whether or not it is reviewed now.
+        if crate::review::acknowledgments(
+            ordered
+                .iter()
+                .filter_map(|(_, part)| part.scene.manifest.architecture.as_ref())
+                .flat_map(|context| &context.metadata),
+        )
+        .is_err()
+        {
+            return Ok(None);
+        }
+        let parts = ordered
+            .iter()
+            .map(|(key, part)| ((*key).to_owned(), part.serial, part.scene.clone()))
+            .collect();
+        let pending = Pending {
+            revision: inputs.revision,
+            document: document.clone(),
+            alone: alone.to_vec(),
+            parts: ordered
+                .iter()
+                .map(|(_, part)| (part.scene.clone(), part.layer, part.serial))
+                .collect(),
+        };
+        drop(ordered);
+        // A scene that did not succeed carries its diagnostics in one piece, settled.
+        let settling = inputs.defer && scene.manifest.success;
+        if settling {
+            self.pending = Some(pending);
+        } else {
+            match pending.run(&mut self.reviewed, inputs.cancelled, inputs.observe) {
+                Ok(settled) => fill(&mut scene, settled),
+                Err(error) if error.code == "CANCELLED" => return Err(error),
+                Err(_) => return Ok(None),
+            }
         }
         (inputs.observe)("complete");
-        let parts = std::iter::once((REST, self.rest.as_ref().expect("joined")))
-            .chain(
-                document
-                    .elements
-                    .iter()
-                    .zip(alone)
-                    .filter(|(_, alone)| **alone)
-                    .map(|(node, _)| (node.id.as_str(), &self.chunks[&node.id])),
-            )
-            .map(|(key, part)| (key.to_owned(), part.serial, part.scene.clone()))
-            .collect();
-        let draft = Draft::Parts { tail: scene, parts };
-        // A scene that did not succeed carries its diagnostics in one piece.
+        let draft = Draft::Parts {
+            tail: scene,
+            parts,
+            settling,
+        };
         Ok(Some(match draft {
             Draft::Parts { ref tail, .. } if !tail.manifest.success => {
                 Draft::Whole(draft.into_scene())
             }
             draft => draft,
         }))
+    }
+
+    /// Runs the whole-scene passes the last build deferred, if its parts are `serials` (in scene
+    /// order): None when another build has started since, or the parts are not these.
+    fn settle(
+        &mut self,
+        serials: &[u64],
+        cancelled: &(dyn Fn() -> bool + Sync),
+        observe: &dyn Fn(&str),
+    ) -> Result<Option<Settled>, Diagnostic> {
+        // The passes of another build stay for that build's own settle.
+        let ours = self.pending.as_ref().is_some_and(|pending| {
+            pending
+                .parts
+                .iter()
+                .map(|(_, _, serial)| *serial)
+                .eq(serials.iter().copied())
+        });
+        let Some(pending) = self.pending.take_if(|_| ours) else {
+            return Ok(None);
+        };
+        match pending.run(&mut self.reviewed, cancelled, observe) {
+            Ok(settled) => Ok(Some(settled)),
+            Err(error) => {
+                // A cancelled settle can run again while no other build has started.
+                if error.code == "CANCELLED" {
+                    self.pending = Some(pending);
+                }
+                Err(error)
+            }
+        }
     }
 
     /// Whether every asset a part read still returns what it returned then. Asking again
@@ -673,7 +774,13 @@ impl Store {
     /// Joins the parts into the tail of the whole document's scene: everything but their
     /// geometry, with the rest first and then each independent element in document order.
     /// Source context is in document order throughout.
-    fn join(&self, document: &Document, alone: &[bool], revision: u32) -> Result<Scene, String> {
+    fn join(
+        &self,
+        document: &Document,
+        alone: &[bool],
+        revision: u32,
+        observe: &dyn Fn(&str),
+    ) -> Result<Scene, String> {
         let rest = self.rest.as_ref().ok_or("No scene remainder.")?;
         let chunks: Vec<&Kept> = document
             .elements
@@ -696,6 +803,7 @@ impl Store {
         let base = &rest.scene.manifest;
         let mut scene =
             superspec_model::composition::join_without_geometry(revision, base.compiler, &scenes)?;
+        observe("chunk-sections");
         if scene.image_pixels() > crate::MAX_SCENE_IMAGE_PIXELS as u64 {
             return Err("The parts exceed the image budget of the whole scene.".into());
         }
@@ -742,23 +850,26 @@ impl Store {
             }
             contexts.push(from.architecture.as_ref().ok_or("A part has no context.")?);
         }
-        let context = context(document, alone, &contexts)?;
-        if context.objects.len() > crate::resolve::MAX_EXPANDED_ELEMENTS / 2 {
+        // The context itself is joined by the whole-scene passes; its order decides here what
+        // could fail the joined scene, and where the game objects go.
+        let layout = layout(document, alone, &contexts)?;
+        if layout.objects.len() > crate::resolve::MAX_EXPANDED_ELEMENTS / 2 {
             return Err("The parts approach the element budget of the whole scene.".into());
         }
-        let position: HashMap<&str, usize> = context
+        let position: HashMap<&str, usize> = layout
             .objects
             .iter()
             .enumerate()
             .filter(|(_, object)| !object.id.is_empty())
             .map(|(index, object)| (object.id.as_str(), index))
             .collect();
-        if position.len() != context.objects.iter().filter(|o| !o.id.is_empty()).count()
-            || context
+        if position.len() != layout.objects.iter().filter(|o| !o.id.is_empty()).count()
+            || layout
                 .declarations
-                .iter()
-                .chain(&document.metadata)
-                .any(|node| position.contains_key(node.id.as_str()))
+                .keys()
+                .copied()
+                .chain(document.metadata.iter().map(|node| node.id.as_str()))
+                .any(|id| position.contains_key(id))
         {
             return Err("Parts repeat a source identity.".into());
         }
@@ -770,100 +881,206 @@ impl Store {
                     .unwrap_or(usize::MAX)
             });
         }
-        drop(position);
-        manifest.architecture = Some(context);
         Ok(scene)
-    }
-
-    /// Reviews the joined physical layers as a whole build reviews its own: collision meshes,
-    /// then structure, each in source order. Findings are kept while no part's layer changes.
-    fn review(
-        &mut self,
-        scene: &mut Scene,
-        root: &Node,
-        inputs: &Inputs<'_>,
-    ) -> Result<(), Diagnostic> {
-        let parts: Vec<&Kept> = self.rest.iter().chain(self.chunks.values()).collect();
-        let mut serials: Vec<u64> = parts.iter().map(|part| part.serial).collect();
-        serials.sort_unstable();
-        if let Some(reviewed) = self.reviewed.as_ref().filter(|r| r.parts == serials) {
-            scene.manifest.reviews.clone_from(&reviewed.findings);
-            scene
-                .manifest
-                .diagnostics
-                .extend(reviewed.diagnostics.iter().cloned());
-            return Ok(());
-        }
-        (inputs.observe)("architectural-review");
-        let context = scene.manifest.architecture.take();
-        let position: HashMap<&str, usize> = context
-            .iter()
-            .flat_map(|context| &context.objects)
-            .enumerate()
-            .map(|(index, object)| (object.id.as_str(), index))
-            .collect();
-        let mut order = Vec::new();
-        for (index, part) in parts.iter().enumerate() {
-            let manifest = &part.scene.manifest;
-            let colliders: HashSet<&str> = manifest.colliders[..part.layer.colliders]
-                .iter()
-                .map(String::as_str)
-                .collect();
-            for (at, mesh) in manifest.meshes[..part.layer.meshes].iter().enumerate() {
-                order.push((
-                    !colliders.contains(mesh.id.as_str()),
-                    position
-                        .get(mesh.object_id.as_str())
-                        .copied()
-                        .unwrap_or(usize::MAX),
-                    index,
-                    at,
-                ));
-            }
-        }
-        order.sort_unstable();
-        let mut view = Scene::empty(scene.manifest.revision, scene.manifest.compiler);
-        for (render, _, part, at) in order {
-            let from = &parts[part].scene;
-            let mesh = &from.manifest.meshes[at];
-            let vertices = mesh.vertex_start * 3..(mesh.vertex_start + mesh.vertex_count) * 3;
-            if !render {
-                view.manifest.colliders.push(mesh.id.clone());
-            }
-            view.manifest.meshes.push(Mesh {
-                vertex_start: view.positions.len() / 3,
-                index_start: view.indices.len(),
-                ..mesh.clone()
-            });
-            view.positions.extend_from_slice(&from.positions[vertices]);
-            view.indices.extend_from_slice(
-                &from.indices[mesh.index_start..mesh.index_start + mesh.index_count],
-            );
-        }
-        drop(position);
-        view.manifest.vertex_count = view.positions.len() / 3;
-        view.manifest.index_count = view.indices.len();
-        view.manifest.architecture = context;
-        let reviewed = build::review(&mut view, root, inputs.cancelled);
-        scene.manifest.architecture = view.manifest.architecture.take();
-        reviewed?;
-        scene.manifest.reviews.clone_from(&view.manifest.reviews);
-        scene
-            .manifest
-            .diagnostics
-            .extend(view.manifest.diagnostics.iter().cloned());
-        self.reviewed = Some(Reviewed {
-            parts: serials,
-            findings: view.manifest.reviews,
-            diagnostics: view.manifest.diagnostics,
-        });
-        Ok(())
     }
 }
 
-/// The source context of the whole document from its parts' (the rest's first): objects in
-/// document order, as one resolution of the whole document lists them.
-fn context(document: &Document, alone: &[bool], parts: &[&Context]) -> Result<Context, String> {
+/// Puts the whole-scene passes' findings and context into a scene joined without them.
+fn fill(scene: &mut Scene, settled: Settled) {
+    scene.manifest.diagnostics = settled.diagnostics;
+    scene.manifest.reviews = settled.reviews;
+    scene.manifest.architecture = settled.architecture;
+}
+
+impl Pending {
+    /// The whole-scene passes: the joined context, and the review of the joined physical layers
+    /// as a whole build reviews its own. Findings are kept while no part's layer changes.
+    fn run(
+        &self,
+        reviewed: &mut Option<Reviewed>,
+        cancelled: &(dyn Fn() -> bool + Sync),
+        observe: &dyn Fn(&str),
+    ) -> Result<Settled, Diagnostic> {
+        // A newer edit may already wait: it settles instead.
+        if cancelled() {
+            return Err(self
+                .document
+                .root
+                .fail("CANCELLED", "Compilation cancelled."));
+        }
+        observe("architecture-context");
+        let contexts: Vec<&Context> = self
+            .parts
+            .iter()
+            .map(|(scene, ..)| scene.manifest.architecture.as_ref())
+            .collect::<Option<_>>()
+            .ok_or_else(|| {
+                self.document
+                    .root
+                    .fail("AML_INTERNAL", "A part has no context.")
+            })?;
+        let context = layout(&self.document, &self.alone, &contexts)
+            .map_err(|message| self.document.root.fail("AML_INTERNAL", message))?
+            .context(&contexts);
+        let mut diagnostics: Vec<Diagnostic> = self
+            .parts
+            .iter()
+            .flat_map(|(scene, ..)| scene.manifest.diagnostics.iter().cloned())
+            .collect();
+        let mut serials: Vec<u64> = self.parts.iter().map(|(.., serial)| *serial).collect();
+        serials.sort_unstable();
+        if let Some(kept) = reviewed.as_ref().filter(|r| r.parts == serials) {
+            diagnostics.extend(kept.diagnostics.iter().cloned());
+            return Ok(Settled {
+                diagnostics,
+                reviews: kept.findings.clone(),
+                architecture: Some(context),
+            });
+        }
+        observe("architectural-review");
+        let (context, findings, found) = review(
+            self.revision,
+            &self.parts,
+            context,
+            &self.document.root,
+            cancelled,
+        )?;
+        diagnostics.extend(found.iter().cloned());
+        *reviewed = Some(Reviewed {
+            parts: serials,
+            findings: findings.clone(),
+            diagnostics: found,
+        });
+        Ok(Settled {
+            diagnostics,
+            reviews: findings,
+            architecture: Some(context),
+        })
+    }
+}
+
+/// Reviews the joined physical layers of `parts` as a whole build reviews its own: collision
+/// meshes, then structure, each in source order. Returns the context and the findings.
+fn review(
+    revision: u32,
+    parts: &[(Arc<Scene>, PhysicalLayer, u64)],
+    context: Context,
+    root: &Node,
+    cancelled: &(dyn Fn() -> bool + Sync),
+) -> Result<(Context, Vec<Finding>, Vec<Diagnostic>), Diagnostic> {
+    let position: HashMap<&str, usize> = context
+        .objects
+        .iter()
+        .enumerate()
+        .map(|(index, object)| (object.id.as_str(), index))
+        .collect();
+    let mut order = Vec::new();
+    for (index, (scene, layer, _)) in parts.iter().enumerate() {
+        let manifest = &scene.manifest;
+        let colliders: HashSet<&str> = manifest.colliders[..layer.colliders]
+            .iter()
+            .map(String::as_str)
+            .collect();
+        for (at, mesh) in manifest.meshes[..layer.meshes].iter().enumerate() {
+            order.push((
+                !colliders.contains(mesh.id.as_str()),
+                position
+                    .get(mesh.object_id.as_str())
+                    .copied()
+                    .unwrap_or(usize::MAX),
+                index,
+                at,
+            ));
+        }
+    }
+    order.sort_unstable();
+    let mut view = Scene::empty(revision, parts[0].0.manifest.compiler);
+    for (render, _, part, at) in order {
+        let from = &parts[part].0;
+        let mesh = &from.manifest.meshes[at];
+        let vertices = mesh.vertex_start * 3..(mesh.vertex_start + mesh.vertex_count) * 3;
+        if !render {
+            view.manifest.colliders.push(mesh.id.clone());
+        }
+        view.manifest.meshes.push(Mesh {
+            vertex_start: view.positions.len() / 3,
+            index_start: view.indices.len(),
+            ..mesh.clone()
+        });
+        view.positions.extend_from_slice(&from.positions[vertices]);
+        view.indices.extend_from_slice(
+            &from.indices[mesh.index_start..mesh.index_start + mesh.index_count],
+        );
+    }
+    drop(position);
+    view.manifest.vertex_count = view.positions.len() / 3;
+    view.manifest.index_count = view.indices.len();
+    view.manifest.architecture = Some(context);
+    build::review(&mut view, root, cancelled)?;
+    let context = view
+        .manifest
+        .architecture
+        .take()
+        .expect("reviewed with its context");
+    Ok((context, view.manifest.reviews, view.manifest.diagnostics))
+}
+
+/// The order of the joined context: its objects in document order, as one resolution of the
+/// whole document lists them, and each declaration once. Nothing is copied.
+struct Layout<'a> {
+    objects: Vec<&'a Object>,
+    declarations: BTreeMap<&'a str, &'a Node>,
+}
+
+impl Layout<'_> {
+    /// The source context of the whole document from its parts' (the rest's first).
+    fn context(self, parts: &[&Context]) -> Context {
+        let rest = parts[0];
+        let position: HashMap<&str, usize> = self
+            .objects
+            .iter()
+            .enumerate()
+            .map(|(index, object)| (object.id.as_str(), index))
+            .collect();
+        let place = |id: &str| position.get(id).copied().unwrap_or(usize::MAX);
+        let mut floors: Vec<_> = parts
+            .iter()
+            .flat_map(|part| part.floors.iter().cloned())
+            .collect();
+        floors.sort_by_key(|floor| place(&floor.id));
+        let mut joined = Context {
+            metadata: vec![],
+            item_parameters: BTreeMap::new(),
+            declarations: self.declarations.into_values().cloned().collect(),
+            floors,
+            water: rest.water.clone(),
+            water_obstacles: rest.water_obstacles.clone(),
+            connections: rest.connections.clone(),
+            connection_obstructions: rest.connection_obstructions.clone(),
+            volumes: vec![],
+            objects: vec![],
+        };
+        for part in parts {
+            joined.metadata.extend(part.metadata.iter().cloned());
+            joined.volumes.extend(part.volumes.iter().cloned());
+            joined.item_parameters.extend(
+                part.item_parameters
+                    .iter()
+                    .map(|(id, values)| (id.clone(), values.clone())),
+            );
+        }
+        drop(position);
+        joined.objects = self.objects.into_iter().cloned().collect();
+        joined
+    }
+}
+
+/// The layout of the whole document's context from its parts' (the rest's first).
+fn layout<'a>(
+    document: &Document,
+    alone: &[bool],
+    parts: &[&'a Context],
+) -> Result<Layout<'a>, String> {
     let (rest, chunks) = parts.split_first().ok_or("No scene remainder.")?;
     // The rest's objects are runs, one per top-level element in order. An object written
     // inside an element starts or continues that element's run; one written elsewhere (in a
@@ -898,23 +1115,12 @@ fn context(document: &Document, alone: &[bool], parts: &[&Context]) -> Result<Co
     for alone in alone {
         if *alone {
             let part = chunk.next().ok_or("A scene part is missing.")?;
-            objects.extend(part.objects.iter().cloned());
+            objects.extend(part.objects.iter());
         } else {
             let run = runs.next().ok_or("A scene part is missing.")?;
-            objects.extend(rest.objects[run].iter().cloned());
+            objects.extend(rest.objects[run].iter());
         }
     }
-    let position: HashMap<&str, usize> = objects
-        .iter()
-        .enumerate()
-        .map(|(index, object)| (object.id.as_str(), index))
-        .collect();
-    let place = |id: &str| position.get(id).copied().unwrap_or(usize::MAX);
-    let mut floors: Vec<_> = parts
-        .iter()
-        .flat_map(|part| part.floors.iter().cloned())
-        .collect();
-    floors.sort_by_key(|floor| place(&floor.id));
     // A declaration that several elements generate is the first element's in a whole build.
     let mut declarations = BTreeMap::<&str, &Node>::new();
     for node in parts.iter().flat_map(|part| &part.declarations) {
@@ -932,30 +1138,30 @@ fn context(document: &Document, alone: &[bool], parts: &[&Context]) -> Result<Co
             }
         }
     }
-    let mut joined = Context {
-        metadata: vec![],
-        item_parameters: BTreeMap::new(),
-        declarations: declarations.into_values().cloned().collect(),
-        floors,
-        water: rest.water.clone(),
-        water_obstacles: rest.water_obstacles.clone(),
-        connections: rest.connections.clone(),
-        connection_obstructions: rest.connection_obstructions.clone(),
-        volumes: vec![],
-        objects: vec![],
-    };
-    for part in parts {
-        joined.metadata.extend(part.metadata.iter().cloned());
-        joined.volumes.extend(part.volumes.iter().cloned());
-        joined.item_parameters.extend(
-            part.item_parameters
-                .iter()
-                .map(|(id, values)| (id.clone(), values.clone())),
-        );
-    }
-    drop(position);
-    joined.objects = objects;
-    Ok(joined)
+    Ok(Layout {
+        objects,
+        declarations,
+    })
+}
+
+/// Runs the whole-scene passes the session's last compact Draft build deferred, if its parts are
+/// `serials` in scene order (what a host's chunked base names). None when there is nothing to
+/// settle for those parts.
+pub(super) fn settle(
+    session: &Session,
+    serials: &[u64],
+    cancelled: &(dyn Fn() -> bool + Sync),
+    observe: &dyn Fn(&str),
+) -> Result<Option<Settled>, Diagnostic> {
+    session.producer_states.with(
+        || Mutex::new(Store::default()),
+        |store| {
+            store
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .settle(serials, cancelled, observe)
+        },
+    )
 }
 
 #[cfg(test)]

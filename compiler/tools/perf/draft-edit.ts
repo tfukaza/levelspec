@@ -8,6 +8,10 @@
  * DRAFT_EDIT_SCENARIOS names a JSON file of setup edits and named edits, each built and restored.
  * DRAFT_EDIT_VERIFY=1 applies every update of the run to one client, as the editor does, and compares the scene it holds
  * after each with a full packet of the same source from a second compiler (so the first keeps its base throughout).
+ * Edits send their findings and architecture context in a settle update after the preview, as the editor's worker
+ * does; the run times each separately, and DRAFT_EDIT_VERIFY compares the preview without those and the settled scene
+ * with them. DRAFT_EDIT_DEFER=0 builds them into each preview instead. DRAFT_EDIT_SKIP_SETTLE=1 leaves every other
+ * preview unsettled, as an edit that cancels the settle before it does.
  *
  * Each request clears and remounts its assets as the worker does. Shipped companions are read
  * from the engine's library roots; the files of the scene's folder are supplied with each request.
@@ -48,6 +52,7 @@ initSync({ module: readFileSync(resolve(compilerRoot, "generated/wasm/superspec_
 const compiler = new Compiler();
 // DRAFT_EDIT_FLAT=1 sends each update as one flat scene, as before chunked updates.
 if (process.env.DRAFT_EDIT_FLAT) compiler.set_flat_draft(true);
+compiler.set_deferred(process.env.DRAFT_EDIT_DEFER !== "0");
 const mounted = new Map<string, Uint8Array>();
 let texturesReady = false;
 let discovered: string | undefined;
@@ -100,7 +105,17 @@ async function edit(label: string, source: string, revision: number, base?: numb
   if (rejected) throw Error(`${label} was rejected: ${rejected}`);
   console.log(`${label}: ${(done - start).toFixed(0)} ms (mount ${(mountedAt - start).toFixed(0)}, compile ${(done - mountedAt).toFixed(0)}), packet ${bytes.length} bytes`);
   console.log(`  ${breakdown(bytes)}`);
-  if (process.env.DRAFT_EDIT_VERIFY) verify(label, bytes, source, revision);
+  // The worker posts the preview, then settles its findings and context.
+  let settled: Uint8Array | undefined;
+  const settling = compiler.preview_settling();
+  if (settling && process.env.DRAFT_EDIT_SKIP_SETTLE && revision % 2 === 0) console.log("  settle skipped");
+  else if (settling) {
+    const settleStart = performance.now();
+    settled = compiler.preview_settle_packet();
+    if (!settled) throw Error(`${label}: a settling preview had nothing to settle.`);
+    console.log(`  settle: ${(performance.now() - settleStart).toFixed(0)} ms, packet ${settled.length} bytes`);
+  }
+  if (process.env.DRAFT_EDIT_VERIFY) verify(label, bytes, settling, settled, source, revision);
   return revision;
 }
 
@@ -137,19 +152,25 @@ const updates = new SceneUpdates();
 const reference = process.env.DRAFT_EDIT_VERIFY ? new Compiler() : undefined;
 let chain = 0;
 
-/** The scene the client holds after this update must equal a standalone packet of the same source. */
-function verify(label: string, bytes: Uint8Array, source: string, revision: number): void {
+/** What a settling preview leaves at the base's until its settle update. */
+const DEFERRED = new Set(["diagnostics", "reviews", "architecture"]);
+
+/** The scene the client holds after this update, and after its settle update if any, must equal a standalone packet
+ * of the same source: the preview in everything but its findings and context, the settled scene in everything. */
+function verify(label: string, bytes: Uint8Array, settling: boolean, settle: Uint8Array | undefined, source: string, revision: number): void {
   const decoded = updates.decodePreview(bytes.slice().buffer);
   chain++;
+  if (settling !== (decoded.chunks?.settling === true)) throw Error(`${label}: the preview's settling flag disagrees with the compiler.`);
   reference!.clear_assets();
   for (const [name, asset] of mounted) reference!.set_asset(name, asset);
   const full = new SceneUpdates().decodePreview(reference!.preview_compact_packet(source, revision, undefined).slice().buffer);
-  const differs = (a: ScenePacket, b: ScenePacket): string | undefined => {
+  const differs = (a: ScenePacket, b: ScenePacket, skip = new Set<string>()): string | undefined => {
     if (JSON.stringify(a.manifest.batches) !== JSON.stringify(b.manifest.batches)) return "batch records";
     if (JSON.stringify(a.manifest.meshes) !== JSON.stringify(b.manifest.meshes)) return "mesh records";
     // Everything else the editor reads from the manifest, field by field (a chunked update joins it from chunks and sections).
     const { meshes: _a, batches: _b, ...restA } = a.manifest, { meshes: _c, batches: _d, ...restB } = b.manifest;
     for (const name of new Set([...Object.keys(restA), ...Object.keys(restB)])) {
+      if (skip.has(name)) continue;
       if (JSON.stringify((restA as Record<string, unknown>)[name]) !== JSON.stringify((restB as Record<string, unknown>)[name])) return `manifest ${name}`;
     }
     const draws = (packet: ScenePacket) => JSON.stringify([...packet.localDraws ?? []].sort(([x], [y]) => x < y ? -1 : x > y ? 1 : 0)
@@ -168,9 +189,16 @@ function verify(label: string, bytes: Uint8Array, source: string, revision: numb
     }
     return undefined;
   };
-  const difference = differs(decoded, full);
+  const difference = differs(decoded, full, settling ? DEFERRED : undefined);
   if (difference) throw Error(`${label}: after ${chain} updates the client's scene differs from a full packet in its ${difference}.`);
-  console.log(`  verified against a full packet after ${chain} updates in one chain`);
+  if (settle) {
+    const settled = updates.decodePreview(settle.slice().buffer);
+    if (settled.chunks?.settling || settled.manifest.revision !== revision) throw Error(`${label}: the settle update is not the preview's.`);
+    if (settled.chunks?.list.some((chunk, index) => chunk !== decoded.chunks?.list[index])) throw Error(`${label}: the settle update replaced chunks.`);
+    const after = differs(settled, full);
+    if (after) throw Error(`${label}: after ${chain} updates and a settle the client's scene differs from a full packet in its ${after}.`);
+  }
+  console.log(`  verified against a full packet after ${chain} updates in one chain${settle ? ", the preview without and the settled scene with its findings and context" : ""}`);
 }
 
 function replaced(source: string, from: string, to: string): string {

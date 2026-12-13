@@ -77,32 +77,44 @@ fn fingerprint(
     Some(format!("{:x}", hash.finalize()))
 }
 
+/// The review acknowledgments of a context's metadata, by suggestion: the fingerprint and the
+/// reason. An invalid or repeated acknowledgment fails the build, reviewed or not.
+pub(crate) fn acknowledgments<'a>(
+    metadata: impl IntoIterator<Item = &'a superspec_aml::architecture::Node>,
+) -> Result<BTreeMap<&'a str, (&'a str, &'a str)>, Diagnostic> {
+    let mut acknowledgments = BTreeMap::new();
+    for node in metadata
+        .into_iter()
+        .filter(|n| n.kind == "review-suppression")
+    {
+        let id = node.text("suggestion").unwrap_or("");
+        let fingerprint = node.text("fingerprint").unwrap_or("");
+        let reason = node.text("reason").unwrap_or("");
+        if id.is_empty()
+            || fingerprint.len() != 64
+            || !fingerprint.bytes().all(|b| b.is_ascii_hexdigit())
+            || reason.trim().is_empty()
+            || reason.len() > 4096
+            || acknowledgments.insert(id, (fingerprint, reason)).is_some()
+        {
+            return Err(node.fail("AML_REVIEW","A review acknowledgment requires a unique suggestion, a SHA-256 fingerprint and a nonempty reason."));
+        }
+    }
+    Ok(acknowledgments)
+}
+
 pub(crate) fn bind(
     scene: &Scene,
     diagnostics: Vec<Diagnostic>,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Review, Diagnostic> {
-    let mut acknowledgments = BTreeMap::new();
-    if let Some(context) = &scene.manifest.architecture {
-        for node in context
-            .metadata
+    let acknowledgments = acknowledgments(
+        scene
+            .manifest
+            .architecture
             .iter()
-            .filter(|n| n.kind == "review-suppression")
-        {
-            let id = node.text("suggestion").unwrap_or("");
-            let fingerprint = node.text("fingerprint").unwrap_or("");
-            let reason = node.text("reason").unwrap_or("");
-            if id.is_empty()
-                || fingerprint.len() != 64
-                || !fingerprint.bytes().all(|b| b.is_ascii_hexdigit())
-                || reason.trim().is_empty()
-                || reason.len() > 4096
-                || acknowledgments.insert(id, (fingerprint, reason)).is_some()
-            {
-                return Err(node.fail("AML_REVIEW","A review acknowledgment requires a unique suggestion, a SHA-256 fingerprint and a nonempty reason."));
-            }
-        }
-    }
+            .flat_map(|context| &context.metadata),
+    )?;
     let mut review = Review {
         findings: vec![],
         diagnostics: vec![],

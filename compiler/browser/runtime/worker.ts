@@ -14,6 +14,9 @@ type PacketCompiler = Compiler & {
   same_library_inputs(before: string, after: string): boolean;
   draft_library_assets(source: string): string;
   preview_compact_packet(source: string, revision: number, baseRevision?: number): Uint8Array;
+  set_deferred(deferred: boolean): void;
+  preview_settling(): boolean;
+  preview_settle_packet(): Uint8Array | undefined;
 };
 let compiler: PacketCompiler | undefined;
 let CompilerType = Compiler;
@@ -76,6 +79,22 @@ async function mountForRequest(active: PacketCompiler, request: Request): Promis
   if (!cancellation.stopped() && snapshot !== undefined) draftLibrary = { source: request.source, snapshot, passes };
 }
 
+/** Runs the findings and context of a posted preview and posts its settle update. Every exit posts a settle result, which
+ * ends the job; a newer edit cancels the settle and its update is settled instead. */
+function settle(active: PacketCompiler, revision: number): void {
+  const start = performance.now();
+  try {
+    if (cancellation.stopped()) { self.postMessage({ revision, settle: true }); return; }
+    const bytes = active.preview_settle_packet();
+    // A settling update always has a settle; none is a failure the editor must show.
+    if (!bytes) self.postMessage({ revision, settle: true, error: "The findings of this revision could not be settled." });
+    else self.postMessage({ revision, settle: true, buffer: bytes.buffer, packetLayout: "rust", compileMs: performance.now() - start },
+      { transfer: [bytes.buffer] });
+  } catch (error) {
+    self.postMessage({ revision, settle: true, error: error instanceof Error ? error.message : String(error) });
+  }
+}
+
 /** Runs one request and frees its asset snapshot on every exit. */
 async function compile(request: Request): Promise<void> {
   const { source, revision, assets, format } = request;
@@ -85,7 +104,11 @@ async function compile(request: Request): Promise<void> {
     // Each request owns a complete asset snapshot; replacements never count old and new entries together.
     compiler ??= new CompilerType() as PacketCompiler;
     if (compiler.packet_layout_version() !== 1) throw Error("Expected a version 1 SuperSpec Wasm compiler.");
-    compiler.set_cancellable(cancellation.start(request.cancelToken));
+    const cancellable = cancellation.start(request.cancelToken);
+    compiler.set_cancellable(cancellable);
+    // Compact Draft previews arrive before their findings and context, which follow as a settle update. Only a settle
+    // a newer edit can stop is worth deferring: otherwise the edit would wait for it and the compiler's watchdog.
+    compiler.set_deferred?.(cancellable);
     if (cancellation.stopped()) throw Error("Preview cancelled.");
     compiler.clear_assets();
     // GLBs may carry KTX2 textures, which admission validates with the texture codec module.
@@ -119,8 +142,10 @@ async function compile(request: Request): Promise<void> {
     const compileMs = performance.now() - start;
     // wasm-bindgen returns an owned copy, not a view of mutable Wasm linear memory.
     const packetLayout = glb || format === "asset-pack" ? undefined : "rust";
-    self.postMessage({ revision, buffer: bytes.buffer, packetLayout,
+    const settling = update && !!request.compactPreview && compiler.preview_settling?.() === true;
+    self.postMessage({ revision, buffer: bytes.buffer, packetLayout, settling,
       compileMs, workers, cacheStats: JSON.parse(compiler.cache_stats()) }, { transfer: [bytes.buffer] });
+    if (settling) settle(compiler, revision);
   } catch (error) {
     self.postMessage({ revision, error: error instanceof Error ? error.message : String(error) });
   } finally {

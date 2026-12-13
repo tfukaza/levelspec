@@ -5,6 +5,7 @@ import { COMPACT_UPDATE_MAGIC, type CompactHeader } from "../../browser/model/co
 import type { Manifest } from "../../browser/model/packet.ts";
 import { SceneUpdates } from "../../browser/model/updates.ts";
 import { applyBatchRows, batchGeometry, batchInstances, instancedBatch, keptBatches } from "../../browser/renderer/batch.ts";
+import { displayedPacket } from "../../browser/runtime/displayed-packet.ts";
 import { SCENE_SCHEMA_VERSION } from "../../generated/contracts/index.ts";
 
 /**
@@ -144,4 +145,25 @@ test("the viewer edits a kept batch's rows in place, keeping its geometry, and i
   // A batch whose look changed is built again.
   mesh.userData.source = { ...dropped.manifest.batches![0], material: "other" };
   assert.equal(keptBatches(dropped, 2, displayed).size, 0);
+});
+
+test("batches stay kept when the editor numbers revisions apart from the compiler's packets", () => {
+  const updates = new SceneUpdates();
+  // Packet 1 is shown as editor revision 5; packet 2 is the next edit, editor revision 6.
+  const accepted = opened(updates);
+  const mesh = instancedBatch(batchGeometry(accepted, accepted.manifest.batches![0]), new THREE.MeshBasicMaterial(),
+    batchInstances(accepted, accepted.manifest.batches![0]), true);
+  mesh.name = "trees";
+  mesh.userData.source = accepted.manifest.batches![0];
+  const displayed = new Map([["trees", mesh as THREE.Mesh]]);
+  const next = updates.decodePreview(grown());
+  assert.equal(keptBatches(next, 5, displayed).size, 0, "the transport packet names the compiler's base");
+  const shown = displayedPacket(next, 6, { packet: 1, revision: 5 });
+  assert.equal(shown.manifest.revision, 6);
+  assert.equal(shown.batchRows?.base, 5);
+  assert.equal(keptBatches(shown, 5, displayed).get("trees")?.mesh, mesh, "the displayed packet keeps the batch");
+  // Rows made against a packet that is not on screen keep nothing.
+  const elsewhere = displayedPacket(next, 6, { packet: 4, revision: 5 });
+  assert.equal(elsewhere.batchRows, undefined);
+  assert.equal(keptBatches(elsewhere, 5, displayed).size, 0);
 });

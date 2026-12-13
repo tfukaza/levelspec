@@ -292,18 +292,20 @@ impl Session {
         cancelled: &(dyn Fn() -> bool + Sync),
         observe: &dyn Fn(&str),
     ) -> Result<Scene, Diagnostic> {
-        self.compile_draft_parts(source, revision, assets, cancelled, observe)
+        self.compile_draft_parts(source, revision, assets, cancelled, false, observe)
             .map(super::retained::Draft::into_scene)
     }
 
     /// The compact Draft scene from the parts kept since the last build, with the parts left
-    /// apart from the tail that joins them, for a host that sends them as chunks.
+    /// apart from the tail that joins them, for a host that sends them as chunks. With `defer`,
+    /// a scene kept as parts leaves its findings and context to [`Self::settle_draft`].
     pub(crate) fn compile_draft_parts(
         &self,
         source: &str,
         revision: u32,
         assets: &dyn Fn(&str) -> Result<Vec<u8>, String>,
         cancelled: &(dyn Fn() -> bool + Sync),
+        defer: bool,
         observe: &dyn Fn(&str),
     ) -> Result<super::retained::Draft, Diagnostic> {
         self.request(
@@ -315,8 +317,19 @@ impl Session {
             cancelled,
             false,
             observe,
-            true,
+            Some(defer),
         )
+    }
+
+    /// The findings and context the last compact Draft build deferred, if its parts are
+    /// `serials` in scene order; None when there is nothing to settle for them.
+    pub(crate) fn settle_draft(
+        &self,
+        serials: &[u64],
+        cancelled: &(dyn Fn() -> bool + Sync),
+        observe: &dyn Fn(&str),
+    ) -> Result<Option<superspec_model::updates::chunks::Settled>, Diagnostic> {
+        super::retained::settle(self, serials, cancelled, observe)
     }
 
     /// The compact Draft scene of the document built whole, which the retained parts must equal.
@@ -405,7 +418,7 @@ impl Session {
             cancelled,
             retain_solids,
             observe,
-            retained,
+            retained.then_some(false),
         )
         .map(super::retained::Draft::into_scene)
     }
@@ -420,7 +433,8 @@ impl Session {
         cancelled: &(dyn Fn() -> bool + Sync),
         retain_solids: bool,
         observe: &dyn Fn(&str),
-        retained: bool,
+        // A retained compact Draft build, and whether it defers its whole-scene passes.
+        retained: Option<bool>,
     ) -> Result<super::retained::Draft, Diagnostic> {
         let epoch = self.begin_build();
         let runtime = &self.runtime;
@@ -439,7 +453,7 @@ impl Session {
                     session.material_bake = self.material_bake.clone();
                     session.begin_world_build();
                 }
-                if retained {
+                if let Some(defer) = retained {
                     return super::retained::compile(
                         self,
                         self.item_settings(),
@@ -452,6 +466,7 @@ impl Session {
                             material_profile: self.world_material_profile,
                             cancelled: &|| cancelled() || !runtime.current(epoch),
                             observe,
+                            defer,
                         },
                     );
                 }

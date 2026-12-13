@@ -8,6 +8,10 @@ export interface Compilation {
   workers?: number;
   error?: string;
   validation?: ValidationReport;
+  /** A preview posted before its findings and architecture context; a settle result for the same revision follows. */
+  settling?: boolean;
+  /** The settle update of a settling preview (`buffer`), or its end without one (cancelled, failed or not needed). */
+  settle?: boolean;
 }
 
 export type CompileFormat = "scene" | "glb" | "glb-png" | "asset-pack" | "validate";
@@ -22,10 +26,11 @@ interface Job {
   retry?: boolean;
 }
 
-/** Keeps the preview worker warm through ordinary edits and starts only the newest queued job. */
+/** Keeps the preview worker warm through ordinary edits and starts only the newest queued job. A preview that settles
+ * keeps its job running after it is delivered until its settle result arrives; a newer request cancels the settle. */
 export class BrowserCompiler {
   private worker?: Worker;
-  private running?: { job: Job; token?: string; cancelled: boolean };
+  private running?: { job: Job; token?: string; cancelled: boolean; settling?: boolean };
   private waiting?: Job;
   private watchdog?: ReturnType<typeof setTimeout>;
   private disposed = false;
@@ -60,12 +65,22 @@ export class BrowserCompiler {
           if (!running.cancelled) this.progress?.(event.data.revision, event.data.progress);
           return;
         }
-        this.settle();
+        // The preview arrives first; the job ends with its settle result.
+        if (event.data.settling && !event.data.settle && !event.data.error) {
+          running.settling = true;
+          if (!running.cancelled) this.receive(event.data);
+          return;
+        }
+        if (event.data.settle && !running.settling) return;
+        const settle = event.data.settle;
+        this.finish();
         const next = this.waiting;
         this.waiting = undefined;
-        if (event.data.error && !running.cancelled) this.reset();
+        // A settle that failed leaves the preview it follows in place and the worker usable.
+        if (event.data.error && !running.cancelled && !settle) this.reset();
         if (next) this.start(next);
-        if (!running.cancelled) this.receive(event.data);
+        // A settle update is delivered even for a superseded job: the next update is made against the base it settles.
+        if (settle ? event.data.buffer || !running.cancelled : !running.cancelled) this.receive(event.data);
       };
       const failed = (message: string) => {
         const running = this.running;
@@ -92,7 +107,7 @@ export class BrowserCompiler {
   }
 
   /** Clears request-specific resources while leaving the idle worker available. */
-  private settle(): void {
+  private finish(): void {
     if (this.running?.token) URL.revokeObjectURL(this.running.token);
     clearTimeout(this.watchdog);
     this.watchdog = undefined;
@@ -104,7 +119,7 @@ export class BrowserCompiler {
     this.worker?.terminate();
     this.worker = undefined;
     this.waiting = undefined;
-    this.settle();
+    this.finish();
   }
 
   /** Cancels the consumer now and gives the engine time to stop before replacing it. */

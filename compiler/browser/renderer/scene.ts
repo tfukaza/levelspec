@@ -451,6 +451,8 @@ export class RustScene {
   selectionRevision = 0;
   private sceneId?: string;
   private displayedRevision?: number;
+  /** A settle update for the displayed scene, held while a walk is under way. */
+  private settledForWalk?: ScenePacket;
   private frame = 0;
   private closed = false;
   /**
@@ -966,6 +968,13 @@ export class RustScene {
       this.walking = active;
       this.controls.enabled = !active;
       if (!active) this.controls.target.copy(this.camera.position).addScaledVector(this.camera.getWorldDirection(new THREE.Vector3()), 3);
+      // A settle that arrived during the walk: the next walk starts from its context.
+      const settled = active ? undefined : this.settledForWalk;
+      if (settled) queueMicrotask(() => {
+        if (this.settledForWalk !== settled) return;
+        this.settledForWalk = undefined;
+        if (settled.manifest.revision === this.displayedRevision && !this.walk.engaged) this.walk.setPacket(settled);
+      });
     }, text => host.dispatchEvent(new CustomEvent("walkstatus", { detail: text })));
     // The lights, shadows and ambient occlusion of the shipped look, until a scene brings its own record (`setLighting`).
     // Inspection overlays are drawn in the image but cast and receive no occlusion.
@@ -1007,6 +1016,14 @@ export class RustScene {
     document.addEventListener("visibilitychange", this.visibilityChanged);
     if (new URLSearchParams(location.search).get("animate") === "1") this.setContinuous(true);
     this.render();
+  }
+
+  /** A settle update brings the displayed scene's findings and architecture context; its geometry is the displayed
+   * packet's, so only what reads the context (walking) takes the new packet. A walk under way takes it when it stops. */
+  acceptSettled(packet: ScenePacket): void {
+    if (packet.manifest.revision !== this.displayedRevision) return;
+    if (this.walk.engaged) this.settledForWalk = packet;
+    else this.walk.setPacket(packet);
   }
 
   /** Refresh picking and inspection on an unchanged display without rebinding geometry or restarting material jobs. */

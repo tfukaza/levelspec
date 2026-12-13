@@ -67,6 +67,10 @@ pub struct Preview {
     /// Sends a compact Draft scene whole (one flat scene per update) instead of as chunks of its
     /// kept parts, for clients without chunked updates and for comparing the two.
     pub flat_draft: bool,
+    /// Sends a chunked Draft update before its whole-scene passes (findings and the architecture
+    /// context) have run; [`Preview::settle`] then runs them and returns the settle update. Only
+    /// an update against a chunked base waits: one that stands alone is settled before it is sent.
+    pub defer: bool,
     /// Receives the name of each compact Draft build phase as it starts, for host timing.
     pub observe: Option<std::sync::Arc<dyn Fn(&str) + Send + Sync>>,
     /// Set by a host that knows when an asset changes: a name returns the same bytes for as
@@ -175,14 +179,29 @@ impl Preview {
             }
             bytes
         };
+        let held = || self.accepted.iter().chain(&self.previous);
+        // A chunked update is encoded against a chunked base at the client's revision only.
+        let chunked_base = || {
+            held().filter(|a| a.compact).find_map(|a| {
+                a.chunks
+                    .as_ref()
+                    .filter(|chunks| {
+                        Some(chunks.revision()) == base_revision
+                            && a.scene.manifest.revision == chunks.revision()
+                    })
+                    .map(|chunks| (&a.scene, chunks))
+            })
+        };
+        let defer = self.defer && !self.flat_draft && chunked_base().is_some();
+        let observe = self.observe.clone();
+        let observe = |phase: &str| {
+            if let Some(observe) = &observe {
+                observe(phase);
+            }
+        };
         let draft = if self.draft_materials && self.compact {
-            let observe = self.observe.clone();
             session
-                .compile_draft_parts(source, revision, &read, cancelled, &|phase| {
-                    if let Some(observe) = &observe {
-                        observe(phase);
-                    }
-                })
+                .compile_draft_parts(source, revision, &read, cancelled, defer, &observe)
                 .map(|draft| {
                     if self.flat_draft {
                         Draft::Whole(draft.into_scene())
@@ -210,15 +229,13 @@ impl Preview {
                 spatial: None,
             });
         }
-        let held = || self.accepted.iter().chain(&self.previous);
-        let (packet, scene, chunked) = if let Draft::Parts { tail, parts } = draft {
-            // A chunked update is encoded against a chunked base at the client's revision only.
-            let base = held().filter(|a| a.compact).find_map(|a| {
-                a.chunks
-                    .as_ref()
-                    .filter(|chunks| Some(chunks.revision()) == base_revision)
-                    .map(|chunks| (&a.scene, chunks))
-            });
+        let (packet, scene, chunked) = if let Draft::Parts {
+            mut tail,
+            parts,
+            settling,
+        } = draft
+        {
+            let base = chunked_base();
             let list: Vec<chunks::Part<'_>> = parts
                 .iter()
                 .map(|(key, serial, scene)| chunks::Part {
@@ -227,7 +244,23 @@ impl Preview {
                     scene,
                 })
                 .collect();
-            let (packet, held, tail) = chunks::encode(tail, &list, base);
+            let (packet, held, tail) = match base {
+                Some(base) if settling => chunks::encode_settling(tail, &list, base),
+                base => {
+                    if settling {
+                        // Without the client's base there is nothing to keep showing.
+                        let serials: Vec<u64> =
+                            parts.iter().map(|(_, serial, _)| *serial).collect();
+                        let settled = session
+                            .settle_draft(&serials, cancelled, &observe)?
+                            .expect("the build just deferred its passes");
+                        tail.manifest.diagnostics = settled.diagnostics;
+                        tail.manifest.reviews = settled.reviews;
+                        tail.manifest.architecture = settled.architecture;
+                    }
+                    chunks::encode(tail, &list, base)
+                }
+            };
             (packet, tail, Some(held))
         } else {
             let mut scene = draft.into_scene();
@@ -258,6 +291,81 @@ impl Preview {
         }
         self.accepted = Some(accepted);
         Ok(packet)
+    }
+
+    /// Runs the whole-scene passes the last accepted update left for later and returns the
+    /// settle update of its revision: its findings and context, with every chunk and the tail
+    /// kept. None when that update is settled already. When the store no longer holds that
+    /// build's passes (a later build started, was cancelled, and the client is back on this
+    /// one), the accepted source is built again without deferring, from kept parts where they
+    /// are current, and settled from that. A cancelled settle can be asked for again.
+    pub fn settle(
+        &mut self,
+        session: &Session,
+        assets: &dyn Fn(&str) -> Result<Vec<u8>, String>,
+        cancelled: &(dyn Fn() -> bool + Sync),
+    ) -> Result<Option<Vec<u8>>, Diagnostic> {
+        let Some(accepted) = self
+            .accepted
+            .as_mut()
+            .filter(|accepted| accepted.chunks.as_ref().is_some_and(chunks::Base::settling))
+        else {
+            return Ok(None);
+        };
+        let base = accepted.chunks.as_mut().expect("a settling base");
+        let observe = self.observe.clone();
+        let observe = |phase: &str| {
+            if let Some(observe) = &observe {
+                observe(phase);
+            }
+        };
+        let serials: Vec<u64> = base.serials().collect();
+        let settled = match session.settle_draft(&serials, cancelled, &observe)? {
+            Some(settled) => settled,
+            None => {
+                let draft = session.compile_draft_parts(
+                    &accepted.source,
+                    base.revision(),
+                    assets,
+                    cancelled,
+                    false,
+                    &observe,
+                )?;
+                if cancelled() {
+                    return Err(Diagnostic {
+                        severity: "error",
+                        code: "CANCELLED",
+                        message: "Compilation cancelled.".into(),
+                        objects: vec![],
+                        source: SourceLocation {
+                            line: 1,
+                            column: 1,
+                            offset: 0,
+                            end: None,
+                        },
+                        spatial: None,
+                    });
+                }
+                let manifest = match draft {
+                    Draft::Parts { tail, .. } => tail.manifest,
+                    Draft::Whole(scene) => scene.manifest,
+                };
+                chunks::Settled {
+                    diagnostics: manifest.diagnostics,
+                    reviews: manifest.reviews,
+                    architecture: manifest.architecture,
+                }
+            }
+        };
+        Ok(Some(chunks::encode_settled(base, settled)))
+    }
+
+    /// Whether the last accepted update waits for [`Preview::settle`].
+    pub fn settling(&self) -> bool {
+        self.accepted
+            .as_ref()
+            .and_then(|accepted| accepted.chunks.as_ref())
+            .is_some_and(chunks::Base::settling)
     }
 
     /// The update of a scene built whole, against the client's base when it holds one.
@@ -489,10 +597,22 @@ mod tests {
         assert_eq!(replacement.len(), bundled.len());
         assert_ne!(replacement, bundled);
         let replaced = |name: &str| {
-            if name == key { Ok(replacement.as_bytes().to_vec()) } else { missing(name) }
+            if name == key {
+                Ok(replacement.as_bytes().to_vec())
+            } else {
+                missing(name)
+            }
         };
-        let bounds = |scene: &Scene| scene.manifest.meshes.iter().filter(|mesh| mesh.object_id == "post" && mesh.visible)
-            .map(|mesh| mesh.bounds[1][0]).reduce(f64::max).unwrap();
+        let bounds = |scene: &Scene| {
+            scene
+                .manifest
+                .meshes
+                .iter()
+                .filter(|mesh| mesh.object_id == "post" && mesh.visible)
+                .map(|mesh| mesh.bounds[1][0])
+                .reduce(f64::max)
+                .unwrap()
+        };
         let original_bound = bounds(&preview.accepted.as_ref().unwrap().scene);
         for (revision, asset) in [
             (3, &supplied as &dyn Fn(&str) -> Result<Vec<u8>, String>),
@@ -510,7 +630,9 @@ mod tests {
                 )
                 .unwrap();
             assert_eq!(header(&next)["retainedScene"], false);
-            let compiled = Session::default().compile_draft(&source, revision, asset, &|| false).unwrap();
+            let compiled = Session::default()
+                .compile_draft(&source, revision, asset, &|| false)
+                .unwrap();
             let actual = bounds(&preview.accepted.as_ref().unwrap().scene);
             assert_eq!(actual, bounds(&compiled));
             if revision == 4 {

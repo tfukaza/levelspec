@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { COMPACT_UPDATE_MAGIC, type CompactHeader } from "../../browser/model/compact-preview.ts";
+import { applyChange, COMPACT_UPDATE_MAGIC, type CompactHeader } from "../../browser/model/compact-preview.ts";
 import type { Manifest, SceneMesh } from "../../browser/model/packet.ts";
 import { SceneUpdateBaseError, SceneUpdates } from "../../browser/model/updates.ts";
 import { SCENE_SCHEMA_VERSION } from "../../generated/contracts/index.ts";
@@ -124,4 +124,18 @@ test("a keyed batch update copies meshes the client holds by artifact and shares
     batchMeshes: [], batches: { records: null, sources: [], changes: [], rows: [record("d", "m3", 0, 0) as never] },
   }, placement(0))), /unavailable/);
   assert.equal(updates.revision, 2);
+});
+
+test("an architecture splice replaces only its span and refuses one outside the list", () => {
+  const base = { objects: [{ id: "a" }, { id: "b" }, { id: "c" }], metadata: [] };
+  const added = applyChange(base, [1, { objects: [3, [1, 0, [{ id: "e" }]]] }]) as typeof base;
+  assert.deepEqual(added.objects.map(object => object.id), ["a", "e", "b", "c"]);
+  assert.equal(added.objects[0], base.objects[0], "kept rows are the base's own");
+  assert.equal(added.metadata, base.metadata);
+  const removed = applyChange(base, [1, { objects: [3, [0, 2, []]] }]) as typeof base;
+  assert.deepEqual(removed.objects.map(object => object.id), ["c"]);
+  assert.deepEqual(base.objects.map(object => object.id), ["a", "b", "c"], "the base is left intact");
+  assert.throws(() => applyChange(base, [1, { objects: [3, [2, 2, []]] }]), /Invalid architecture splice/);
+  assert.throws(() => applyChange(base, [1, { objects: [3, [-1, 0, []]] }]), /Invalid architecture splice/);
+  assert.throws(() => applyChange({ objects: {} }, [1, { objects: [3, [0, 0, []]] }]), /Invalid architecture patch base/);
 });

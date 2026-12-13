@@ -10,8 +10,10 @@ import "./style.css";
 import sample from "../crates/cli/assets/room-starter.aml?raw";
 import { readAmlSelection, type AmlSelection } from "./open-aml.ts";
 import { foliageCompiler, worldCompiler } from "./compiler-host.ts";
-import type { SceneMesh, SourceLocation } from "../browser/model/packet.ts";
+import type { SceneMesh, ScenePacket, SourceLocation } from "../browser/model/packet.ts";
 import { SceneUpdateBaseError, SceneUpdates } from "../browser/model/updates.ts";
+import { SettlingFindings } from "../browser/runtime/settling-findings.ts";
+import { displayedPacket } from "../browser/runtime/displayed-packet.ts";
 import { editorUsesWebGpu, RustScene } from "../browser/renderer/scene.ts";
 import type { SceneShading } from "../browser/renderer/shade.ts";
 import { libraryAsset } from "../browser/runtime/library.ts";
@@ -89,6 +91,8 @@ let acceptedTransforms = new Map<string, number[][]>();
 /** The architecture record last shown; a chunked update keeps the very record while its section is unchanged. */
 let acceptedArchitecture: unknown;
 let acceptedLightingSlot: string | undefined;
+/** Findings and the architecture context of a settling preview arrive in a settle update after its frame. */
+const findings = new SettlingFindings();
 let inspected: SceneMesh | undefined;
 let renamedMesh: string | undefined;
 let windOwners = new Set<string>();
@@ -173,6 +177,7 @@ function showLighting(lighting: typeof displayedLighting): void {
 }
 
 const compiler = worldCompiler(async result => {
+  if (result.settle) { findings.arrive(result); return; }
   const stage = previewQueue.stage(result.revision);
   if (!stage) return;
   const sourceRevision = revision;
@@ -187,12 +192,12 @@ const compiler = worldCompiler(async result => {
     if (result.error || !result.buffer) throw new Error(result.error ?? "Compiler returned no scene.");
     const transport = updates.decodePreview(result.buffer, result.packetLayout, false);
     if (transport.manifest.revision !== result.revision) throw new Error("Scene revision mismatch.");
-    const packet = {
-      ...transport,
-      manifest: { ...transport.manifest, revision: sourceRevision },
-      retainedFrom: transport.retainedFrom !== undefined && transport.retainedFrom === displayedPacketRevision
-        ? Number(viewport.dataset.revision) : undefined,
-    };
+    // A settling preview's findings and context are still the base's; its settle update follows.
+    const settling = transport.chunks?.settling === true;
+    if (settling) findings.applying(result.revision);
+    // The compiler's packet revisions become the editor's, including the base that kept batches' rows name.
+    const packet = displayedPacket(transport, sourceRevision,
+      { packet: displayedPacketRevision, revision: Number(viewport.dataset.revision) });
     if (!packet.manifest.success) {
       showFindings({ success: false, diagnostics: packet.manifest.diagnostics }, !pendingOpen || pendingOpen.source === source.value);
       if (stage === "refinement") status.textContent = "Finished preview failed · Draft materials remain visible";
@@ -213,6 +218,7 @@ const compiler = worldCompiler(async result => {
     if (!scene.applyRetained(packet) && !await scene.apply(packet, current, false, decorate)) return;
     if (!current()) return;
     updates.accept(transport);
+    findings.displayed(result.revision, sourceRevision, settling);
     scene.setBackdrop("#d5d7ce");
     showLighting(lighting);
     displayedLighting = lighting;
@@ -238,22 +244,6 @@ const compiler = worldCompiler(async result => {
       for (const id of ["#assets", "#asset-folder"]) document.querySelector<HTMLInputElement>(id)!.value = "";
       pendingOpen = undefined;
     } else if (!assets[studioPostProcessingAsset]) syncProjectPostProcessing();
-    const architecture = packet.manifest.architecture;
-    const sameArchitecture = architecture !== undefined && architecture === acceptedArchitecture;
-    if (!sameArchitecture) {
-      const startMarker = walkStart.value;
-      walkMarkers.clear();
-      walkStart.replaceChildren(new Option("Pick a surface", ""));
-      for (const marker of architecture?.metadata ?? []) {
-        const { position, label } = marker.attributes;
-        if (marker.kind === "marker" && Array.isArray(position) && position.length === 3 && position.every(Number.isFinite)) {
-          walkMarkers.set(marker.id, position as [number, number, number]);
-          walkStart.add(new Option(typeof label === "string" ? label : marker.id, marker.id));
-        }
-      }
-      if (walkMarkers.has(startMarker)) walkStart.value = startMarker;
-      walkStart.hidden = !walkMarkers.size;
-    }
     displayedSource = source.value;
     sitePlan?.document(displayedSource, [...packet.manifest.meshes, ...(packet.manifest.batches ?? [])]);
     windOwners = new Set((packet.manifest.batches ?? [])
@@ -262,24 +252,12 @@ const compiler = worldCompiler(async result => {
     if (selectedAfterRename && selectionRevision === scene.selectionRevision && packet.manifest.meshes.some(mesh => mesh.id === selectedAfterRename)) scene.select(selectedAfterRename);
     selectionLabel();
     title.textContent = packet.manifest.name;
-    if (sampled?.revision === revision) {
-      scene.showNavigation(sampled.report);
-      showFindings(sampled.report);
-    } else showFindings({ success: true, diagnostics: packet.manifest.diagnostics, reviews: packet.manifest.reviews });
     status.dataset.state = "ready";
-    walkButton.disabled = false;
     if (levelPlan) levelPlan.appearance.disabled = false;
-    const slot = openedLightingSlot ?? `world/${packet.manifest.id}`;
-    // Unchanged architecture has unchanged transforms.
-    const transforms = sameArchitecture ? acceptedTransforms : new Map((architecture?.objects ?? []).map(({ id, matrix }) => [id, matrix]));
-    acceptedArchitecture = architecture;
-    const moved = !opening && !sameArchitecture && slot === acceptedLightingSlot && [...transforms].some(([id, matrix]) => {
-      const previous = acceptedTransforms.get(id);
-      return previous && matrix.some((axis, i) => axis.some((value, j) => value !== previous[i][j]));
-    });
-    acceptedTransforms = transforms;
-    acceptedLightingSlot = slot;
-    lightingBuilds.project(slot, lightingView, moved);
+    if (settling) {
+      // The base's findings stay in view, unclickable, until this revision's arrive.
+      showFindings({ success: true, diagnostics: packet.manifest.diagnostics, reviews: packet.manifest.reviews }, false);
+    } else showSettled(packet, opening, lightingView);
     updateExports();
     validateButton.disabled = validatingRevision === revision;
     status.title = viewport.dataset.backend === "webgpu" ? "" : viewport.dataset.backendError ?? "";
@@ -287,7 +265,7 @@ const compiler = worldCompiler(async result => {
     studioPlay.accept(refining ? undefined : packet.manifest.gameObjects);
     status.dataset.previewStage = draft ? "draft" : "finished";
     status.dataset.compileMs = String(result.compileMs ?? 0);
-    status.textContent = `Revision ${revision} ready${refining ? " · Draft materials · Refining in background" : draft ? " · Draft materials" : ""}${viewport.dataset.backend === "webgpu" ? "" : " · WebGL preview"} · ${packet.manifest.meshes.length} objects · ${result.workers ?? 1} workers · Rust compile and packet copy ${(result.compileMs ?? 0).toFixed(1)} ms`;
+    status.textContent = `Revision ${revision} ready${refining ? " · Draft materials · Refining in background" : draft ? " · Draft materials" : ""}${viewport.dataset.backend === "webgpu" ? "" : " · WebGL preview"} · ${packet.manifest.meshes.length} objects · ${result.workers ?? 1} workers · Rust compile and packet copy ${(result.compileMs ?? 0).toFixed(1)} ms${settling ? findingsPending : ""}`;
     if (generatingRevision === revision && stage !== "refinement") validateLevel();
     else if (validatingRevision === revision) status.textContent = "Checking collision and sampled navigation…";
     else if (sampled?.revision === revision) status.textContent = validationSummary(sampled.report);
@@ -305,8 +283,65 @@ const compiler = worldCompiler(async result => {
   } finally {
     // A failed or superseded preparation leaves the visible revision's lighting in place.
     if (lightingRevision === result.revision) showLighting(displayedLighting);
+    findings.applied(result.revision);
   }
 });
+
+const findingsPending = " · Findings pending";
+findings.connect({
+  decode: result => updates.decodePreview(result.buffer!, result.packetLayout, false),
+  accept: transport => updates.accept(transport),
+  settle: (transport, sourceRevision, shown) => {
+    const packet = { ...transport, manifest: { ...transport.manifest, revision: sourceRevision } };
+    scene.acceptSettled(packet);
+    if (!shown) return;
+    showSettled(packet, false, undefined);
+    updateExports();
+    if (status.textContent?.endsWith(findingsPending)) status.textContent = status.textContent.slice(0, -findingsPending.length);
+  },
+  current: sourceRevision => sourceRevision === revision && status.dataset.state === "ready",
+  failed: (sourceRevision, message) => {
+    if (sourceRevision !== revision || !status.textContent?.endsWith(findingsPending)) return;
+    status.textContent = `${status.textContent.slice(0, -findingsPending.length)} · Findings failed: ${message}`;
+  },
+});
+
+/** What waits for the architecture context and findings: walk start markers, the findings list, walking, and the
+ * lighting build's move detection. A settling preview shows them when its settle update arrives. */
+function showSettled(packet: ScenePacket, opening: boolean, lightingView: SceneView | null | undefined): void {
+  const architecture = packet.manifest.architecture;
+  const sameArchitecture = architecture !== undefined && architecture === acceptedArchitecture;
+  if (!sameArchitecture) {
+    const startMarker = walkStart.value;
+    walkMarkers.clear();
+    walkStart.replaceChildren(new Option("Pick a surface", ""));
+    for (const marker of architecture?.metadata ?? []) {
+      const { position, label } = marker.attributes;
+      if (marker.kind === "marker" && Array.isArray(position) && position.length === 3 && position.every(Number.isFinite)) {
+        walkMarkers.set(marker.id, position as [number, number, number]);
+        walkStart.add(new Option(typeof label === "string" ? label : marker.id, marker.id));
+      }
+    }
+    if (walkMarkers.has(startMarker)) walkStart.value = startMarker;
+    walkStart.hidden = !walkMarkers.size;
+  }
+  if (sampled?.revision === revision) {
+    scene.showNavigation(sampled.report);
+    showFindings(sampled.report);
+  } else showFindings({ success: true, diagnostics: packet.manifest.diagnostics, reviews: packet.manifest.reviews });
+  walkButton.disabled = false;
+  const slot = openedLightingSlot ?? `world/${packet.manifest.id}`;
+  // Unchanged architecture has unchanged transforms.
+  const transforms = sameArchitecture ? acceptedTransforms : new Map((architecture?.objects ?? []).map(({ id, matrix }) => [id, matrix]));
+  acceptedArchitecture = architecture;
+  const moved = !opening && !sameArchitecture && slot === acceptedLightingSlot && [...transforms].some(([id, matrix]) => {
+    const previous = acceptedTransforms.get(id);
+    return previous && matrix.some((axis, i) => axis.some((value, j) => value !== previous[i][j]));
+  });
+  acceptedTransforms = transforms;
+  acceptedLightingSlot = slot;
+  lightingBuilds.project(slot, lightingView, moved);
+}
 
 const validator = worldCompiler(result => {
   if (result.revision !== revision) return;
@@ -337,7 +372,8 @@ function updateExports(): void {
   const checked = sampled?.revision === revision ? sampled.report : undefined;
   const blocked = status.dataset.state !== "ready" || validatingRevision === revision ||
     (generatingRevision === revision && !checked) || checked?.success === false;
-  walkButton.disabled = blocked && !scene.isInspecting;
+  // Walking reads the player from the architecture context.
+  walkButton.disabled = (blocked || findings.pending(revision)) && !scene.isInspecting;
   projectButton.disabled = packButton.disabled = exportButton.disabled = blocked || exportingRevision === revision;
 }
 

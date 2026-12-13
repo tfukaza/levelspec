@@ -317,6 +317,9 @@ export interface PacketChunks {
   sections: Readonly<Record<string, readonly [number, unknown]>>;
   /** The keys of chunks whose records arrived or moved in this update. */
   changed: ReadonlySet<string>;
+  /** The findings (diagnostics, reviews) and the architecture context are still the base's: a settle update for this
+   * revision brings its own. */
+  settling?: boolean;
 }
 
 /** Checks metadata and allocation limits before decoding either complete packets or updates. */

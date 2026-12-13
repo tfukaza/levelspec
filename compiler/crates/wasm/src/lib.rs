@@ -229,6 +229,38 @@ impl Compiler {
         self.preview.flat_draft = flat;
     }
 
+    /// Sends chunked Draft updates before their findings and context are known; the worker asks
+    /// for them with `preview_settle_packet` once the update is posted.
+    pub fn set_deferred(&mut self, deferred: bool) {
+        self.preview.defer = deferred;
+    }
+
+    /// Whether the last accepted update waits for `preview_settle_packet`.
+    pub fn preview_settling(&self) -> bool {
+        self.preview.settling()
+    }
+
+    /// The settle update of the last compact Draft update that waits for one: its findings and
+    /// architecture context. Undefined when there is none to send. A cancelled settle throws and
+    /// can be asked for again until the next update.
+    pub fn preview_settle_packet(&mut self) -> Result<Option<Vec<u8>>, JsValue> {
+        let cancellable = self.cancellable;
+        // The update's assets are still supplied: a settle may build its source again.
+        let assets = &self.assets;
+        self.preview
+            .settle(
+                &self.session,
+                &|name| {
+                    assets
+                        .get(name)
+                        .cloned()
+                        .ok_or_else(|| format!("Asset {name} was not supplied."))
+                },
+                &|| authoring::cancelled_by_host(cancellable),
+            )
+            .map_err(|error| JsValue::from_str(&format!("{}: {}", error.code, error.message)))
+    }
+
     /// Sends an editor-only Draft update with shared local draw resources.
     pub fn preview_compact_packet(
         &mut self,

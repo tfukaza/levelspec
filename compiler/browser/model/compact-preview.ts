@@ -5,7 +5,9 @@ import { MAX_PREVIEW_INDICES, MAX_PREVIEW_MESHES, MAX_PREVIEW_VERTICES } from ".
 export const COMPACT_UPDATE_MAGIC = 0x4c535532;
 
 type SourceKey = [number, number, number, number | null];
-export type Change = [0, unknown] | [1, Record<string, Change>] | [2, [number, Change][]];
+export type Change = [0, unknown] | [1, Record<string, Change>] | [2, [number, Change][]]
+  /** A list of another length: `[start, removed, inserted]`, the rows outside the span kept. */
+  | [3, [number, number, unknown[]]];
 type Placement = [string, number[]];
 /** A base record by index with new ranges and, when it moved, its new source; or a whole record. */
 type MeshRow = [number, number, number, SourceLocation | null] | SceneMesh;
@@ -85,6 +87,12 @@ export function applyChange(base: unknown, change: Change, depth = 0): unknown {
     return result;
   }
   if (change[0] === 2 && Array.isArray(base)) return patchRows(base, change[1], (row, patch) => applyChange(row, patch, depth + 1));
+  if (change[0] === 3 && Array.isArray(base)) {
+    const [start, removed, inserted] = Array.isArray(change[1]) && change[1].length === 3 ? change[1] : [];
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(removed) || start! < 0 || removed! < 0 || start! + removed! > base.length
+      || !Array.isArray(inserted)) throw Error("Invalid architecture splice.");
+    return [...base.slice(0, start), ...inserted, ...base.slice(start! + removed!)];
+  }
   throw Error("Invalid architecture patch base.");
 }
 

@@ -77,7 +77,8 @@ function post(): Uint8Array {
   return bytes;
 }
 
-function chunked(revision: number, base: number | null, entries: Entry[], sections: Record<string, unknown> = {}, resources: string[] = []): ArrayBuffer {
+function chunked(revision: number, base: number | null, entries: Entry[], sections: Record<string, unknown> = {}, resources: string[] = [],
+  extra: Record<string, unknown> = {}): ArrayBuffer {
   const chunks = entries.map(entry => Array.isArray(entry) ? entry : entry.entry);
   const payloads = entries.flatMap(entry => Array.isArray(entry) ? [] : [entry.payload]);
   const geometryBytes = payloads.reduce((sum, bytes) => sum + bytes.length, 0);
@@ -89,7 +90,7 @@ function chunked(revision: number, base: number | null, entries: Entry[], sectio
   for (const bytes of [...payloads, ...resourcePayloads]) { payload.set(bytes, cursor); cursor += bytes.length; }
   payload.set(inner, cursor);
   const header = { baseRevision: base, revision, chunks, sections: { ...(base === null ? opening : quiet(1)), ...sections },
-    resources: resources.map(id => [id, 3, 3]), geometryBytes, resourceBytes };
+    resources: resources.map(id => [id, 3, 3]), geometryBytes, resourceBytes, ...extra };
   const bytes = framed(CHUNKED_UPDATE_MAGIC, header, payload);
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 }
@@ -202,4 +203,68 @@ test("a batch may not share an identity with a chunk's mesh", () => {
   const updates = new SceneUpdates();
   const decoded = updates.decodePreview(chunked(1, null, [sent("", 1, 0, 0)]));
   assert.equal(decoded.manifest.batches, undefined);
+});
+
+/** A settle update (`chunks.rs` `encode_settled`): every chunk kept, the tail kept, and only the sections that settled. */
+function settle(revision: number, keys: [string, number][], sections: Record<string, unknown>, extra: Record<string, unknown> = {}): ArrayBuffer {
+  const header = { baseRevision: revision, revision, chunks: keys.map(([key, serial]) => [key, serial, []]),
+    sections: { ...quiet(1), ...sections }, resources: [], geometryBytes: 0, resourceBytes: 0, keptTail: true, ...extra };
+  const bytes = framed(CHUNKED_UPDATE_MAGIC, header);
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+}
+
+test("a settling update keeps the base's findings until the settle update of its revision", () => {
+  const updates = new SceneUpdates();
+  const finding = { severity: "warning", code: "REVIEW", message: "Gap", objects: ["north"], source: at(20) };
+  const first = updates.decodePreview(chunked(1, null, [sent("", 1, 0, 0), sent("north", 2, 10, 20)],
+    { diagnostics: [1, [finding]] }));
+  assert.equal(first.chunks!.settling, false);
+  // The edit's geometry arrives; its findings and context are still the base's.
+  const header = (buffer: ArrayBuffer) => {
+    const size = new DataView(buffer).getUint32(4, true);
+    return JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 8, size)));
+  };
+  const settlingBytes = (() => {
+    const plain = chunked(2, 1, [["", 1, []], sent("north", 3, 11, 20)]);
+    const parsed = header(plain);
+    const size = new DataView(plain).getUint32(4, true);
+    const bytes = framed(CHUNKED_UPDATE_MAGIC, { ...parsed, settling: true }, new Uint8Array(plain, 8 + size));
+    return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  })();
+  const settling = updates.decodePreview(settlingBytes);
+  assert.equal(settling.chunks!.settling, true);
+  assert.deepEqual(settling.manifest.diagnostics, [finding], "the base's findings stay until they settle");
+  assert.equal(settling.manifest.meshes[1].bounds[0][0], 11, "the geometry is the edit's");
+
+  // The settle update: the same revision, every chunk and the tail kept, the new findings.
+  const settled = updates.decodePreview(settle(2, [["", 1], ["north", 3]], { diagnostics: [7, []] }));
+  assert.equal(settled.chunks!.settling, false);
+  assert.deepEqual(settled.manifest.diagnostics, []);
+  assert.equal(settled.manifest.revision, 2);
+  assert.equal(settled.chunks!.list[1], settling.chunks!.list[1], "a settle keeps the chunks' records and data");
+  assert.equal(settled.chunks!.tail, settling.chunks!.tail, "and the tail");
+  assert.equal(settled.manifest.materials, settling.manifest.materials);
+  // The next update is made against the settled findings.
+  const next = updates.decodePreview(chunked(3, 2, [["", 1, []], ["north", 3, []]], { diagnostics: [7] }));
+  assert.deepEqual(next.manifest.diagnostics, []);
+});
+
+test("a settle update is refused for another revision, with a payload, short of chunks or for a settled base", () => {
+  const settled = new SceneUpdates();
+  settled.decodePreview(chunked(1, null, [sent("", 1, 0, 0)]));
+  assert.throws(() => settled.decodePreview(settle(1, [["", 1]], {})), SceneUpdateBaseError, "only a settling update is settled");
+  const updates = new SceneUpdates();
+  updates.decodePreview(chunked(1, null, [sent("", 1, 0, 0), sent("north", 2, 10, 20)], {}, [], { settling: true }));
+  assert.throws(() => updates.decodePreview(settle(1, [["", 1]], {})), /Invalid settle update/, "a settle names every chunk");
+  const both: [string, number][] = [["", 1], ["north", 2]];
+  assert.throws(() => updates.decodePreview(settle(2, both, {})), SceneUpdateBaseError, "a settle names the base it settles");
+  assert.throws(() => updates.decodePreview(settle(1, both, {}, { revision: 2 })), /Invalid settle update/);
+  const padded = new Uint8Array(new Uint8Array(settle(1, both, {})).length + 8);
+  padded.set(new Uint8Array(settle(1, both, {})));
+  assert.throws(() => updates.decodePreview(padded.buffer), /Invalid settle update/);
+  // A settle for a section version the base does not hold is another lineage.
+  assert.throws(() => updates.decodePreview(settle(1, both, { reviews: [99] })), SceneUpdateBaseError);
+  const kept = updates.decodePreview(settle(1, both, {}));
+  assert.equal(kept.manifest.revision, 1);
+  assert.equal(kept.chunks!.settling, false);
 });

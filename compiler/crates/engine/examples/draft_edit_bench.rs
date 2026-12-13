@@ -4,6 +4,10 @@
 //! `cargo run --release --example draft_edit_bench -- <scene.aml> [rounds]`
 //!
 //! `DRAFT_EDIT_DUMP=<dir>` also writes each packet to `<dir>/<revision>.bin`, for inspection.
+//!
+//! Each update is sent before its findings and context, as the editor's worker sends it, and the
+//! settle update that follows is timed on its own line; `DRAFT_EDIT_DEFER=0` builds them into
+//! the update instead.
 use std::{
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
@@ -70,6 +74,7 @@ fn main() {
     preview.compact = true;
     // `DRAFT_EDIT_FLAT=1` sends each update as one flat scene, as before chunked updates.
     preview.flat_draft = std::env::var_os("DRAFT_EDIT_FLAT").is_some();
+    preview.defer = std::env::var("DRAFT_EDIT_DEFER").map_or(true, |value| value != "0");
     preview.observe = Some(Arc::new(move |phase: &str| {
         recorded
             .lock()
@@ -109,13 +114,31 @@ fn main() {
             after[1].0,
             after[1].1 as f64 / 1048576.,
         );
-        let phases = phases.lock().unwrap();
-        for (index, (phase, at)) in phases.iter().enumerate() {
-            let next = phases.get(index + 1).map_or(end, |(_, at)| *at);
-            let ms = (next - *at).as_secs_f64() * 1000.;
-            if ms >= 1. {
-                println!("    {phase:<24}{ms:>8.0} ms");
+        let print = |end: Instant| {
+            let phases = phases.lock().unwrap();
+            for (index, (phase, at)) in phases.iter().enumerate() {
+                let next = phases.get(index + 1).map_or(end, |(_, at)| *at);
+                let ms = (next - *at).as_secs_f64() * 1000.;
+                if ms >= 1. {
+                    println!("    {phase:<24}{ms:>8.0} ms");
+                }
             }
+        };
+        print(end);
+        if preview.settling() {
+            phases.lock().unwrap().clear();
+            let start = Instant::now();
+            let settle = preview
+                .settle(&session, &|name| read(&project, name), &|| false)
+                .unwrap_or_else(|error| panic!("{label} settle: {} {}", error.code, error.message))
+                .expect("a settle update");
+            let end = Instant::now();
+            println!(
+                "  settle: {:.0} ms, packet {} bytes",
+                (end - start).as_secs_f64() * 1000.,
+                settle.len()
+            );
+            print(end);
         }
     };
     if scenarios.is_some() {

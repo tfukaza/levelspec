@@ -24,6 +24,10 @@ interface Header {
   sections: Record<string, Versioned>;
   resources: [string, number, number][];
   geometryBytes: number; resourceBytes: number;
+  /** The findings and context are the base's until a settle update for this revision. */
+  settling?: boolean;
+  /** A settle update: no compact update follows, the tail is the base's. */
+  keptTail?: boolean;
 }
 
 /** The manifest fields each versioned section fills, by section name. */
@@ -123,12 +127,19 @@ export function decodeChunked(buffer: ArrayBuffer, prior: ScenePacket | undefine
   if (size % 4 || size > buffer.byteLength - 8) throw Error("Invalid chunked update metadata length.");
   const header = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(buffer, 8, size))) as Header;
   if (!header || !Array.isArray(header.chunks) || header.chunks.length > MAX_PREVIEW_MESHES || !header.sections || typeof header.sections !== "object"
-    || !Array.isArray(header.resources) || !integer(header.geometryBytes) || !integer(header.resourceBytes)) throw Error("Invalid chunked update.");
+    || !Array.isArray(header.resources) || !integer(header.geometryBytes) || !integer(header.resourceBytes)
+    || (header.settling !== undefined && typeof header.settling !== "boolean")
+    || (header.keptTail !== undefined && typeof header.keptTail !== "boolean")) throw Error("Invalid chunked update.");
   const base = header.baseRevision === null ? undefined : prior?.chunks;
   if (header.baseRevision !== null && (!Number.isSafeInteger(header.baseRevision) || !base || prior!.manifest.revision !== header.baseRevision)) throw baseError();
   const geometryStart = 8 + size, resourceStart = geometryStart + header.geometryBytes, tailStart = resourceStart + header.resourceBytes;
-  if (tailStart + 8 > buffer.byteLength) throw Error("Chunked update payload is incomplete.");
-  const tail = decodeTail(buffer.slice(tailStart), base?.tail);
+  // A settle update keeps the base's tail and sends nothing after its header.
+  if (header.keptTail && (!base || header.revision !== header.baseRevision || tailStart !== buffer.byteLength
+    || header.chunks.length !== base.list.length || header.chunks.some(entry => !Array.isArray(entry)))) throw Error("Invalid settle update.");
+  // Only an update that waits for its findings is settled; any other base is another lineage.
+  if (header.keptTail && !base!.settling) throw baseError();
+  if (!header.keptTail && tailStart + 8 > buffer.byteLength) throw Error("Chunked update payload is incomplete.");
+  const tail = header.keptTail ? base!.tail : decodeTail(buffer.slice(tailStart), base?.tail);
   const tailManifest = tail.manifest;
   if (tailManifest.meshes.length || tailManifest.vertexCount || tailManifest.indexCount) throw Error("A chunked update's tail has meshes of its own.");
 
@@ -293,7 +304,7 @@ export function decodeChunked(buffer: ArrayBuffer, prior: ScenePacket | undefine
   if (assemblyLods.length) manifest.assemblyLods = assemblyLods; else delete manifest.assemblyLods;
   validateGeometryLods(manifest);
 
-  const chunks: PacketChunks = { list, vertexBases, indexBases, tail, sections, changed };
+  const chunks: PacketChunks = { list, vertexBases, indexBases, tail, sections, changed, settling: header.settling === true };
   const packet: ScenePacket = { ...tail, manifest, chunks, localDraws, assetIdentities: tail.assetIdentities ?? new Map() };
   delete packet.retainedFrom;
   if (inputs.size) packet.meshAttributes = inputs; else delete packet.meshAttributes;
