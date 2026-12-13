@@ -792,18 +792,13 @@ impl Store {
         let parts: Vec<&Kept> = std::iter::once(rest)
             .chain(chunks.iter().copied())
             .collect();
-        // A whole build shares these budgets between all elements. Well inside them, the
-        // parts cannot have passed where the whole would not.
-        if parts.iter().map(|part| part.layer.vertices).sum::<usize>() > 3_000_000
-            || parts.iter().map(|part| part.layer.indices).sum::<usize>() > 3_000_000
-        {
-            return Err("The parts approach a budget of the whole scene.".into());
-        }
+        within_budgets(&parts.iter().map(|part| part.layer).collect::<Vec<_>>())?;
         let scenes: Vec<&Scene> = parts.iter().map(|part| &*part.scene).collect();
         let base = &rest.scene.manifest;
         let mut scene =
             superspec_model::composition::join_without_geometry(revision, base.compiler, &scenes)?;
         observe("chunk-sections");
+        within_composed_allowance(&scenes, &scene)?;
         if scene.image_pixels() > crate::MAX_SCENE_IMAGE_PIXELS as u64 {
             return Err("The parts exceed the image budget of the whole scene.".into());
         }
@@ -853,9 +848,6 @@ impl Store {
         // The context itself is joined by the whole-scene passes; its order decides here what
         // could fail the joined scene, and where the game objects go.
         let layout = layout(document, alone, &contexts)?;
-        if layout.objects.len() > crate::resolve::MAX_EXPANDED_ELEMENTS / 2 {
-            return Err("The parts approach the element budget of the whole scene.".into());
-        }
         let position: HashMap<&str, usize> = layout
             .objects
             .iter()
@@ -883,6 +875,73 @@ impl Store {
         }
         Ok(scene)
     }
+}
+
+/// Whether parts built apart fit together in the budgets a whole build shares between all of its
+/// elements ([`crate::budgets`]). Each sum is exactly what the whole build counts, or more, and
+/// is checked as the whole build checks it, so the parts never pass where the whole would fail.
+/// A refusal builds the document whole, which reports the true diagnostic.
+fn within_budgets(layers: &[PhysicalLayer]) -> Result<(), &'static str> {
+    let limits = crate::budgets::limits();
+    let sum = |count: fn(&PhysicalLayer) -> usize| {
+        layers.iter().map(count).fold(0usize, usize::saturating_add)
+    };
+    // The physical layer is checked before each triangle it takes: while lowering, and again
+    // as the rendered structure is appended, when it holds the most.
+    let positions = [sum(|l| l.lowered_positions), sum(|l| l.vertices * 3)];
+    let indices = [sum(|l| l.lowered_indices), sum(|l| l.indices)];
+    if positions
+        .iter()
+        .any(|count| count.saturating_add(9) > limits.physical_positions)
+        || indices
+            .iter()
+            .any(|count| count.saturating_add(3) > limits.physical_indices)
+    {
+        return Err("The parts exceed the physical geometry budget of the whole scene.");
+    }
+    if sum(|l| l.generated_triangles) > limits.generated_triangles {
+        return Err("The parts exceed the triangle budget of the whole scene.");
+    }
+    if sum(|l| l.elements) > limits.expanded_elements {
+        return Err("The parts exceed the element budget of the whole scene.");
+    }
+    // A triangle that looks for coplanar candidates looks among every authored triangle of the
+    // scene. Another part's never splits it (a candidate splits only inside a shared boolean,
+    // which is one element's), but each costs work.
+    let authored = sum(|l| l.authored);
+    let painting = layers.iter().fold(sum(|l| l.paint_work), |work, layer| {
+        work.saturating_add(
+            layer
+                .paint_searches
+                .saturating_mul(authored - layer.authored),
+        )
+    });
+    if painting > limits.paint_work {
+        return Err("The parts exceed the face painting budget of the whole scene.");
+    }
+    Ok(())
+}
+
+/// Whether a whole build could compose what the parts hold. `join_without_geometry` measures
+/// the joined scene, where a batch mesh the parts share is stored once. A whole build checks the
+/// allowance as it appends each piece: what it holds so far, which is never more than the joined
+/// scene, plus the piece as it stands, before its shared meshes are found. A piece is part of one
+/// part, so the largest part's batches bound it, and the parts are joined only within that margin.
+fn within_composed_allowance(parts: &[&Scene], joined: &Scene) -> Result<(), &'static str> {
+    use superspec_types::limits::{MAX_WORLD_INDICES, MAX_WORLD_VERTICES};
+    let held = joined.batches.counts();
+    let plain = |count: fn(&Scene) -> usize| parts.iter().map(|part| count(part)).sum::<usize>();
+    let largest = |count: fn(&Scene) -> usize| parts.iter().map(|part| count(part)).max();
+    let vertices = plain(|part| part.positions.len() / 3)
+        + held.vertices
+        + largest(|part| part.batches.counts().vertices).unwrap_or(0);
+    let indices = plain(|part| part.indices.len())
+        + held.indices
+        + largest(|part| part.batches.counts().indices).unwrap_or(0);
+    if vertices > MAX_WORLD_VERTICES || indices > MAX_WORLD_INDICES {
+        return Err("The parts come within a piece of the composed scene's geometry allowance.");
+    }
+    Ok(())
 }
 
 /// Puts the whole-scene passes' findings and context into a scene joined without them.

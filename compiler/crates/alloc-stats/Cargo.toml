@@ -1,0 +1,12 @@
+[package]
+name = "levelspec-alloc-stats"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# The allocator wrapper is the one place that implements `GlobalAlloc`. The workspace forbids
+# unsafe code, and a forbid cannot be allowed locally, so this crate denies it instead (as dxr
+# does) and `src/lib.rs` allows it for itself; the workspace has no other lints to inherit.
+[lints.rust]
+unsafe_code = "deny"

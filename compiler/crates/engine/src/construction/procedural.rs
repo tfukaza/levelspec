@@ -1,7 +1,6 @@
 //! Core building envelopes and the seam for theme-owned generation.
 mod frontage;
 mod massing;
-use crate::resolve::MAX_EXPANDED_ELEMENTS;
 pub(crate) use massing::{MassLobby, MassPlan};
 use std::collections::{BTreeMap, BTreeSet};
 use superspec_aml::architecture::Document;
@@ -110,7 +109,7 @@ pub(super) fn expand(
             .flat_map(str::split_whitespace)
             .map(str::to_owned)
             .collect(),
-        remaining: MAX_EXPANDED_ELEMENTS,
+        remaining: crate::budgets::limits().expanded_elements,
     };
     let mut pending = document
         .elements

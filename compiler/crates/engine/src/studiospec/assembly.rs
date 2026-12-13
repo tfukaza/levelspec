@@ -81,7 +81,8 @@ pub(crate) fn compile_prepared(
 ) -> Result<Scene, Diagnostic> {
     let visual = appearance != Visual::CollisionOnly;
     let sources = crate::assets::Sources::new(assets, crate::MAX_SCENE_IMAGE_BYTES);
-    let prefabs = super::prefabs::expand(&mut prepared.document, &|key| sources.read(key))?;
+    let (prefabs, objects) =
+        super::prefabs::expand_counted(&mut prepared.document, &|key| sources.read(key))?;
     let mut building = build::prepare(
         placements,
         prepared,
@@ -253,6 +254,12 @@ pub(crate) fn compile_prepared(
         cancelled,
         part.is_none(),
     )?;
+    let layer = build::PhysicalLayer {
+        // Prefab expansion has a budget of its own; a part's count stands for whichever is more.
+        elements: layer.elements.max(objects),
+        ..layer
+    };
+    crate::budgets::record(layer.usage());
     if let Some(part) = part {
         part.layer = layer;
     }
@@ -260,6 +267,7 @@ pub(crate) fn compile_prepared(
         physical,
         mut scene,
         bindings,
+        ..
     } = building;
     if visual {
         let items =

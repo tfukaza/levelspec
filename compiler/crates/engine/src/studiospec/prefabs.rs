@@ -440,12 +440,21 @@ pub(crate) fn expand(
     document: &mut Document,
     read: &superspec_types::asset::Reader<'_>,
 ) -> Result<BTreeMap<String, Prefab>, Diagnostic> {
+    expand_counted(document, read).map(|(prefabs, _)| prefabs)
+}
+
+/// [`expand`], and how much of the object expansion budget it claimed.
+pub(crate) fn expand_counted(
+    document: &mut Document,
+    read: &superspec_types::asset::Reader<'_>,
+) -> Result<(BTreeMap<String, Prefab>, usize), Diagnostic> {
     let mut prefabs = BTreeMap::new();
+    let budget = crate::budgets::limits().expanded_elements;
     let mut expansion = Expansion {
         declarations: BTreeMap::new(),
         visual_lods: Vec::new(),
         templates: BTreeMap::new(),
-        remaining: crate::resolve::MAX_EXPANDED_ELEMENTS,
+        remaining: budget,
     };
     for node in document.elements.iter_mut().chain(
         document
@@ -471,7 +480,7 @@ pub(crate) fn expand(
     for prefab in prefabs.values_mut() {
         strip_baked_components(&mut prefab.root, false);
     }
-    Ok(prefabs)
+    Ok((prefabs, budget - expansion.remaining))
 }
 
 // Published tiers already own the fixed meshes and canonical collision. The game needs

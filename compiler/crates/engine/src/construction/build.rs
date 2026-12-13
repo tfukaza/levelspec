@@ -174,6 +174,8 @@ pub(crate) struct Building<'a> {
     pub(crate) physical: PhysicalBuild<'a>,
     pub(crate) scene: Scene,
     pub(crate) bindings: Vec<finishes::Binding>,
+    /// Resolved elements, and the declarations and metadata source expansion generated.
+    pub(crate) elements: usize,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -195,6 +197,7 @@ pub(crate) fn prepare<'a>(
         sources: &sources,
         cancelled,
     };
+    let authored: BTreeSet<String> = prepared.document.declarations.keys().cloned().collect();
     expand_source(
         Some(context),
         &mut prepared.document,
@@ -202,6 +205,15 @@ pub(crate) fn prepare<'a>(
         office,
         &|key| sources.read(key),
     )?;
+    // What Construction expansion counts against the element budget (authored elements and
+    // the identities it claims) is each a resolved element, an added declaration or metadata.
+    let document = prepared.document();
+    let generated = document
+        .declarations
+        .keys()
+        .filter(|id| !authored.contains(*id))
+        .count()
+        + document.metadata.len();
     let bindings = if visual {
         finishes::bindings(prepared.document(), theme)?
     } else {
@@ -215,21 +227,52 @@ pub(crate) fn prepare<'a>(
         validate_image,
         cancelled,
     )?;
+    let elements = physical.resolved_nodes().count() + generated;
     Ok(Building {
         physical,
         scene,
         bindings,
+        elements,
     })
 }
 
 /// How much of a lowered scene is its physical layer: the collision and structure meshes the
-/// architectural review reads, which every later stage leaves in place at the front.
+/// architectural review reads, which every later stage leaves in place at the front. Beside it,
+/// what the build counted against the budgets it shares between its elements
+/// ([`crate::budgets`]), so that parts built apart can be summed against them.
 #[derive(Clone, Copy, Default)]
 pub(crate) struct PhysicalLayer {
     pub(crate) meshes: usize,
     pub(crate) vertices: usize,
     pub(crate) indices: usize,
     pub(crate) colliders: usize,
+    /// Position floats and indices right after the physical lowering.
+    pub(crate) lowered_positions: usize,
+    pub(crate) lowered_indices: usize,
+    pub(crate) generated_triangles: usize,
+    /// At least what each element budget counted (see [`crate::budgets::Usage::elements`]).
+    pub(crate) elements: usize,
+    /// Face painting's work, the triangles that looked among every authored triangle, and the
+    /// authored triangles.
+    pub(crate) paint_work: usize,
+    pub(crate) paint_searches: usize,
+    pub(crate) authored: usize,
+}
+
+impl PhysicalLayer {
+    pub(crate) fn usage(&self) -> crate::budgets::Usage {
+        crate::budgets::Usage {
+            lowered_positions: self.lowered_positions,
+            lowered_indices: self.lowered_indices,
+            physical_positions: self.vertices * 3,
+            physical_indices: self.indices,
+            generated_triangles: self.generated_triangles,
+            elements: self.elements,
+            paint_work: self.paint_work,
+            paint_searches: self.paint_searches,
+            authored_triangles: self.authored,
+        }
+    }
 }
 
 /// Reviews a lowered physical layer and records its findings in the scene.
@@ -265,7 +308,10 @@ pub(crate) fn lower(
     review: bool,
 ) -> Result<PhysicalLayer, Diagnostic> {
     let Building {
-        physical, scene, ..
+        physical,
+        scene,
+        elements,
+        ..
     } = building;
     theme.prepare(physical, &scene.manifest.materials)?;
     physical.check_cancelled()?;
@@ -273,6 +319,7 @@ pub(crate) fn lower(
     observe("physical-solids");
     let foliage_collision = plants::collision(physical, theme)?;
     let output = physical.lower(scene, foliage_collision)?;
+    let (lowered_positions, lowered_indices) = (scene.positions.len(), scene.indices.len());
     observe("structural-validation");
     physical.validate_structure(&output)?;
     observe("face-materials");
@@ -289,11 +336,19 @@ pub(crate) fn lower(
     physical.check_cancelled()?;
     observe("physical-context");
     scene.manifest.architecture = Some(physical.context(&output)?);
+    let (paint_work, paint_searches, authored) = physical.paint_usage();
     let layer = PhysicalLayer {
         meshes: scene.manifest.meshes.len(),
         vertices: scene.positions.len() / 3,
         indices: scene.indices.len(),
         colliders: scene.manifest.colliders.len(),
+        lowered_positions,
+        lowered_indices,
+        generated_triangles: physical.generated_triangles(),
+        elements: *elements,
+        paint_work,
+        paint_searches,
+        authored,
     };
     if review {
         observe("architectural-review");

@@ -751,13 +751,20 @@ impl ItemOutput {
                         let placement = self.keeps(&node.id).map(|world| {
                             format!("{}\0{index}/{}\0{}", node.id, poses.len(), u8::from(world))
                         });
-                        if let Some(placement) = &placement
-                            && let Some(stamp) =
-                                session.kept_item(&request, revision, &|path| physical.asset(path))
-                            && let Some(kept) = open().placed(stamp, placement)
-                        {
+                        let kept = placement.as_ref().and_then(|placement| {
+                            match session.kept_item(&request, revision, &|path| {
+                                physical.asset(path)
+                            }) {
+                                Some(stamp) => open().placed(stamp, placement),
+                                None => {
+                                    open().placed_found(false);
+                                    None
+                                }
+                            }
+                        });
+                        if let Some(kept) = kept {
                             self = self
-                                .append_kept(&node.id, &node.source.source, kept)
+                                .append_kept(&node.id, &node.source.source, &kept)
                                 .map_err(&fail)?;
                             continue;
                         }

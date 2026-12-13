@@ -71,6 +71,9 @@ struct Compiler<'a> {
     authored: Vec<([V3; 3], u32)>,
     incidents: Vec<joins::Incident>,
     generated_triangles: usize,
+    /// What face painting visited, and how many triangles looked among all authored ones.
+    paint_work: usize,
+    paint_searches: usize,
 }
 
 impl Compiler<'_> {
@@ -221,7 +224,7 @@ impl Compiler<'_> {
                 .map(|(g, _)| g.triangles.len())
                 .sum::<usize>();
         self.generated_triangles = self.generated_triangles.saturating_add(triangles);
-        if self.generated_triangles > crate::resolve::MAX_GENERATED_TRIANGLES {
+        if self.generated_triangles > crate::budgets::limits().generated_triangles {
             return Err(node
                 .source
                 .fail("AML_COMPLEXITY", "Compilation triangle budget exceeded."));
@@ -963,6 +966,7 @@ impl Compiler<'_> {
         by_node: BTreeMap<(usize, String), Geometry>,
         collision: bool,
     ) -> Result<(), Diagnostic> {
+        let limits = crate::budgets::limits();
         for ((index, material), geometry) in by_node {
             let node = &self.resolution.nodes[index];
             let vertex_start = scene.positions.len() / 3;
@@ -995,7 +999,9 @@ impl Compiler<'_> {
                 None
             };
             for t in &geometry.triangles {
-                if scene.positions.len() + 9 > 18_000_000 || scene.indices.len() + 3 > 6_000_000 {
+                if scene.positions.len() + 9 > limits.physical_positions
+                    || scene.indices.len() + 3 > limits.physical_indices
+                {
                     return Err(node
                         .source
                         .fail("AML_COMPLEXITY", "Scene geometry budget exceeded."));

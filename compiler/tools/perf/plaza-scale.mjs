@@ -1,6 +1,7 @@
 /**
  * Writes open-park at other sizes for the Draft edit benchmarks: a square grid of 30 m plazas with
- * 4 m gaps on one ground slab, and the same two plaza edits aimed at a plaza in the middle.
+ * 4 m gaps on one ground slab, and the same plaza edits aimed at a plaza in the middle: density,
+ * outline, seed and paving.
  *
  *   node tools/perf/plaza-scale.mjs 4 16 64
  *
@@ -46,6 +47,8 @@ for (const count of counts) {
     edits: [
       { label: "change a plaza parameter", from: `density="standard" seed="${target}"`, to: `density="dense" seed="${target}"` },
       { label: "refit a plaza", from: `points="${points(...origin(target))}"`, to: `points="${points(...origin(target), size + 1)}"` },
+      { label: "change a plaza seed", from: `density="standard" seed="${target}"`, to: `density="standard" seed="${target + 1000}"` },
+      { label: "change a plaza's paving", from: `seed="${target}" use="plaza"`, to: `seed="${target}" use="plaza" paving="quay-stripe"` },
     ],
   };
   const folder = `${compilerRoot}generated/perf/plaza-scale/${count}`;

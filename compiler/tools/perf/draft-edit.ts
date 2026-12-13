@@ -19,7 +19,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { initSync, Compiler, prepareTextures } from "../../generated/wasm/superspec_wasm.js";
+import { initSync, Compiler, prepareTextures, memory_stats } from "../../generated/wasm/superspec_wasm.js";
 import { SceneUpdates } from "../../browser/model/updates.ts";
 import type { ScenePacket } from "../../browser/model/packet.ts";
 
@@ -63,6 +63,7 @@ async function mount(name: string): Promise<boolean> {
   if (!file) return false;
   if (!texturesReady && /\.(glb|gltf|ktx2)$/i.test(name)) {
     await prepareTextures();
+    await referenceModule?.prepareTextures();
     texturesReady = true;
   }
   mounted.set(name, readFileSync(file));
@@ -105,6 +106,7 @@ async function edit(label: string, source: string, revision: number, base?: numb
   if (rejected) throw Error(`${label} was rejected: ${rejected}`);
   console.log(`${label}: ${(done - start).toFixed(0)} ms (mount ${(mountedAt - start).toFixed(0)}, compile ${(done - mountedAt).toFixed(0)}), packet ${bytes.length} bytes`);
   console.log(`  ${breakdown(bytes)}`);
+  console.log(`  ${memory()}`);
   // The worker posts the preview, then settles its findings and context.
   let settled: Uint8Array | undefined;
   const settling = compiler.preview_settling();
@@ -113,10 +115,18 @@ async function edit(label: string, source: string, revision: number, base?: numb
     const settleStart = performance.now();
     settled = compiler.preview_settle_packet();
     if (!settled) throw Error(`${label}: a settling preview had nothing to settle.`);
-    console.log(`  settle: ${(performance.now() - settleStart).toFixed(0)} ms, packet ${settled.length} bytes`);
+    console.log(`  settle: ${(performance.now() - settleStart).toFixed(0)} ms, packet ${settled.length} bytes, ${memory()}`);
   }
   if (process.env.DRAFT_EDIT_VERIFY) verify(label, bytes, settling, settled, source, revision);
   return revision;
+}
+
+/** The editor compiler's memory after a build: its linear memory, and with a Wasm module built with the
+ * `alloc-stats` feature the heap held and its peak since the last report. */
+function memory(): string {
+  const { linear, heap, peak } = JSON.parse(memory_stats(true)) as { linear: number; heap: number | null; peak: number | null };
+  const mb = (bytes: number) => `${(bytes / 1048576).toFixed(0)} MB`;
+  return `memory: linear ${mb(linear)}${heap === null ? "" : `, heap ${mb(heap)} (peak ${mb(peak!)})`}`;
 }
 
 /** Splits a compact packet into its header, batch channels and the rest (mesh and image data). */
@@ -148,8 +158,14 @@ function breakdown(bytes: Uint8Array): string {
 
 /** The editor's client: it applies every update of the run in turn, as the editor does, and never starts again. */
 const updates = new SceneUpdates();
-/** A second compiler builds the full packets compared against, so the first keeps its own base from edit to edit. */
-const reference = process.env.DRAFT_EDIT_VERIFY ? new Compiler() : undefined;
+/** A second compiler builds the full packets compared against, so the first keeps its own base from edit to edit. It
+ * runs in a second instance of the module, with its own linear memory, so the editor's compiler measures and fits
+ * the memory it would have alone. */
+const referenceModule = process.env.DRAFT_EDIT_VERIFY
+  ? await import("../../generated/wasm/superspec_wasm.js?reference") as typeof import("../../generated/wasm/superspec_wasm.js")
+  : undefined;
+referenceModule?.initSync({ module: readFileSync(resolve(compilerRoot, "generated/wasm/superspec_wasm_bg.wasm")) });
+const reference = referenceModule ? new referenceModule.Compiler() : undefined;
 let chain = 0;
 
 /** What a settling preview leaves at the base's until its settle update. */

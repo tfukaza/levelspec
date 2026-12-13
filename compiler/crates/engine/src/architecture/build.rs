@@ -51,6 +51,8 @@ impl<'a> PhysicalBuild<'a> {
             authored: vec![],
             incidents: vec![],
             generated_triangles: 0,
+            paint_work: 0,
+            paint_searches: 0,
         };
         let mut scene = Scene::empty(revision, "superspec-rust-architecture-v1");
         scene.manifest.id = compiler.resolution.document.root.id.clone();
@@ -144,6 +146,20 @@ impl<'a> PhysicalBuild<'a> {
     }
     pub(crate) fn resolved_nodes(&self) -> impl Iterator<Item = &Resolved> {
         self.compiler.resolution.nodes.iter()
+    }
+    /// The triangles lowering generated, against `budgets::Limits::generated_triangles`.
+    pub(crate) fn generated_triangles(&self) -> usize {
+        self.compiler.generated_triangles
+    }
+    /// What face painting counted against `crate::budgets::Limits::paint_work`: its work, the
+    /// triangles that looked among every authored triangle, and how many authored triangles
+    /// there are to look among.
+    pub(crate) fn paint_usage(&self) -> (usize, usize, usize) {
+        (
+            self.compiler.paint_work,
+            self.compiler.paint_searches,
+            self.compiler.authored.len(),
+        )
     }
     pub(crate) fn visual_placements<'b>(
         &'b self,

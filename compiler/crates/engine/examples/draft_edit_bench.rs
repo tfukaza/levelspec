@@ -15,6 +15,32 @@ use std::{
 };
 use superspec_engine::{Session, studiospec::preview::Preview};
 
+// `--features alloc-stats` prints the heap held after each build and the most held during it.
+#[cfg(feature = "alloc-stats")]
+#[global_allocator]
+static ALLOCATOR: levelspec_alloc_stats::Counting = levelspec_alloc_stats::Counting::SYSTEM;
+
+/// The heap held now and its peak since `reset`, when counted.
+fn memory(reset: bool) -> String {
+    #[cfg(feature = "alloc-stats")]
+    {
+        let stats = levelspec_alloc_stats::stats();
+        if reset {
+            levelspec_alloc_stats::reset_peak();
+        }
+        format!(
+            ", heap {:.0} MB (peak {:.0} MB)",
+            stats.current as f64 / 1048576.,
+            stats.peak as f64 / 1048576.
+        )
+    }
+    #[cfg(not(feature = "alloc-stats"))]
+    {
+        let _ = reset;
+        String::new()
+    }
+}
+
 fn read(project: &Path, name: &str) -> Result<Vec<u8>, String> {
     let catalog = superspec_catalog::image_name(name)
         .map(|file| format!("@standard/images/{file}"))
@@ -86,7 +112,9 @@ fn main() {
     let mut build = |label: &str, source: &str| {
         revision += 1;
         phases.lock().unwrap().clear();
+        memory(true);
         let before = session.artifact_usage();
+        let items = session.cache_stats().items;
         let start = Instant::now();
         let packet = preview
             .update(
@@ -100,6 +128,7 @@ fn main() {
             .unwrap_or_else(|error| panic!("{label}: {} {}", error.code, error.message));
         let end = Instant::now();
         let after = session.artifact_usage();
+        let now = session.cache_stats().items;
         if let Some(directory) = &dump {
             std::fs::create_dir_all(directory).expect("dump directory");
             std::fs::write(directory.join(format!("{revision}.bin")), &packet)
@@ -114,6 +143,23 @@ fn main() {
             after[1].0,
             after[1].1 as f64 / 1048576.,
         );
+        println!(
+            "  item memo: grass {}/{}, plants {}/{}, row groups {}/{}, catalog pieces {}/{} (hits/misses), appended {:.1} MB, holds {} pieces {:.1} MB, evicted {}",
+            now.grass_hits.saturating_sub(items.grass_hits),
+            now.grass_misses.saturating_sub(items.grass_misses),
+            now.plant_hits.saturating_sub(items.plant_hits),
+            now.plant_misses.saturating_sub(items.plant_misses),
+            now.row_hits.saturating_sub(items.row_hits),
+            now.row_misses.saturating_sub(items.row_misses),
+            now.placed_hits.saturating_sub(items.placed_hits),
+            now.placed_misses.saturating_sub(items.placed_misses),
+            now.appended_bytes.saturating_sub(items.appended_bytes) as f64 / 1048576.,
+            now.pieces,
+            now.piece_bytes as f64 / 1048576.,
+            now.evicted.saturating_sub(items.evicted),
+        );
+        #[cfg(feature = "alloc-stats")]
+        println!("  memory after the build{}", memory(true));
         let print = |end: Instant| {
             let phases = phases.lock().unwrap();
             for (index, (phase, at)) in phases.iter().enumerate() {
@@ -138,6 +184,8 @@ fn main() {
                 (end - start).as_secs_f64() * 1000.,
                 settle.len()
             );
+            #[cfg(feature = "alloc-stats")]
+            println!("  memory after the settle{}", memory(true));
             print(end);
         }
     };

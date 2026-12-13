@@ -965,6 +965,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "levelspec-alloc-stats"
+version = "0.1.0"
+
+[[package]]
 name = "levelspec-aml"
 version = "0.1.0"
 dependencies = [
@@ -1932,6 +1936,7 @@ name = "superspec-engine"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
+ "levelspec-alloc-stats",
  "rayon",
  "serde",
  "serde_json",
@@ -2086,6 +2091,7 @@ dependencies = [
 name = "superspec-wasm"
 version = "0.1.0"
 dependencies = [
+ "levelspec-alloc-stats",
  "levelspec-interchange",
  "serde_json",
  "superspec-codec",

@@ -27,6 +27,36 @@ fn admitted_packet(bytes: Vec<u8>) -> Result<Vec<u8>, JsValue> {
 #[cfg(all(target_arch = "wasm32", feature = "threads"))]
 pub use wasm_bindgen_rayon::init_thread_pool;
 
+// `--features alloc-stats` counts the heap for `memory_stats`.
+#[cfg(feature = "alloc-stats")]
+#[global_allocator]
+static ALLOCATOR: levelspec_alloc_stats::Counting = levelspec_alloc_stats::Counting::SYSTEM;
+
+/// The module's memory as JSON: `linear`, the bytes of linear memory (which never shrinks), and
+/// with the `alloc-stats` feature `heap` and `peak`, the heap bytes held now and the most held
+/// since the last call that passed `reset`. Without the feature those two are null.
+#[wasm_bindgen]
+pub fn memory_stats(reset: Option<bool>) -> String {
+    #[cfg(target_arch = "wasm32")]
+    let linear = core::arch::wasm32::memory_size(0) as u64 * 65536;
+    #[cfg(not(target_arch = "wasm32"))]
+    let linear = 0u64;
+    #[cfg(feature = "alloc-stats")]
+    let (heap, peak) = {
+        let stats = levelspec_alloc_stats::stats();
+        if reset == Some(true) {
+            levelspec_alloc_stats::reset_peak();
+        }
+        (Some(stats.current), Some(stats.peak))
+    };
+    #[cfg(not(feature = "alloc-stats"))]
+    let (heap, peak) = {
+        let _ = reset;
+        (None::<usize>, None::<usize>)
+    };
+    serde_json::json!({ "linear": linear, "heap": heap, "peak": peak }).to_string()
+}
+
 /// One coarse call; returned bytes are copied into a JS-owned transferable buffer.
 #[wasm_bindgen]
 pub fn compile_packet(source: &str, revision: u32) -> Vec<u8> {
@@ -337,7 +367,7 @@ impl Compiler {
         self.stale = std::mem::take(&mut self.assets);
     }
     pub fn cache_stats(&self) -> String {
-        serde_json::to_string(&self.session.stats()).expect("finite cache counters")
+        serde_json::to_string(&self.session.cache_stats()).expect("finite cache counters")
     }
     /// Coarse dependency batch: procedural scenes preload the shipped library once per worker.
     /// User companion files remain explicit inputs. Malformed AML needs no library images; the

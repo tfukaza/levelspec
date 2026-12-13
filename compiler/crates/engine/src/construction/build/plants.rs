@@ -211,6 +211,12 @@ pub(crate) fn place<'a>(
     let mut trees = BTreeMap::<String, Arc<Model>>::new();
     // Keyed by species and by the element's source range, so a pick still names its element.
     let mut groups = BTreeMap::<(String, usize, Option<usize>), RowGroup>::new();
+    let open = || {
+        session
+            .item_memo
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    };
     for node in physical.visual_placements("foliage") {
         physical.check_cancelled()?;
         let fail = |error: String| node.source.fail("AML_FOLIAGE", error);
@@ -229,20 +235,32 @@ pub(crate) fn place<'a>(
                 .ends_with(".grass.json")
                 .then(|| grass_site(&node.source))
                 .transpose()?;
-            let local = plant_model(
-                session,
-                &key,
-                text,
-                site.as_ref(),
-                &mut grass_atlases,
-                &|path| physical.asset(path),
-                cancelled,
-            )
-            .map_err(&fail)?;
-            if site.is_none() {
-                trees.insert(key.clone(), local.clone());
+            // A grass model is a function of its definition and site: the same ones, bit for
+            // bit, give the model built before without digesting the site again.
+            let kept = site
+                .as_ref()
+                .and_then(|site| open().grass(&node.id, &key, text, site));
+            if let Some(kept) = kept {
+                kept
+            } else {
+                let local = plant_model(
+                    session,
+                    &key,
+                    text,
+                    site.as_ref(),
+                    &mut grass_atlases,
+                    &|path| physical.asset(path),
+                    cancelled,
+                )
+                .map_err(&fail)?;
+                match site {
+                    Some(site) => open().keep_grass(&node.id, &key, text, site, local.clone()),
+                    None => {
+                        trees.insert(key.clone(), local.clone());
+                    }
+                }
+                local
             }
-            local
         };
         // A tree with its species' own wind and an unsheared pose is a row of that species, when
         // each of the species' batches draws it once: a renderer then finds the whole plant at
@@ -289,17 +307,11 @@ pub(crate) fn place<'a>(
             .map(f64::to_bits)
             .chain([u64::from(items.keeps(&node.id) == Some(true))])
             .collect();
-        let open = || {
-            session
-                .item_memo
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-        };
         if items.keeps(&node.id).is_some() {
-            let kept = open().plant(&node.id, &local, &pose);
+            let kept = open().plant(&node.id, &local, &pose, false);
             if let Some(kept) = kept {
                 items = items
-                    .append_kept(&node.id, &node.source.source, kept)
+                    .append_kept(&node.id, &node.source.source, &kept)
                     .map_err(&fail)?;
                 continue;
             }
@@ -353,13 +365,14 @@ fn place_rows(items: ItemOutput, group: RowGroup, session: &Session) -> Result<I
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     };
     // The piece is a function of the species model and its rows; the source range is rewritten.
+    // Each row's owner decides whether its draws stay local, so every one is in the pose.
     let pose = items
         .keeps(&owner)
-        .map(|world| rows_pose(&group.rows, world));
+        .map(|_| rows_pose(&group.rows, |id| items.keeps(id) == Some(true)));
     if let Some(pose) = &pose
-        && let Some(kept) = open().plant(&owner, &group.species, pose)
+        && let Some(kept) = open().plant(&owner, &group.species, pose, true)
     {
-        return items.append_kept(&owner, &group.source, kept);
+        return items.append_kept(&owner, &group.source, &kept);
     }
     let local = group.species.clone();
     let source = group.source.clone();
@@ -406,10 +419,12 @@ fn place_rows(items: ItemOutput, group: RowGroup, session: &Session) -> Result<I
     items.attach_shared(&hosts, model, batch_owners, keep)
 }
 
-/// Everything about a group's rows that its scene piece depends on.
-fn rows_pose(rows: &[PlantRow], world: bool) -> Vec<u64> {
-    let mut pose = vec![1 << 63, u64::from(world)];
+/// Everything about a group's rows that its scene piece depends on, with whether each row's
+/// owner draws in world space.
+fn rows_pose(rows: &[PlantRow], world: impl Fn(&str) -> bool) -> Vec<u64> {
+    let mut pose = vec![1 << 63];
     for row in rows {
+        pose.push(u64::from(world(&row.id)));
         let placement = &row.placement;
         pose.extend(
             placement

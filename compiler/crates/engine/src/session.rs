@@ -1,6 +1,7 @@
 //! Native/browser compilation orchestration and session-owned artifact lifetimes.
 pub use crate::assets::image_admission::CacheStats;
 use crate::assets::image_admission::{ImageCache, ImageInfo};
+pub use crate::authoring::item_memo::ItemStats;
 use crate::runtime::{dependencies::Runtime, producer_states::ProducerStates};
 use std::{
     cell::{Cell, RefCell},
@@ -25,6 +26,15 @@ pub(crate) enum Artifact {
     Plant(Arc<superspec_model::instances::Model>),
     /// The site-independent part of a grass definition; none for representations without one.
     GrassSpecies(Option<Arc<crate::treespec::scene::GrassLawnSpecies>>),
+}
+
+/// The image admission counters, and what the Draft item memos answered.
+#[derive(Clone, serde::Serialize)]
+pub struct SessionCacheStats {
+    #[serde(flatten)]
+    pub images: CacheStats,
+    /// This session's item memo and that of the catalog session a world build keeps.
+    pub items: ItemStats,
 }
 
 /// Bounded in-memory artifact reuse shared by native preview and the browser worker.
@@ -54,6 +64,11 @@ pub struct Session {
         RefCell<std::collections::BTreeMap<String, crate::authoring::PlacedItemState>>,
     /// Draft item outputs a world build's catalog session keeps between edits.
     pub(crate) item_memo: Arc<std::sync::Mutex<crate::authoring::item_memo::ItemMemo>>,
+    /// The bytes of scene pieces the item memos keep, when the host set it.
+    item_piece_budget: Cell<Option<usize>>,
+    /// The counters of catalog sessions [`Self::clear`] dropped, so that
+    /// [`Self::cache_stats`] only grows.
+    retired_items: Cell<ItemStats>,
 }
 impl Session {
     /// Zero disables image-admission reuse; other producer partitions keep their independent limits.
@@ -79,6 +94,8 @@ impl Session {
             mips: Default::default(),
             placed_items: RefCell::new(Default::default()),
             item_memo: Default::default(),
+            item_piece_budget: Cell::new(None),
+            retired_items: Cell::new(ItemStats::default()),
             runtime,
             images: RefCell::new(images),
         })
@@ -97,6 +114,59 @@ impl Session {
     }
     pub fn stats(&self) -> CacheStats {
         self.images.borrow().stats()
+    }
+    /// [`Self::stats`] with the item memo counters: grass, plant, row-group and catalog piece
+    /// hits and misses since the session started, the bytes kept pieces copied into scenes, and
+    /// the pieces held now.
+    pub fn cache_stats(&self) -> SessionCacheStats {
+        let memo = |session: &Session| {
+            session
+                .item_memo
+                .lock()
+                .map(|memo| memo.stats())
+                .unwrap_or_default()
+        };
+        let catalog = self
+            .producer_states
+            .peek(|catalog: &std::sync::Mutex<Session>| catalog.lock().map(|c| memo(&c)).ok())
+            .flatten()
+            .unwrap_or_default();
+        SessionCacheStats {
+            images: self.stats(),
+            items: memo(self).plus(catalog).plus(self.retired_items.get()),
+        }
+    }
+    /// Keep at most this many bytes of the scene pieces and grass models that Draft edits reuse,
+    /// beyond those of the build in progress, least recently used leaving first. The default is
+    /// 256 MB natively and 64 MB on Wasm.
+    pub fn set_item_piece_budget(&self, bytes: usize) {
+        self.item_piece_budget.set(Some(bytes));
+        self.apply_item_piece_budget();
+    }
+    fn apply_item_piece_budget(&self) {
+        let Some(bytes) = self.item_piece_budget.get() else {
+            return;
+        };
+        if let Ok(mut memo) = self.item_memo.lock() {
+            memo.set_piece_budget(bytes);
+        }
+        // The catalog session a world build keeps holds the memo its builds use. It is made as
+        // a world build makes it, so the budget holds from the first build on.
+        self.producer_states.with(
+            || {
+                std::sync::Mutex::new(
+                    Session::with_native_generators(32 * 1024 * 1024, None)
+                        .expect("catalog session budget"),
+                )
+            },
+            |catalog| {
+                if let Ok(catalog) = catalog.lock()
+                    && let Ok(mut memo) = catalog.item_memo.lock()
+                {
+                    memo.set_piece_budget(bytes);
+                }
+            },
+        );
     }
     /// Enable spatial pages for high-density architectural finishes.
     pub fn set_material_paging(&mut self, enabled: bool) {
@@ -141,6 +211,23 @@ impl Session {
     pub fn clear(&self) -> Result<(), String> {
         self.begin_build();
         let artifacts = self.runtime.clear();
+        // The catalog session leaves with its memo; its counters stay, the pieces it held do not.
+        let catalog = self
+            .producer_states
+            .peek(|catalog: &std::sync::Mutex<Session>| {
+                catalog
+                    .lock()
+                    .ok()
+                    .and_then(|c| c.item_memo.lock().map(|memo| memo.stats()).ok())
+            })
+            .flatten()
+            .unwrap_or_default();
+        self.retired_items
+            .set(self.retired_items.get().plus(ItemStats {
+                pieces: 0,
+                piece_bytes: 0,
+                ..catalog
+            }));
         self.producer_states.clear();
         self.distribution.borrow_mut().reset();
         self.mips.clear();
@@ -153,6 +240,7 @@ impl Session {
         }
         self.program_bytes.set(0);
         self.authoring_revision.set(None);
+        self.apply_item_piece_budget();
         artifacts.map_err(Into::into)
     }
     pub(crate) fn validate_image(&self, bytes: &[u8]) -> Result<ImageInfo, String> {

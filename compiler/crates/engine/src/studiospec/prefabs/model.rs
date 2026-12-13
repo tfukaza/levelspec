@@ -87,7 +87,7 @@ pub(super) fn placement(
     let mut count = 1;
     if let Some(repeat) = model.repeat {
         if repeat.count == 0
-            || repeat.count > crate::resolve::MAX_EXPANDED_ELEMENTS
+            || repeat.count > crate::budgets::limits().expanded_elements
             || repeat.step == [0.; 3]
         {
             return Err(fail(

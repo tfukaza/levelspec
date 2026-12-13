@@ -122,7 +122,7 @@ pub(super) fn collect(
             .load(inputs.sources, key, inputs.cancelled)
             .map_err(|e| n.fail("AML_GEOMETRY", e))?;
         triangles = triangles.saturating_add(mesh.triangles.len());
-        if triangles > crate::resolve::MAX_GENERATED_TRIANGLES {
+        if triangles > crate::budgets::limits().generated_triangles {
             return Err(n.fail("AML_COMPLEXITY", "Compilation triangle budget exceeded."));
         }
         place(Mesh::Imported(mesh), node.matrix, false, n, &node.id)?;

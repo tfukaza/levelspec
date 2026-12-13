@@ -31,6 +31,16 @@
       "label": "refit a plaza",
       "from": "points=\"0 0; 30 0; 30 30; 0 30\"",
       "to": "points=\"0 0; 31 0; 31 30; 0 30\""
+    },
+    {
+      "label": "change a plaza seed",
+      "from": "density=\"standard\" seed=\"1\"",
+      "to": "density=\"standard\" seed=\"1001\""
+    },
+    {
+      "label": "change a plaza's paving",
+      "from": "seed=\"1\" use=\"plaza\"",
+      "to": "seed=\"1\" use=\"plaza\" paving=\"quay-stripe\""
     }
   ]
 }

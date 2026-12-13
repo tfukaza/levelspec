@@ -2,6 +2,8 @@
 pub mod architecture;
 pub(crate) use superspec_asset_kernels::assets;
 pub mod authoring;
+#[doc(hidden)]
+pub mod budgets;
 pub(crate) mod construction;
 pub use superspec_asset_kernels::geometry_recipes;
 pub mod lighting;
@@ -14,7 +16,7 @@ mod session;
 pub mod source;
 pub mod studiospec;
 pub mod style;
-pub use session::{CacheStats, Session};
+pub use session::{CacheStats, ItemStats, Session, SessionCacheStats};
 pub mod tracing;
 pub mod treespec;
 pub mod validation;

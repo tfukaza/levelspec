@@ -196,6 +196,9 @@ impl Compiler<'_> {
         let mut output: BTreeMap<u32, Geometry> = BTreeMap::new();
         let mut painted = BTreeMap::new();
         let mut work = 0usize;
+        // Triangles that looked for coplanar candidates among every authored triangle.
+        let mut searches = 0usize;
+        let paint_work = crate::budgets::limits().paint_work;
         for (owner, geometry) in input {
             let surface = self.surfaces[&owner].clone();
             if !surface.visible {
@@ -245,11 +248,12 @@ impl Compiler<'_> {
                 let candidates = if retain_faces {
                     None
                 } else {
+                    searches += 1;
                     indexed.get(&plane_key(points).unwrap())
                 };
                 for &(candidate, other) in candidates.into_iter().flatten() {
                     work += 1;
-                    if work > 20_000_000 {
+                    if work > paint_work {
                         return Err(self
                             .resolution
                             .document
@@ -430,7 +434,7 @@ impl Compiler<'_> {
                         let mut next = vec![];
                         for fragment in fragments {
                             work += 1;
-                            if work > 20_000_000 {
+                            if work > paint_work {
                                 return Err(source.fail(
                                     "AML_COMPLEXITY",
                                     "Face partition work budget exceeded.",
@@ -487,6 +491,8 @@ impl Compiler<'_> {
                 }
             }
         }
+        self.paint_work = self.paint_work.saturating_add(work);
+        self.paint_searches = self.paint_searches.saturating_add(searches);
         Ok(output)
     }
 }

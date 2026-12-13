@@ -14,6 +14,8 @@ use superspec_model::{
 use superspec_types::bake::BakeReceiver;
 
 mod catalog;
+#[cfg(test)]
+mod tests;
 mod windows;
 pub(crate) use catalog::catalog_assets;
 
@@ -88,12 +90,13 @@ impl ItemOutput {
     }
 
     /// Appends the piece an earlier build made of an unchanged placement of `host`, at this
-    /// build's revision and the placement's current source range.
+    /// build's revision and the placement's current source range. The piece is copied once,
+    /// into the scene being built.
     pub(crate) fn append_kept(
         mut self,
         host: &str,
         source: &superspec_types::diagnostic::SourceLocation,
-        mut kept: crate::authoring::item_memo::Placed,
+        kept: &crate::authoring::item_memo::Placed,
     ) -> Result<Self, String> {
         let Some(receiver) = self.hosts.get_mut(host) else {
             return Err(format!("Unknown visual attachment host {host}."));
@@ -101,29 +104,69 @@ impl ItemOutput {
         if kept.receiver.is_some() {
             *receiver = kept.receiver;
         }
-        kept.scene.manifest.revision = self.revision;
-        if kept.source != *source {
-            for location in kept
-                .scene
-                .manifest
-                .meshes
-                .iter_mut()
-                .map(|mesh| &mut mesh.source)
-                .chain(
-                    kept.scene
-                        .manifest
-                        .batches
-                        .iter_mut()
-                        .map(|b| &mut b.source),
-                )
-            {
-                if *location == kept.source {
-                    location.clone_from(source);
+        // A local mesh this build already holds under the piece's artifact is shared. When that
+        // copy is another allocation, the piece is copied out and pointed at it.
+        if !self.shares_local_meshes(&kept.scene)? {
+            let mut scene = (*kept.scene).clone();
+            scene.manifest.revision = self.revision;
+            if kept.source != *source {
+                for location in scene
+                    .manifest
+                    .meshes
+                    .iter_mut()
+                    .map(|mesh| &mut mesh.source)
+                    .chain(scene.manifest.batches.iter_mut().map(|b| &mut b.source))
+                {
+                    if *location == kept.source {
+                        location.clone_from(source);
+                    }
                 }
             }
+            let owners = std::mem::take(&mut scene.manifest.batch_placement_owners);
+            return self.append_visual(scene, owners, true);
         }
-        let owners = std::mem::take(&mut kept.scene.manifest.batch_placement_owners);
-        self.append_visual(kept.scene, owners, true)
+        self.draws = self.draws.append_shared(
+            &kept.scene,
+            Some((&kept.source, source)),
+            &kept.scene.manifest.batch_placement_owners,
+        )?;
+        Ok(self)
+    }
+
+    /// Registers the local meshes of a kept piece, and whether this build holds each of them
+    /// as the same allocation.
+    fn shares_local_meshes(&mut self, scene: &Scene) -> Result<bool, String> {
+        if self.world_space_owners.is_none() {
+            return Ok(true);
+        }
+        let mut shared = true;
+        for mesh in scene
+            .manifest
+            .meshes
+            .iter()
+            .filter(|mesh| mesh.vertex_count == 0)
+        {
+            let Some((id, placement)) = mesh
+                .mesh_artifact_id
+                .as_ref()
+                .zip(scene.local_placements.get(&mesh.id))
+            else {
+                continue;
+            };
+            let held = self
+                .local_meshes
+                .entry(id.clone())
+                .or_insert_with(|| placement.mesh.clone());
+            if !Arc::ptr_eq(held, &placement.mesh) {
+                if **held != *placement.mesh {
+                    return Err(format!(
+                        "Local geometry identity {id} has inconsistent mesh data."
+                    ));
+                }
+                shared = false;
+            }
+        }
+        Ok(shared)
     }
 
     /// Attaches a render-only model of `host` and hands `keep` its piece of the scene with
@@ -132,7 +175,7 @@ impl ItemOutput {
         mut self,
         host: &str,
         model: Model,
-        keep: impl FnOnce(Scene, Option<BakeReceiver>),
+        keep: impl FnOnce(Arc<Scene>, Option<BakeReceiver>),
     ) -> Result<Self, String> {
         let hosts = BTreeSet::from([host.to_owned()]);
         let visual = self.build_visual(&hosts, &model)?;
@@ -141,8 +184,13 @@ impl ItemOutput {
             .iter()
             .filter_map(|instance| instance.baked_lighting)
             .next_back();
+        superspec_model::composition::check_ranges(&visual)?;
+        let visual = Arc::new(self.prepare_visual(visual, BTreeMap::new())?);
         keep(visual.clone(), receiver);
-        self.append_visual(visual, BTreeMap::new(), false)
+        self.draws =
+            self.draws
+                .append_shared(&visual, None, &visual.manifest.batch_placement_owners)?;
+        Ok(self)
     }
 
     /// Attaches a render-only model of several hosts. A batch named in `batch_owners` (by its
@@ -153,17 +201,19 @@ impl ItemOutput {
         hosts: &BTreeSet<String>,
         model: Model,
         batch_owners: BTreeMap<String, Vec<String>>,
-        keep: Option<impl FnOnce(Scene)>,
+        keep: Option<impl FnOnce(Arc<Scene>)>,
     ) -> Result<Self, String> {
-        let mut visual = self.build_visual(hosts, &model)?;
-        if let Some(keep) = keep {
-            visual
-                .manifest
-                .batch_placement_owners
-                .clone_from(&batch_owners);
-            keep(visual.clone());
-        }
-        self.append_visual(visual, batch_owners, false)
+        let visual = self.build_visual(hosts, &model)?;
+        let Some(keep) = keep else {
+            return self.append_visual(visual, batch_owners, false);
+        };
+        superspec_model::composition::check_ranges(&visual)?;
+        let visual = Arc::new(self.prepare_visual(visual, batch_owners)?);
+        keep(visual.clone());
+        self.draws =
+            self.draws
+                .append_shared(&visual, None, &visual.manifest.batch_placement_owners)?;
+        Ok(self)
     }
 
     fn attach_visuals(
@@ -220,10 +270,27 @@ impl ItemOutput {
 
     fn append_visual(
         mut self,
-        mut visual: Scene,
+        visual: Scene,
         batch_owners: BTreeMap<String, Vec<String>>,
         admitted: bool,
     ) -> Result<Self, String> {
+        let visual = self.prepare_visual(visual, batch_owners)?;
+        self.draws = if admitted {
+            self.draws.append_admitted(visual)?
+        } else {
+            self.draws.append(visual)?
+        };
+        Ok(self)
+    }
+
+    /// The piece a visual adds to the scene: its local meshes shared with those this build
+    /// holds, without source context, drawing the batches of `batch_owners` per owner. A new
+    /// piece is checked here; one kept from an earlier build was checked when it was made.
+    fn prepare_visual(
+        &mut self,
+        mut visual: Scene,
+        batch_owners: BTreeMap<String, Vec<String>>,
+    ) -> Result<Scene, String> {
         if self.world_space_owners.is_some() {
             for mesh in visual
                 .manifest
@@ -254,11 +321,6 @@ impl ItemOutput {
         }
         visual.manifest.architecture = None;
         visual.manifest.batch_placement_owners = batch_owners;
-        self.draws = if admitted {
-            self.draws.append_admitted(visual)?
-        } else {
-            self.draws.append(visual)?
-        };
-        Ok(self)
+        Ok(visual)
     }
 }

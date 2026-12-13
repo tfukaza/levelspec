@@ -6,8 +6,7 @@ use superspec_aml::{
 };
 use superspec_geometry::{Profile, math::*};
 
-pub(crate) const MAX_EXPANDED_ELEMENTS: usize = 100_000;
-pub(crate) const MAX_GENERATED_TRIANGLES: usize = 4_000_000;
+pub(crate) use crate::budgets::MAX_EXPANDED_ELEMENTS;
 
 #[derive(Clone)]
 pub struct Resolved {
@@ -437,7 +436,7 @@ impl Resolution {
         mut assemblies: Vec<String>,
         stack: &mut Vec<String>,
     ) -> Result<usize, Diagnostic> {
-        if self.nodes.len() >= MAX_EXPANDED_ELEMENTS || stack.len() > 64 {
+        if self.nodes.len() >= crate::budgets::limits().expanded_elements || stack.len() > 64 {
             return Err(source.fail("AML_COMPLEXITY", "Element expansion budget exceeded."));
         }
         if let Some(parent) = parent {
