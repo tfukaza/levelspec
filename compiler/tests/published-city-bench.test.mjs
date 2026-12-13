@@ -44,7 +44,7 @@ test("mobile profiles lower runtime budgets and request their own map packs", ()
   assert.equal(tiny.diagnostics.materials.bounce, medium.diagnostics.materials.bounce);
   assert.equal(tiny.diagnostics.materials.reflectionProbes, false);
   assert.equal(tiny.diagnostics.loading.warmup, false);
-  const overrides = resolveRenderProfile({ version: 1, quality: "very-low", overrides: { gpu: { materialLodBias: 1.25, anisotropy: 8, grain: true, reflectionProbes: true } },
+  const overrides = resolveRenderProfile({ version: 1, quality: "very-low", overrides: { gpu: { materialLodBias: 1.25, anisotropy: 8, reflectionProbes: true } },
     diagnostics: { lighting: { ambientOcclusion: "on" } } });
   assert.equal(overrides.diagnostics.materials.reflectionProbes, medium.diagnostics.materials.reflectionProbes);
   assert.equal(overrides.diagnostics.lighting.ambientOcclusion, "on");

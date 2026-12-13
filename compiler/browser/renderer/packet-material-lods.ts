@@ -1,10 +1,9 @@
 import * as THREE from "three";
 import type { NodeMaterial } from "three/webgpu";
-import type { SceneMaterial } from "../model/packet.ts";
+import type { LiveOperation, SceneMaterial } from "../model/packet.ts";
 import { TEXTURE_SAMPLER_CHANNELS, type TextureSampler, type TextureSamplerRole } from "../model/texture-samplers.ts";
-import { configureShadowOnlyMaterial, selectRepresentationLod, type AuthoredLodHint, type LodDebugMark, type LodSelectionPolicy, type ReflectionField } from "#render-engine";
-import { applyFoliageCrown, type SurfaceDetailQuality } from "#render-engine/webgl";
-import { applyLiveOperations } from "./live.ts";
+import { configureShadowOnlyMaterial, selectRepresentationLod, type AuthoredLodHint, type LodDebugMark, type LodSelectionPolicy } from "#render-engine";
+import { applyFoliageCrown } from "#render-engine/webgl";
 
 export const PACKET_MATERIAL_MAPS = [
   ["baseColor", true, "map"],
@@ -21,27 +20,26 @@ export function exactPacketMap(definition: SceneMaterial, role: TextureSamplerRo
 
 export type PacketMaterialContext = {
   batch: boolean; visible: boolean; wireframe: boolean;
-  reflectionProbe?: ReflectionField;
-  surfaceDetailQuality?: SurfaceDetailQuality;
   texture(id: string | null, color: boolean, sampler?: TextureSampler, exact?: boolean): Promise<THREE.Texture | null>;
   lookup(id: string): THREE.Texture | undefined;
 };
 
 /** The same delivered-channel binding is used for both original and LOD looks. */
 export async function configurePacketMaterial(material: THREE.MeshStandardMaterial, definition: SceneMaterial | undefined,
-  context: PacketMaterialContext): Promise<string[]> {
+  context: PacketMaterialContext): Promise<void> {
   material.vertexColors = true; material.wireframe = context.wireframe;
   if (definition?.baseColorFactor) material.color.fromArray(definition.baseColorFactor);
   else material.color.set(definition?.color ?? (context.batch ? "#ffffff" : "#b9c7d1"));
   material.roughness = definition?.roughness ?? (context.batch ? .9 : .8);
   material.metalness = definition?.metalness ?? 0;
-  if (!definition || !context.visible) return [];
+  if (!definition || !context.visible) return;
   material.userData.castsShadow = definition.castsShadow;
   material.userData.shadowOnly = definition.shadowOnly;
-  // The adapter reads these record fields as a glTF carries them. This editor applies the other live
-  // operations itself (`applyLiveOperations`); only the light ramp is the foliage crown's.
+  // The adapter reads these record fields as a glTF carries them; the foliage crown draws the light ramp.
+  // The WebGPU look registers `liveSource` with the renderer's operation set. WebGL draws plain PBR.
   material.userData.materialSpec = { faces: definition.faces, coverage: definition.coverage, bounce: definition.bounce,
     live: definition.live?.filter(operation => operation.id === "lightRamp") };
+  material.userData.liveSource = { operations: definition.live ?? [], lookup: context.lookup } satisfies LiveSource;
   material.userData.worldSpecOutline = definition.outline;
   if (definition.emissiveFactor) material.emissive.fromArray(definition.emissiveFactor);
   else material.emissive.set(definition.emissive ?? "#000000");
@@ -64,8 +62,17 @@ export async function configurePacketMaterial(material: THREE.MeshStandardMateri
   material.aoMapIntensity = definition.occlusionStrength ?? 1;
   configureShadowOnlyMaterial(material, "webgl");
   applyFoliageCrown(material);
-  return applyLiveOperations(material, definition.live ?? [], context.lookup, context.reflectionProbe, context.surfaceDetailQuality);
 }
+
+/** Texture identities a material's live operations sample, vector components included. */
+export function liveTextures(operations: readonly LiveOperation[] | undefined): string[] {
+  return (operations ?? []).flatMap(operation => Object.values(operation.arguments))
+    .flatMap(argument => "components" in argument ? argument.components : [argument])
+    .flatMap(argument => "texture" in argument ? [argument.texture] : []);
+}
+
+/** A packet material's live operations and the lookup for the textures they name. */
+export type LiveSource = { operations: LiveOperation[]; lookup(id: string): THREE.Texture | null | undefined };
 
 export type PreparedPacketMaterialLod = { mesh: THREE.Mesh; levels: THREE.Material[]; screenCoverage?: number[]; distances?: number[];
   /** A node binds a dressed PBR rendition; null uses its ordinary PBR binding. Undefined retains the canonical shader. */

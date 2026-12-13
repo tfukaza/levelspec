@@ -194,8 +194,11 @@ test("original and alternate packet looks share the exact map, alpha, live-opera
     async texture(id: string | null, color: boolean, sampler?: TextureSampler) { requests.push([id, color, sampler]); return id === null ? null : textures.get(id)!; },
     lookup: (id: string) => textures.get(id) };
   const near = new THREE.MeshStandardMaterial(), far = new THREE.MeshStandardMaterial();
-  assert.deepEqual(await configurePacketMaterial(near, definition, context), []);
+  await configurePacketMaterial(near, definition, context);
   await configurePacketMaterial(far, definition, context);
+  // Both looks hand the WebGPU look the same authored operations, unknown ones included: its reader decides what draws.
+  assert.equal(near.userData.liveSource.operations, far.userData.liveSource.operations);
+  assert.deepEqual(near.userData.materialSpec.live, [], "only the foliage crown's light ramp stays on the WebGL material");
   for (const key of ["map", "normalMap", "roughnessMap", "metalnessMap", "aoMap", "emissiveMap"] as const) assert.equal(near[key], far[key]);
   assert.equal(far.map, textures.get("color")); assert.equal(far.roughnessMap, far.metalnessMap);
   assert.deepEqual(far.normalScale.toArray(), [.4, .4]); assert.deepEqual(far.color.toArray(), [.2, .4, .6]);

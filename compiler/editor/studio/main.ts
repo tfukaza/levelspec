@@ -4,7 +4,7 @@ import { MAX_COMPANION_BYTES, MAX_COMPANIONS, MAX_FILE_BYTES, MAX_PROJECT_FILE_B
 import "./style.css";
 import { mobileReview } from "../mobile-review.ts";
 import * as THREE from "three";
-import { RustScene } from "../../browser/renderer/scene.ts";
+import { editorUsesWebGpu, RustScene } from "../../browser/renderer/scene.ts";
 import { contourFuzz } from "../../browser/renderer/contour-fuzz.ts";
 import { densityField, densityPoints, densitySurface, sampleDensity, shadeNormals } from "../../browser/renderer/leaf-density.ts";
 import { branchCardTexture, branchCardTexturesReady, densityCards } from "../../browser/renderer/density-cards.ts";
@@ -124,7 +124,7 @@ class Studio {
    * shows at once; textures are baked when a GLB is exported. `?preview=bake` previews bakes.
    */
   private readonly live = new URLSearchParams(location.search).get("preview") !== "bake";
-  private readonly editableWebGpu = new URLSearchParams(location.search).get("renderer") === "webgpu";
+  private readonly editableWebGpu = editorUsesWebGpu(new URLSearchParams(location.search));
   /**
    * The shaded scene is the first look and the look while a value is being changed; once an edit settles, each mesh is
    * baked on the GPU over its receiver atlas and shows ordinary textured maps (a preview of the bake, never saved or

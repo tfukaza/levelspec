@@ -45,7 +45,7 @@ fn a_painted_material_exports_its_baked_fallback_with_its_program_in_the_extras(
             .any(|name| name.as_str().unwrap().contains("materialSpec"))
     }));
     let spec = &material["extras"]["materialSpec"];
-    assert_eq!(spec["version"], 1);
+    assert_eq!(spec["version"], 2);
     assert_eq!(spec["shading"], "painted");
     let program = &spec["program"];
     assert_eq!(program["version"], 1);
@@ -157,17 +157,17 @@ export default defineMaterial({
         .unwrap();
     let doc = document(&instance_glb(&built.model, &Options::default()).unwrap());
     let sky = &doc["materials"][0]["extras"]["materialSpec"]["live"][0];
-    assert_eq!(sky["version"], 1);
+    assert_eq!(sky["version"], 2);
     assert_eq!(sky["id"], "virtualSky");
     assert_eq!(sky["stage"], "environment-reflection");
     assert_eq!(sky["arguments"]["intensity"]["value"], 0.75);
     assert!(sky["arguments"]["verticals"]["texture"].is_u64());
 
-    built.model.materials.values_mut().next().unwrap().live[0].version = 2;
+    built.model.materials.values_mut().next().unwrap().live[0].version = 1;
     assert!(
         instance_glb(&built.model, &Options::default())
             .unwrap_err()
-            .contains("Expected version 1 for live operation virtualSky")
+            .contains("Expected version 2 for live operation virtualSky")
     );
 }
 

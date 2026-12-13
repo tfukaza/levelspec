@@ -406,14 +406,12 @@ try {
     if (backend === "webgpu") {
       await acceptSource(page, field, editableFixture, "editable-check");
       assert.equal(await view.getAttribute("data-backend"), "webgpu");
+      // Portable live operations draw in the WebGPU look itself; the view no longer falls back to WebGL for them.
       await acceptSource(page, field, portableLiveFixture, "portable-live-check");
-      assert.equal(await view.getAttribute("data-backend"), "webgl");
-      assert.equal(await view.locator("canvas[data-renderer=webgpu]").count(), 0);
-      assert.match(await page.locator("#status").getAttribute("title"), /preserves portable live materials/);
-      assert.match(await page.locator("#status").textContent(), /WebGL preview/);
+      assert.equal(await view.getAttribute("data-backend"), "webgpu");
+      assert.doesNotMatch(await page.locator("#status").textContent(), /WebGL preview/);
       const operations = Object.entries(JSON.parse(await view.getAttribute("data-live-operations")));
       assert.ok(operations.some(([id, ids]) => id.startsWith("window/") && ids.includes("edgeGlint")));
-      assert.ok(operations.some(([id, ids]) => id.startsWith("window/") && ids.includes("reflectionProbe")));
     }
     await acceptSource(page, field, source, "editable-canopy", true);
     const selector = backend === "webgpu" ? "#viewport canvas[data-renderer=webgpu]" : "#viewport canvas";

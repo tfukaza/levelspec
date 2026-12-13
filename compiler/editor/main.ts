@@ -12,7 +12,7 @@ import { readAmlSelection, type AmlSelection } from "./open-aml.ts";
 import { foliageCompiler, worldCompiler } from "./compiler-host.ts";
 import type { SceneMesh, SourceLocation } from "../browser/model/packet.ts";
 import { SceneUpdateBaseError, SceneUpdates } from "../browser/model/updates.ts";
-import { editablePacketFallback, RustScene } from "../browser/renderer/scene.ts";
+import { editorUsesWebGpu, RustScene } from "../browser/renderer/scene.ts";
 import type { SceneShading } from "../browser/renderer/shade.ts";
 import { libraryAsset } from "../browser/runtime/library.ts";
 import { parseView, type SceneView } from "../browser/renderer/view.ts";
@@ -79,7 +79,7 @@ let exportingRevision: number | undefined;
 let generatingRevision: number | undefined;
 const generateButton = document.querySelector<HTMLButtonElement>("#generate-level")!;
 generateButton.hidden = !builderMode;
-const editableWebGpu = parameters.get("renderer") === "webgpu";
+const editableWebGpu = editorUsesWebGpu(parameters);
 const nativeHost = import.meta.env.MODE === "native" || parameters.get("backend") === "native";
 const lightingBuilds = new LightingBuilds(source, () => ({ source: source.value, assets }), nativeHost);
 let displayedSource = "";
@@ -206,8 +206,7 @@ const compiler = worldCompiler(async result => {
     const lighting = draft ? draftLighting : { record: projectLighting(packet.manifest), style: styleOf(packet.manifest) };
     lightingRevision = result.revision;
     if (draft) showLighting(lighting);
-    const fallback = editableWebGpu && !draft ? editablePacketFallback(packet, shading) : undefined;
-    const decorate = editableWebGpu && !draft && !fallback
+    const decorate = editableWebGpu
       ? await scene.prepareEditableShading(packet, shading, {}, libraryAsset, current)
       : undefined;
     if (!current()) return;
@@ -283,12 +282,12 @@ const compiler = worldCompiler(async result => {
     lightingBuilds.project(slot, lightingView, moved);
     updateExports();
     validateButton.disabled = validatingRevision === revision;
-    status.title = fallback ?? "";
+    status.title = viewport.dataset.backend === "webgpu" ? "" : viewport.dataset.backendError ?? "";
     const refining = previewQueue.displayed(revision);
     studioPlay.accept(refining ? undefined : packet.manifest.gameObjects);
     status.dataset.previewStage = draft ? "draft" : "finished";
     status.dataset.compileMs = String(result.compileMs ?? 0);
-    status.textContent = `Revision ${revision} ready${refining ? " · Draft materials · Refining in background" : draft ? " · Draft materials" : ""}${fallback ? " · WebGL preview" : ""} · ${packet.manifest.meshes.length} objects · ${result.workers ?? 1} workers · Rust compile and packet copy ${(result.compileMs ?? 0).toFixed(1)} ms`;
+    status.textContent = `Revision ${revision} ready${refining ? " · Draft materials · Refining in background" : draft ? " · Draft materials" : ""}${viewport.dataset.backend === "webgpu" ? "" : " · WebGL preview"} · ${packet.manifest.meshes.length} objects · ${result.workers ?? 1} workers · Rust compile and packet copy ${(result.compileMs ?? 0).toFixed(1)} ms`;
     if (generatingRevision === revision && stage !== "refinement") validateLevel();
     else if (validatingRevision === revision) status.textContent = "Checking collision and sampled navigation…";
     else if (sampled?.revision === revision) status.textContent = validationSummary(sampled.report);

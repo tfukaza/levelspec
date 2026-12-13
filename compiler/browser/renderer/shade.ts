@@ -1,8 +1,7 @@
 import * as THREE from "three";
-import { applyLiveOperations } from "./live.ts";
 import { INSTANCE_ATTRIBUTE } from "./batch.ts";
 import { MAPPINGS, SURFACE_OF } from "./atlas.ts";
-import { DEFAULT_FINISH, DEFAULT_LIGHTING, receiverTransforms, type PatternAnchor, type ReflectionField, type Style } from "#render-engine";
+import { DEFAULT_FINISH, DEFAULT_LIGHTING, receiverTransforms, type PatternAnchor, type Style } from "#render-engine";
 
 type PaintedFinishing = Style["finish"];
 import { CAST_SHADOW, METRIC_SURFACE_GLSL } from "#render-engine/webgl";
@@ -315,8 +314,7 @@ export function hasPixelRelief(shading: MaterialShading): boolean {
  * program that declares `ms_instance` gets it assigned.
  */
 export function programMaterial(shading: MaterialShading, mesh: MeshShading, gravity: number[], shared: Uniforms,
-  mode: "pixel" | "quad" = "pixel", noise: "looped" | "inline" = "looped", instanced = false, attributes: readonly string[] = [],
-  probe?: ReflectionField, surfaceDetailQuality?: { value: number }): THREE.MeshStandardMaterial {
+  mode: "pixel" | "quad" = "pixel", noise: "looped" | "inline" = "looped", instanced = false, attributes: readonly string[] = []): THREE.MeshStandardMaterial {
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff });
   // Both shaders read the define; three.js names instancing to the vertex shader alone.
   if (instanced) material.defines = { ...material.defines, MS_INSTANCED: "" };
@@ -360,16 +358,6 @@ export function programMaterial(shading: MaterialShading, mesh: MeshShading, gra
     ...inputs.uniforms,
   };
   material.addEventListener("dispose", () => features.dispose());
-  // Live operations read the program's fields directly; they are installed first so the program
-  // runs before them in the fragment shader.
-  const live = applyLiveOperations(material, shader.live.map(operation => ({
-    id: operation.id,
-    arguments: Object.fromEntries(Object.entries(operation.arguments).map(([name, glsl]) => {
-      const classification = operation.id === "waterRipples" || operation.id === "waterOptics" ? operation.classes?.[name] : undefined;
-      if (classification && "constant" in classification) return [name, { value: classification.constant }];
-      return [name, { glsl: classification && "glsl" in classification ? classification.glsl : glsl }];
-    })),
-  })) as never, () => null, probe, surfaceDetailQuality);
   const previous = material.onBeforeCompile;
   material.onBeforeCompile = (program, renderer) => {
     previous.call(material, program, renderer);
@@ -509,7 +497,8 @@ ${relief ? "  msHeightAcross -= ms_height; msHeightDown -= ms_height;" : "  msHe
   // Which render inputs a mesh supplies changes the program (an attribute is a varying or its fallback).
   const bound = inputs.vertexDeclarations + inputs.fragmentDeclarations;
   material.customProgramCacheKey = () => `materialSpec-program:${id}:${relief ? "pixel" : "quad"}:${noise}:${liveKey}${bound ? `:${bound}` : ""}`;
-  material.userData.liveOperations = live;
+  // Live operations draw on WebGPU; the WebGL program draws its own channels.
+  material.userData.liveOperations = [];
   // The program's inputs for this mesh (the shared ones and the receiver's own), for a bake of the same program.
   material.userData.programUniforms = uniforms;
   // The scene fields it samples, which the viewer then draws from the scene's ground (scene-fields.ts).

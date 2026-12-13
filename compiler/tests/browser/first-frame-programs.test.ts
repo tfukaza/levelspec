@@ -21,7 +21,7 @@ function glazedStreet() {
   const hidden = caster(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ alphaMap: texture(), alphaTest: .2 })), 2);
   hidden.visible = false;
   const glass = new THREE.MeshStandardMaterial({ transparent: true, opacity: .4, side: THREE.DoubleSide });
-  glass.userData.worldSpecSurface = { recipe: "architectural-glazing" };
+  glass.userData.materialSpec = { version: 2, pane: true };
   enableSinglePassGlazing(glass, { stableSides: true });
   const pane = new THREE.Mesh(new THREE.PlaneGeometry(), glass);
   map.add(pane);

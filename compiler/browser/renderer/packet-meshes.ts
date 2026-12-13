@@ -32,10 +32,10 @@ export class LocalGeometryPool {
 
 /** Shares one simple Draft material among local draws with the same texture and render settings. */
 export class LocalMaterialPool {
-  private readonly records = new Map<string, { material: THREE.MeshStandardMaterial; ready: Promise<string[]>; count: number }>();
+  private readonly records = new Map<string, { material: THREE.MeshStandardMaterial; ready: Promise<void>; count: number }>();
 
   /** Acquires a material and waits for its first caller to finish configuring it. */
-  acquire(signature: string, configure: (material: THREE.MeshStandardMaterial) => Promise<string[]>) {
+  acquire(signature: string, configure: (material: THREE.MeshStandardMaterial) => Promise<void>) {
     let held = this.records.get(signature);
     if (!held) {
       const material = new THREE.MeshStandardMaterial();

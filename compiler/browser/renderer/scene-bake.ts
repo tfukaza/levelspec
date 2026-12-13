@@ -1,7 +1,4 @@
 import * as THREE from "three";
-import { applyLiveOperations } from "./live.ts";
-import type { ReflectionField } from "#render-engine";
-import type { SurfaceDetailQuality } from "#render-engine/webgl";
 import type { CpuField, MaterialShading } from "./shade.ts";
 import { GpuBaker, gpuBakeUnsupported, nextTurn, type AtlasMaps, type FieldTexels, type StackInput } from "./bake.ts";
 import type { GraphNode } from "./bake-graph.ts";
@@ -89,8 +86,6 @@ export type FieldSource = (requests: { mesh: string; names: string[]; planes: st
 
 /** What the scene view gives the baker. */
 export interface SceneBakeHost {
-  reflectionProbe?: ReflectionField;
-  surfaceDetailQuality?: SurfaceDetailQuality;
   baker(): GpuBaker;
   /** Prepares a standard material for the scene (shadow style, view settings) before maps and live operations go on. */
   style(material: THREE.MeshStandardMaterial): void;
@@ -823,10 +818,10 @@ export class SceneBaker {
 
   /**
    * The standard material of an entry's baked look, on stand-in maps: what its program is compiled from depends on
-   * which maps it has and on its live operations, never on the maps' texels.
+   * which maps it has, never on the maps' texels.
    */
   private material(entry: Entry): THREE.MeshStandardMaterial {
-    const { program, target } = entry;
+    const { program } = entry;
     const standIn = this.standIns();
     const material = new THREE.MeshStandardMaterial({ color: 0xffffff });
     this.host.style(material);
@@ -841,27 +836,8 @@ export class SceneBaker {
     if (program.cutout !== undefined) { material.alphaTest = program.cutout; material.alphaToCoverage = true; }
     // A program with an opacity of its own (glass) is drawn blended over what stands behind it, after the opaque meshes.
     if (program.blend) { material.transparent = true; material.depthWrite = false; }
-    // Arguments computed from parameters alone are evaluated in the material's shader, from the same uniform objects
-    // the program's materials share: they follow a parameter with no bake.
-    const parameters = program.liveParameters;
-    if (parameters.length) {
-      const previous = material.onBeforeCompile, uniforms = target.uniforms;
-      const declarations = parameters.map(parameter => `uniform ${parameter.type} ${parameter.uniform};`).join("\n");
-      material.onBeforeCompile = (shader, renderer) => {
-        previous.call(material, shader, renderer);
-        for (const parameter of parameters) shader.uniforms[parameter.uniform] = uniforms[parameter.uniform];
-        shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\n${declarations}`);
-      };
-    }
-    // Live renderer operations run in the material's shader on the bake's own argument textures.
-    material.userData.liveOperations = applyLiveOperations(material, program.liveOperations as never,
-      () => standIn.data, this.host.reflectionProbe, this.host.surfaceDetailQuality);
-    // The operations' own key does not name GLSL arguments; the program layout's does. (Materials without operations
-    // share one program whatever they were baked from.)
-    if (program.liveOperations.length) {
-      const key = material.customProgramCacheKey;
-      material.customProgramCacheKey = () => `${key.call(material)}|atlas:${program.key}`;
-    }
+    // WebGL draws the baked maps as plain PBR; live operations draw on WebGPU.
+    material.userData.liveOperations = [];
     return material;
   }
 
@@ -873,12 +849,5 @@ export class SceneBaker {
     material.normalMap = maps.normal;
     material.roughnessMap = material.metalnessMap = maps.properties;
     if (maps.emissive) material.emissiveMap = maps.emissive;
-    if (material.userData.liveUniforms) {
-      const uniforms = material.userData.liveUniforms as Uniforms;
-      for (const [id, slot] of material.userData.liveTextureSlots as Map<string, number>) {
-        const uniform = uniforms[`msLiveTex${slot}Map`];
-        if (uniform) uniform.value = maps.live[id];
-      }
-    }
   }
 }

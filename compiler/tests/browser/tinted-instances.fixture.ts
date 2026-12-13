@@ -68,7 +68,7 @@ export function tintedPartsGlb(parts: Batch[] = defaultParts, panes: Batch[] = d
       // The part is a sheet: drawn from both sides, so it also casts a shadow away from a light it faces.
       { name: "parts", doubleSided: true, pbrMetallicRoughness: { metallicFactor: 0, roughnessFactor: 1 }, extras: { worldSpecPartAtlas: true, ...options.partExtras } },
       { name: "glass", alphaMode: "BLEND", doubleSided: true, pbrMetallicRoughness: { baseColorFactor: [0.6, 0.8, 0.9, 0.4] },
-        extras: { worldSpecSurface: { recipe: "architectural-glazing" } } },
+        extras: { materialSpec: { version: 2, pane: true } } },
     ],
     accessors, bufferViews, buffers: [{ byteLength: length }],
   };

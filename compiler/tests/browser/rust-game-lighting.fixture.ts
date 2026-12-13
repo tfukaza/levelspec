@@ -5,9 +5,8 @@
  */
 import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
-import type { LiveArgument, LiveOperation } from "../../browser/model/packet.ts";
+import { ordinaryPublishedOperations } from "#render-engine";
 import { GameLighting, gltfLighting, gltfStyle } from "#render-engine/webgl";
-import { applyLiveOperations, liveTextures } from "../../browser/renderer/live.ts";
 
 interface View {
   /** Canvas size in CSS pixels. */
@@ -52,40 +51,18 @@ function mask(): void {
   for (const material of masks.values()) material.dispose();
 }
 
-type GltfLiveArgument = Extract<LiveArgument, { value: number }>
-  | (Omit<Extract<LiveArgument, { texture: string }>, "texture"> & { texture: number });
-type GltfLiveOperation = Omit<LiveOperation, "arguments"> & { arguments: Record<string, GltfLiveArgument> };
-
-/** Resolve the exported UV0 texture indices, then run the same live operations the Studio uses. */
-async function applyGltfLiveOperations(gltf: GLTF): Promise<Record<string, string[]>> {
-  const surfaces = new Set<THREE.MeshStandardMaterial>();
-  const meshes: THREE.Mesh[] = [];
+/**
+ * The live operations each mesh's exported record carries, as a WebGPU host binds them. This WebGL game
+ * draws the maps as plain PBR.
+ */
+function gltfLiveOperations(gltf: GLTF): Record<string, string[]> {
+  const carried: Record<string, string[]> = {};
   gltf.scene.traverse(object => {
     if (!(object instanceof THREE.Mesh)) return;
-    meshes.push(object);
-    for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
-      if (material instanceof THREE.MeshStandardMaterial) surfaces.add(material);
-    }
+    const ids = [object.material].flat().flatMap(material => ordinaryPublishedOperations(material).map(operation => operation.id));
+    if (ids.length) carried[object.userData.meshId ?? object.userData.batchId] = ids;
   });
-  const definitions = [...surfaces].map(material => {
-    const authored: GltfLiveOperation[] = material.userData.materialSpec?.live ?? [];
-    const operations: LiveOperation[] = authored.map(operation => ({
-      ...operation,
-      arguments: Object.fromEntries(Object.entries(operation.arguments).map(([name, argument]) =>
-        [name, "value" in argument ? argument : { ...argument, texture: String(argument.texture) }])),
-    }));
-    return { material, operations };
-  });
-  const slots = new Set(definitions.flatMap(({ operations }) => liveTextures(operations)));
-  const textures = new Map<string, THREE.Texture>(await Promise.all([...slots].map(async id =>
-    [id, await gltf.parser.getDependency("texture", Number(id))] as const)));
-  const live = new Map(definitions.map(({ material, operations }) =>
-    [material, applyLiveOperations(material, operations, id => textures.get(id))]));
-  return Object.fromEntries(meshes.flatMap(mesh => {
-    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    const operations = materials.flatMap(material => material instanceof THREE.MeshStandardMaterial ? live.get(material) ?? [] : []);
-    return operations.length ? [[mesh.userData.meshId ?? mesh.userData.batchId, operations]] : [];
-  }));
+  return carried;
 }
 
 /** The domain's Z-up coordinates in the loaded scene's Y-up world, as the exporter's root node turns them. */
@@ -121,7 +98,7 @@ async function show(url: string, view: View) {
   const style = gltfStyle(gltf);
   const lighting = new GameLighting(renderer, scene, camera, stated, { overrides: new URLSearchParams(view.overrides ?? ""), style });
   lighting.adopt(gltf.scene);
-  const liveOperations = view.portable ? {} : await applyGltfLiveOperations(gltf);
+  const liveOperations = view.portable ? {} : gltfLiveOperations(gltf);
   current = { renderer, lighting, scene, camera };
   // Programs compile at the first draw; the second is the picture.
   lighting.render();

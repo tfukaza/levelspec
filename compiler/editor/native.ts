@@ -2,7 +2,7 @@ import { NativeSession } from "../browser/runtime/native-session.ts";
 import { decodePacket } from "../browser/model/packet.ts";
 import { FOLIAGE_STARTERS } from "../generated/contracts/index.ts";
 import { projectLighting, styleOf } from "#render-engine";
-import { editablePacketFallback, RustScene } from "../browser/renderer/scene.ts";
+import { editorUsesWebGpu, RustScene } from "../browser/renderer/scene.ts";
 import type { SceneShading } from "../browser/renderer/shade.ts";
 import { libraryAsset } from "../browser/runtime/library.ts";
 import { readWorldProjectSettings, worldProjectSettingsAsset } from "../browser/model/world-project-settings.ts";
@@ -95,12 +95,10 @@ async function open(file?: File, url?: URL, saved?: { slot: string; draft: Light
     const lighting = projectLighting(packet.manifest);
     const current = () => id === revision;
     const shading: SceneShading = { materials: {}, meshes: {}, gravity: [0, 0, -1], domain: [1, 1] };
-    const webgpu = reviewQuery.get("renderer") === "webgpu";
-    const fallback = webgpu && editablePacketFallback(packet, shading);
-    const decorate = webgpu && !fallback ? await scene.prepareEditableShading(packet, shading, {},
+    const webgpu = editorUsesWebGpu(reviewQuery);
+    const decorate = webgpu ? await scene.prepareEditableShading(packet, shading, {},
       async name => composition?.assets[name] ?? await libraryAsset(name), current) : undefined;
     if (!await scene.apply(packet, current, true, decorate) || !current()) return;
-    if (fallback) diagnostics.textContent = fallback;
     if (collisionGuide.checked) scene.showItemGuides([], true);
     scene.setLighting(lighting, styleOf(packet.manifest));
     if (reviewPresentation) scene.setPostProcessing(reviewPresentation);

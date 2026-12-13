@@ -16,8 +16,6 @@ import { SHADE_NORMAL, applyBatchRows, batchGeometry, batchInstances, instancedB
 import { bindMeshAttributes, matchesMeshAttributes } from "./mesh-attributes.ts";
 import type { NavigationMesh, ValidationReport } from "../model/validation.ts";
 import { ProgramTextureCache, TexturePool, imageIdentity, textureViewKey } from "./textures.ts";
-import { applyLiveOperations, liveTextures } from "./live.ts";
-import { takeWaterRippleFrame } from "#render-engine/webgl";
 import { deliveredProgram, hasPixelRelief, programMaterial, programSun, programTime, setPaintedFinishing, setParameters, setSeeds, shaderIdentity, waterRippleMotion, zoneTexture, type MaterialShading, type MeshShading, type SceneShading, type ZoneRows } from "./shade.ts";
 import type { bindWgslMaterial, EditableFoliageBinding, EditableGrassBoundary, EditableGroundFieldName, EditableGroundFields, EditableWebGpuScene, GrassBlurView,
   MaterialWgslEntry, MaterialWgslPlan, MaterialWgslShader } from "#render-engine/webgpu";
@@ -45,7 +43,7 @@ import { footprintGeometry, disposeFootprintGeometry, type FootprintGeometry } f
 import { retainedPlants } from "./plant-reuse.ts";
 import { rigidMaterialTranslation, type MaterialOrigin } from "./material-translation.ts";
 import { PacketLods } from "./packet-lods.ts";
-import { configurePacketMaterial, exactPacketMap, PACKET_MATERIAL_MAPS, PacketMaterialLods, type PreparedPacketMaterialLod } from "./packet-material-lods.ts";
+import { configurePacketMaterial, exactPacketMap, liveTextures, PACKET_MATERIAL_MAPS, PacketMaterialLods, type LiveSource, type PreparedPacketMaterialLod } from "./packet-material-lods.ts";
 import { LodDebugView, type LodDebugMode, type LodDebugVisit } from "#render-engine";
 import { featureBinding, featureTexture, featureUniforms } from "./feature-texture.ts";
 import { LEAF_STROKE_NORMALS } from "../../generated/contracts/index.ts";
@@ -169,20 +167,30 @@ function shadingReceiver(source: SceneMesh | SceneBatch): string {
   return ("template" in source && source.template) || source.id;
 }
 
-/** The foliage crown draws a light ramp on both backends; the editor's GLSL applies every other operation. */
-const glslOperations = (live: readonly { id: string }[] | undefined) => (live ?? []).filter(operation => operation.id !== "lightRamp");
+/**
+ * Whether the editor draws its looks on WebGPU: the default wherever the browser offers it.
+ * `?renderer=webgl` keeps the plain-PBR WebGL fallback.
+ */
+export function editorUsesWebGpu(parameters: URLSearchParams): boolean {
+  return parameters.get("renderer") !== "webgl" && typeof navigator !== "undefined" && "gpu" in navigator;
+}
 
-/** Portable effects on packet receivers are currently supported by the full WebGL editor. */
-export function editablePacketFallback(packet: ScenePacket, shading: SceneShading): string | undefined {
-  const live = new Set(packet.manifest.materials
-    .filter(material => glslOperations(material.live).length || material.lods?.some(level => glslOperations(level.material.live).length))
-    .map(material => material.id));
-  if (!live.size) return;
-  for (const source of [...packet.manifest.meshes, ...(packet.manifest.batches ?? [])]) {
-    if (!source.visible || source.material === null || !live.has(source.material) || ("foliage" in source && source.foliage)) continue;
-    const receiver = shading.meshes[shadingReceiver(source)];
-    if (!receiver || !shading.materials[receiver.material]) return `WebGL preview preserves portable live materials on ${source.id}.`;
-  }
+type LiveRegistry = { register(material: THREE.Material, live: LiveSource["operations"], lookup: LiveSource["lookup"]): string[]; forget(material: THREE.Material): void };
+
+/**
+ * Put a packet material's live operations in the WebGPU look's operation set before its portable material is
+ * prepared, and return the operations the look draws for it. The look forgets what it registered when it goes.
+ */
+function registerLive(renderer: { operations: LiveRegistry }, material: THREE.Material, registered: Set<THREE.Material>): string[] {
+  const live = material.userData.liveSource as LiveSource | undefined;
+  if (!live) return [];
+  registered.add(material);
+  return renderer.operations.register(material, live.operations, live.lookup);
+}
+
+/** Whether a material has live operations the WebGPU look would draw per material (the foliage crown draws a light ramp). */
+function drawsLive(material: THREE.Material): boolean {
+  return (material.userData.liveSource as LiveSource | undefined)?.operations.some(operation => operation.id !== "lightRamp") ?? false;
 }
 /** The uniforms of a program material that describe its mesh, not its program (see `programMaterial`). */
 const RECEIVER_UNIFORMS = ["ms_features", "ms_feature_count", "ms_feature_selectors", "ms_zones", "ms_zone_count", "ms_gravity", "ms_bounds_min", "ms_bounds_max", "msObjectFromWorld", "msAnchorFromWorld", "msMapping"];
@@ -224,6 +232,10 @@ interface EditableLook {
   zones: ReadonlyMap<ZoneRows, { texture: THREE.DataTexture; count: number }>;
   materials: Map<THREE.Mesh, import("three/webgpu").NodeMaterial>;
   bindings: Map<string, EditableBinding[]>;
+  /** Packet materials whose live operations the look registered with the renderer. */
+  registered: Set<THREE.Material>;
+  /** The live operations the look draws on each mesh. */
+  drawn: Map<THREE.Mesh, string[]>;
 }
 
 /** Feature and zone textures are uploaded as float32, including their signed directions. */
@@ -1283,10 +1295,7 @@ export class RustScene {
         const geometry = lease?.geometry ?? (batch ? batchGeometry(packet, batch) : new THREE.BufferGeometry());
         const lookup = (id: string) => textures.get(textureViewKey(id, false, undefined, true));
         const configure = (value: THREE.MeshStandardMaterial) =>
-          configurePacketMaterial(value, definition, {
-            batch: !!batch, visible: descriptor.visible, wireframe: this.view.wireframe, texture, lookup, reflectionProbe: this.reflectionPreview?.probe,
-            surfaceDetailQuality: this.surfaceDetailQuality,
-          });
+          configurePacketMaterial(value, definition, { batch: !!batch, visible: descriptor.visible, wireframe: this.view.wireframe, texture, lookup });
         const materialLease = local && !decorate && !definition?.lods?.length
           ? this.localMaterials.acquire(signature, value => {
             this.shadowStyle?.apply(value);
@@ -1330,13 +1339,10 @@ export class RustScene {
           geometry.computeBoundingBox();
           geometry.computeBoundingSphere();
         }
-        const operations = await (materialLease?.ready ?? configure(material));
+        await (materialLease?.ready ?? configure(material));
         if (definition?.shadowOnly === true) mesh.receiveShadow = false;
-        if (definition && descriptor.visible) {
-          mesh.userData.liveOperations = operations;
-          // What a GPU preview needs to put these operations back.
-          mesh.userData.liveSource = { operations: definition.live ?? [], lookup };
-        }
+        // WebGL draws plain PBR; the WebGPU look records the live operations it draws when it commits.
+        mesh.userData.liveOperations = [];
         if (decal) {
           // Drawn over its surface: the sheet wins the depth test against it and writes no depth of its own.
           mesh.userData.decal = true;
@@ -1388,7 +1394,18 @@ export class RustScene {
         checkCurrent();
       }
       // Shaded materials are made and compiled while the scene before this one stays on screen, untouched.
-      look = await decorate?.(ordered);
+      try {
+        look = await decorate?.(ordered);
+      } catch (error) {
+        // A look the WebGPU renderer cannot draw leaves the revision on WebGL's plain PBR, with the reason shown.
+        checkCurrent();
+        if (!decorate) throw error;
+        const reason = error instanceof Error ? error.message : String(error);
+        console.warn("Drawing this revision on WebGL:", error);
+        this.host.dataset.backendError = reason;
+        this.host.dispatchEvent(new CustomEvent("webgpufallback", { detail: reason }));
+        look = undefined;
+      }
       for (const mesh of ordered) {
         const descriptor = descriptorsById.get(mesh.name) as SceneMesh & Partial<SceneBatch>;
         const definition = descriptor?.material ? materials.get(descriptor.material) : undefined;
@@ -1403,8 +1420,7 @@ export class RustScene {
             try {
               for (const id of liveTextures(level.material.live)) await texture(id, false, undefined, true);
               await configurePacketMaterial(fallback, level.material, { batch: descriptor.instanceCount !== undefined,
-                visible: true, wireframe: this.view.wireframe, texture, lookup: id => textures.get(textureViewKey(id, false, undefined, true)),
-                reflectionProbe: this.reflectionPreview?.probe, surfaceDetailQuality: this.surfaceDetailQuality });
+                visible: true, wireframe: this.view.wireframe, texture, lookup: id => textures.get(textureViewKey(id, false, undefined, true)) });
               if (mesh.userData.decal) {
                 fallback.depthWrite = false; fallback.polygonOffset = true; fallback.polygonOffsetFactor = -2; fallback.polygonOffsetUnits = -4;
               }
@@ -1632,7 +1648,7 @@ export class RustScene {
     else delete this.host.dataset.layers;
     const make = (entry: { uniforms: Record<string, THREE.IUniform>; material: MaterialShading }, spec: MeshShading, mode: "pixel" | "quad", noise: "looped" | "inline", instanced: boolean, attributes: readonly string[] = [], vertexColors = false) => {
       const material = programMaterial(entry.material, spec, shading.gravity, entry.uniforms, mode, noise, instanced,
-        attributes, this.reflectionPreview?.probe, this.surfaceDetailQuality);
+        attributes);
       this.shadowStyle?.apply(material);
       material.wireframe = this.view.wireframe;
       material.side = THREE.DoubleSide;
@@ -1884,8 +1900,6 @@ export class RustScene {
   private newSceneBaker(): SceneBaker {
     let baking = false;
     return new SceneBaker({
-      reflectionProbe: this.reflectionPreview?.probe,
-      surfaceDetailQuality: this.surfaceDetailQuality,
       baker: () => this.bakerInstance ??= this.newBaker(),
       style: material => { this.shadowStyle?.apply(material); material.wireframe = this.view.wireframe; },
       compile: items => this.compileLooks(items),
@@ -2135,6 +2149,8 @@ export class RustScene {
 
   private editableRenderer?: EditableWebGpuScene;
   private editableLook?: EditableLook;
+  /** Why the WebGPU renderer failed; later revisions draw on WebGL. */
+  private webgpuFailure?: string;
 
   private editableFrame() {
     return { lighting: this.lights.lighting, style: this.lights.style, exposure: this.renderer.toneMappingExposure,
@@ -2143,8 +2159,11 @@ export class RustScene {
       antialiasing: this.profileAntialiasing, displayAntialiasing: this.displayAntialiasing, smoothSamples: this.smoothSamples };
   }
 
-  private clearEditableShading(): void {
+  /** Drop the WebGPU look; packet materials the next look registered again stay registered. */
+  private clearEditableShading(keep?: ReadonlySet<THREE.Material>): void {
     if (!this.editableLook) return;
+    for (const material of this.editableLook.registered) if (!keep?.has(material)) this.editableRenderer?.operations.forget(material);
+    for (const mesh of this.editableLook.drawn.keys()) mesh.userData.liveOperations = [];
     for (const material of this.editableLook.materials.values()) material.dispose();
     for (const feature of this.editableLook.features.values()) feature.texture.dispose();
     for (const zone of this.editableLook.zones.values()) zone.texture.dispose();
@@ -2161,10 +2180,14 @@ export class RustScene {
     image: (name: string) => Promise<Uint8Array>, current: () => boolean,
     vertexTints?: (receiverId: string) => boolean): Promise<(meshes: THREE.Mesh[]) => Promise<SceneLook>> {
     const { EditableWebGpuScene, EditableGroundFields, EditableGrassBoundary, bindEditableFoliage, bindPlantSurfaceMaterial, bindRootMaterial, bindWgslMaterial,
-      isEditableGroundField } = await import("#render-engine/webgpu");
+      isEditableGroundField, linkedMaterialOperations } = await import("#render-engine/webgpu");
     const sources = new Map([...packet.manifest.meshes, ...(packet.manifest.batches ?? [])].map(source => [source.id, source]));
     return async meshes => {
+      // A renderer that failed once is not tried again; the scene draws on WebGL (see `apply`).
+      if (this.webgpuFailure) throw new Error(this.webgpuFailure);
       const materials: EditableLook["materials"] = new Map();
+      const registered: EditableLook["registered"] = new Set();
+      const drawn: EditableLook["drawn"] = new Map();
       const bindings: EditableLook["bindings"] = new Map();
       const foliage: EditableLook["foliage"] = new Map();
       const images = new Map<string, { color?: THREE.Texture; data?: THREE.Texture }>();
@@ -2193,6 +2216,7 @@ export class RustScene {
         return zone;
       };
       const discard = () => {
+        for (const material of registered) if (!this.editableLook?.registered.has(material)) this.editableRenderer?.operations.forget(material);
         for (const material of materials.values()) material.dispose();
         for (const feature of features.values()) feature.texture.dispose();
         for (const zone of zones.values()) zone.texture.dispose();
@@ -2215,10 +2239,13 @@ export class RustScene {
       };
       try {
         const renderer = this.editableRenderer ??= new EditableWebGpuScene(this.scene, this.camera, this.lights.sun, reason => {
+          this.webgpuFailure = reason;
+          this.clearEditableShading();
           this.host.dataset.backendError = reason;
           this.host.dispatchEvent(new CustomEvent("webgpuerror", { detail: reason }));
         });
         renderer.surfaceDetailQuality.value = this.graphics.artisticDistanceScale ?? 1;
+        renderer.antialiasing = this.profileAntialiasing;
         const draws = this.foliage.editableDraws(meshes, this.lights.style.finish.toneMapping);
         const impostor = [...draws.values()].find(draw => draw.family === "impostor");
         const impostors = impostor && await renderer.prepareImpostorAtlas(impostor, current);
@@ -2328,12 +2355,17 @@ export class RustScene {
           const spec = shading.meshes[receiverId];
           const entry = spec && shading.materials[spec.material];
           if (!entry) {
-            if (mesh.userData.liveOperations?.some((id: string) => id !== "diffuseTransmission")) {
-              throw new Error(`WebGPU editable scenes do not yet bind those live operations on ${mesh.name}.`);
-            }
-            if (!Array.isArray(mesh.material)) {
+            if (Array.isArray(mesh.material)) {
+              if (mesh.material.some(drawsLive)) {
+                throw new Error(`WebGPU editable scenes do not bind live operations on the multi-material mesh ${mesh.name}.`);
+              }
+            } else {
+              const operations = registerLive(renderer, mesh.material, registered);
               const material = renderer.preparePortableMaterial(mesh, mesh.material);
-              if (material) materials.set(mesh, material);
+              if (material) {
+                materials.set(mesh, material);
+                if (operations.length) drawn.set(mesh, operations);
+              }
             }
             continue;
           }
@@ -2398,6 +2430,8 @@ export class RustScene {
           const programKey = material.customProgramCacheKey.bind(material);
           material.customProgramCacheKey = () => `${programKey()}|sun-cast:${this.lights.style.shadow.cast}`;
           materials.set(mesh, material);
+          const linked = linkedMaterialOperations(material);
+          if (linked.length) drawn.set(mesh, linked);
           remember(spec.material, binding);
         }
         renderer.size(this.host.clientWidth, this.host.clientHeight, this.renderer.getPixelRatio());
@@ -2416,19 +2450,20 @@ export class RustScene {
           // the alternate can be bound with the same receiver contract.
           if (receiver && shading.materials[receiver.material]) return;
           if (definition.program || definition.shading === "painted" || definition.heightTexture
-              || glslOperations(definition.live).some(operation => operation.id !== "diffuseTransmission")
               || !(material instanceof THREE.MeshStandardMaterial)) return;
+          registerLive(this.editableRenderer!, material, registered);
           return this.editableRenderer!.preparePortableMaterial(mesh, material) ?? null;
         },
         commit: () => {
-          this.clearEditableShading();
+          this.clearEditableShading(registered);
+          for (const [mesh, operations] of drawn) mesh.userData.liveOperations = operations;
           for (const slots of bindings.values()) {
             for (const binding of slots) binding.setScreenAntialiasing?.(this.screenAntialiasing);
           }
           this.sceneBaker?.reset();
           this.shading.clear();
           this.reliefRun++;
-          this.editableLook = { materials, foliage, bindings, fields, grassBoundary, grassBlur: this.grassBlurBinding(foliage.keys()), features, zones };
+          this.editableLook = { materials, foliage, bindings, fields, grassBoundary, grassBlur: this.grassBlurBinding(foliage.keys()), features, zones, registered, drawn };
           const canvas = this.editableRenderer!.renderer.domElement;
           Object.assign(canvas.style, { position: "absolute", inset: "0", pointerEvents: "none" });
           canvas.dataset.renderer = "webgpu";
@@ -2597,7 +2632,6 @@ export class RustScene {
     material.roughness = 1; material.metalness = 1;
     material.normalScale.setScalar(1);
     if (changed) material.needsUpdate = true;
-    this.showLive(mesh, material, bake);
     mesh.userData.bakedPreview = { key: bake.key, profile: bake.profile, original: shown };
     this.host.dataset.gpuPreviewKey = bake.key;
     this.host.dataset.gpuLiveOperations = JSON.stringify(mesh.userData.liveOperations ?? []);
@@ -2617,55 +2651,11 @@ export class RustScene {
     }
   }
 
-  /**
-   * Points the material's live renderer operations at the preview's own argument textures, so lighting effects follow the
-   * edit. The same operations and arguments only swap the textures in place; a different set replaces the operations (one
-   * shader recompile). Without live arguments in the bake, the build's own operations are put back.
-   */
-  private showLive(mesh: THREE.Mesh, material: THREE.MeshStandardMaterial, bake: GpuBake): void {
-    const live = bake.live;
-    mesh.userData.bakedLiveSource = live;
-    if (!live) { this.restoreLive(mesh, material); return; }
-    const textures = new Map(Object.entries(live.textures));
-    if (mesh.userData.bakedLive?.key === live.key && material.userData.liveUniforms) {
-      const uniforms = material.userData.liveUniforms as Record<string, THREE.IUniform>;
-      for (const [id, slot] of material.userData.liveTextureSlots as Map<string, number>) {
-        const uniform = uniforms[`msLiveTex${slot}Map`];
-        if (uniform) uniform.value = textures.get(id);
-      }
-      return;
-    }
-    mesh.userData.liveOriginal ??= { onBeforeCompile: material.onBeforeCompile, customProgramCacheKey: material.customProgramCacheKey,
-      uniforms: material.userData.liveUniforms, slots: material.userData.liveTextureSlots, ids: mesh.userData.liveOperations };
-    // A material with no operations has the prototype's hooks; the operations chain onto whatever is installed.
-    material.onBeforeCompile = THREE.Material.prototype.onBeforeCompile;
-    material.customProgramCacheKey = THREE.Material.prototype.customProgramCacheKey;
-    this.shadowStyle?.apply(material);
-    delete material.userData.liveUniforms; delete material.userData.liveTextureSlots;
-    mesh.userData.liveOperations = applyLiveOperations(material, live.operations as never, id => textures.get(id),
-      this.reflectionPreview?.probe, this.surfaceDetailQuality);
-    mesh.userData.bakedLive = { key: live.key };
-  }
-
-  /** Puts the CPU build's live operations back on a mesh whose GPU preview replaced them. */
-  private restoreLive(mesh: THREE.Mesh, material: THREE.MeshStandardMaterial): void {
-    const original = mesh.userData.liveOriginal;
-    if (!original) return;
-    material.onBeforeCompile = original.onBeforeCompile;
-    material.customProgramCacheKey = original.customProgramCacheKey;
-    if (original.uniforms) { material.userData.liveUniforms = original.uniforms; material.userData.liveTextureSlots = original.slots; }
-    else { delete material.userData.liveUniforms; delete material.userData.liveTextureSlots; }
-    mesh.userData.liveOperations = original.ids;
-    material.needsUpdate = true;
-    delete mesh.userData.liveOriginal; delete mesh.userData.bakedLive;
-  }
-
   /** Puts a mesh's CPU-baked maps back after a GPU preview. */
   private restoreBaked(mesh: THREE.Mesh): void {
     const original = mesh.userData.bakedOriginal;
     if (!original) return;
     const material = mesh.material as THREE.MeshStandardMaterial;
-    this.restoreLive(mesh, material);
     material.map = original.map; material.normalMap = original.normalMap;
     material.roughnessMap = original.roughnessMap; material.metalnessMap = original.metalnessMap;
     material.emissiveMap = original.emissiveMap; material.emissive.copy(original.emissive); material.emissiveIntensity = original.emissiveIntensity;
@@ -2936,9 +2926,8 @@ export class RustScene {
     }
     if (!this.continuous || document.hidden) {
       this.draw();
-      const waterGl = takeWaterRippleFrame(this.renderer);
-      const waterGpu = this.editableRenderer && takeWaterRippleFrame(this.editableRenderer.renderer);
-      if ((this.foliageWind || waterGl || waterGpu) && !document.hidden) this.invalidate();
+      const water = this.editableRenderer?.takeWaterRippleFrame();
+      if ((this.foliageWind || water) && !document.hidden) this.invalidate();
       return;
     }
     this.animatedFrame(now ?? performance.now());

@@ -241,7 +241,10 @@ try {
   const view = { width: canvas.width, height: canvas.height, position: studioCamera.position, target: studioCamera.target, fov: studioCamera.fov, overrides };
   const shown = await game.evaluate(view => window.gameLighting.show("/game/export.glb", view), view);
   checkRecord(shown.stated, shown.style, "the record and style the game read from the GLB");
-  assert.deepEqual(shown.liveOperations, live, "the game binds the Studio's live material operations on the same meshes");
+  // The Studio reports what its WebGPU look draws; the GLB must carry each of them on the same mesh.
+  for (const [mesh, operations] of Object.entries(live)) {
+    for (const id of operations) assert.ok(shown.liveOperations[mesh]?.includes(id), `the GLB carries ${id} on ${mesh}, as the Studio draws it`);
+  }
   // The file's own light, as three.js reads it, shines the recorded way in the Y-up world: (x, y, z) at (x, z, -y), reversed.
   assert.equal(shown.punctual.length, 1);
   const [x, y, z] = expectedSun.direction;

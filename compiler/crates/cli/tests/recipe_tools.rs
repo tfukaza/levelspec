@@ -686,7 +686,7 @@ fn live_operations_export_as_material_extras_with_texture_arguments() {
         .find(|material| material["extras"]["materialSpec"].is_object())
         .expect("a material with live operations");
     let operation = &material["extras"]["materialSpec"]["live"][0];
-    assert_eq!(material["extras"]["materialSpec"]["version"], 1);
+    assert_eq!(material["extras"]["materialSpec"]["version"], 2);
     assert_eq!(operation["id"], "modulateDiffuse");
     assert_eq!(operation["stage"], "lighting-composition");
     assert_eq!(operation["arguments"]["factor"]["value"], 0.9);
