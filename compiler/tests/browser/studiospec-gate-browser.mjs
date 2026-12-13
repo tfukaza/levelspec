@@ -26,10 +26,10 @@ await mkdir(evidence, { recursive: true });
 const out = await mkdtemp(resolve(evidence, "run-"));
 const root = resolve("editor");
 const base = "/studio-test/";
-await build({ configFile: false, root, base, logLevel: "error", publicDir: false,
+await build({ configFile: false, resolve: { dedupe: ["three"] }, root, base, logLevel: "error", publicDir: false,
   build: { outDir: out, rollupOptions: { input: [resolve(root, "play.html"), resolve(root, "gate-game.html")] } } });
 const delivered = resolve(out, "map");
-const cli = nativeExecutable("superspec", process.env.RUST_CLI);
+const cli = nativeExecutable("levelspec-compiler", process.env.RUST_CLI);
 async function bake(fixture, destination) {
   await promisify(execFile)(cli, ["bake", `crates/engine/src/studiospec/fixtures/${fixture}.aml`, "--game",
     "--resolution", "128", "--probes", "3", "--reflections", "32", "--out", destination, "--json"],
@@ -63,7 +63,7 @@ for (const gate of ["west", "east"]) {
   assert.ok(owners.includes(gate + "/__root/posts/0"), `Missing baked ${gate} gate post`);
   assert.ok(!owners.some(id => id.startsWith(gate + "/__root/leaf/")), `Duplicate static ${gate} leaf collider`);
 }
-const server = await preview({ configFile: false, root, base, build: { outDir: out },
+const server = await preview({ configFile: false, resolve: { dedupe: ["three"] }, root, base, build: { outDir: out },
   preview: { host: "127.0.0.1", port: 0 }, logLevel: "error" });
 let browser;
 try {

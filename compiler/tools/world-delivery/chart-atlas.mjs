@@ -37,10 +37,8 @@ export function bakedTexelDensities(json) {
   const found = new Map(), unstated = new Set();
   for (const material of json.materials ?? []) {
     const density = material.extras?.worldSpecTexelDensity;
-    // A finish's detail image is made from its page (material-library.mjs) and follows it.
-    const detail = material.extras?.worldSpecSurface?.detailTexture;
     for (const info of [material.pbrMetallicRoughness?.baseColorTexture, material.pbrMetallicRoughness?.metallicRoughnessTexture,
-      material.normalTexture, material.emissiveTexture, material.occlusionTexture, detail === undefined ? undefined : { index: detail }]) {
+      material.normalTexture, material.emissiveTexture, material.occlusionTexture]) {
       const texture = info && json.textures?.[info.index];
       if (!texture) continue;
       for (const image of new Set([texture.source, ...Object.values(texture.extensions ?? {}).map(extension => extension?.source)])) {

@@ -15,7 +15,7 @@
  * 6. A handle drag shows the per-pixel look (the base alone, reported) and bakes on release.
  *
  * STUDIO_UI_ROOT names the built Studio (default generated/rust-editor); RESOLUTION (default 512) the texture size;
- * QUERY (default `ao=off&shadows=off&gpuprobe`) the GPU page's query. Pictures and a JSON report go to
+ * QUERY (default `renderer=webgl&ao=off&shadows=off&gpuprobe`) the GPU page's query. Pictures and a JSON report go to
  * generated/verification/stage2-gpu-layers/. On the real GPU: BROWSER_ARGS="--use-angle=d3d11 --ignore-gpu-blocklist".
  */
 import assert from "node:assert/strict";
@@ -30,7 +30,9 @@ import { split } from "../studio/test-scene/items/split.mjs";
 const root = resolve(process.env.STUDIO_UI_ROOT ?? "generated/rust-editor");
 const out = resolve("generated/verification/stage2-gpu-layers");
 const resolution = Number(process.env.RESOLUTION ?? 512);
-const query = process.env.QUERY ?? "ao=off&shadows=off&gpuprobe";
+// On WebGL: there a layered slot's per-pixel look is its base alone, which steps 1 and 6 check. The WebGPU look composes
+// the layers per pixel, so the "base only" report and the drag picture do not apply to it.
+const query = process.env.QUERY ?? "renderer=webgl&ao=off&shadows=off&gpuprobe";
 
 // BASELINE_ROOT optionally names a Studio built before this change: its GPU preview of the test scene without layers is
 // compared with this one's (they must be the same picture), and its preview of the split one (the base alone) with the CPU bake.
@@ -95,8 +97,9 @@ try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
+    // The item catalog is served by the native Studio alone; this static server answers it with 404, which the page ignores.
     page.on("console", message => {
-      if (message.type() === "error") errors.push(`${message.location().url} ${message.text()}`);
+      if (message.type() === "error" && !message.location().url.includes("/api/geometry-catalog")) errors.push(`${message.location().url} ${message.text()}`);
     });
     await page.goto(`http://127.0.0.1:${from.address().port}/geometry.html?${search}`);
     const viewport = key => page.evaluate(key => document.querySelector("#viewport").dataset[key], key);

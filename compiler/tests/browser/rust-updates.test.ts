@@ -6,7 +6,7 @@ import { decodePacket, type ScenePacket } from "../../browser/model/packet.ts";
 import { SceneUpdates } from "../../browser/model/updates.ts";
 import { rigidMaterialTranslation } from "../../browser/renderer/material-translation.ts";
 
-const executable = nativeExecutable("superspec", process.env.RUST_CLI);
+const executable = nativeExecutable("levelspec-compiler", process.env.RUST_CLI);
 const native = decodePacket(Uint8Array.from(execFileSync(executable, ["scene", "tests/fixtures/aml/rust-materials.aml"], { env: { ...process.env, PATH: "" } })).buffer);
 
 test("retaining a local material frame requires one rigid owner and identical material, geometry and asset inputs", () => {

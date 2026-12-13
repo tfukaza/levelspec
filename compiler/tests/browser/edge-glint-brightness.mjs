@@ -51,7 +51,7 @@ const brightnesses = { off: null, zero: { value: 0 }, half: { value: .5 }, impli
 const ambientOnly = { "dark-base": .12, "dark-edge": .12, "bright-base": 1.3, "bright-edge": 1.3 };
 for (const [name, brightness] of Object.entries(brightnesses)) {
   const model = structuredClone(fixture);
-  if (brightness !== null) model.materials[0].extras = { materialSpec: { version: 1, live: [{ id: "edgeGlint", version: 2,
+  if (brightness !== null) model.materials[0].extras = { materialSpec: { version: 2, live: [{ id: "edgeGlint", version: 2,
     stage: "shading-normal", arguments: { ...args, ...(brightness === undefined ? {} : { brightness }) } }] } };
   await writeFile(join(out, `${name}.gltf`), JSON.stringify(model));
 }
@@ -59,7 +59,7 @@ for (const [name, intensity] of Object.entries(ambientOnly)) {
   const model = structuredClone(fixture);
   model.extras.superspec.lighting.lights[0].intensity = 0.00001;
   model.extras.superspec.lighting.ambient.intensity = intensity;
-  if (name.endsWith("edge")) model.materials[0].extras = { materialSpec: { version: 1, live: [{ id: "edgeGlint", version: 2,
+  if (name.endsWith("edge")) model.materials[0].extras = { materialSpec: { version: 2, live: [{ id: "edgeGlint", version: 2,
     stage: "shading-normal", arguments: args }] } };
   await writeFile(join(out, `${name}.gltf`), JSON.stringify(model));
 }
@@ -75,7 +75,7 @@ const origin = await new Promise((done, fail) => {
 const linear = byte => byte <= 10 ? byte / 255 / 12.92 : ((byte / 255 + .055) / 1.055) ** 2.4;
 let browser;
 try {
-  browser = await launchBrowser();
+  browser = await launchBrowser({ webgpu: true });
   const page = await browser.newPage({ viewport: { width: 512, height: 320 }, deviceScaleFactor: 1 });
   for (const backend of ["webgl", "webgpu"]) {
     const frames = {};
@@ -101,6 +101,11 @@ try {
     });
     const full = profile("implicit"), half = profile("half"), double = profile("double");
     const peak = Math.max(...full);
+    // WebGL draws plain PBR: the live operation must leave the ordinary material untouched there.
+    if (backend === "webgl") {
+      assert.ok(peak < .005, `webgl draws the ordinary material without the edge operation. Peak ${peak}.`);
+      continue;
+    }
     assert.ok(peak > .035, `${backend} draws a measurable edge response. Peak ${peak}.`);
     const normalizedError = (response, scale) => Math.max(...response.map((value, i) => Math.abs(value / scale - full[i]))) / peak;
     assert.ok(normalizedError(half, .5) < .09 && normalizedError(double, 2) < .09,

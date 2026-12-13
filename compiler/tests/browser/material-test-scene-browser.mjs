@@ -48,7 +48,10 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+  // The item catalog is served by the native Studio alone; this static server answers it with 404, which the page ignores.
+  page.on("console", message => {
+    if (message.type() === "error" && !message.location().url.includes("/api/geometry-catalog")) errors.push(message.text());
+  });
   // Main-thread long tasks (over 50 ms), so jank on load and on an edit is recorded with the timings.
   await page.addInitScript(() => {
     window.__longTasks = [];

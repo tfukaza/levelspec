@@ -13,6 +13,8 @@ import {
 import RenderObject from "three/src/renderers/common/RenderObject.js";
 import { packWebGpuAttributes, webGpuAttribute } from "../../adapters/three/src/webgpu/namedAttributes.ts";
 import { normalFrameNode } from "../../adapters/three/src/webgpu/normalFrame.ts";
+import { foliageWindPatch } from "../../adapters/three/src/webgpu/foliageWind.ts";
+import { MaterialSlots } from "../../adapters/three/src/webgpu/materialSlots.ts";
 import { publishedMaterialArguments } from "../../adapters/three/src/webgpu/publishedMaterialArguments.ts";
 import { libraryPath } from "../../tools/libraries.mjs";
 import { buildProject } from "../studio/test-scene/build.mjs";
@@ -55,8 +57,10 @@ test("packed channels share a WGSL texture read across operations at the same UV
       const node = new MeshStandardNodeMaterial();
       const mesh = new Mesh(geometry, node);
       try {
-        const edge = publishedMaterialArguments(node, source, maps);
-        const pigment = publishedMaterialArguments(node, source, maps, mode === "other-uv" ? TSL.uv().add(0.25) : undefined);
+        // Both operations dress the same receiver, so they share its slots.
+        const dressing = { node, slots: new MaterialSlots(node), shape: () => {} };
+        const edge = publishedMaterialArguments(dressing, source, maps);
+        const pigment = publishedMaterialArguments(dressing, source, maps, mode === "other-uv" ? TSL.uv().add(0.25) : undefined);
         const mask = edge.argument({ texture: 3, channel: 0, scale: 1, offset: 0 }, 0);
         const distance = pigment.argument({ texture: 8, channel: 2, scale: 2, offset: -1 }, 0,
           mode === "mip-bias" ? float(1) : undefined);
@@ -151,6 +155,27 @@ test("compiled chart normals follow the active material texture without recompil
   } finally {
     material.dispose(); source.dispose(); geometry.dispose(); low.dispose(); high.dispose();
   }
+});
+
+test("an instanced swaying plant with vertex tints fits WebGPU's eight vertex buffers", () => {
+  const geometry = new BoxGeometry();
+  const vertices = geometry.getAttribute("position").count;
+  geometry.setAttribute("color", new BufferAttribute(new Float32Array(vertices * 3).fill(1), 3));
+  for (const name of ["msVertex_windBend", "msVertex_windPhase", "msVertex_windStem"])
+    geometry.setAttribute(name, new BufferAttribute(new Float32Array(vertices).fill(.5), 1));
+  geometry.setAttribute("msVertex_windPivot", new BufferAttribute(new Float32Array(vertices * 3), 3));
+  geometry.setAttribute("msInstance_random", new InstancedBufferAttribute(new Float32Array(2).fill(.25), 1));
+  const material = new MeshStandardNodeMaterial({ vertexColors: true });
+  const mesh = new InstancedMesh(geometry, material, 2);
+  mesh.userData.foliageWind = { azimuth: 30, angle: 8, scale: 4, speed: 1, bias: .5, flutter: 2 };
+  const patch = foliageWindPatch(false);
+  assert.ok(patch.applies(material, mesh));
+  patch.prepareGeometry(material, mesh);
+  patch.dress({ source: material, mesh, node: material });
+  try {
+    const { buffers } = layout(mesh, material, ["uv"]);
+    assert.ok(buffers.length <= limits.maxVertexBuffers, `${buffers.length} vertex buffers`);
+  } finally { geometry.dispose(); material.dispose(); }
 });
 
 test("named lanes preserve the shader-visible float and normalized values", () => {

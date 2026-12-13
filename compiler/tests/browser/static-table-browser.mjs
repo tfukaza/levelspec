@@ -26,7 +26,7 @@ try {
     : await chromium.launch({ headless: true, executablePath: process.env.BROWSER_PATH, args: softwareOnlyArgs });
   const page = await browser.newPage();
   page.on("pageerror", error => errors.push(error.message));
-  server = await createServer({ root: resolve("."), configFile: false, plugins: [fixture],
+  server = await createServer({ root: resolve("."), configFile: false, resolve: { dedupe: ["three"] }, plugins: [fixture],
     optimizeDeps: { noDiscovery: true, include: ["three"] }, server: { host: "127.0.0.1", port: 0, watch: null } });
   await server.listen();
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}${route}`);

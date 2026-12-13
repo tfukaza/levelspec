@@ -4,6 +4,7 @@ import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, extname, join, resolve, sep } from "node:path";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { parseArgs, promisify } from "node:util";
 import { PNG } from "pngjs";
@@ -98,7 +99,7 @@ async function buildConsumer(project, fixtures) {
     writeFile(join(project, "tsconfig.json"), JSON.stringify({ compilerOptions: { target: "ES2023", module: "ESNext",
       moduleResolution: "Bundler", noEmit: true, strict: true }, files: ["main.ts"] })),
   ]);
-  await native(process.execPath, [join(repository, "node_modules/material-typescript/bin/tsc"), "-p", join(project, "tsconfig.json")]);
+  await native(process.execPath, [createRequire(import.meta.url).resolve("material-typescript/bin/tsc"), "-p", join(project, "tsconfig.json")]);
   await build({ root: project, configFile: false, base, publicDir: false, logLevel: "error" });
   const dist = join(project, "dist");
   const served = ["legacy", "game", "missing", "drain.gltf", "drain.bin", "day.json", "night.json", "grade.json", "material.glb", "item.glb", "tree.glb"];
@@ -191,7 +192,7 @@ let browser, tarball = values.package;
 const results = [];
 try {
   const fixtures = await createFixtures();
-  browser = await launchBrowser();
+  browser = await launchBrowser({ webgpu: true });
   for (const three of values.three ? [values.three] : ["0.185.1", "0.186.0"]) {
     const installed = await installRenderPackage(temp, { three, tarball, types: true });
     tarball = installed.tarball;

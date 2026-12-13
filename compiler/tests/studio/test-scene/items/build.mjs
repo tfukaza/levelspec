@@ -131,7 +131,7 @@ export function buildProject(resolution = 512, texelDensity = 128, { weathering 
     batchList = buildBatches().map(batch => ({ ...batch, mesh: template, instances: batch.instances.slice(16) }));
   }
   const project = {
-    schemaVersion: 1, kind: "material", entry: concrete, modules: withLibraryImports(modules), parameters: {}, seed: 7, resolution,
+    schemaVersion: 1, kind: "geometry", entry: concrete, modules: withLibraryImports(modules), parameters: {}, seed: 7, resolution,
     ...(texelDensity ? { texelDensity } : {}), inspection: "final", mapping: "world", domain: [1, 1], edges: [], gravity: [0, 0, -1],
     base: { kind: "swatch" }, target: { scope: "mesh", enabled: false },
     // `anchored`: the walls' concrete is measured from each part's pattern anchor, so a resize does not move it.

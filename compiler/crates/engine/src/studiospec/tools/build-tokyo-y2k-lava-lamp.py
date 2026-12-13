@@ -264,7 +264,7 @@ def mat(name, color, roughness, metal=0, alpha=1, emission=None, shadows=True):
     if emission:
         result["emissiveFactor"] = emission
     if not shadows:
-        result["extras"] = {"castsShadow": False, "worldSpecOutline": False}
+        result["extras"] = {"materialSpec": {"version": 2, "castsShadow": False, "outline": False}}
     return result
 
 

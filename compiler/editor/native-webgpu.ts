@@ -6,7 +6,6 @@ import { LOOK_SLOTS, LodDebugView, type LodDebugMode, disposeRenderGltfLoader, p
 import { installOrderedDirectionalShadowGroups, inspectFrameCpuStages, openPublishedWebGpuScene, readPublishedChartInstances, paintLookIds, readPublishedOpaqueCohort, WebGpuDeviceLost, WebGpuFallbackError, WebGpuRenderError, WebGpuUnavailable,
   runtimeSceneSamples, threeSceneSamples, type PublishedWebGpuScene, type WebGpuDeviceFailure } from "#render-engine/webgpu";
 import { parseView, viewCamera } from "../browser/renderer/view.ts";
-import { installConnectorDrag } from "./demos/connector-drag.ts";
 import type { PaintControls } from "./graphics-controls.ts";
 import type { PublishedViewerProgress } from "./published-loading.ts";
 import { studioCaptureContext } from "./studio-render-profiles.ts";
@@ -33,7 +32,7 @@ export async function openWebGpuGltf(url: URL, host: HTMLElement, query: URLSear
   camera.position.applyQuaternion(yUp);
   let controls: OrbitControls | undefined, world: PublishedWebGpuScene | undefined;
   let lodDebug: LodDebugView | undefined;
-  let observer: ResizeObserver | undefined, stopDrag: (() => void) | undefined;
+  let observer: ResizeObserver | undefined;
   let disposed = false, ready = false, profiling = false;
   let redrawId = 0;
   let directionalProbe: ReturnType<typeof installOrderedDirectionalShadowGroups> | undefined;
@@ -62,7 +61,7 @@ export async function openWebGpuGltf(url: URL, host: HTMLElement, query: URLSear
     if (disposed) return;
     disposed = true;
     window.removeEventListener("pagehide", dispose);
-    cancelAnimationFrame(redrawId); observer?.disconnect(); stopDrag?.();
+    cancelAnimationFrame(redrawId); observer?.disconnect();
     controls?.removeEventListener("change", render); controls?.dispose();
     lodDebug?.dispose();
     if (probeWindow.__worldSpecView?.renderer === renderer) delete probeWindow.__worldSpecView;
@@ -119,7 +118,6 @@ export async function openWebGpuGltf(url: URL, host: HTMLElement, query: URLSear
       if (cause instanceof WebGpuFallbackError || cause instanceof WebGpuRenderError) throw cause;
       throw renderError("WebGPU could not render the scene's first frame.", cause);
     }
-    stopDrag = installConnectorDrag(model, camera, renderer.domElement, controls, () => { selected.invalidateShadows(); render(); });
     controls.addEventListener("change", render);
     observer = new ResizeObserver(resize); observer.observe(host);
     window.addEventListener("pagehide", dispose, { once: true });

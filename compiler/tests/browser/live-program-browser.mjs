@@ -24,7 +24,7 @@ let fixture;
 try { fixture = JSON.parse(await readFile(fixturePath, "utf8")); }
 catch { throw new Error(`Missing ${fixturePath}: run the engine's material_live fixture test with MATERIAL_LIVE_GLSL_OUTPUT set to it.`); }
 const root = resolve("generated/live-program-browser");
-await build({ configFile: false, root: "tests/browser", publicDir: false, logLevel: "warn",
+await build({ configFile: false, resolve: { dedupe: ["three"] }, root: "tests/browser", publicDir: false, logLevel: "warn",
   build: { outDir: root, emptyOutDir: true, rollupOptions: { input: resolve("tests/browser/live-program.html") } } });
 const server = createServer(async (request, response) => {
   try {

@@ -505,6 +505,33 @@ mod tests {
     }
 
     #[test]
+    fn a_share_described_as_json_is_baked_for_a_receiver_with_part_edges() {
+        // Hosts hand a pending bake to helper sessions as JSON (the browser's bake workers).
+        // The edges a receiver shares with the other faces of its solid key its layout, so a
+        // helper must see them to bake the rows the reporting session waits for.
+        let mut session = Session::default();
+        session.distribute_bakes(true);
+        let mut recipe = request(json!({}), 0, 96);
+        recipe.part_edges.insert(
+            "studio/swatch".into(),
+            vec![crate::materialspec::program::SharedPartEdge::Coplanar {
+                start: [0., 0., 0.],
+                end: [0.1, 0., 0.],
+            }],
+        );
+        assert!(session.build(&recipe, 1, &no_assets, &|| false).is_err());
+        let pending = session.take_pending_bake().unwrap();
+        let described: PendingBake =
+            serde_json::from_str(&serde_json::to_string(&pending).unwrap()).unwrap();
+        let share = Session::default()
+            .bake_share(&described, 0, 1, &no_assets, &|| false)
+            .unwrap_or_else(|e| panic!("{e:?}"));
+        assert!(!share.is_empty(), "the helper baked the reported bake's rows");
+        session.provide_bake_share(&share).unwrap();
+        assert!(session.build(&recipe, 1, &no_assets, &|| false).is_ok());
+    }
+
+    #[test]
     fn late_rows_do_not_survive_reset_even_when_a_new_build_requests_the_same_content() {
         let mut session = Session::default();
         session.distribute_bakes(true);

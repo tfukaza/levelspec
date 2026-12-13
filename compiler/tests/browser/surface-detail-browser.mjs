@@ -16,7 +16,7 @@ board.quad([-4, 0, 0], [4, 0, 0], [4, 0, 6], [-4, 0, 6], [0, -1, 0]);
 const plain = writeGlb([board], "Surface detail fixture");
 const end = 20 + plain.readUInt32LE(12);
 const gltf = JSON.parse(plain.subarray(20, end));
-gltf.materials[0].extras = { materialSpec: { version: 1, live: [{ id: "surfaceDetail", version: 2, stage: "surface-detail",
+gltf.materials[0].extras = { materialSpec: { version: 2, live: [{ id: "surfaceDetail", version: 2, stage: "surface-detail",
   arguments: { cellSize: { value: .012 }, relief: { value: .15 }, pigment: { value: .25 } } }] } };
 const bytes = Buffer.from(JSON.stringify(gltf));
 const json = Buffer.alloc(Math.ceil(bytes.length / 4) * 4, 0x20);
@@ -63,6 +63,11 @@ for (const backend of (process.env.RENDER_SMOKE_RENDERER ?? "both") === "both" ?
   const veryHigh = await measure("transition", "high");
   const low = await measure("transition", "low");
   report[backend] = { near, far, veryHigh, low };
+  // WebGL draws plain PBR: detail is a live operation, so it must not appear there.
+  if (backend === "webgl") {
+    assert.ok(near < .25 && veryHigh < .25, `webgl draws the plain material without detail. ${JSON.stringify(report[backend])}`);
+    continue;
+  }
   assert.ok(near > 2 && far < .25, `${backend} must show detail nearby and fade it at a distance. ${JSON.stringify(report[backend])}`);
   assert.ok(veryHigh > low + 1, `${backend} must retain the same grain further away on High. ${JSON.stringify(report[backend])}`);
 }

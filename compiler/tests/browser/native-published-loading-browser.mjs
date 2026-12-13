@@ -10,7 +10,7 @@ import { nativeExecutable } from "../../tools/native-executable.mjs";
 import { buildProject } from "../studio/test-scene/build.mjs";
 
 const viewer = resolve(process.env.STUDIO_UI_ROOT ?? "generated/native-viewer");
-const packet = execFileSync(nativeExecutable("superspec", process.env.RUST_CLI), ["scene", "tests/fixtures/aml/rust-materials.aml"]);
+const packet = execFileSync(nativeExecutable("levelspec-compiler", process.env.RUST_CLI), ["scene", "tests/fixtures/aml/rust-materials.aml"]);
 const glb = Buffer.from(buildProject(64).glb), jsonLength = glb.readUInt32LE(12);
 const document = JSON.parse(glb.toString("utf8", 20, 20 + jsonLength));
 document.buffers[0].uri = "rustwater.bin";

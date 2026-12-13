@@ -43,6 +43,7 @@ import { receivers } from "./packets.ts";
 import { itemShapePreview, onlyItemShapeChanged } from "./item-shape.ts";
 import { copyProject, download, mergeAssets, openProject, parseEnvironment, projectFile, type StudioProject } from "./project.ts";
 import { initialProject, itemSource, loadStarter, materialExamples } from "./starters.ts";
+import { materialModules } from "../../browser/runtime/material-library.ts";
 import { itemSamples, loadItemSample, refreshItemCatalog } from "./item-samples.ts";
 import { loadPreviewMesh, previewMesh, previewMeshes, previewTopEdge, setPreviewMesh, type PreviewMesh } from "./preview-mesh.ts";
 
@@ -99,6 +100,11 @@ class Studio {
   private timer?: ReturnType<typeof setTimeout>;
   private base?: ScenePacket;
   private visible?: ScenePacket;
+  /**
+   * Whether the visible scene states lighting of its own. A build of a project with a lighting record carries that
+   * record in its manifest, so only a build without one shows the scene's; reopening such a project forgets it.
+   */
+  private sceneLit = false;
   private draftVisible = false;
   private itemBuildMs = 0;
   private metadata?: AuthoringMetadata;
@@ -344,7 +350,14 @@ class Studio {
         candidate = copyProject(this.project);
         const loaded = await loadStarter(starter, this.recipeTools, candidate.modules);
         candidate.assets = mergeAssets(candidate.assets, loaded.assets);
-        candidate.modules = { ...candidate.modules, ...loaded.modules };
+        // Unedited library modules the new starter does not use are dropped: the library supplies them again when they are
+        // opened, and a project keeping every opened starter's modules would outgrow the program's module limit. The curated
+        // examples the project is seeded with stay.
+        const unused = (key: string, source: string) => materialModules[key] === source && !Object.hasOwn(loaded.modules, key)
+          && !Object.hasOwn(materialExamples, key);
+        const kept = candidate.materials?.length ? candidate.modules
+          : Object.fromEntries(Object.entries(candidate.modules).filter(([key, source]) => !unused(key, source)));
+        candidate.modules = { ...kept, ...loaded.modules };
         candidate.entry = starter; candidate.parameters = {};
       }
       if (revision !== this.revision) return;
@@ -1087,6 +1100,7 @@ class Studio {
     this.accepted = copyProject(candidate);
     this.draftVisible = false;
     this.visible = packet; this.metadata = result.metadata;
+    this.sceneLit = candidate.lighting ? !opened && this.sceneLit : !!packet.manifest.lighting;
     // Which material each mesh shows, by material identity, for inspection and tests; and the scene's items.
     if (scene) this.showItems(itemMetadata, candidate);
     else { this.items = {}; this.meshBindings = {}; this.itemPanel?.show({}); this.overlays(); delete element("viewport").dataset.bindings; delete element("viewport").dataset.items; }
@@ -1135,7 +1149,7 @@ class Studio {
    */
   private relight({ lighting, style }: LitScene): void {
     const stored = storedLighting(lighting);
-    const inherited = this.project.lightingProfile || this.sceneMode() && this.visible?.manifest.lighting;
+    const inherited = this.project.lightingProfile || this.sceneMode() && this.sceneLit;
     if (inherited || stored) this.project.lighting = stored ?? lighting;
     else delete this.project.lighting;
     if (!inherited && JSON.stringify(style) === JSON.stringify(DEFAULT_STYLE)) delete this.project.style;
@@ -1192,8 +1206,9 @@ class Studio {
       }
     };
     derive(this.shaded?.metadata);
-    // While an item control is dragged the scene is shown per pixel alone; its settled value is baked.
-    const baking = this.sceneBake && !this.dragging && !this.editableWebGpu;
+    // While an item control is dragged the scene is shown per pixel alone; its settled value is baked. On WebGPU the
+    // bake draws on the hidden WebGL view and its maps are read over to the WebGPU looks (`prepareEditableShading`).
+    const baking = this.sceneBake && !this.dragging;
     const key = JSON.stringify([candidate.modules, candidate.models, candidate.batches, candidate.mapping, candidate.mappings, candidate.anchors, candidate.gravity, candidate.domain, candidate.edges,
       candidate.lightingProfile, candidate.lightingEffects,
       (candidate.materials ?? []).map(({ id, entry, seed, meshes, layers }) => [id, entry, seed, meshes, layers?.map(layer => [layer.entry, layer.seed, layer.follow])]),
@@ -1244,7 +1259,7 @@ class Studio {
       else delete element("viewport").dataset.sceneBakeFallback;
       const image = async (name: string) => candidate.assets[name] ?? libraryAsset(name);
       const decorate = this.editableWebGpu
-        ? await this.scene.prepareEditableShading(packet, shading, values, image, () => revision === this.revision)
+        ? await this.scene.prepareEditableShading(packet, shading, values, image, () => revision === this.revision, undefined, bake, layerValues)
         : await this.scene.prepareShading(shading, values, image, bake, layerValues);
       const prepared = performance.now();
       if (revision !== this.revision) return false;
@@ -1270,10 +1285,13 @@ class Studio {
     if (opened || this.packetLightingChanged(packet)) this.showLighting(packet.manifest);
     const activeId = candidate.materials?.find(material => material.id === this.activeMaterial)?.id ?? candidate.materials?.[0]?.id;
     const shown: AuthoringMetadata = { ...(activeId ? materials[activeId] : {}), materials, meshes: metadata.meshes };
-    element("viewport").dataset.preview = baking && !element("viewport").dataset.sceneBakeFallback ? "gpu-bake" : "shader";
+    // A look the WebGPU renderer could not draw left this revision on WebGL's plain PBR (`RustScene.apply`), without its bake.
+    const fellBack = this.editableWebGpu && element("viewport").dataset.backend !== "webgpu";
+    element("viewport").dataset.preview = fellBack ? "plain" : baking && !element("viewport").dataset.sceneBakeFallback ? "gpu-bake" : "shader";
     this.accepted = copyProject(candidate);
     this.draftVisible = false;
     this.visible = packet; this.metadata = shown;
+    this.sceneLit = candidate.lighting ? !opened && this.sceneLit : !!packet.manifest.lighting;
     this.showItems(metadata, candidate);
     this.diagnostics([]); this.parameters.show(shown.parameters ?? [], candidate.parameters);
     this.showInspection(shown); this.channels.show(packet); this.showMeshes(packet); void this.recipe?.refresh();
@@ -1284,10 +1302,11 @@ class Studio {
     element("viewport").dataset.inputRevision = String(revision);
     const gpuBaked = element("viewport").dataset.preview === "gpu-bake";
     const layered = Object.values(materials).some(material => (material as { layers?: unknown[] }).layers?.length);
-    const preview = gpuBaked ? "GPU-baked preview" : this.editableWebGpu ? "WebGPU shader preview" : "shader preview";
+    const preview = fellBack ? `plain PBR on WebGL (WebGPU: ${element("viewport").dataset.backendError ?? "unavailable"})`
+      : gpuBaked ? "GPU-baked preview" : this.editableWebGpu ? "WebGPU shader preview" : "shader preview";
     const layerStatus = gpuBaked ? "weathering layers composed in the bake"
       : this.editableWebGpu ? "weathering layers composed per pixel" : "previewing the base material";
-    this.guides(); this.ready(`Revision ${revision} ready · ${preview}${layered ? ` · ${layerStatus}` : ""}`);
+    this.guides(); this.ready(`Revision ${revision} ready · ${preview}${layered && !fellBack ? ` · ${layerStatus}` : ""}`);
     return true;
   }
 

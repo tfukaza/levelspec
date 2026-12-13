@@ -27,7 +27,7 @@ export default defineImageMaterial({
         "live": [
           {
             "id": "virtualSky",
-            "version": 1,
+            "version": 2,
             "stage": "environment-reflection",
             "requires": [
               "reflection-direction",

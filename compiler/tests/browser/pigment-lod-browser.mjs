@@ -16,7 +16,7 @@ await writeFile(source, `<architecture version="1" id="pigment-lod" theme="stand
   <material id="concrete" role="wall-concrete" recipe-mapping="metric" recipe-texel-density="36"/>
   <box id="wall" position="-16 0 0" width="32" depth="0.4" height="6" material="concrete"/>
 </architecture>`);
-const { stdout: plain } = await invoke(nativeExecutable("superspec", process.env.RUST_CLI), ["glb", source, "--textures", "png"], {
+const { stdout: plain } = await invoke(nativeExecutable("levelspec-compiler", process.env.RUST_CLI), ["glb", source, "--textures", "png"], {
   encoding: "buffer", maxBuffer: 32 * 1024 * 1024, timeout: 180000, windowsHide: true,
 });
 const end = 20 + plain.readUInt32LE(12);
@@ -24,10 +24,11 @@ const gltf = JSON.parse(plain.subarray(20, end));
 const pigments = gltf.materials.flatMap(material => material.extras?.materialSpec?.live ?? []).filter(op => op.id === "pigmentLod");
 assert.ok(pigments.length > 0, "The catalog finish must reach the published wall.");
 for (const op of pigments) {
-  assert.equal(op.version, 1);
+  assert.equal(op.version, 2);
   assert.equal(op.stage, "surface-pigment");
   assert.ok(Number.isInteger(op.arguments.edgeDistance.texture), "The crease distance must come from actual wall geometry.");
-  assert.ok(op.arguments.red.value < op.arguments.green.value && op.arguments.green.value < op.arguments.blue.value);
+  const [red, green, blue] = op.arguments.color.components.map(component => component.value);
+  assert.ok(red < green && green < blue);
 }
 
 function variant(change) {
@@ -111,6 +112,11 @@ for (const backend of renderer === "both" ? ["webgl", "webgpu"] : [renderer]) {
   report[backend] = results;
   const { near, middle, far } = results;
   const context = `${backend}: ${JSON.stringify(results)}`;
+  // WebGL draws plain PBR: the pigment stain is a live operation, so no pattern appears there.
+  if (backend === "webgl") {
+    assert.ok([near, middle, far].every(({ tone }) => tone < .25), `webgl draws the plain material without pigment patterns. ${context}`);
+    continue;
+  }
   assert.ok(near.tone < .25 && middle.tone > .6 && far.tone > .6, `The close color is retained and two broad patterns are visible. ${context}`);
   assert.ok(near.edge[0] > 1 && near.edge[1] < .5, `The close stain is narrow. ${context}`);
   assert.ok(middle.edge[1] > 1 && middle.edge[2] < .5, `The middle stain extends beyond the close band. ${context}`);

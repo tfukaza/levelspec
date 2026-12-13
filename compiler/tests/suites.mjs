@@ -180,6 +180,8 @@ export const features = {
       script("tests/browser/material-scene-browser.mjs", { needs: ["rust-ui"] }),
       script("tests/browser/material-test-scene-browser.mjs", { needs: ["rust-ui"] }),
       script("tests/browser/material-webgpu-studio-browser.mjs", { needs: ["rust-ui"] }),
+      script("tests/browser/material-webgpu-bake-browser.mjs", { needs: ["rust-ui"] }),
+      script("tests/browser/material-webgpu-look-parity-browser.mjs", { needs: ["rust-ui"] }),
       script("tests/browser/material-bake-keys-browser.mjs", { needs: ["rust-ui"] }),
       script("tests/browser/material-gpu-preview-browser.mjs", { needs: ["rust-ui"] }),
       script("tests/browser/material-ktx2-browser.mjs", { needs: ["rust-ui"] }),
@@ -280,7 +282,6 @@ export const features = {
       node(["tests/browser/rust-lighting.test.ts"], { needs: ["contracts"] }),
     ],
     full: [
-      cargo("superspec-lightingspec", [], { features: ["authoring"], lib: true }),
       cargo("superspec-dxr", [], { lib: true }),
       cargo("superspec-engine", [], { features: ["authoring"], lib: ["lighting::", "style::"] }),
 
@@ -298,7 +299,7 @@ export const features = {
     full: [
       cargo("levelspec-export-acceptance", ["ktx2","live","quake"]),
       cargo("levelspec-cli", ["export_process"]),
-      { kind: "command", name: "material bake cache integrity", run: ["cargo", "test", "--locked", "-p", "levelspec-cli", "--bin", "superspec", "material_cache::tests"] },
+      { kind: "command", name: "material bake cache integrity", run: ["cargo", "test", "--locked", "-p", "levelspec-cli", "--bin", "levelspec-compiler", "material_cache::tests"] },
       cargo("superspec-engine", [], { features: ["authoring"], lib: ["authoring::material::planar::"] }),
       { kind: "command", name: "native delivery texture transport", run: ["cargo", "test", "--locked", "-p", "levelspec-cli", "--bin", "superspec-materials", "delivery_textures::tests"] },
       ts(["tests/browser/geometry-pages.test.mjs", "tools/world-delivery/*.test.mjs", "tools/delivery/*.test.mjs"], { needs: ["cli", "world-delivery-deps"] }),
@@ -343,7 +344,7 @@ export const features = {
       script("tests/browser/shared-instancing-browser.mjs", { args: ["--allow-missing-software-adapter"] }),
       node(["tests/browser/webgpu-vertex-inputs.test.mjs"], { needs: ["cli"] }),
       node(["tests/published-city-bench.test.mjs", "tests/published-city-throughput.test.mjs"], { needs: ["contracts"] }),
-      ts(["tests/browser/packet-lods.test.ts", "tests/browser/packet-meshes.test.ts", "tests/browser/compact-preview.test.ts", "tests/browser/chunk-preview.test.ts", "tests/browser/batch-rows.test.ts", "tests/browser/preview-worker.test.ts", "tests/browser/settling-findings.test.ts", "tests/browser/packet-pane-batches.test.ts", "tests/browser/packet-material-lods.test.ts","tests/browser/first-frame-programs.test.ts"], { needs: ["contracts"] }), ts(["tests/browser/tinted-instances.test.ts"], { needs: ["contracts"], flags: ["--experimental-transform-types", "--preserve-symlinks"] }),
+      ts(["tests/browser/packet-lods.test.ts", "tests/browser/packet-meshes.test.ts", "tests/browser/compact-preview.test.ts", "tests/browser/chunk-preview.test.ts", "tests/browser/batch-rows.test.ts", "tests/browser/preview-worker.test.ts", "tests/browser/settling-findings.test.ts", "tests/browser/packet-pane-batches.test.ts", "tests/browser/packet-material-lods.test.ts","tests/browser/first-frame-programs.test.ts", "tests/browser/bake-bridge.test.ts"], { needs: ["contracts"] }), ts(["tests/browser/tinted-instances.test.ts"], { needs: ["contracts"], flags: ["--experimental-transform-types", "--preserve-symlinks"] }),
       script("tests/browser/tinted-instances-browser.mjs", { needs: ["contracts"] }),
       script("tests/browser/bake-graph-browser.mjs", { needs: ["contracts"] }),
       script("tests/browser/rust-scene-browser.mjs", { needs: ["cli", "wasm", "wasm-tests", "contracts"] }),

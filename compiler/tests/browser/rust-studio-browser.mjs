@@ -277,24 +277,29 @@ try {
   const catalogItems = libraryAssets().filter(asset => asset.key.startsWith("@standard/") && asset.key.endsWith(".geometry.json"));
   const pickerKeys = await page.locator('#starter optgroup[label="Standard asset library"] option')
     .evaluateAll(options => options.map(option => option.value));
-  assert.deepEqual(pickerKeys.sort(), catalogItems.map(asset => asset.key).sort());
+  // The group also holds composed sample starters (a rusted pipe, the concrete yard) beside the catalog entries.
+  assert.deepEqual(pickerKeys.filter(key => key.startsWith("@standard/")).sort(), catalogItems.map(asset => asset.key).sort());
   const windowEntry = "@standard/industrial/office-window.geometry.json";
   await page.locator("#starter").selectOption(windowEntry);
   await page.waitForFunction(entry => document.querySelector("#module")?.value === entry, windowEntry);
   await ready();
   assert.ok((await state()).meshes.length > 1, "The catalog window opens with its nested profile");
-  await page.locator("#open-project").setInputFiles(legacy); await ready();
-  const migrated = JSON.parse(await readFile(await save("legacy-panels.item.project.json"), "utf8"));
-  assert.equal(migrated.kind, "geometry");
-  assert.deepEqual(migrated.materials[0].meshes.sort(), ["model/panel-a", "model/panel-b"]);
-  assert.equal(migrated.models[0].source, aml);
-  assert.equal(migrated.assets["textures/source.png"], legacyProject.assets["textures/source.png"]);
+  // A material project is not migrated into an item: the geometry page refuses it and keeps the accepted window.
+  const acceptedWindow = await state();
+  await page.locator("#open-project").setInputFiles(legacy);
+  await page.waitForFunction(() => document.querySelector("#status").dataset.state === "error");
+  assert.match(await page.locator("#status").textContent(), /not a supported version 1 studio project/);
+  assert.deepEqual(await state(), acceptedWindow);
+  const panels = { ...saved, kind: "geometry", base: { kind: "swatch" }, target: { scope: "mesh", enabled: false },
+    assets: legacyProject.assets, models: [{ id: "model", kind: "aml", source: aml }],
+    materials: [{ id: "stone", entry: saved.entry, parameters: saved.parameters, seed: saved.seed, meshes: ["model/panel-a", "model/panel-b"] }] };
   await page.locator("#open-project").setInputFiles({ name: "stale.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({
-    ...legacyProject, target: { ...legacyProject.target, mesh: "removed-surface" },
+    ...panels, materials: [{ ...panels.materials[0], meshes: ["model/panel-a", "model/removed-surface"] }],
   })) });
   await page.waitForFunction(() => document.querySelector("#status").dataset.state === "error");
-  assert.match(await page.locator("#status").textContent(), /removed-surface/);
-  const imageScene = { ...legacyProject, target: { scope: "mesh", enabled: false } };
+  assert.match(await page.locator("#diagnostics").textContent(), /\.material\.ts:\d+:\d+ .*removed-surface/, "the stale mesh error links to the recipe source");
+  // Without a recipe assignment the AML material's own texture companion shows.
+  const imageScene = { ...panels, materials: [] };
   await page.locator("#open-project").setInputFiles({ name: "image-scene.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(imageScene)) });
   await ready();
   const beforeReplacement = await page.locator("#viewport").screenshot();

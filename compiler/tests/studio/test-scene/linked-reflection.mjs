@@ -154,13 +154,15 @@ export default defineMaterial({
     const packed = await draw("packed", {});
     const brightness = pixelChanges(packed, await draw("zero-gain", { arguments: { brightness: { value: 0 } } }));
     const filter = pixelChanges(packed, await draw("unfiltered", { arguments: { filterStrength: { value: 0 } } }));
-    assert.ok(brightness > 100 && filter > 100, `${backend} binds the packed brightness and filter (${brightness}, ${filter})`);
+    // WebGL draws published materials as plain PBR; the probe reflection is a WebGPU operation.
+    const plain = backend === "webgl";
+    assert.ok(plain ? brightness === 0 && filter === 0 : brightness > 100 && filter > 100, `${backend} binds the packed brightness and filter (${brightness}, ${filter})`);
     const invalid = { texture: 0x10000, channel: 1, scale: 1, offset: 0 };
     assert.ok((await draw("invalid", { arguments: { verticalScale: invalid } })).equals(await draw("absent", { field: null })),
       `${backend} keeps the fallback when an authored probe argument is unavailable`);
     const world = await draw("world", { world: true });
     const vertical = pixelChanges(world, await draw("world-tall", { world: true, arguments: { verticalScale: { value: 1.85 } } }));
-    assert.ok(vertical > 100, `${backend} binds the packed vertical scale in WorldSpec (${vertical})`);
+    assert.ok(plain ? vertical === 0 : vertical > 100, `${backend} binds the packed vertical scale in WorldSpec (${vertical})`);
     report.portable[backend] = { brightness, filter, vertical };
   }
   return report;

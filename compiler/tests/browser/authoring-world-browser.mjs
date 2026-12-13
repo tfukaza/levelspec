@@ -67,11 +67,17 @@ export const unused = (p: Vec2): Vec3 => sampleColor("superspec-material:rust.pn
 const projectPath = resolve(output, 'world.project.json');
 await writeFile(projectPath, JSON.stringify({ ...project, assets: { 'grime.png': grime.toString('base64') } }, null, 2));
 // PNG textures on both sides: the native exporter stores KTX2 unless asked, and the session's `export_project` stores PNG.
-const { stdout: native } = await promisify(execFile)(studio, ['glb', projectPath, '--textures', 'png'], { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 });
+// Native production publication may bake maps in f32 on a GPU, which can move a channel by one;
+// the CPU reference backend is the arithmetic the Wasm session shares (docs/EXPORTS.md).
+const { stdout: native } = await promisify(execFile)(studio, ['glb', projectPath, '--textures', 'png'], {
+  encoding: 'buffer', maxBuffer: 64 * 1024 * 1024, env: { ...process.env, SUPERSPEC_MATERIAL_BACKEND: 'cpu' },
+});
 await writeFile(resolve(output, 'native.glb'), native);
 
 const expectedCatalog = ['metal.png', 'roofing.png', 'sheet.png', 'timber.png'].map(name => `superspec-material:${name}`).sort();
-const catalog = Object.fromEntries(await Promise.all(expectedCatalog.map(async name =>
+// Image materials also name their distance alternatives (`timber-lod128.png`); preflight admits a family as one source.
+const family = names => [...new Set(names.map(name => name.replace(/-lod\d+\.png$/, '.png')))].sort();
+const catalog = Object.fromEntries(await Promise.all(expectedCatalog.flatMap(name => [name, name.replace(/\.png$/, '-lod128.png')]).map(async name =>
   [name, Array.from(await readFile(resolve('crates/engine/src/materialspec/assets/images', name.slice('superspec-material:'.length))))])));
 const root = resolve('generated/wasm');
 const server = createServer(async (request, response) => {
@@ -131,12 +137,12 @@ try {
     } finally { session.free(); }
   }, { project, catalog, grime: Array.from(grime) });
   assert.deepEqual(errors, []);
-  assert.deepEqual(result.geometryOnly, ["superspec-material:timber.png"], "AML geometry dependencies still reach shading.");
-  assert.deepEqual(result.composedGeometry, ["superspec-material:concrete-shared-normal.png", "superspec-material:concrete-shared.png"],
+  assert.deepEqual(family(result.geometryOnly), ["superspec-material:timber.png"], "AML geometry dependencies still reach shading.");
+  assert.deepEqual(family(result.composedGeometry), ["superspec-material:concrete-shared-normal.png", "superspec-material:concrete-shared.png"],
     "ItemSpec geometry requires its baked companions and leaves recipe samples for renderer binding.");
-  assert.deepEqual(result.composedAll, [...result.composedGeometry, "superspec-material:metal.png"]);
-  assert.deepEqual(result.discovered, expectedCatalog, 'World preflight finds each active catalog source without loading unrelated modules or uncalled helpers.');
-  assert.deepEqual(result.overrideCatalog, expectedCatalog.filter(name => name !== 'superspec-material:metal.png'), 'Explicit placement slots replace saved finish dependencies; unused original finishes are not preloaded.');
+  assert.deepEqual(family(result.composedAll), family([...result.composedGeometry, "superspec-material:metal.png"]));
+  assert.deepEqual(family(result.discovered), expectedCatalog, 'World preflight finds each active catalog source without loading unrelated modules or uncalled helpers.');
+  assert.deepEqual(family(result.overrideCatalog), expectedCatalog.filter(name => name !== 'superspec-material:metal.png'), 'Explicit placement slots replace saved finish dependencies; unused original finishes are not preloaded.');
   assert.ok(result.failure?.some(error => error.message.includes('grime.png') && typeof error.sourceName === 'string' && error.line >= 1), 'A missing shared image produces a source-linked project diagnostic.');
   assert.deepEqual(result.afterFailure, result.before, 'Failed world export retains the accepted preview.');
   assert.deepEqual(result.after, result.before, 'Successful world export retains the accepted preview.');

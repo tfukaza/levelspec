@@ -53,7 +53,7 @@ await writeFile(starter, JSON.stringify({ schemaVersion: 1, kind: "world",
   entry: "sources/authored/scene.aml", lighting: null,
   assets: Object.fromEntries([settings, graphicsDeliveryAsset, "light setup #1%.lighting.ts", "night.lighting.ts"].map(name => [name, `sources/authored/${name}`])),
 }));
-const cli = nativeExecutable("superspec", process.env.RUST_CLI);
+const cli = nativeExecutable("levelspec-compiler", process.env.RUST_CLI);
 const invoke = promisify(execFile);
 const navigation = join(seed, "navigation.json");
 const gameNavigation = { points: [[0, 0, 0], [1, 0, 0]], edges: [[0, 1]] };

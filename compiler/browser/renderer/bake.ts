@@ -2260,24 +2260,34 @@ const MIN_CHART = 8;
 /**
  * The atlas layout the CPU baker gives a swatch (`Atlas::new` in `authoring/receiver.rs`: a square
  * quad of two coplanar triangles packed as one chart), so a GPU bake can replace the CPU texture on
- * the mesh the CPU build produced. Returns null when the swatch has a layout this does not model;
+ * the mesh the CPU build produced. With metric mapping the chart is the quad's world plane (`world_charts`):
+ * its first axis is world x unless the swatch is taller than wide, and it fills its texels only when the
+ * short side lands on whole texels at the receiver's density. Returns null when the swatch has a layout this does not model;
  * `matchesMesh` checks the result against the mesh's actual UVs before it is ever shown.
  */
 export function swatchDomain(extent: [number, number], resolution: number, mapping: BakeDomain["mapping"], gravity: number[]): BakeDomain | null {
   const [w, h] = extent;
   if (!(w > 0 && h > 0) || resolution < 16) return null;
   const longest = Math.max(w, h);
-  const rotated = h < w;
+  const metric = mapping === "metric";
+  // A leg chart lies wider than tall; the metric plane keeps world x first unless that side is the shorter one.
+  const rotated = metric ? !(w < h * (1 - 1e-9)) : h < w;
   const size = rotated ? [w, h] : [h, w];
   // The baker bisects 48 times for the density that fits; the swatch always fits, so it ends just under the upper bound.
-  let low = 0, high = resolution / longest;
+  // A metric receiver leaves room for its gutters within the requested edge.
+  let low = 0, high = (metric ? resolution - 2 * ATLAS_GUTTER : resolution) / longest;
   for (let step = 0; step < 48; step++) low = (low + high) * 0.5;
   const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
   const extentOf = (length: number) => clamp(Math.ceil(length * low) + 2 * ATLAS_GUTTER, MIN_CHART, resolution);
   const width = extentOf(size[0]), height = extentOf(size[1]);
   const inner = [width - 2 * ATLAS_GUTTER, height - 2 * ATLAS_GUTTER];
+  if (metric) {
+    // A metric chart spans its size at the density, centered in its texels (`metric_chart`); only a full span is modeled.
+    const density = Math.min(low, inner[0] / size[0], inner[1] / size[1]);
+    if (inner.some((count, axis) => Math.abs(count - size[axis] * density) > 1e-6)) return null;
+  }
   // A chart sampled coarser than its texels snaps to sample centers; that case is left to the CPU baker.
-  if (inner.some((count, axis) => clamp(Math.ceil(size[axis] * low), 1, count) < count)) return null;
+  else if (inner.some((count, axis) => clamp(Math.ceil(size[axis] * low), 1, count) < count)) return null;
   const origin: [number, number, number] = rotated ? [0, 0, 0] : [w, 0, 0];
   const u: [number, number, number] = rotated ? [w, 0, 0] : [0, 0, h];
   const v: [number, number, number] = rotated ? [0, 0, h] : [-w, 0, 0];

@@ -187,7 +187,7 @@ async function verifyDeliveredVisual(file, bake, painterly, delivery, preset) {
         }
       }
       assert.equal(surface.extras?.materialSpec?.faces?.normal, "shared");
-      assert.equal(surface.extras?.castsShadow, false);
+      assert.equal(surface.extras?.materialSpec?.castsShadow, false);
       if (painterly) assert.ok(surface.extras?.materialSpec?.live?.find(operation => operation.id === "lightRamp")?.arguments.strength.value > 0);
       else if (!compact) {
         const transmission = surface.extras?.materialSpec?.live?.find(operation => operation.id === "diffuseTransmission");
@@ -198,8 +198,8 @@ async function verifyDeliveredVisual(file, bake, painterly, delivery, preset) {
     const proxies = delivered(plant, "/shadow");
     assert.equal(proxies.length, 1, `${file} needs one canopy shadow proxy for ${plant}`);
     const proxy = model.materials[proxies[0].material];
-    assert.equal(proxy.extras?.shadowOnly, true);
-    assert.equal(proxy.extras?.castsShadow, true);
+    assert.equal(proxy.extras?.materialSpec?.shadowOnly, true);
+    assert.equal(proxy.extras?.materialSpec?.castsShadow, true);
     assert.equal(proxy.pbrMetallicRoughness.baseColorFactor[3], 0);
   }
   assert.ok(delivered("grass", "/turf").some(({ attributes }) => attributes.COLOR_0 !== undefined),

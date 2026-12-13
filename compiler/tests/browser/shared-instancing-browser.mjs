@@ -29,7 +29,7 @@ try {
   const page = await browser.newPage();
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => { if (/not found on geometry|GPUValidationError/i.test(message.text())) errors.push(message.text()); });
-  server = await createServer({ root: resolve("."), configFile: false, plugins: [fixture],
+  server = await createServer({ root: resolve("."), configFile: false, resolve: { dedupe: ["three"] }, plugins: [fixture],
     optimizeDeps: { noDiscovery: true, include: ["three", "three/webgpu", "three/tsl"] }, server: { host: "127.0.0.1", port: 0, watch: null } });
   await server.listen();
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}${route}`);

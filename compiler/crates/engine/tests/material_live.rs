@@ -867,7 +867,7 @@ export default defineMaterial({
     assert_eq!(operations[3].id, "specularBands");
     assert_eq!(operations[3].stage, "lighting-composition");
     assert_eq!(operations[3].version, 2);
-    assert_eq!(operations[3].arguments.len(), 1);
+    assert!(operations[3].arguments.contains_key("amount"));
 
     let screen_filter = source.replace("modulateDiffuse,", "kuwahara,").replace(
         "modulateDiffuse({ factor: gain, mask: uv.x })",
@@ -1028,8 +1028,12 @@ export default defineMaterial({
         (grazing.id.as_str(), grazing.stage.as_str()),
         ("grazingFalloff", "shading-normal")
     );
-    assert_eq!(scale.arguments.len(), 2);
-    assert_eq!(grazing.arguments.len(), 3);
+    for name in ["factor", "mask"] {
+        assert!(scale.arguments.contains_key(name), "scaleSpecular binds {name}");
+    }
+    for name in ["from", "to", "mask"] {
+        assert!(grazing.arguments.contains_key(name), "grazingFalloff binds {name}");
+    }
     assert_ne!(scale.arguments["factor"], scale.arguments["mask"]);
     assert_ne!(grazing.arguments["from"], grazing.arguments["to"]);
     assert!(entry.source.contains("(ms_uv).y"));

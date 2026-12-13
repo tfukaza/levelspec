@@ -8,7 +8,7 @@ import { publishImportedTexturePages } from "./imported-texture-pages.mjs";
 import { cachedCoreTextureLod } from "./city-texture-lod.mjs";
 import { nativeTextureCodec } from "./native-texture-codec.mjs";
 import { bakedTexelDensities } from "./chart-atlas.mjs";
-import { creaseCarrierImages, materialResources, textureImage } from "../delivery/material-resources.mjs";
+import { materialResources, textureImage } from "../delivery/material-resources.mjs";
 import { externalizeBufferViews } from "./external-views.mjs";
 import { writeImmutable, renameForPublication } from "../delivery/immutable-file.mjs";
 
@@ -113,7 +113,7 @@ function referencedViews(json) {
 }
 
 async function capImages({ json, tail, directory, placed, fractions, density, maxEdge, cache, native, store, moved, warnings, bootstrap, eager }) {
-  const roles = new Map(), protectedImages = creaseCarrierImages(json);
+  const roles = new Map(), protectedImages = new Set();
   const protectedViews = referencedViews(json);
   function protectTexture(index) {
     const texture = json.textures?.[index];
@@ -131,10 +131,8 @@ async function capImages({ json, tail, directory, placed, fractions, density, ma
   }
   for (const material of json.materials ?? []) {
     for (const arg of materialResources(material).textures) protectTexture(arg.texture);
-    protectTexture(material.extras?.worldSpecSurface?.detailTexture);
     extensionInputs(material.extensions);
   }
-  for (const scene of json.scenes ?? []) protectTexture(scene.extras?.worldSpecConcreteDetail?.texture);
   for (const [index, uses] of textureRoles(placed)) {
     const texture = json.textures[index], image = textureImage(texture);
     if (texture?.extensions && texture.source !== undefined) protectedImages.add(image);

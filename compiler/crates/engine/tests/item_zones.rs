@@ -439,7 +439,7 @@ fn project() -> Project {
     .collect();
     Project {
         schema_version: 1,
-        kind: "material".into(),
+        kind: "geometry".into(),
         entry: "zoned.material.ts".into(),
         modules,
         resolution: 64,

@@ -102,7 +102,11 @@ try {
     const medium = await assertGraphics(name, "medium", 1, 2048);
     const before = await snapshot();
     assert.ok(before.models.length, `${name} has visible-scene resources before switching`);
-    assert.deepEqual(await graphics.locator("option").allTextContents(), ["Very Low", "Low", "Medium", "High"]);
+    // Each tier is labelled by its id (`very-low` → "Very Low", the Studio shortcut `studio:lowest` → "Lowest"); the set of tiers
+    // belongs to the delivery profile.
+    const tiers = await graphics.locator("option").evaluateAll(options => options.map(option => [option.value, option.textContent]));
+    assert.ok(tiers.some(([id]) => id === "medium") && tiers.some(([id]) => id === "high"), `${name} offers medium and high graphics`);
+    for (const [id, label] of tiers) assert.equal(label, id.replace(/^studio:/, "").split("-").map(word => word[0].toUpperCase() + word.slice(1)).join(" "), `the ${id} tier is labelled by its id`);
     await graphics.selectOption({ label: "High" });
     const higher = await assertGraphics(name, "high", 1, 4096);
     await waitForFrames(page, 3);
@@ -130,9 +134,11 @@ try {
   assert.deepEqual(await snapshot(), before, "custom settings also keep the standalone tree and camera");
   const saved = JSON.parse(new URL(page.url()).searchParams.get("profile"));
   assert.equal(saved.version, 1);
-  assert.equal(saved.preset, "high");
-  assert.equal(saved.overrides.renderScale, 0.8);
-  assert.equal(saved.overrides.shadows, "medium");
+  assert.equal(saved.quality, "high");
+  // Version 1 saves the overrides as the parameter values they stand for (`graphicsParameterOverrides`).
+  assert.equal(saved.overrides.gpu?.renderScale, 0.8);
+  const shadow = saved.overrides.gpu?.sunShadowSize;
+  assert.ok(shadow !== undefined && shadow !== 4096, `the medium shadow choice is saved as its own shadow size, not High's (${shadow})`);
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();

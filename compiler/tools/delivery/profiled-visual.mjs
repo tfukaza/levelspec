@@ -62,10 +62,6 @@ export async function prepareEntityVisuals(json, preset, record, read, sharp, ba
         delete pbr.metallicRoughnessTexture;
         delete material.normalTexture;
         delete material.occlusionTexture;
-        if (material.extras) {
-          delete material.extras.materialSpecEdge;
-          if (material.extras.worldSpecSurface) delete material.extras.worldSpecSurface.detailTexture;
-        }
         if (chain) chain.ids = await alternatives;
         if (flat) flatMaterials.add(next);
         return next;

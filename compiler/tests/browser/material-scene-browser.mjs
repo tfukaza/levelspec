@@ -22,15 +22,18 @@ const timings = {};
 const origin = process.env.STUDIO_URL ?? `http://127.0.0.1:${server.address().port}`;
 let browser;
 try {
-  browser = await launchBrowser();
+  // The Studio draws its looks on WebGPU by default; its WebGL fallback draws plain PBR, with no live operations.
+  browser = await launchBrowser({ webgpu: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
   await page.route("**/favicon.ico", route => route.fulfill({ status: 204 }));
   const errors = [];
   let invalidDraft = false;
   page.on("pageerror", error => errors.push(error.message));
-  // Shader compile and link failures surface as console errors from Three.js.
+  // Shader compile and link failures surface as console errors from Three.js. The item catalog is served by the native
+  // Studio alone; this static server answers it with 404, which the page ignores.
   page.on("console", message => {
-    if (message.type() === "error" && !(invalidDraft && /status of 422/.test(message.text()))) errors.push(message.text());
+    if (message.type() === "error" && !(invalidDraft && /status of 422/.test(message.text()))
+      && !message.location().url.includes("/api/geometry-catalog")) errors.push(message.text());
   });
   const status = () => page.locator("#status");
   const ready = async (message = "") => {
@@ -131,11 +134,19 @@ try {
   assert.match(await activeRow(), /concrete-wall/);
   const concreteEntry = "@standard/concrete/cast.material.ts";
   assert.equal(await page.locator("#module").inputValue(), concreteEntry);
+  assert.equal(await page.locator("#viewport").getAttribute("data-backend"), "webgpu", "the Studio draws the yard on WebGPU");
+  // What each mesh draws once its look settles: the per-pixel look first, then its baked maps with the same operations.
+  await page.waitForFunction(() => {
+    const bake = document.querySelector("#viewport").dataset.sceneBake;
+    return !bake || JSON.parse(bake).state === "baked";
+  }, {}, { timeout: 240000 });
+  await waitForFrames(page);
   const live = await page.evaluate(() => JSON.parse(document.querySelector("#viewport").dataset.liveOperations ?? "{}"));
+  const drawn = mesh => [...live[mesh] ?? []].sort();
   for (const mesh of [...yardMeshes("rusted-steel"), ...yardMeshes("painted-steel")])
-    assert.deepEqual(live[mesh], ["modulateDiffuse", "grazingFalloff", "scaleSpecular", "filterEnvironment", "bandLuminance", "edgeGlint"]);
+    assert.deepEqual(drawn(mesh), ["bandLuminance", "edgeGlint", "filterEnvironment", "grazingFalloff", "modulateDiffuse", "scaleSpecular"], mesh);
   for (const mesh of [...yardMeshes("concrete-wall"), ...yardMeshes("concrete-slab")])
-    assert.deepEqual(live[mesh], ["modulateDiffuse", "edgeGlint"]);
+    assert.deepEqual(drawn(mesh), ["edgeGlint", "modulateDiffuse"], mesh);
   await waitForFrames(page);
   assert.equal(errors.length, 0, errors.join("\n"));
   assert.ok(await page.getByRole("spinbutton", { name: "Edge finish width", exact: true }).isVisible());

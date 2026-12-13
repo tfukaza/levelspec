@@ -21,13 +21,13 @@ await cp(JSON.parse(stdout).out, join(site, "public"), { recursive: true });
 await writeFile(join(site, "case.ts"), installed ? fixture.replace("#render-engine", "@superspec/render") : fixture);
 await writeFile(join(site, "index.html"), '<!doctype html><meta charset="utf-8"><script type="module" src="/case.ts"></script>');
 
-const server = await createServer({ root: site, configFile: false, server: { host: "127.0.0.1", port: 0, fs: { allow: [process.cwd()] } } });
+const server = await createServer({ root: site, configFile: false, resolve: { dedupe: ["three"] }, server: { host: "127.0.0.1", port: 0, fs: { allow: [process.cwd()] } } });
 let browser;
 try {
   await server.listen();
   const address = server.httpServer.address();
   const origin = `http://127.0.0.1:${address.port}`;
-  browser = await launchBrowser();
+  browser = await launchBrowser({ webgpu: true });
   const requested = process.env.RENDER_SMOKE_RENDERER;
   const backends = requested && requested !== "both" ? [requested] : ["webgl", "webgpu"];
   for (const backend of backends) {

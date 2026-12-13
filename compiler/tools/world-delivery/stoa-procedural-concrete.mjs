@@ -3,7 +3,7 @@ import { copyFile, link, mkdir, readFile, realpath, stat, writeFile } from "node
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { bakedLightingBufferViews } from "../../adapters/three/src/lighting/bakedResources.ts";
-import { materialResources } from "../delivery/material-resources.mjs";
+import { materialResources, omitRuntimeProgram } from "../delivery/material-resources.mjs";
 import { cityCompanionUris, entryBytes, localPath, readCityEntry } from "./city-data-textures.mjs";
 
 const programId = "cast-concrete-v1";
@@ -93,7 +93,9 @@ export function replaceStoaConcrete(json, program) {
     for (const argument of materialResources(material).textures) textures.add(argument.texture);
     delete material.normalTexture;
     material.pbrMetallicRoughness = { baseColorFactor: [...tint, 1], metallicFactor: 0, roughnessFactor: program.values.roughness };
-    material.extras.materialSpec = { version: 2, surfaceMaps: "procedural", wgslRef: programId, values: { tint } };
+    // Keep how the surface is drawn (faces, coverage, shadows, outline); replace only its program.
+    omitRuntimeProgram(material);
+    material.extras.materialSpec = { ...material.extras.materialSpec, version: 2, surfaceMaps: "procedural", wgslRef: programId, values: { tint } };
     replaced.add(index);
   }
   if (!replaced.size) throw Error("The Stoa cast concrete material signature was absent.");

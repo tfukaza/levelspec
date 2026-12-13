@@ -19,10 +19,12 @@ import { ProgramTextureCache, TexturePool, imageIdentity, textureViewKey } from 
 import { deliveredProgram, hasPixelRelief, programMaterial, programSun, programTime, setPaintedFinishing, setParameters, setSeeds, shaderIdentity, waterRippleMotion, zoneTexture, type MaterialShading, type MeshShading, type SceneShading, type ZoneRows } from "./shade.ts";
 import type { bindWgslMaterial, EditableFoliageBinding, EditableGrassBoundary, EditableGroundFieldName, EditableGroundFields, EditableWebGpuScene, GrassBlurView,
   MaterialWgslEntry, MaterialWgslPlan, MaterialWgslShader } from "#render-engine/webgpu";
-import { GpuBaker, gpuBakeUnsupported, matchesMesh, scaledDomain, type BakeDomain, type FieldTexels, type GpuBake, type StackInput } from "./bake.ts";
-import { atlasLayouts, commitPositions, type ProjectLayouts } from "./atlas.ts";
+import { GpuBaker, gpuBakeUnsupported, matchesMesh, scaledDomain, type AtlasMaps, type BakeDomain, type FieldTexels, type GpuBake, type StackInput } from "./bake.ts";
+import { atlasLayouts, commitPositions, type AtlasLayout, type AtlasProgramLayout, type ProjectLayouts } from "./atlas.ts";
 import { hashFloats } from "./layout-digest.ts";
 import { SceneBaker, type FieldSource, type PreparedScene, type SceneBakeTarget } from "./scene-bake.ts";
+import type { BakeBridge, BridgedAtlasMaps } from "./bake-bridge.webgpu.ts";
+import { bakedLiveOperations } from "./live-arguments.ts";
 import { SceneLighting, applyFoliageDeformation, type ShadowStyle } from "#render-engine/webgl";
 import { ReflectionPreview } from "./reflection-preview.ts";
 import { parseView, viewCamera, type SceneView } from "./view.ts";
@@ -236,6 +238,36 @@ interface EditableLook {
   registered: Set<THREE.Material>;
   /** The live operations the look draws on each mesh. */
   drawn: Map<THREE.Mesh, string[]>;
+  /** With GPU-baked maps: each baked mesh's per-pixel look, which `materials` holds while the mesh is not showing its maps. */
+  perPixel?: Map<THREE.Mesh, import("three/webgpu").NodeMaterial>;
+  /** With GPU-baked maps: the programs the bake draws, by material, whose uniforms follow the look's values. */
+  bake?: Map<string, ShadedMaterial>;
+  /** With GPU-baked maps: the bake targets' GLSL looks (`SceneBakeTarget.shader`), never drawn here, owned by the look. */
+  receiverLooks?: THREE.Material[];
+}
+
+/** A baked look on WebGPU: the baked maps on the WebGPU device and the material drawing them (`bridgeBakedLook`). */
+interface WebGpuBakedLook { source: THREE.MeshStandardMaterial; node: import("three/webgpu").NodeMaterial; drawn: string[]; maps: BridgedAtlasMaps }
+
+/** A material image that does not decode: a fault of the project, not of the renderer drawing it. */
+class MaterialImageError extends Error {}
+
+/** Puts a material's values on the uniforms its GPU bake reads, layers included (`ShadedMaterial`). */
+function applyShadedValues(entry: ShadedMaterial, values: Record<string, unknown>, layers?: Record<string, unknown>[]): "changed" | "unchanged" | "mismatch" {
+  // A layered slot's layers' values (each layer's own parameters), when the bake composes them.
+  const changedLayers = entry.layers && layers ? entry.layers.filter((layer, index) => JSON.stringify(layers[index] ?? {}) !== layer.values) : [];
+  if (entry.layers && layers && layers.length !== entry.layers.length) return "mismatch";
+  const next = JSON.stringify(values);
+  if (next === entry.values && !changedLayers.length) return "unchanged";
+  for (const layer of changedLayers) {
+    const given = layers![entry.layers!.indexOf(layer)] ?? {};
+    layer.values = JSON.stringify(given);
+    setParameters(layer.uniforms, layer.material, given);
+  }
+  entry.values = next;
+  setParameters(entry.uniforms, entry.material, values);
+  if (entry.plan) setParameters(entry.plan.uniforms, entry.plan.material, values);
+  return "changed";
 }
 
 /** Feature and zone textures are uploaded as float32, including their signed directions. */
@@ -705,7 +737,7 @@ export class RustScene {
     if (!owners || !live()) return;
     const accepted = new Map<string, { assignment: string | null; material: THREE.Material; mesh: THREE.Mesh }>();
     const roles = new Map<string, { assignment: string; material: THREE.Material } | null>();
-    const programs = this.sceneBaker?.footprintPrograms();
+    const programs = this.editableLook ? undefined : this.sceneBaker?.footprintPrograms();
     const definitions = new Map(this.displayedMaterialDefinitions.map(material => [material.id, JSON.stringify(material)]));
     const sameBinding = new Set<string | null>([null, ...packet.manifest.materials
       .filter(material => definitions.get(material.id) === JSON.stringify(material)).map(material => material.id)]);
@@ -826,7 +858,9 @@ export class RustScene {
     const hadShadows = this.shadows;
     const castFilter = this.lights.style.shadow.cast;
     this.lights.set(record, style, city);
-    if (this.editableLook) for (const material of this.editableLook.materials.values()) {
+    // Every look a mesh may show: the ones drawn now, and baked meshes' per-pixel and baked looks.
+    if (this.editableLook) for (const material of new Set([...this.editableLook.materials.values(), ...this.editableLook.perPixel?.values() ?? [],
+      ...[...this.webGpuBakedLooks.values()].map(look => look.node)])) {
       const toneMapped = material.userData.materialSpecPaint ? this.lights.style.finish.toneMapping : material.toneMapped;
       if (hadShadows !== this.shadows || castFilter !== this.lights.style.shadow.cast || toneMapped !== material.toneMapped) {
         material.toneMapped = toneMapped;
@@ -1054,7 +1088,8 @@ export class RustScene {
    * compiler's new positions and collision packet while preserving uploaded atlases and programs. */
   async applyMaterialTranslation(packet: ScenePacket, previous: ScenePacket, owner: string, from: MaterialOrigin, to: MaterialOrigin, current: () => boolean): Promise<boolean> {
     const descriptors = packet.manifest.meshes;
-    if (this.closed || previous.manifest.revision !== this.displayedRevision || descriptors.length !== this.models.children.length
+    // The WebGPU editor's looks are bound to their receivers' frames: the scene is built again instead.
+    if (this.closed || this.editableLook || previous.manifest.revision !== this.displayedRevision || descriptors.length !== this.models.children.length
       || !this.sceneBaker?.canMoveMaterialFrame(owner, from) || !rigidMaterialTranslation(previous, packet, owner, from, to)
       || descriptors.some((d, i) => d.id !== this.models.children[i].name)) return false;
     const moved = from.some((value, axis) => value !== to[axis]);
@@ -1416,7 +1451,8 @@ export class RustScene {
       } catch (error) {
         // A look the WebGPU renderer cannot draw leaves the revision on WebGL's plain PBR, with the reason shown.
         checkCurrent();
-        if (!decorate) throw error;
+        // A project fault (an image that does not decode) fails the revision on every renderer: it is reported, not drawn around.
+        if (!decorate || error instanceof MaterialImageError) throw error;
         const reason = error instanceof Error ? error.message : String(error);
         console.warn("Drawing this revision on WebGL:", error);
         this.host.dataset.backendError = reason;
@@ -1551,9 +1587,7 @@ export class RustScene {
         }
       }
       this.host.dataset.textureKinds = JSON.stringify(kinds);
-      this.host.dataset.liveOperations = JSON.stringify(Object.fromEntries(ordered
-        .filter(mesh => (mesh.userData.liveOperations as string[] | undefined)?.length)
-        .map(mesh => [mesh.name, mesh.userData.liveOperations])));
+      this.reportLiveOperations(ordered);
       this.clearNavigation();
       const sceneBounds = this.updateCameraRange(next);
       if ((fit || this.sceneId !== packet.manifest.id) && next.children.length && !this.view.fixed) {
@@ -1632,46 +1666,13 @@ export class RustScene {
    */
   async prepareShading(shading: SceneShading, values: Record<string, Record<string, unknown>>,
     image: (name: string) => Promise<Uint8Array>, bake?: SceneBakeRequest, layerValues: Record<string, Record<string, unknown>[]> = {}): Promise<(meshes: THREE.Mesh[]) => Promise<SceneLook>> {
-    const prepared = new Map<string, ShadedMaterial>();
     const layouts = bake ? atlasLayouts(bake.layouts) : undefined;
-    const layered: string[] = [];
-    for (const [id, material] of Object.entries(shading.materials)) {
-      const entry: ShadedMaterial = { uniforms: await this.programUniforms(material, values[id] ?? {}, image), material, values: JSON.stringify(values[id] ?? {}) };
-      // A program with CPU-only parts is baked from its plan: a shader that reads those parts as CPU-baked fields.
-      const plan = (material as PlannedShading).plan;
-      // So is one that reads external planes: its plain shader has only their fallbacks.
-      if (bake && plan && (gpuBakeUnsupported(material, true) || plan.shader.cpuFields?.some(field => field.planes?.length))) {
-        const planned: MaterialShading = { ...material, shader: plan.shader, seedValues: plan.seedValues };
-        entry.plan = { material: planned, uniforms: await this.programUniforms(planned, values[id] ?? {}, image) };
-      }
-      // A layered slot: its per-pixel look is its base alone; its bake composes the layers' plans over the base's planes.
-      const layers = (material as LayeredShading).layers;
-      if (layers?.length) {
-        layered.push(id);
-        if (bake) {
-          entry.layers = []; entry.channels = (material as LayeredShading).channels ?? {};
-          for (const [index, layer] of layers.entries()) {
-            if (!layer.plan) { entry.stackError = `weathering layer ${layer.entry} has no GPU plan${layer.planError ? `: ${layer.planError}` : ""}`; break; }
-            const own: MaterialShading = { shader: layer.plan.shader, seedValues: layer.plan.seedValues, parameters: layer.metadata?.parameters ?? [], mapping: material.mapping };
-            const given = layerValues[id]?.[index] ?? layer.parameters ?? {};
-            entry.layers.push({ id: layer.id, material: own, uniforms: await this.programUniforms(own, given, image), reads: layer.reads ?? {}, values: JSON.stringify(given) });
-          }
-        }
-      }
-      prepared.set(id, entry);
-    }
+    const { prepared, layered } = await this.shadedMaterials(shading, values, image, bake, layerValues);
     // The per-pixel look of a layered slot shows its base alone (first look, edits and drags); the bake shows its layers.
     if (layered.length) this.host.dataset.layers = JSON.stringify({ materials: layered, perPixel: "base only", baked: bake ? "gpu-composed" : "none" });
     else delete this.host.dataset.layers;
-    const make = (entry: { uniforms: Record<string, THREE.IUniform>; material: MaterialShading }, spec: MeshShading, mode: "pixel" | "quad", noise: "looped" | "inline", instanced: boolean, attributes: readonly string[] = [], vertexColors = false) => {
-      const material = programMaterial(entry.material, spec, shading.gravity, entry.uniforms, mode, noise, instanced,
-        attributes);
-      this.shadowStyle?.apply(material);
-      material.wireframe = this.view.wireframe;
-      material.side = THREE.DoubleSide;
-      material.vertexColors = vertexColors;
-      return material;
-    };
+    const make = (entry: { uniforms: Record<string, THREE.IUniform>; material: MaterialShading }, spec: MeshShading, mode: "pixel" | "quad", noise: "looped" | "inline", instanced: boolean, attributes: readonly string[] = [], vertexColors = false) =>
+      this.programLook(shading, entry, spec, mode, noise, instanced, attributes, vertexColors);
     return async meshes => {
       // The first look uses the relief that compiles fast. With baking, GPU-baked maps follow (scene-bake.ts); without
       // it the per-pixel relief programs do, in the background (`refineRelief`).
@@ -1682,17 +1683,7 @@ export class RustScene {
       const targets: SceneBakeTarget[] = [];
       const made: { mesh: THREE.Mesh; material: THREE.MeshStandardMaterial; shaded: string }[] = [];
       // The programs the bakes will draw with start compiling at once (the driver compiles them off the page's thread).
-      if (bake) {
-        const baker = this.bakerInstance ??= this.newBaker();
-        baker.setSceneAllowance(bake.allowanceMiB, bake.uncapped);
-        for (const entry of prepared.values()) {
-          // A painted material is never shown with GPU-baked maps, so nothing bakes its program here.
-          if (entry.material.shader.painted) continue;
-          if (entry.layers && !entry.stackError) baker.precompileStack((entry.plan ?? entry).material, { channels: entry.channels ?? {},
-            layers: entry.layers.map(layer => ({ id: layer.id, shading: layer.material, uniforms: {}, reads: layer.reads, receiver: "" })) });
-          else baker.precompileAtlas((entry.plan ?? entry).material);
-        }
-      }
+      if (bake) this.precompileBakes(prepared, bake);
       for (const mesh of meshes) {
         // A foliage batch takes its look's recipe (a project material, often assigned to no mesh) into its shader families.
         const foliage = mesh.userData.foliage as SceneBatch["foliage"];
@@ -1735,15 +1726,7 @@ export class RustScene {
         // A painted material is always drawn by its program: the sun and its shade band are live. Its baked maps are
         // the fallback delivered for renderers without the program, never this view's look.
         if (layout && !entry.material.shader.painted) {
-          const use = entry.plan ?? entry;
-          // The program's shared uniforms (the plan's, when it bakes from one) with this receiver's own.
-          const receiver = receiverUniforms(material);
-          const stack = entry.layers ? this.stackOf(entry, receiver, spec) : undefined;
-          const zones = spec.zones ? `|zones ${spec.zones.count}:${spec.zones.rows.length}:${hashNumbers(spec.zones.rows)}` : "";
-          targets.push({ mesh, material: spec.material, shader: material, shading: use.material, uniforms: { ...use.uniforms, ...receiver }, layout, materialOrigin: spec.materialOrigin,
-            receiver: `${spec.features.length}:${hashNumbers(spec.features)}${zones}`, extent: (shading.domain as [number, number] | undefined) ?? [1, 1],
-            ...(receiverId === mesh.name ? {} : { fieldsId: receiverId }),
-            ...(typeof stack === "string" ? { unsupported: stack } : stack ? { stack } : {}) });
+          targets.push(this.bakeTarget(mesh, receiverId, spec, entry, material, layout, shading));
           // What the mesh shows while a value changes keeps the relief that compiles fast and settles on the noise form that draws fast.
           if (this.noise === "settle" && !kept) editLooks.push({ mesh, source: identity, settled: () => make(entry, spec, "quad", "inline", instanced, attributes, carryPaint) });
         }
@@ -1796,6 +1779,81 @@ export class RustScene {
         },
       };
     };
+  }
+
+  /**
+   * The GLSL programs of a shaded scene's materials, with the uniforms of their parameters, seeds and images. With a
+   * bake, also what the bake draws: a hybrid program's plan, and a layered slot's layers. Returns the layered slots too.
+   */
+  private async shadedMaterials(shading: SceneShading, values: Record<string, Record<string, unknown>>, image: (name: string) => Promise<Uint8Array>,
+    bake: SceneBakeRequest | undefined, layerValues: Record<string, Record<string, unknown>[]>): Promise<{ prepared: Map<string, ShadedMaterial>; layered: string[] }> {
+    const prepared = new Map<string, ShadedMaterial>();
+    const layered: string[] = [];
+    for (const [id, material] of Object.entries(shading.materials)) {
+      const entry: ShadedMaterial = { uniforms: await this.programUniforms(material, values[id] ?? {}, image), material, values: JSON.stringify(values[id] ?? {}) };
+      // A program with CPU-only parts is baked from its plan: a shader that reads those parts as CPU-baked fields.
+      const plan = (material as PlannedShading).plan;
+      // So is one that reads external planes: its plain shader has only their fallbacks.
+      if (bake && plan && (gpuBakeUnsupported(material, true) || plan.shader.cpuFields?.some(field => field.planes?.length))) {
+        const planned: MaterialShading = { ...material, shader: plan.shader, seedValues: plan.seedValues };
+        entry.plan = { material: planned, uniforms: await this.programUniforms(planned, values[id] ?? {}, image) };
+      }
+      // A layered slot: its per-pixel look is its base alone; its bake composes the layers' plans over the base's planes.
+      const layers = (material as LayeredShading).layers;
+      if (layers?.length) {
+        layered.push(id);
+        if (bake) {
+          entry.layers = []; entry.channels = (material as LayeredShading).channels ?? {};
+          for (const [index, layer] of layers.entries()) {
+            if (!layer.plan) { entry.stackError = `weathering layer ${layer.entry} has no GPU plan${layer.planError ? `: ${layer.planError}` : ""}`; break; }
+            const own: MaterialShading = { shader: layer.plan.shader, seedValues: layer.plan.seedValues, parameters: layer.metadata?.parameters ?? [], mapping: material.mapping };
+            const given = layerValues[id]?.[index] ?? layer.parameters ?? {};
+            entry.layers.push({ id: layer.id, material: own, uniforms: await this.programUniforms(own, given, image), reads: layer.reads ?? {}, values: JSON.stringify(given) });
+          }
+        }
+      }
+      prepared.set(id, entry);
+    }
+    return { prepared, layered };
+  }
+
+  /** A mesh's per-pixel GLSL look of `entry`'s program (see `programMaterial`), styled for this view. */
+  private programLook(shading: SceneShading, entry: { uniforms: Record<string, THREE.IUniform>; material: MaterialShading }, spec: MeshShading,
+    mode: "pixel" | "quad", noise: "looped" | "inline", instanced: boolean, attributes: readonly string[] = [], vertexColors = false): THREE.MeshStandardMaterial {
+    const material = programMaterial(entry.material, spec, shading.gravity, entry.uniforms, mode, noise, instanced,
+      attributes);
+    this.shadowStyle?.apply(material);
+    material.wireframe = this.view.wireframe;
+    material.side = THREE.DoubleSide;
+    material.vertexColors = vertexColors;
+    return material;
+  }
+
+  /** The bake programs start compiling at once (the driver compiles them off the page's thread). */
+  private precompileBakes(prepared: Map<string, ShadedMaterial>, bake: SceneBakeRequest): void {
+    const baker = this.bakerInstance ??= this.newBaker();
+    baker.setSceneAllowance(bake.allowanceMiB, bake.uncapped);
+    for (const entry of prepared.values()) {
+      // A painted material is never shown with GPU-baked maps, so nothing bakes its program here.
+      if (entry.material.shader.painted) continue;
+      if (entry.layers && !entry.stackError) baker.precompileStack((entry.plan ?? entry).material, { channels: entry.channels ?? {},
+        layers: entry.layers.map(layer => ({ id: layer.id, shading: layer.material, uniforms: {}, reads: layer.reads, receiver: "" })) });
+      else baker.precompileAtlas((entry.plan ?? entry).material);
+    }
+  }
+
+  /** What the scene bake draws for a receiver mesh: `material` is its per-pixel GLSL look, whose receiver uniforms the bake reads. */
+  private bakeTarget(mesh: THREE.Mesh, receiverId: string, spec: MeshShading, entry: ShadedMaterial, material: THREE.Material,
+    layout: AtlasLayout, shading: SceneShading): SceneBakeTarget {
+    const use = entry.plan ?? entry;
+    // The program's shared uniforms (the plan's, when it bakes from one) with this receiver's own.
+    const receiver = receiverUniforms(material);
+    const stack = entry.layers ? this.stackOf(entry, receiver, spec) : undefined;
+    const zones = spec.zones ? `|zones ${spec.zones.count}:${spec.zones.rows.length}:${hashNumbers(spec.zones.rows)}` : "";
+    return { mesh, material: spec.material, shader: material, shading: use.material, uniforms: { ...use.uniforms, ...receiver }, layout, materialOrigin: spec.materialOrigin,
+      receiver: `${spec.features.length}:${hashNumbers(spec.features)}${zones}`, extent: (shading.domain as [number, number] | undefined) ?? [1, 1],
+      ...(receiverId === mesh.name ? {} : { fieldsId: receiverId }),
+      ...(typeof stack === "string" ? { unsupported: stack } : stack ? { stack } : {}) };
   }
 
   /** The look of a delivered painted material (`SceneMaterial.program`): its program, drawn in place of `fallback`. */
@@ -1914,12 +1972,21 @@ export class RustScene {
    */
   planesChanged(names: string[]): number { return this.sceneBaker?.planesChanged(names) ?? 0; }
 
+  /** The WebGPU copies of baked maps, shared by the meshes whose maps share textures (`bridgeBakedLook`). */
+  private bakeBridge?: BakeBridge;
+  /** The WebGPU looks of baked meshes, by the baked look's WebGL material (`SceneBakeHost.bakedLook`). */
+  private readonly webGpuBakedLooks = new Map<THREE.Material, WebGpuBakedLook>();
+
   private newSceneBaker(): SceneBaker {
     let baking = false;
     return new SceneBaker({
       baker: () => this.bakerInstance ??= this.newBaker(),
       style: material => { this.shadowStyle?.apply(material); material.wireframe = this.view.wireframe; },
-      compile: items => this.compileLooks(items),
+      // On WebGPU a baked look is compiled on the WebGPU device when its maps arrive there.
+      compile: (items, backend) => backend === "webgpu" ? Promise.resolve() : this.compileLooks(items),
+      bakedLook: (mesh, maps, material, geometry, program, uniforms, current) => this.bridgeBakedLook(mesh, maps, material, geometry, program, uniforms, current),
+      shown: (mesh, look, material) => this.showEditableLook(mesh, look, material),
+      dropped: material => this.dropBakedLook(material),
       displayed: mesh => !this.closed && this.models.children.includes(mesh),
       draw: () => this.invalidate(),
       report: status => {
@@ -1937,6 +2004,86 @@ export class RustScene {
   }
 
   private editLookSettling?: () => void;
+
+  /**
+   * The WebGPU look of a mesh's baked maps: the maps read over from the WebGL bake (bake-bridge.webgpu.ts) on a copy of
+   * the baked look's standard material, with the program's live operations reading the baked argument textures
+   * (`AtlasMaps.live`) and the arguments computed from parameters evaluated from `uniforms` (a parameter edit bakes
+   * again), compiled on the mesh's atlas geometry before the mesh shows it. Replaces the mesh's earlier one.
+   */
+  private async bridgeBakedLook(mesh: THREE.Mesh, maps: AtlasMaps, source: THREE.MeshStandardMaterial, geometry: THREE.BufferGeometry,
+    program: AtlasProgramLayout, uniforms: Record<string, THREE.IUniform>, current: () => boolean): Promise<boolean | { unsupported: string }> {
+    const renderer = this.editableRenderer;
+    if (!renderer || this.webgpuFailure) return false;
+    const live = bakedLiveOperations(program.liveOperations, uniforms);
+    if (!live) return { unsupported: "a live operation's argument cannot be evaluated from the parameters for the baked look" };
+    const { BakeBridge } = await import("./bake-bridge.webgpu.ts");
+    this.bakeBridge ??= new BakeBridge(this.renderer);
+    const bridged = await this.bakeBridge.bridge(maps, () => current() && !this.closed);
+    if (!bridged) return false;
+    const copy = source.clone();
+    copy.map = bridged.baseColor;
+    copy.normalMap = bridged.normal;
+    copy.roughnessMap = copy.metalnessMap = bridged.properties;
+    if (bridged.emissive) copy.emissiveMap = bridged.emissive;
+    let node: import("three/webgpu").NodeMaterial | undefined;
+    try {
+      const prepared = renderer.prepareBakedMaterial(mesh, copy, live, id => bridged.live[id]);
+      node = prepared.material;
+      await renderer.prepare(new Map([[mesh, node]]), this.editableFrame(), () => current() && !this.closed, undefined, undefined, new Map([[mesh, geometry]]));
+      if (!current() || this.closed) throw new DOMException("Superseded", "AbortError");
+      const previous = this.webGpuBakedLooks.get(source);
+      this.webGpuBakedLooks.set(source, { source: copy, node, drawn: prepared.drawn, maps: bridged });
+      if (previous) {
+        if (this.editableLook?.materials.get(mesh) === previous.node) this.showEditableLook(mesh, "baked", source);
+        this.releaseBakedLook(previous);
+      }
+      return true;
+    } catch (error) {
+      renderer.operations.forget(copy);
+      node?.dispose(); copy.dispose(); bridged.dispose();
+      if (error instanceof DOMException && error.name === "AbortError") return false;
+      throw error;
+    }
+  }
+
+  private liveReportQueued = false;
+  /** `data-live-operations`: the live operations each displayed mesh draws now, by mesh (the look it shows changes them). */
+  private reportLiveOperations(meshes: readonly THREE.Object3D[] = this.models.children): void {
+    this.host.dataset.liveOperations = JSON.stringify(Object.fromEntries(meshes
+      .filter(mesh => (mesh.userData.liveOperations as string[] | undefined)?.length)
+      .map(mesh => [mesh.name, mesh.userData.liveOperations])));
+  }
+
+  /** Puts a baked mesh's per-pixel WGSL look or its baked WebGPU look into the editable look (`SceneBakeHost.shown`). */
+  private showEditableLook(mesh: THREE.Mesh, look: "shader" | "baked", material: THREE.Material): void {
+    const editable = this.editableLook, perPixel = editable?.perPixel?.get(mesh);
+    if (!editable || !perPixel) return;
+    const baked = look === "baked" ? this.webGpuBakedLooks.get(material) : undefined;
+    editable.materials.set(mesh, baked?.node ?? perPixel);
+    mesh.userData.liveOperations = baked ? baked.drawn : editable.drawn.get(mesh) ?? [];
+    // Once for the meshes a bake shows together.
+    if (!this.liveReportQueued) {
+      this.liveReportQueued = true;
+      queueMicrotask(() => { this.liveReportQueued = false; if (!this.closed) this.reportLiveOperations(); });
+    }
+    this.invalidate();
+  }
+
+  private dropBakedLook(material: THREE.MeshStandardMaterial): void {
+    const look = this.webGpuBakedLooks.get(material);
+    if (!look) return;
+    this.webGpuBakedLooks.delete(material);
+    for (const [mesh, shown] of this.editableLook?.materials ?? []) {
+      if (shown === look.node) this.editableLook!.materials.set(mesh, this.editableLook!.perPixel?.get(mesh) ?? shown);
+    }
+    this.releaseBakedLook(look);
+  }
+
+  private releaseBakedLook(look: WebGpuBakedLook): void {
+    this.editableRenderer?.operations.forget(look.source);
+    look.node.dispose(); look.source.dispose(); look.maps.dispose();
+  }
 
   /** A shape preview borrows the displayed materials. Let it release them before replacing a program and its textures. */
   private async waitForMaterialRelease(current: () => boolean): Promise<void> {
@@ -2160,7 +2307,7 @@ export class RustScene {
     try { return await this.programImages.acquire(bytes, linear); }
     catch (cause) {
       if (cause instanceof DOMException && cause.name === "AbortError") throw cause;
-      throw new Error(`Could not decode material image ${name}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+      throw new MaterialImageError(`Could not decode material image ${name}:${cause instanceof Error ? cause.message : String(cause)}`, { cause });
     }
   }
 
@@ -2179,9 +2326,12 @@ export class RustScene {
   /** Drop the WebGPU look; packet materials the next look registered again stay registered. */
   private clearEditableShading(keep?: ReadonlySet<THREE.Material>): void {
     if (!this.editableLook) return;
+    // Baked meshes go back to their per-pixel looks, and their baked looks are dropped with the bake's scene.
+    if (this.editableLook.bake) this.sceneBaker?.reset();
     for (const material of this.editableLook.registered) if (!keep?.has(material)) this.editableRenderer?.operations.forget(material);
     for (const mesh of this.editableLook.drawn.keys()) mesh.userData.liveOperations = [];
-    for (const material of this.editableLook.materials.values()) material.dispose();
+    for (const material of new Set([...this.editableLook.materials.values(), ...this.editableLook.perPixel?.values() ?? []])) material.dispose();
+    for (const look of this.editableLook.receiverLooks ?? []) look.dispose();
     for (const feature of this.editableLook.features.values()) feature.texture.dispose();
     for (const zone of this.editableLook.zones.values()) zone.texture.dispose();
     this.editableLook.grassBoundary?.dispose();
@@ -2195,7 +2345,12 @@ export class RustScene {
   /** Stage native WGSL material variants using the same receivers and camera as the other scene looks. */
   async prepareEditableShading(packet: ScenePacket, shading: SceneShading, values: Record<string, Record<string, unknown>>,
     image: (name: string) => Promise<Uint8Array>, current: () => boolean,
-    vertexTints?: (receiverId: string) => boolean): Promise<(meshes: THREE.Mesh[]) => Promise<SceneLook>> {
+    vertexTints?: (receiverId: string) => boolean, bake?: SceneBakeRequest,
+    layerValues: Record<string, Record<string, unknown>[]> = {}): Promise<(meshes: THREE.Mesh[]) => Promise<SceneLook>> {
+    // With receiver layouts, GPU-baked maps follow the WGSL looks: the bake draws the programs' GLSL on the WebGL
+    // renderer (scene-bake.ts) and each mesh's maps are read over to WebGPU when they are complete (`bridgeBakedLook`).
+    const layouts = bake ? atlasLayouts(bake.layouts) : undefined;
+    const bakeShading = bake ? (await this.shadedMaterials(shading, values, image, bake, layerValues)).prepared : undefined;
     const { EditableWebGpuScene, EditableGroundFields, EditableGrassBoundary, bindEditableFoliage, bindPlantSurfaceMaterial, bindRootMaterial, bindWgslMaterial,
       isEditableGroundField, linkedMaterialOperations } = await import("#render-engine/webgpu");
     const sources = new Map([...packet.manifest.meshes, ...(packet.manifest.batches ?? [])].map(source => [source.id, source]));
@@ -2232,13 +2387,29 @@ export class RustScene {
         }
         return zone;
       };
+      const targets: SceneBakeTarget[] = [];
+      let baked: PreparedScene | undefined;
       const discard = () => {
+        baked?.discard();
+        for (const target of targets) target.shader.dispose();
         for (const material of registered) if (!this.editableLook?.registered.has(material)) this.editableRenderer?.operations.forget(material);
         for (const material of materials.values()) material.dispose();
         for (const feature of features.values()) feature.texture.dispose();
         for (const zone of zones.values()) zone.texture.dispose();
         grassBoundary?.dispose();
         fields?.dispose();
+      };
+      // The bake draws the program's GLSL over the receiver's atlas; a painted material is always drawn by its program.
+      // Says whether the mesh is baked.
+      const bakeTarget = (mesh: THREE.Mesh, receiverId: string, spec: SceneShading["meshes"][string], instanced: boolean): boolean => {
+        const layout = layouts?.get(receiverId), glsl = bakeShading?.get(spec.material);
+        if (!layout || !glsl || glsl.material.shader.painted) return false;
+        const attributes = Object.keys(sourceGeometry(mesh).attributes);
+        const carryPaint = attributes.includes("color") && (typeof bake!.vertexTints === "function" ? bake!.vertexTints(receiverId) : bake!.vertexTints === true);
+        // Never drawn here: it carries the receiver uniforms the bake reads.
+        const receiverLook = this.programLook(shading, glsl, spec, "quad", "looped", instanced, attributes, carryPaint);
+        targets.push(this.bakeTarget(mesh, receiverId, spec, glsl, receiverLook, layout, shading));
+        return true;
       };
       const remember = (id: string, binding: EditableBinding) => {
         const shared = bindings.get(id) ?? [];
@@ -2263,6 +2434,8 @@ export class RustScene {
         });
         renderer.surfaceDetailQuality.value = this.graphics.artisticDistanceScale ?? 1;
         renderer.antialiasing = this.profileAntialiasing;
+        // Portable receivers of `reflectionProbe` sample the Studio preview capture, as linked programs do below.
+        renderer.reflectionProbe = this.reflectionPreview?.probe;
         const draws = this.foliage.editableDraws(meshes, this.lights.style.finish.toneMapping);
         const impostor = [...draws.values()].find(draw => draw.family === "impostor");
         const impostors = impostor && await renderer.prepareImpostorAtlas(impostor, current);
@@ -2388,7 +2561,21 @@ export class RustScene {
           }
           const layered = entry as LayeredShading;
           const shader = entry.wgslStackBase?.shader ?? entry.wgsl;
-          if (!shader) throw new Error(entry.wgslError ?? "No WGSL program for " + spec.material + " on " + mesh.name + ".");
+          // A program with no per-pixel WGSL look on this mesh (one that reads CPU-baked fields needs its atlas for them;
+          // relief on an instanced receiver) is drawn from its GPU-baked maps, bridged to WebGPU, and by its packet
+          // material until they arrive. Only a mesh the scene cannot bake leaves the WebGPU renderer, with the reason.
+          const bakedOnly = (reason: string): void => {
+            const packetMaterial = mesh.material;
+            const standIn = !Array.isArray(packetMaterial) && bakeTarget(mesh, receiverId, spec, instanced)
+              ? renderer.preparePortableMaterial(mesh, packetMaterial)
+                ?? renderer.renderer.library.fromMaterial(packetMaterial) as import("three/webgpu").NodeMaterial | null : undefined;
+            if (!standIn) throw new Error(reason + (bake ? "" : " The scene is not GPU-baked."));
+            materials.set(mesh, standIn);
+          };
+          if (!shader) {
+            bakedOnly(entry.wgslError ?? "No WGSL program for " + spec.material + " on " + mesh.name + ".");
+            continue;
+          }
           await loadImages(shader);
           const baseFeatures = receiverFeatures(shader, spec.features);
           const baseZones = receiverZones(shader, spec.zones, mesh.name);
@@ -2428,18 +2615,24 @@ export class RustScene {
             }
             await renderer.checkMaterialResources(spec.material, sampled.size, samplers.size);
           }
-          const binding = bindWgslMaterial(shader, entry.parameters, {
-            values: values[spec.material], seeds: entry.wgslStackBase?.seeds ?? entry.wgslSeeds,
-            waterRippleMoving: waterRippleMotion(entry),
-            images, receiverFeatures: baseFeatures, receiverZones: baseZones, stack,
-            screenAntialiasing: this.screenAntialiasing,
-            surfaceDetailQuality: renderer.surfaceDetailQuality,
-            receivers: [mesh],
-            receiver: { ...spec, mapping: entry.mapping, domain: shading.domain, gravity: shading.gravity, instanced },
-            render: renderer.materialLight, sunEdge: renderer.materialSunEdge, environment: renderer.materialEnvironment,
-            reflectionProbe: this.reflectionPreview?.probe,
-            toneMappedPaint: this.lights.style.finish.toneMapping,
-          });
+          let binding: ReturnType<typeof bindWgslMaterial>;
+          try {
+            binding = bindWgslMaterial(shader, entry.parameters, {
+              values: values[spec.material], seeds: entry.wgslStackBase?.seeds ?? entry.wgslSeeds,
+              waterRippleMoving: waterRippleMotion(entry),
+              images, receiverFeatures: baseFeatures, receiverZones: baseZones, stack,
+              screenAntialiasing: this.screenAntialiasing,
+              surfaceDetailQuality: renderer.surfaceDetailQuality,
+              receivers: [mesh],
+              receiver: { ...spec, mapping: entry.mapping, domain: shading.domain, gravity: shading.gravity, instanced },
+              render: renderer.materialLight, sunEdge: renderer.materialSunEdge, environment: renderer.materialEnvironment,
+              reflectionProbe: this.reflectionPreview?.probe,
+              toneMappedPaint: this.lights.style.finish.toneMapping,
+            });
+          } catch (error) {
+            bakedOnly(error instanceof Error ? error.message : String(error));
+            continue;
+          }
           const { material } = binding;
           material.vertexColors = sourceGeometry(mesh).hasAttribute("color") && vertexTints?.(receiverId) === true;
           material.side = THREE.DoubleSide;
@@ -2450,9 +2643,14 @@ export class RustScene {
           const linked = linkedMaterialOperations(material);
           if (linked.length) drawn.set(mesh, linked);
           remember(spec.material, binding);
+          bakeTarget(mesh, receiverId, spec, instanced);
         }
         renderer.size(this.host.clientWidth, this.host.clientHeight, this.renderer.getPixelRatio());
         await renderer.prepare(materials, this.editableFrame(), current, fields, grassBoundary);
+        if (bake && bakeShading && targets.length) {
+          this.precompileBakes(bakeShading, bake);
+          baked = (this.sceneBaker ??= this.newSceneBaker()).prepare(targets, bake.fields, bake.vertexTints, "webgpu");
+        }
       } catch (error) {
         discard();
         throw error;
@@ -2480,7 +2678,9 @@ export class RustScene {
           this.sceneBaker?.reset();
           this.shading.clear();
           this.reliefRun++;
-          this.editableLook = { materials, foliage, bindings, fields, grassBoundary, grassBlur: this.grassBlurBinding(foliage.keys()), features, zones, registered, drawn };
+          this.editableLook = { materials, foliage, bindings, fields, grassBoundary, grassBlur: this.grassBlurBinding(foliage.keys()), features, zones, registered, drawn,
+            ...(baked ? { perPixel: new Map(targets.map(target => [target.mesh, materials.get(target.mesh)!])), bake: bakeShading,
+              receiverLooks: targets.map(target => target.shader) } : {}) };
           const canvas = this.editableRenderer!.renderer.domElement;
           Object.assign(canvas.style, { position: "absolute", inset: "0", pointerEvents: "none" });
           canvas.dataset.renderer = "webgpu";
@@ -2491,6 +2691,8 @@ export class RustScene {
           delete this.host.dataset.backendError;
           delete this.host.dataset.sceneBake;
           delete this.host.dataset.relief;
+          // The WGSL looks are compiled: maps that are ready show at once, the others when they are.
+          baked?.commit(true);
         },
       };
     };
@@ -2697,19 +2899,9 @@ export class RustScene {
     }
     const entry = this.shading.get(material);
     if (!entry) return false;
-    // A layered slot's layers' values (each layer's own parameters), when the bake composes them.
-    const changedLayers = entry.layers && layers ? entry.layers.filter((layer, index) => JSON.stringify(layers[index] ?? {}) !== layer.values) : [];
-    if (entry.layers && layers && layers.length !== entry.layers.length) return false;
-    const next = JSON.stringify(values);
-    if (next === entry.values && !changedLayers.length) return true;
-    for (const layer of changedLayers) {
-      const given = layers![entry.layers!.indexOf(layer)] ?? {};
-      layer.values = JSON.stringify(given);
-      setParameters(layer.uniforms, layer.material, given);
-    }
-    entry.values = next;
-    setParameters(entry.uniforms, entry.material, values);
-    if (entry.plan) setParameters(entry.plan.uniforms, entry.plan.material, values);
+    const applied = applyShadedValues(entry, values, layers);
+    if (applied === "mismatch") return false;
+    if (applied === "unchanged") return true;
     // Meshes showing baked maps of this material go back to the per-pixel look until the change settles.
     this.sceneBaker?.invalidate(material);
     this.invalidate();
@@ -2736,8 +2928,19 @@ export class RustScene {
         updates.push(binding.prepareParameters(values[id], binding.layerCount === undefined ? undefined : given));
       }
     }
-    if (!updates.length) return false;
+    // A material drawn only from its baked maps (no per-pixel WGSL look) has no binding: its bake takes the values.
+    const bakedOnly = [...this.editableLook?.bake ?? []].filter(([id]) => Object.hasOwn(values, id) && !bound.has(id));
+    if (!updates.length && !bakedOnly.length) return false;
     for (const update of updates) update();
+    // The bake's programs take the same values; meshes showing maps of a changed material show it per pixel until it is baked again.
+    let mismatch = false;
+    for (const [id, entry] of this.editableLook?.bake ?? []) {
+      if (!Object.hasOwn(values, id)) continue;
+      const applied = applyShadedValues(entry, values[id], layers[id]);
+      if (applied === "changed") this.sceneBaker?.invalidate(id);
+      else if (applied === "mismatch" && !bound.has(id)) mismatch = true;
+    }
+    if (mismatch) return false;
     this.editableRenderer?.invalidateShadows();
     this.invalidate();
     return true;

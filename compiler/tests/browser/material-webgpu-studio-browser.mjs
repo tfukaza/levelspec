@@ -45,7 +45,7 @@ const server = process.env.STUDIO_URL ? undefined : await preview({ configFile: 
   preview: { host: "127.0.0.1", port: 0 } });
 let browser;
 try {
-  browser = await launchBrowser();
+  browser = await launchBrowser({ webgpu: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -80,7 +80,8 @@ try {
   };
   const revision = async () => +(await host.getAttribute("data-input-revision"));
   const origin = process.env.STUDIO_URL ?? `http://127.0.0.1:${server.httpServer.address().port}`;
-  const query = new URLSearchParams({ renderer: "webgpu", gpuprobe: "" });
+  // The per-pixel WGSL looks; material-webgpu-bake-browser.mjs checks the GPU-baked preview on WebGPU.
+  const query = new URLSearchParams({ renderer: "webgpu", gpuprobe: "", preview: "shader" });
   if (process.env.STUDIO_BACKEND) query.set("backend", process.env.STUDIO_BACKEND);
   await page.goto(`${origin}/geometry.html?${query}`);
   await ready();
@@ -106,8 +107,9 @@ try {
       for (const mesh of view.editableLook.materials.keys()) {
         const sources = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         for (const material of sources) {
-          if (exclude) material.userData.worldSpecOutline = false;
-          else delete material.userData.worldSpecOutline;
+          material.userData.materialSpec ??= { version: 2 };
+          if (exclude) material.userData.materialSpec.outline = false;
+          else delete material.userData.materialSpec.outline;
         }
       }
       view.setLighting(original.record, style, original.city);
@@ -170,7 +172,7 @@ try {
     const view = window.__scene;
     for (const mesh of view.editableLook.materials.keys()) {
       const sources = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      for (const material of sources) delete material.userData.worldSpecOutline;
+      for (const material of sources) delete material.userData.materialSpec?.outline;
     }
     view.setLighting(view.authoredLighting.record, style, view.authoredLighting.city);
   }, originalStyle);
@@ -180,7 +182,7 @@ try {
     const renderer = view.editableRenderer.renderer, sun = view.lights.sun;
     const intensity = sun.intensity, position = sun.position.clone();
     for (const mesh of view.editableLook.materials.keys()) {
-      for (const material of [mesh.material].flat()) delete material.userData.worldSpecOutline;
+      for (const material of [mesh.material].flat()) delete material.userData.materialSpec?.outline;
     }
     const read = async (active, lit) => {
       const style = { ...original.style, edges: { ...original.style.edges, outline: true, specularOutlines: active } };
@@ -206,10 +208,12 @@ try {
       const index = layers.indexOf("outlineSpecular");
       if (index < 0) return { layers, sceneDraws };
       const { width, height, samples } = target;
-      const mask = await renderer.readRenderTargetPixelsAsync(target, 0, 0, width, height, index);
-      const stride = Math.ceil(width / 128) * 128;
+      // The layer is one byte a pixel: three's read-back sizes its buffer from the width, and WebGPU maps only multiples of four bytes.
+      const columns = width & ~3;
+      const mask = await renderer.readRenderTargetPixelsAsync(target, 0, 0, columns, height, index);
+      const stride = height > 1 ? (mask.length - columns) / (height - 1) : columns;
       let nonzero = 0;
-      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) nonzero += Number(mask[y * stride + x] > 0);
+      for (let y = 0; y < height; y++) for (let x = 0; x < columns; x++) nonzero += Number(mask[y * stride + x] > 0);
       return { layers, sceneDraws, samples, nonzero };
     };
     try { return { off: await read(false, true), on: await read(true, true), dark: await read(true, false) }; }
@@ -277,15 +281,25 @@ try {
   assert.equal(await host.getAttribute("data-revision"), before.packet);
   const shaded = await canvas.screenshot();
   assert.notDeepEqual(shaded, edited, "The authored occlusion pass should change the same hardware viewport.");
-  // A valid MaterialSpec that currently needs a CPU field cannot be linked in this per-pixel preview.
+  // A valid MaterialSpec that currently needs a CPU field cannot be linked in this per-pixel preview: the revision is
+  // drawn on WebGL's plain PBR instead, with the source-linked reason, and the WebGPU look returns with a source it can link.
   const unsupported = source.replace("defineMaterial, mul", "defineMaterial, external, mul")
     .replace("roughness: 0.6", "roughness: external('dust', 0.6)");
+  const linked = await revision();
   await page.locator("#code").fill(unsupported);
-  await page.waitForFunction(() => document.getElementById("status").dataset.state === "error");
-  assert.match(await status.textContent(), /studio-live\.material\.ts:\d+:\d+.*WGSL preview/);
+  await ready(linked);
+  assert.equal(await host.getAttribute("data-backend"), "webgl");
+  assert.match(await host.getAttribute("data-backend-error"), /studio-live\.material\.ts:\d+:\d+.*WGSL preview/);
+  assert.match(await status.textContent(), /plain PBR on WebGL \(WebGPU: studio-live\.material\.ts:\d+:\d+.*WGSL preview/);
+  assert.equal(await host.getAttribute("data-preview"), "plain");
+  assert.equal(await canvas.isVisible(), false, "The WebGPU canvas is not shown while WebGL draws the revision.");
+  const unlinked = await revision();
+  await page.locator("#code").fill(source);
+  await ready(unlinked);
   assert.equal(await host.getAttribute("data-backend"), "webgpu");
-  assert.equal(await host.getAttribute("data-revision"), before.packet);
-  assert.deepEqual(await canvas.screenshot(), shaded, "A source-linked binding error should preserve the last accepted frame.");
+  assert.equal(await host.getAttribute("data-backend-error"), null);
+  assert.match(await status.textContent(), /WebGPU shader preview/);
+  const resumed = await host.getAttribute("data-revision");
   const paintCounts = async (image) => page.evaluate(async encoded => {
     const png = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
     const bitmap = await createImageBitmap(new Blob([png], { type: "image/png" }));
@@ -412,7 +426,7 @@ try {
   assert.ok(cast.lit > 1000 && cast.shade > 300 && uncast.lit > cast.lit && uncast.shade < cast.shade, `Live cast shadow paint: ${JSON.stringify({ cast, uncast })}`);
   assert.ok(filtered.lit > 1000 && filtered.shade > uncast.shade && filtered.lit < uncast.lit, `Filtered cast shadow paint: ${JSON.stringify({ filtered, uncast })}`);
   assert.ok(low.shade > 4000 && low.lit < uncast.lit, `Low sun paint: ${JSON.stringify(low)}`);
-  assert.equal(await host.getAttribute("data-revision"), before.packet);
+  assert.equal(await host.getAttribute("data-revision"), resumed);
   assert.deepEqual(errors, []);
   if (process.env.SCREENSHOT) await canvas.screenshot({ path: process.env.SCREENSHOT });
   console.log(`Test Scene editable WebGPU reused ${after.pipelines} pipelines for a uniform edit and drew the live cast shadow ${JSON.stringify({ cast, filtered, uncast, low, warmedCast })}.`);
@@ -822,12 +836,12 @@ const pigment = mix(0.06, 0.78, step(0.5, fract(mul(uv.x, 79))));`;
   const worldFilter = await capturePublished("world-screen-rustwater.glb", markWorld(portableScreen), "webgl");
   const worldPlain = await capturePublished("world-no-screen-rustwater.glb", markWorld(plainScreen), "webgl");
   const webglScreen = countChanged(worldPlain, worldFilter);
-  assert.ok(webglScreen > 500, `the screen filter changed only ${webglScreen} published WorldSpec WebGL pixels`);
+  // WebGL draws published materials as plain PBR: the material's screen filter is a WebGPU operation.
+  assert.equal(webglScreen, 0, `the screen filter changed ${webglScreen} published WebGL pixels`);
   await checkKuwaharaBoundary(page);
   const linkedSpecular = await checkLinkedSpecular({ page, origin, query, project, ready, revision, openImageProject, reviseGlb });
   assert.deepEqual(errors, []);
   console.log(`Authored material-local Kuwahara changed ${editableScreen} editable and ${publishedScreen} published pixels on WebGPU.`);
-  console.log(`Authored material-local Kuwahara changed ${webglScreen} published WorldSpec WebGL pixels.`);
   console.log(`Linked specular responses ${JSON.stringify(linkedSpecular)}.`);
   const linkedEnvironment = await checkLinkedEnvironmentLook({ page, origin, query, project, ready, revision, openImageProject, reviseGlb });
   assert.deepEqual(errors, []);

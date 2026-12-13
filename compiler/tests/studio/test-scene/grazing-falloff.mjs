@@ -19,7 +19,7 @@ export function grazingFalloffFixtures(portableEdges, lighting) {
       if (!mode.endsWith("off")) {
         const packed = { texture: mode === "missing" ? 99 : 1, channel: 1, scale: 1, offset: 0 };
         const mask = mode === "constant" || mode === "uncovered-constant" ? { value: 209 / 255 } : packed;
-        slab.extras = { ...slab.extras, worldSpecSurface: {}, materialSpec: { live: [
+        slab.extras = { ...slab.extras, materialSpec: { version: 2, live: [
           { id: "grazingFalloff", version: 2, stage: "shading-normal", arguments: { from: { value: .3 }, to: { value: .06 }, mask } },
         ] } };
       }
@@ -37,7 +37,7 @@ export async function checkGrazingFalloff(page, open, image) {
     for (let at = 0; at < before.length; at += 4) if (after[at] - before[at] > 2) pixels++;
     return pixels;
   };
-  for (const backend of ["webgl", "webgpu"]) {
+  for (const backend of ["webgpu"]) { // WebGL draws plain PBR: live operations are WebGPU only.
     const draw = async (scope, mode) => {
       await open(page, `grazing-falloff-${scope}-${mode}.gltf`, backend, backend, view);
       await page.evaluate(async () => window.__worldSpecView.settle?.());

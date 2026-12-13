@@ -133,7 +133,9 @@ export async function checkLinkedVirtualSky({ page, status, host, canvas, origin
   const fallback = {};
   for (const backend of ["webgl", "webgpu"]) {
     fallback[backend] = pixelChanges(await capture(`${backend}-portable`, portable, backend), await capture(`${backend}-portable-no-radial`, portableOff, backend));
-    assert.ok(fallback[backend] > 100, `Portable ${backend} radial sky changed ${fallback[backend]} pixels`);
+    // WebGL draws published materials as plain PBR; the radial sky is a WebGPU operation.
+    if (backend === "webgl") assert.equal(fallback[backend], 0, `Portable webgl radial sky changed ${fallback[backend]} pixels`);
+    else assert.ok(fallback[backend] > 100, `Portable ${backend} radial sky changed ${fallback[backend]} pixels`);
   }
   assert.match(await capture("missing-current-chart", missing, "webgpu", "error"), /MaterialSpec.*WGSL receiver .* is missing its authored UVs/);
   return { edits, published, fallback };

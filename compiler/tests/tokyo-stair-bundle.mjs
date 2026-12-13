@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { nativeExecutable } from "../tools/native-executable.mjs";
 
-const cli = nativeExecutable("superspec", process.env.RUST_CLI);
+const cli = nativeExecutable("levelspec-compiler", process.env.RUST_CLI);
 const output = resolve("generated/tokyo-stair");
 await mkdir(output, { recursive: true });
 const directory = await mkdtemp(join(output, "bundle-"));

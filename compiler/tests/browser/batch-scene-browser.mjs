@@ -30,7 +30,7 @@ for (const name of names) {
   try { inputs[name] = await readFile(resolve(fixtures, name)); }
   catch { throw new Error(`Missing ${name} in ${fixtures}: run the export crate's batch tests with BATCH_FIXTURE_OUTPUT set to that directory.`); }
 }
-await build({ configFile: false, root: "tests/browser", publicDir: false, logLevel: "warn",
+await build({ configFile: false, resolve: { dedupe: ["three"] }, root: "tests/browser", publicDir: false, logLevel: "warn",
   build: { outDir: root, emptyOutDir: true, rollupOptions: { input: resolve("tests/browser/rust-batches.html") } } });
 for (const name of names) await copyFile(resolve(fixtures, name), resolve(root, name));
 // The native tool's delivery of a project, when it was made (see above).
@@ -148,7 +148,7 @@ try {
   assert.equal(instanced.meshes.length, 2, "one instanced mesh and the ordinary one");
   loaded.placed.forEach((point, index) => near(point, upright(place(authored[index], [1, 0, 0])), `loaded instance ${index}`));
   near(loaded.instance, [0.25, 0, 0, 1, 0.5, 1, 0, 1, 0.75, 2, 0, 1], "_INSTANCE survives the round trip");
-  near(loaded.tint, [1, 1, 1, 0.5, 0.25, 0.125, 2, 1, 1], "_TINT survives the round trip");
+  near(loaded.tint, [1, 1, 1, 0.5, 0.25, 0.125, 2, 1, 1], "tints survive the round trip as instance colours");
   assert.equal(loaded.material, "steel");
   // The fallback: plain nodes, one per instance, on one geometry.
   const nodes = await page.evaluate(() => window.driver.load("/batches-nodes.glb"));

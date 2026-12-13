@@ -14,7 +14,6 @@ import { chartCoverage, fillDeliveryAtlas } from "./atlas-coverage.mjs";
 import { bakedPageSize, bakedTexelDensities } from "./chart-atlas.mjs";
 import { copyImmutable, writeImmutable } from "../delivery/immutable-file.mjs";
 import { findMaterialsCli, materialsCliCandidates, mobileAtlasCommands, requireGpuMaterialsCli } from "../delivery/materials-cli.mjs";
-import { creaseCarrierImages } from "../delivery/material-resources.mjs";
 import { visitVisualNodes } from "../delivery/visual-graph.mjs";
 import { prepareEntityVisuals } from "../delivery/profiled-visual.mjs";
 import { entityDelivery, readGraphicsDelivery, tierMeshLevelOffset } from "../delivery/graphics-delivery.mjs";
@@ -350,7 +349,6 @@ export async function stageMobileCity(source, destination, preset, { gpuTextures
   let fallbackBytes = 0, geometryBytes = 0, decodedTextureBytes = 0, imageBytes = 0, filledPages = 0, resizedImages = 0;
   // Only the KTX2 delivery repairs atlas fill; the default pack keeps its published pixels.
   const imageRoles = gpuTextureRoles(json);
-  const carriers = creaseCarrierImages(json);
   const authoredViews = new Set(materialViews.map(view => view.bufferView));
   const atlasRoles = budget.blockAligned && fillAtlas ? imageRoles : undefined;
   const coverage = atlasRoles && chartCoverage(json, readPublished, gpuTextureImage);
@@ -375,7 +373,7 @@ export async function stageMobileCity(source, destination, preset, { gpuTextures
       if (compressedLightmap.has(id)) bytes = gzipSync(bytes, { level: 9 });
       if (!codec && view.target === 34962 && view.byteStride && view.byteStride % 4 === 0 && bytes.length % view.byteStride === 0)
         codec = { mode: "ATTRIBUTES", stride: view.byteStride };
-      if (image && ((full || preserveTextureResolution) && !profile?.textureMaxEdge || authoredViews.has(id) || imageRoles.get(image.index)?.has("live") || carriers.has(image.index))) {
+      if (image && ((full || preserveTextureResolution) && !profile?.textureMaxEdge || authoredViews.has(id) || imageRoles.get(image.index)?.has("live"))) {
         const source = await sharp(bytes).metadata();
         if (!source.width || !source.height) throw Error(`Invalid retained city image ${image.index}.`);
         imageBytes += bytes.length;

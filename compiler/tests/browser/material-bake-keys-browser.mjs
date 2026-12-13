@@ -33,14 +33,16 @@ try {
   const { project } = buildProject(Number(process.env.RESOLUTION ?? 128));
   const only = process.env.ONLY?.split(",");
   if (only) project.materials = project.materials.filter(material => only.includes(material.id));
-  browser = await launchBrowser();
+  browser = await launchBrowser({ webgpu: true });
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => {
-    if (message.type() === "error") errors.push(`${message.location().url} ${message.text()}`);
+    // The item catalog is served by the native Studio alone; this static server answers it with 404, which the page ignores.
+    if (message.type() === "error" && !message.location().url.includes("/api/geometry-catalog")) errors.push(`${message.location().url} ${message.text()}`);
   });
-  // `gpuprobe` exposes the viewer (`window.__scene`); ambient occlusion only costs frames here.
+  // `gpuprobe` exposes the viewer (`window.__scene`); ambient occlusion only costs frames here. The keys are the GPU
+  // baker's, which draws on WebGL under either editor.
   await page.goto(`http://127.0.0.1:${server.address().port}/geometry.html?gpuprobe&ao=off`);
   const ready = () => page.waitForFunction(() => document.querySelector("#status")?.dataset.state === "ready", {}, { timeout: 900000 });
   await ready();
@@ -55,6 +57,8 @@ try {
   await waitForFrames(page);
   const first = await page.evaluate(() => JSON.parse(document.querySelector("#viewport").dataset.sceneBake ?? "null"));
   assert.ok(first, "the scene shows GPU-baked maps");
+  assert.equal(await page.locator("#viewport").getAttribute("data-backend"), "webgpu",
+    `the WebGPU editor draws the scene, hybrid programs from their baked maps: ${await page.locator("#viewport").getAttribute("data-backend-error")}`);
   assert.deepEqual(first.unsupported, {}, "every mesh of the test scene shows GPU-baked maps");
 
   const report = await page.evaluate(async () => {
@@ -67,8 +71,9 @@ try {
       if (!sceneBaker.settled()) throw new Error("The scene did not finish baking.");
     };
     const entriesOf = material => sceneBaker.current.entries.filter(entry => entry.target.material === material && entry.maps);
-    const hashOf = bytes => { let value = 0x811c9dc5; for (let index = 0; index < bytes.length; index++) value = Math.imul(value ^ bytes[index], 0x01000193); return (value >>> 0).toString(16); };
-    /** A hash of every texture of the material's bakes, by mesh and node. */
+    // Two draws of one texture agree to rounding: the last bits of a float texel may differ between bakes drawn in other bands.
+    const same = (a, b) => a.length === b.length && a.every((value, index) => Math.abs(value - b[index]) <= (a instanceof Float32Array ? 1e-5 * Math.max(1, Math.abs(value)) : 0));
+    /** The texels of every texture of the material's bakes, by mesh and node. */
     const read = material => {
       const found = {};
       for (const entry of entriesOf(material)) {
@@ -78,7 +83,7 @@ try {
           renderer.setRenderTarget(node.target);
           gl.readPixels(0, 0, width, height, gl.RGBA, bytes ? gl.UNSIGNED_BYTE : gl.FLOAT, texels);
           renderer.setRenderTarget(null);
-          found[`${entry.target.mesh.name}:${id}`] = hashOf(new Uint8Array(texels.buffer));
+          found[`${entry.target.mesh.name}:${id}`] = texels;
         }
       }
       return found;
@@ -86,7 +91,8 @@ try {
     const keysOf = material => entriesOf(material).map(entry => new Map(entry.maps.nodes.keys));
     const report = { materials: {}, failures: [], parameters: 0, textures: 0, rekeyed: 0, kept: 0 };
     await settled();
-    for (const [id, entry] of scene.shading) {
+    // The programs the bake draws: the WebGPU editor's look holds them, the WebGL view's shading otherwise.
+    for (const [id, entry] of scene.editableLook?.bake ?? scene.shading) {
       const original = JSON.parse(entry.values);
       const defaults = new Map(entry.material.parameters.map(parameter => [parameter.name, parameter.default]));
       const summary = report.materials[id] = {};
@@ -111,7 +117,7 @@ try {
         report.parameters++;
         for (const key of Object.keys(whole)) {
           report.textures++;
-          if (selective[key] !== whole[key]) report.failures.push(`${id}.${parameter.name}: ${key} was not drawn again (textures drawn for it: ${what})`);
+          if (!selective[key] || !same(selective[key], whole[key])) report.failures.push(`${id}.${parameter.name}: ${key} was not drawn again (textures drawn for it: ${what})`);
         }
         baker.nodeKeys = true;
         scene.setShadingParameters(id, original);

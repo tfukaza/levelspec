@@ -14,7 +14,7 @@ await mkdir(root, { recursive: true });
 const out = await mkdtemp(join(root, "run-"));
 const baked = process.env.COMPONENT_LOD_BAKE ? resolve(process.env.COMPONENT_LOD_BAKE) : join(out, "baked");
 if (!process.env.COMPONENT_LOD_BAKE) {
-  const cli = nativeExecutable("superspec", process.env.RUST_CLI);
+  const cli = nativeExecutable("levelspec-compiler", process.env.RUST_CLI);
   const budget = { texelsPerMeter: 1.5, probeSpacing: 4, bounces: 1, maxSamples: 16, probeSamples: 16, reflections: "off" };
   const { stdout } = await promisify(execFile)(cli, ["bake", "crates/engine/src/construction/fixtures/mid-rise-offices.aml",
     "--out", baked, "--resolution", "512", "--receivers", "hybrid", "--bake-budget", JSON.stringify(budget), "--json"],

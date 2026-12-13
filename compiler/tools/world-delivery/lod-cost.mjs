@@ -79,7 +79,7 @@ export async function measureAsset(file, {sceneIndex, leaves = false, materialLe
           for (const p of json.meshes[node.mesh].primitives) {
             const chain = [p.material, ...(materials[p.material]?.extensions?.MSFT_lod?.ids ?? [])];
             const binding = chain[Math.min(materialLevel ?? level, chain.length - 1)];
-            if (materials[binding]?.extras?.shadowOnly) { shadowOnlyPrimitives++; continue; }
+            if (materials[binding]?.extras?.materialSpec?.shadowOnly) { shadowOnlyPrimitives++; continue; }
             bindings.add(binding);
             primitives++;
             const count = json.accessors[p.indices ?? p.attributes.POSITION].count;

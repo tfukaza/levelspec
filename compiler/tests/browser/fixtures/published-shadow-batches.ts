@@ -43,7 +43,7 @@ async function makeGlb() {
   const box = new BoxGeometry(1, 1, 1);
   const plane = new PlaneGeometry(1.45, 1.45);
   const floorMaterial = new MeshStandardMaterial({ color: 0x9c9a8b, roughness: .95 });
-  floorMaterial.userData.castsShadow = false;
+  floorMaterial.userData.materialSpec = { version: 2, castsShadow: false };
   const casterMaterials = [0xb78a63, 0x536777, 0x8a7867].map(color => new MeshStandardMaterial({ color, roughness: .7 }));
   const place = (name: string, material: MeshStandardMaterial, size: [number, number, number], pos: [number, number, number]) => {
     const mesh = new Mesh(box, material);

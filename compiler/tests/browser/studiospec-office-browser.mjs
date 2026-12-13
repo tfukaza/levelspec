@@ -12,7 +12,7 @@ const evidence = resolve("generated/studiospec-office");
 await mkdir(evidence, { recursive: true });
 const outDir = await mkdtemp(resolve(evidence, "run-"));
 const root = resolve("editor"), base = "/construction-game/";
-await build({ configFile: false, root, base, publicDir: false, plugins: [officeStarter()], logLevel: "error",
+await build({ configFile: false, resolve: { dedupe: ["three"] }, root, base, publicDir: false, plugins: [officeStarter()], logLevel: "error",
   build: { outDir, rollupOptions: { input: resolve(root, "office.html") } } });
 const library = join(outDir, "tower");
 await mkdir(library);
@@ -32,7 +32,7 @@ for (const [file, floors] of [[stockOffice, 4], [tallOffice, 5]]) {
   })));
 }
 await publishModelLibrary(stockOffice, framedLibrary, cli, [tallOffice]);
-const server = await preview({ configFile: false, root, base, build: { outDir }, logLevel: "error",
+const server = await preview({ configFile: false, resolve: { dedupe: ["three"] }, root, base, build: { outDir }, logLevel: "error",
   preview: { host: "127.0.0.1", port: 0 } });
 let browser;
 try {

@@ -36,9 +36,10 @@ for (const filename of ["procedural-industrial.aml", "office-frontages.aml", "in
     const packetPath = resolve(directory, `${filename}.packet`);
     const file = await open(packetPath, "w+");
     try {
-      // Large building fixtures include every encoded image in the scene packet.
-      const native = spawnSync(nativeExecutable("superspec", process.env.RUST_CLI), ["scene", fixture], {
-        stdio: ["ignore", file.fd, "pipe"], windowsHide: true,
+      // Large building fixtures include every encoded image in the scene packet. The CPU material
+      // backend is the reference arithmetic Wasm shares; a native GPU bake may move a channel by one.
+      const native = spawnSync(nativeExecutable("levelspec-compiler", process.env.RUST_CLI), ["scene", fixture], {
+        stdio: ["ignore", file.fd, "pipe"], windowsHide: true, env: { ...process.env, SUPERSPEC_MATERIAL_BACKEND: "cpu" },
       });
       assert.ifError(native.error);
       assert.equal(native.status, 0, native.stderr.toString());

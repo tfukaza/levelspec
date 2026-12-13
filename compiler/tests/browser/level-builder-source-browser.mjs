@@ -12,7 +12,7 @@ async function browserModule(path, imports = {}) {
 }
 
 const rootUrl = await browserModule("../../browser/model/aml-root.ts");
-const planBuild = await build({ configFile: false, logLevel: "error", build: {
+const planBuild = await build({ configFile: false, resolve: { dedupe: ["three"] }, logLevel: "error", build: {
   write: false, lib: { entry: "editor/level-plan-source.ts", formats: ["es"] },
 } });
 const planCode = planBuild[0].output.find(chunk => chunk.type === "chunk" && chunk.isEntry).code;

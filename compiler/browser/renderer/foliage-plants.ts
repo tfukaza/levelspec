@@ -6,7 +6,7 @@ import { foliageAtlasLoader, paintFoliageAtlas, prefetchFoliageAtlas, type Paint
 import { followPaintedFinishing, programSun, programTime } from "./shade.ts";
 import { FAMILY_FUNCTIONS, FAMILY_UNIFORMS, fieldUniforms, programChunk, receiverUniforms, type FoliageProfile, type FoliageProgram } from "./foliage.ts";
 import { BATCH_INPUTS, LEAF_CARD_ATLAS } from "../../generated/contracts/index.ts";
-import { configureShadowOnlyMaterial } from "#render-engine";
+import { configureShadowOnlyMaterial, setMaterialFlags } from "#render-engine";
 
 /**
  * The plant families of the foliage view (roadmap stage 7, TreeSpec phase 5): a plant's levels of detail are batches
@@ -648,7 +648,7 @@ export function treeMaterial(look: FoliageLook, profile: FoliageProfile, program
   shared: Record<string, THREE.IUniform>, level: Record<string, THREE.IUniform>): THREE.Material {
   if (look.family === "shadow") {
     const material = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-    material.userData.shadowOnly = true;
+    setMaterialFlags(material, { shadowOnly: true });
     configureShadowOnlyMaterial(material, "webgl");
     return material;
   }

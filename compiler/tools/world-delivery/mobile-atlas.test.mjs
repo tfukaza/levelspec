@@ -14,7 +14,7 @@ const materialsCli = process.env.SUPERSPEC_TEXTURE_TEST_CLI;
 const mergeMobileAtlases = (json, options) => mergeAtlases(json, { ...options, cli: materialsCli });
 
 const PAGE = 256, SCALE = .25;
-const tier = { pageLimit: 1024, gutter: 4, smallGutter: 2, chartJoin: 3, meshes: "^building-\\d+$", unify: ["edge", "plain"], mergeBlend: true,
+const tier = { pageLimit: 1024, gutter: 4, smallGutter: 2, chartJoin: 3, meshes: "^building-\\d+$", unify: [], mergeBlend: true,
   linearLight: true, share: { representatives: 0, maxDifference: .2 } };
 const textureSize = (width, height) => ({ width: Math.round(width * SCALE), height: Math.round(height * SCALE) });
 
@@ -67,26 +67,16 @@ test("static color pages share a material while retaining baked lightmap UVs and
   }
 });
 
-test("mobile plain material classes preserve authored geometry profiles", () => {
-  const material = { extras: { worldSpecSurface: { family: "Building atlases", recipe: "architectural-concrete" } } };
+test("mobile material classes preserve authored geometry profiles", () => {
+  const material = { extras: {} };
   const classes = [undefined, "standard", "inventory", "hardware"].map(profile => {
     const tagged = structuredClone(material);
     if (profile) tagged.extras.superspec = { geometryDetail: { version: 1, profile } };
-    return materialClass(tagged, ["plain"]);
+    return materialClass(tagged);
   });
   assert.equal(new Set(classes.map(value => value.key)).size, 4);
   for (const [index, profile] of ["standard", "inventory", "hardware"].entries())
     assert.deepEqual(classes[index + 1].template.extras.superspec.geometryDetail, { version: 1, profile });
-});
-
-test("mobile plain material classes preserve authored probe filters", () => {
-  const classify = (probeFilter) => materialClass({
-    extras: { worldSpecSurface: { recipe: "painted ceramic", probeFilter } },
-  }, ["plain"]);
-  const full = classify("full"), coarse = classify("coarse");
-  assert.equal(full.template.extras.worldSpecSurface.probeFilter, "full");
-  assert.equal(coarse.template.extras.worldSpecSurface.probeFilter, "coarse");
-  assert.notEqual(full.key, coarse.key);
 });
 
 /** A building whose pages each carry rectangular charts, one quad per chart, as the bake
@@ -113,15 +103,14 @@ async function buildingFixture(pages, { layers = ["base", "normal", "surface"] }
     const base = await texture((x, y) => { const chart = inside(x, y); return chart ? chart.paint?.(x, y) ?? [...chart.color, chart.alpha ?? 255] : [255, 0, 255, 255]; });
     const material = { name: `building-0 / part / sheet ${pageIndex}`, doubleSided: true, ...(page.alpha ? { alphaMode: page.alpha } : {}),
       extras: { materialSpecNormalFrame: page.frameAspect === undefined ? true : { aspect: page.frameAspect },
-        sourceFinishes: ["wall / front"], worldSpecSurface: { family: "Masonry", surface: "Concrete and masonry",
-        recipe: "architectural-concrete", reflection: "none", label: "sheet " + pageIndex } },
+        sourceFinishes: ["wall / front"] },
       pbrMetallicRoughness: { baseColorTexture: { index: base } } };
     if (layers.includes("surface")) material.pbrMetallicRoughness.metallicRoughnessTexture = { index: await texture(() => [0, 200, 0, 255]) };
     if (layers.includes("normal")) material.normalTexture = { index: await texture(() => [128, 128, 255, 255]) };
     if (page.emissive) Object.assign(material, { emissiveTexture: { index: await texture((x, y) => inside(x, y) ? [...page.emissive, 255] : [0, 0, 0, 255]) }, emissiveFactor: [1, 1, 1] });
-    if (page.surface) Object.assign(material.extras.worldSpecSurface, page.surface);
+    if (page.pane) material.extras.materialSpec = { version: 2, pane: true };
     if (page.materialSpec) material.extras.materialSpec = page.materialSpec(base);
-    if (page.edge) Object.assign(material, { occlusionTexture: { index: await texture(() => [200, 100, 0, 255]), strength: 0 } }, (material.extras.materialSpecEdge = { from: .3, to: .06 }, {}));
+    if (page.occlusion) material.occlusionTexture = { index: await texture(() => [200, 200, 200, 255]) };
     const positions = [], uvs = [], colors = [], aspects = [], indices = [];
     for (const chart of page.charts) {
       const first = positions.length / 3;
@@ -474,8 +463,7 @@ test("separately placed meshes join into one material where they stood, split by
     for (let i = 0; i < raw.length; i += 4) raw.set([...colors[index], 255], i);
     const texture = json.textures.push({ sampler: 0, source: json.images.push({ mimeType: "image/png",
       bufferView: view(await sharp(raw, { raw: { width: 64, height: 64, channels: 4 } }).png().toBuffer()) }) - 1 }) - 1;
-    const material = json.materials.push({ name: "Arena concrete " + index, extras: { worldSpecConcrete: true, worldSpecSurface: { family: "Masonry",
-      surface: "Concrete and masonry", recipe: "architectural-concrete", wear: "masonry", reflection: "masonry" } }, pbrMetallicRoughness: { baseColorTexture: { index: texture } } }) - 1;
+    const material = json.materials.push({ name: "Arena concrete " + index, pbrMetallicRoughness: { baseColorTexture: { index: texture } } }) - 1;
     const tiles = index === 3, local = [[-1, 0, 0], [1, 0, 0], [1, 1, 0], [-1, 1, 0]], uv = [[.1, .1], [.9, .1], [.9, .9], [.1, .9]].map(pair => pair.map(value => tiles ? value * 4 : value));
     json.meshes.push({ name: "brush-" + index, primitives: [{ mode: 4, material, indices: accessor(Uint16Array.from([0, 1, 2, 0, 2, 3]), "SCALAR", 5123),
       attributes: { POSITION: accessor(Float32Array.from(local.flat()), "VEC3", 5126, { min: [-1, 0, 0], max: [1, 1, 0] }),
@@ -487,7 +475,7 @@ test("separately placed meshes join into one material where they stood, split by
       normal: turned ? [1, 0, 0] : [0, 0, 1] });
   }
   const replacement = new Map();
-  const { pages, report } = await mergeMobileAtlases(json, { tier: { ...tier, unify: ["plain"], placedMeshes: "^brush-\\d+$", placedCells: 2 }, read: async id => views[id], replacement, textureSize });
+  const { pages, report } = await mergeMobileAtlases(json, { tier: { ...tier, placedMeshes: "^brush-\\d+$", placedCells: 2 }, read: async id => views[id], replacement, textureSize });
   assert.equal(report.placedPrimitives, 3);
   const bytesOf = id => replacement.get(id)?.bytes ?? pages.get(id) ?? views[id];
   const read = id => {
@@ -501,7 +489,6 @@ test("separately placed meshes join into one material where they stood, split by
   const merged = json.meshes[joined.mesh].primitives;
   assert.equal(merged.length, 3, "one primitive per occupied ground cell");
   assert.equal(new Set(merged.map(primitive => primitive.material)).size, 1);
-  assert.equal(json.materials[merged[0].material].extras.worldSpecConcrete, true);
   const found = new Set();
   for (const primitive of merged) {
     const position = read(primitive.attributes.POSITION), normal = read(primitive.attributes.NORMAL), uv = read(primitive.attributes.TEXCOORD_0);
@@ -523,27 +510,29 @@ test("separately placed meshes join into one material where they stood, split by
 
 test("what a tier gives up is merged, and nothing else", async () => {
   const chart = (x, color, alpha) => ({ x, y: 16, w: 64, h: 64, color, alpha });
-  const glazing = { family: "Building atlases", surface: "Transparent surfaces", recipe: "architectural-glazing" };
-  const steel = { family: "Building atlases", surface: "Mixed surfaces with metal", recipe: "weathered-steel", finish: "weathered-steel", wear: "worn", reflection: "box" };
-  const fittings = { ...steel, recipe: "stock-hardware", finish: "stock-hardware", wear: "maintained", reflection: "virtual" };
+  const constant = () => ({ version: 2, live: [{ id: "lightFloor", version: 2, arguments: { color: { components: [{ value: .2 }, { value: .3 }, { value: .4 }] } } }] });
   const pages = [
-    { alpha: "BLEND", surface: glazing, emissive: [250, 220, 120], charts: [chart(8, [90, 110, 120], 120)] }, { alpha: "BLEND", surface: glazing, charts: [chart(100, [60, 80, 90], 90)] },
-    { surface: steel, edge: true, charts: [chart(8, [150, 150, 160])] }, { surface: steel, charts: [chart(100, [120, 90, 70])] }, { surface: fittings, charts: [chart(8, [200, 180, 40])] },
+    { alpha: "BLEND", pane: true, emissive: [250, 220, 120], charts: [chart(8, [90, 110, 120], 120)] }, { alpha: "BLEND", pane: true, charts: [chart(100, [60, 80, 90], 90)] },
+    { occlusion: true, charts: [chart(8, [150, 150, 160])] }, { charts: [chart(100, [120, 90, 70])] }, { materialSpec: constant, charts: [chart(8, [200, 180, 40])] },
   ];
   const kept = await building(pages, { tier: { unify: [] } });
-  assert.equal(kept.primitives.length, 5, "without leave to unify, every difference keeps its material");
-  const { primitives } = await building(pages, { tier: { unify: ["noEdge", "hardware", "glazingSides", "glazingGlow"] } });
-  assert.equal(primitives.length, 2);
-  const glass = primitives.find(({ material }) => material.alphaMode === "BLEND"), metal = primitives.find(({ material }) => material.alphaMode !== "BLEND");
-  assert.ok(!glass.material.doubleSided && metal.material.doubleSided, "only the glass turns single-sided");
-  assert.ok(!metal.material.occlusionTexture && !metal.material.extras.materialSpecEdge);
-  assert.equal(metal.material.extras.worldSpecSurface.finish, "weathered-steel");
-  assert.equal(metal.sources.length, 12);
+  assert.equal(kept.primitives.length, pages.length, "without leave to unify, every difference keeps its material");
+  const { primitives } = await building(pages, { tier: { unify: ["glazingSides", "glazingGlow"] } });
+  assert.ok(primitives.length < kept.primitives.length);
+  const glass = primitives.filter(({ material }) => material.alphaMode === "BLEND");
+  assert.equal(glass.length, 1, "lit and unlit panes share a material");
+  const [pane] = glass, opaque = primitives.filter(({ material }) => material.alphaMode !== "BLEND");
+  assert.ok(!pane.material.doubleSided && opaque.every(({ material }) => material.doubleSided), "only the pane turns single-sided");
+  assert.equal(pane.material.extras.materialSpec.pane, true);
+  const live = opaque.filter(({ material }) => material.extras.materialSpec?.live);
+  assert.ok(live.length === 1 && live[0].sources.every(vertex => vertex.page === 4), "a live operation keeps its own material");
+  const occluded = opaque.filter(({ material }) => material.occlusionTexture);
+  assert.ok(occluded.length === 1 && occluded[0].sources.every(vertex => vertex.page === 2), "occlusion still keeps its own material");
   // The lit pane still glows its own colour and the unlit pane emits nothing.
-  for (let quad = 0; quad < glass.sources.length; quad += 4) {
-    const u = (glass.uv[quad * 2] + glass.uv[(quad + 2) * 2]) / 2, v = (glass.uv[quad * 2 + 1] + glass.uv[(quad + 2) * 2 + 1]) / 2;
-    close(bilinear(glass.emissive, u, v), pages[glass.sources[quad].page].emissive ?? [0, 0, 0], 2.5, "pane emission");
-    close(bilinear(glass.base, u, v), [...glass.sources[quad].chart.color, glass.sources[quad].chart.alpha], 2.5, "pane colour and coverage");
+  for (let quad = 0; quad < pane.sources.length; quad += 4) {
+    const u = (pane.uv[quad * 2] + pane.uv[(quad + 2) * 2]) / 2, v = (pane.uv[quad * 2 + 1] + pane.uv[(quad + 2) * 2 + 1]) / 2;
+    close(bilinear(pane.emissive, u, v), pages[pane.sources[quad].page].emissive ?? [0, 0, 0], 2.5, "pane emission");
+    close(bilinear(pane.base, u, v), [...pane.sources[quad].chart.color, pane.sources[quad].chart.alpha], 2.5, "pane colour and coverage");
   }
 });
 
@@ -553,7 +542,7 @@ test("untextured primitives that differ only in colour become one, in the same c
   const accessor = (array, type, componentType, extra = {}) => { views.push(Buffer.from(array.buffer)); return json.accessors.push({ bufferView: json.bufferViews.push({ buffer: 0, byteLength: array.byteLength }) - 1,
     type, componentType, count: array.length / (type === "SCALAR" ? 1 : 3), ...extra }) - 1; };
   const part = (id, factor, extra = {}, vertexColor) => {
-    const material = json.materials.push({ name: "Duct register " + id, pbrMetallicRoughness: { baseColorFactor: factor, metallicFactor: 0 }, extras: { worldSpecDuct: true }, ...extra }) - 1;
+    const material = json.materials.push({ name: "Duct register " + id, pbrMetallicRoughness: { baseColorFactor: factor, metallicFactor: 0 }, ...extra }) - 1;
     json.meshes[0].primitives.push({ mode: 4, material, indices: accessor(Uint16Array.from([0, 1, 2]), "SCALAR", 5123), attributes: {
       POSITION: accessor(Int16Array.from([id * 100, 0, 0, id * 100 + 10, 0, 0, id * 100, 10, 0]), "VEC3", 5122, { normalized: true }),
       NORMAL: accessor(Int16Array.from([0, 0, 32767, 0, 0, 32767, 0, 0, 32767]), "VEC3", 5122, { normalized: true }),
@@ -566,7 +555,6 @@ test("untextured primitives that differ only in colour become one, in the same c
   assert.equal(json.meshes[0].primitives.length, 2, "the double-sided part keeps its own material");
   const merged = json.meshes[0].primitives.find(primitive => json.accessors[primitive.indices].count === 9), material = json.materials[merged.material];
   assert.equal(material.pbrMetallicRoughness.baseColorFactor, undefined);
-  assert.equal(material.extras.worldSpecDuct, true);
   const at = id => { const a = json.accessors[id], bytes = replacement.get(a.bufferView).bytes; return { a, bytes, stride: json.bufferViews[a.bufferView].byteStride }; };
   const position = at(merged.attributes.POSITION), color = at(merged.attributes.COLOR_0);
   for (let vertex = 0; vertex < 9; vertex++) {
@@ -595,8 +583,7 @@ test("charts that cover different halves of the same rectangle do not share texe
       uvs.push(Math.round((rect.x + s * side) / PAGE * 65535), Math.round((rect.y + t * side) / PAGE * 65535));
     }
     json.meshes[0].primitives.push({ mode: 4, indices: accessor(Uint16Array.from(positions.map((_, i) => i).slice(0, positions.length / 3)), "SCALAR", 5123),
-      material: json.materials.push({ name: "sheet " + half, doubleSided: true, extras: { materialSpecNormalFrame: true, worldSpecSurface: { family: "Masonry", surface: "Concrete and masonry",
-        recipe: "architectural-concrete", reflection: "none" } }, pbrMetallicRoughness: { baseColorTexture: { index: texture } } }) - 1,
+      material: json.materials.push({ name: "sheet " + half, doubleSided: true, extras: { materialSpecNormalFrame: true }, pbrMetallicRoughness: { baseColorTexture: { index: texture } } }) - 1,
       attributes: { POSITION: accessor(Int16Array.from(positions), "VEC3", 5122, { normalized: true }), NORMAL: accessor(Int16Array.from(positions.map((_, i) => i % 3 === 2 ? 32767 : 0)), "VEC3", 5122, { normalized: true }),
         COLOR_0: accessor(new Uint8Array(positions.length).fill(255), "VEC3", 5121, { normalized: true }), TEXCOORD_0: accessor(Uint16Array.from(uvs), "VEC2", 5123, { normalized: true }),
         _MS_ASPECT: accessor(new Float32Array(positions.length / 3).fill(1), "SCALAR", 5126) } });

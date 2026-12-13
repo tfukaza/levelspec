@@ -20,7 +20,7 @@ const pane = (id, x) => ({
     parts: [{ id: "pane", generator: { kind: "panel", width: 1, height: 1, thickness: 0.01 }, slots: { front: "front" } }] }),
 });
 const project = {
-  schemaVersion: 1, kind: "material", entry: "glass.material.ts", parameters: {}, seed: 0, resolution: 64, mapping: "world",
+  schemaVersion: 1, kind: "geometry", entry: "glass.material.ts", parameters: {}, seed: 0, resolution: 64, mapping: "world",
   inspection: "final", domain: [1, 1], base: { kind: "swatch" }, target: { scope: "mesh", enabled: false }, assets: {},
   modules: { "glass.material.ts": recipe("GLASS"), "cutout.material.ts": recipe("CUTOUT"), "dust.material.ts": recipe("DUST"), "clouding.material.ts": recipe("CLOUDING"),
     "thinning.material.ts": recipe("THINNING"), "frame.material.ts": recipe("GLASS").replace(", opacity: 0.4", "") },
@@ -45,13 +45,15 @@ const server = createServer(async (request, response) => {
   } catch { response.writeHead(404).end(); }
 });
 await new Promise(done => server.listen(0, "127.0.0.1", done));
-const browser = await launchBrowser();
+// The Studio bakes on WebGPU (its maps drawn on the hidden WebGL view); its WebGL fallback draws plain PBR without a bake.
+const browser = await launchBrowser({ webgpu: true });
 try {
   const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  // The item catalog is served by the native Studio alone; this static server answers it with 404, which the page ignores.
   page.on("console", message => {
-    if (message.type() === "error") errors.push(`${message.location().url} ${message.text()}`);
+    if (message.type() === "error" && !message.location().url.includes("/api/geometry-catalog")) errors.push(`${message.location().url} ${message.text()}`);
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/geometry.html?ao=off&shadows=off&gpuprobe`);
   await page.waitForFunction(() => document.querySelector("#status")?.dataset.state === "ready", {}, { timeout: 600000 });

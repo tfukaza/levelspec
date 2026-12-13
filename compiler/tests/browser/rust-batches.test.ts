@@ -97,7 +97,7 @@ test("a canonical foliage shadow proxy keeps off-camera instances across represe
   });
   assert.ok(shadow.layers.test(camera.layers), "WebGL admits shadow casters through the view camera's layer mask");
   assert.equal(shadow.material.colorWrite || shadow.material.depthWrite,false);
-  assert.equal(shadow.material.userData.shadowOnly,true);
+  assert.equal(shadow.material.userData.materialSpec?.shadowOnly,true);
   const original = shadow.instanceMatrix.array.slice();
   const frame = (ceiling: number) => {
     camera.updateMatrixWorld();

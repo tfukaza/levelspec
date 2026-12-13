@@ -20,11 +20,9 @@ export function scaleSpecularFixtures(portableEdges, lighting) {
       fixture.scenes[fixture.scene ?? 0].nodes = [fill, receiver, caster];
       const slab = fixture.materials[0];
       Object.assign(slab.pbrMetallicRoughness, { baseColorFactor: [.22, .38, .28, 1], metallicFactor: 1, roughnessFactor: .58 });
-      // No diffuse albedo, environment, emission, or legacy metal reflection contributes to the test surface.
-      slab.extras = { ...slab.extras, worldSpecSurface: {} };
       const factor = mode === "cut" ? { value: .45 } : mode === "negative" ? { value: -.2 }
         : mode === "packed" ? scaleFactor : mode === "missing" ? { ...scaleFactor, texture: 99 } : scaleValue;
-      if (mode !== "off") slab.extras.materialSpec = { live: [{ id: "scaleSpecular", version: 2, stage: "lighting-composition", arguments: { factor } }] };
+      if (mode !== "off") slab.extras = { ...slab.extras, materialSpec: { version: 2, live: [{ id: "scaleSpecular", version: 2, stage: "lighting-composition", arguments: { factor } }] } };
       fixtures.set(`scale-specular-${scope}-${illumination}-${mode}.gltf`, fixture);
     }
   }
@@ -33,7 +31,7 @@ export function scaleSpecularFixtures(portableEdges, lighting) {
 
 /** Check the primary specular lobe and the sun’s coverage independently of its shadow intensity. */
 export async function checkScaleSpecular(page, open, image) {
-  for (const backend of ["webgl", "webgpu"]) {
+  for (const backend of ["webgpu"]) { // WebGL draws plain PBR: live operations are WebGPU only.
     const view = { edgeboost: "off", ao: "off", aa: "off", profile: "/fixtures/portable-diffuse-profile.json",
       camera: "1 3.8 3.5", target: "1 .6 0", fov: "44" };
     const specular = async (scope, illumination, mode, variation) => {

@@ -89,8 +89,7 @@ async function collect(json, source, stage) {
   async function visit(nodeId, parent, moving = false) {
     const node = json.nodes[nodeId];
     const world = parent.clone().multiply(node.matrix ? new Matrix4().fromArray(node.matrix) : transform(node.translation, node.rotation, node.scale));
-    moving ||= node.extras?.dynamic === true || node.skin !== undefined || animated.has(nodeId) ||
-      (scene.extras?.modernIndustrialCableDrag === 1 && /^high-voltage-plug-[123]$/.test(node.extras?.objectId ?? ""));
+    moving ||= node.extras?.dynamic === true || node.skin !== undefined || animated.has(nodeId);
     if (node.extensions?.MSFT_lod) complete = false;
     if (node.mesh !== undefined) {
       const mesh = json.meshes[node.mesh];
@@ -118,14 +117,13 @@ async function collect(json, source, stage) {
       const instanceBounds = new Box3();
       for (let index = 0; index < mesh.primitives.length; index++) {
         const primitive = mesh.primitives[index], material = json.materials?.[primitive.material];
-        if (material?.extras?.shadowOnly === true) {
+        if (material?.extras?.materialSpec?.shadowOnly === true) {
           // The runtime casts this proxy without making it a lightmap receiver.
           complete = false;
           continue;
         }
         if (material?.alphaMode === "BLEND" || material?.extensions?.KHR_materials_transmission) continue;
         if (moving || node.extras?.foliage || node.extras?.superspecFoliage === true
-          || (scene.extras?.modernIndustrialCableDrag === 1 && primitive.attributes._CABLE_STATION !== undefined)
           || primitive.targets?.length || (primitive.mode ?? 4) !== 4
           || material?.alphaMode === "MASK" || material?.extensions?.KHR_materials_unlit || primitive.extensions?.KHR_draco_mesh_compression) {
           complete = false;

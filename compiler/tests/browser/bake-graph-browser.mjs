@@ -12,7 +12,7 @@ import { build } from "vite";
 import { launchBrowser } from "../../tools/browser.mjs";
 
 const root = resolve("generated/bake-graph-browser");
-await build({ configFile: false, root: "tests/browser", publicDir: false, logLevel: "warn",
+await build({ configFile: false, resolve: { dedupe: ["three"] }, root: "tests/browser", publicDir: false, logLevel: "warn",
   build: { outDir: root, emptyOutDir: true, rollupOptions: { input: resolve("tests/browser/bake-graph.html") } } });
 const server = createServer(async (request, response) => {
   try {

@@ -69,7 +69,7 @@ pub(super) fn stock_asset(
     let materials = [
         json!({"name":"Rolling olive turf", "pbrMetallicRoughness":{"metallicFactor":0,"roughnessFactor":0.96}}),
         json!({"name":"Soft olive grass", "pbrMetallicRoughness":{"metallicFactor":0,"roughnessFactor":0.96,"baseColorTexture":{"index":0}},
-            "alphaMode":"BLEND", "extras":{"castsShadow":false}}),
+            "alphaMode":"BLEND", "extras":{"materialSpec":{"version":2,"castsShadow":false}}}),
         json!({"name":"Tall grass tips", "pbrMetallicRoughness":{"metallicFactor":0,"roughnessFactor":0.96,"baseColorTexture":{"index":0}},
             "alphaMode":"MASK", "alphaCutoff":cutoff}),
     ];

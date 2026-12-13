@@ -57,11 +57,10 @@ const styledWorld = structuredClone(plain);
 styledWorld.extras = { superspec: { lighting } };
 const styledScene = styledWorld.scenes[styledWorld.scene ?? 0];
 styledScene.extras = { worldSpec: true, worldSpecRender: { version: 1, style: { version: 1 } } };
-styledWorld.materials[0].extras = { ...styledWorld.materials[0].extras, worldSpecConcrete: true };
 const materialEdgeWorld = structuredClone(styledWorld);
-materialEdgeWorld.materials[0].extras.materialSpec = {
+materialEdgeWorld.materials[0].extras = { materialSpec: {
   live: [{ id: "edgeGlint", version: 2, stage: "shading-normal", arguments: { mask: { value: 1 }, diffuse: { value: .5 } } }],
-};
+} };
 const sceneEdgeWorld = structuredClone(styledWorld);
 sceneEdgeWorld.scenes[sceneEdgeWorld.scene ?? 0].extras.worldSpecRender.style.edges = { light: true };
 const bothEdgesWorld = { ...sceneEdgeWorld, materials: materialEdgeWorld.materials };
@@ -162,7 +161,7 @@ for (const mode of ["off", "constant"]) {
   Object.assign(duct.pbrMetallicRoughness, { baseColorFactor: [1, 1, 1, 1], baseColorTexture: { index: 0 },
     metallicFactor: enamel.metalness, roughnessFactor: enamel.roughness, metallicRoughnessTexture: { index: 2 } });
   duct.normalTexture = { index: 1, scale: enamel.normalScale };
-  duct.extras = { ...duct.extras, materialSpec: { version: 1, live: enamel.live.filter(operation => mode === "constant" || operation.id !== "lightFloor") } };
+  duct.extras = { ...duct.extras, materialSpec: { version: 2, live: enamel.live.filter(operation => mode === "constant" || operation.id !== "lightFloor") } };
   floorFixtures.set(`light-floor-enamel-${mode}.gltf`, fixture);
 }
 const floorChannels = { red: 31, green: 209, blue: 128, mask: 255 };
@@ -194,7 +193,7 @@ for (const scope of ["ordinary", "world"]) for (const mode of ["off", "neutral",
   }
   const duct = fixture.materials.find(material => material.name === "duct");
   duct.pbrMetallicRoughness = { baseColorFactor: [.7, .58, .65, 1], baseColorTexture: { index: 0 }, metallicFactor: 1, roughnessFactor: .21 };
-  duct.extras = { worldSpecSurface: { family: "Fixture", surface: "Metal", recipe: "authored-test" } };
+  duct.extras = {};
   fixture.images[1].uri = "environment-arguments.png";
   const diffuse = mode.startsWith("diffuse"), coat = mode.startsWith("clearcoat");
   if (diffuse || coat) {
@@ -234,18 +233,8 @@ serviceWorld.extras.superspec.lighting = {
   ambient: { intensity: .04 }, environment: { source: "none", intensity: 0 }, toneMapping: "none",
 };
 const serviceDuct = serviceWorld.materials.find(material => material.name === "duct");
-serviceDuct.extras = { ...serviceDuct.extras, worldSpecDuct: true };
+serviceDuct.extras = {};
 serviceDuct.pbrMetallicRoughness.metallicFactor = .7;
-const serviceEdgeWorld = structuredClone(serviceWorld);
-const serviceEdge = serviceEdgeWorld.materials.find(material => material.name === "duct");
-const serviceEdgeImage = (serviceEdgeWorld.images ??= []).push({ uri: "edge-arguments.png" }) - 1;
-serviceEdge.occlusionTexture = { index: (serviceEdgeWorld.textures ??= []).push({ source: serviceEdgeImage }) - 1, strength: 0 };
-serviceEdge.extras.materialSpecEdge = { from: 0.8, to: 0.2, gain: .65 };
-const combinedSunEdgeWorld = structuredClone(serviceEdgeWorld);
-combinedSunEdgeWorld.materials.find(material => material.name === "duct").extras.materialSpec = { live: [{
-  id: "grazingFalloff", version: 2, stage: "shading-normal",
-  arguments: { from: { value: .8 }, to: { value: .2 }, mask: { value: 0 } },
-}] };
 const satinOperations = new Map();
 for (const [scope, modes] of [["world", ["typed", "retired", "zero"]], ["ordinary", ["off", "typed", "packed"]]]) {
   for (const mode of modes) {
@@ -292,29 +281,23 @@ for (const [scope, surface] of [["ordinary", "metal"], ["world", "dielectric"]])
       amount = { channel: 0, texture: 99, scale: .45, offset: 0 };
     }
     if (mode !== "off" && mode !== "retired") extras.materialSpec = { live: [{ id: "specularBands",
-      version: mode === "unsupported" ? 2 : 1, stage: "lighting-composition", arguments: mode === "default" ? {} : { amount },
+      version: mode === "unsupported" ? 1 : 2, stage: "lighting-composition", arguments: mode === "default" ? {} : { amount },
     }] };
     authoredSpecularBands.set(`specular-authored-${scope}-${mode}.gltf`, fixture);
   }
 }
-const grainWorld = structuredClone(styledWorld);
-grainWorld.images = [{ uri: "concrete-grain.png" }];
-grainWorld.textures = [{ source: 0 }];
-grainWorld.scenes[grainWorld.scene ?? 0].extras.worldSpecConcreteDetail = {
-  version: 1, texture: 0, metersPerTile: .65, mean: .5, strength: .65, micro: { metersPerTile: .025, strength: .45 },
-};
-const grainTile = new PNG({ width: 16, height: 16 });
+const drainTile = new PNG({ width: 16, height: 16 });
 for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
   const red = 48 + (x * 67 + y * 31 + x * y * 13) % 160;
-  grainTile.data.set([red, red, red, 255], 4 * (y * 16 + x));
+  drainTile.data.set([red, red, red, 255], 4 * (y * 16 + x));
 }
 const radialWorld = structuredClone(styledWorld);
 radialWorld.extras.superspec.lighting = {
   ...lighting, lights: [{ ...lighting.lights[0], intensity: 0, castsShadow: false }],
   ambient: { intensity: 0 }, environment: { source: "none", intensity: 0 }, toneMapping: "none",
 };
-radialWorld.images = grainWorld.images;
-radialWorld.textures = grainWorld.textures;
+radialWorld.images = [{ uri: "drain-base.png" }];
+radialWorld.textures = [{ source: 0 }];
 const radialDrain = radialWorld.materials.find(material => material.name === "drain");
 Object.assign(radialDrain.pbrMetallicRoughness, { baseColorTexture: { index: 0 }, metallicFactor: 1, roughnessFactor: .45 });
 radialDrain.extras = { ...radialDrain.extras, materialSpec: { live: [{
@@ -337,77 +320,6 @@ radialWorld.accessors[drainAttributes.TEXCOORD_0].bufferView = radialWorld.buffe
 }) - 1;
 const radialControl = structuredClone(radialWorld);
 radialControl.materials.find(material => material.name === "drain").extras.materialSpec.live[0].arguments.radial.value = 0;
-const wearWorld = structuredClone(serviceWorld);
-wearWorld.images = [{ uri: "finish-details.png" }, { uri: "concrete-grain.png" }];
-wearWorld.samplers = [{ wrapS: 10497, wrapT: 10497 }];
-wearWorld.textures = [{ source: 0, sampler: 0 }, { source: 1, sampler: 0 }];
-const finishTile = new PNG({ width: 16, height: 16 });
-for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-  finishTile.data.set([112 + 2 * x, 128, 144 - 2 * y, 64 + 12 * y], 4 * (y * 16 + x));
-}
-const ductAttrs = wearWorld.meshes.find(mesh => mesh.name === "duct").primitives[0].attributes;
-const ductPositions = wearWorld.accessors[ductAttrs.POSITION];
-const ductOffset = 28 + jsonLength + wearWorld.bufferViews[ductPositions.bufferView].byteOffset;
-const ductUv = Buffer.alloc(ductPositions.count * 8);
-for (let vertex = 0; vertex < ductPositions.count; vertex++) {
-  const x = binary.readFloatLE(ductOffset + vertex * 12);
-  const y = binary.readFloatLE(ductOffset + vertex * 12 + 4);
-  const z = binary.readFloatLE(ductOffset + vertex * 12 + 8);
-  ductUv.writeFloatLE(x * 2 + y, vertex * 8);
-  ductUv.writeFloatLE(z * 2 + y, vertex * 8 + 4);
-}
-const ductBuffer = wearWorld.buffers.push({ uri: "duct-uv.bin", byteLength: ductUv.length }) - 1;
-wearWorld.accessors[ductAttrs.TEXCOORD_0].bufferView = wearWorld.bufferViews.push({
-  buffer: ductBuffer, byteOffset: 0, byteLength: ductUv.length, target: 34962,
-}) - 1;
-const wearDuct = wearWorld.materials.find(material => material.name === "duct");
-wearDuct.pbrMetallicRoughness.metallicRoughnessTexture = { index: 1 };
-wearDuct.extras.worldSpecSurface = { finish: "test-galvanized", wear: "test-chipped", detailTexture: 0 };
-wearWorld.scenes[wearWorld.scene ?? 0].extras.worldSpecFinishes = {
-  finishes: { "test-galvanized": {
-    coatingResponse: .8, edgeDiffuse: .1, edgeSpecular: .4, edgeWidth: 1, normalPull: .15,
-    alignmentThreshold: .7, alignmentFeather: .12, filterMix: .2, brushThreshold: .4,
-    brushWidth: .3, brushBrightness: .25, brushScale: .14, skyRed: .7, skyGreen: .8, skyBlue: 1, reflection: 0,
-  } },
-  wear: { "test-chipped": { chipDepth: .003, chipCoverage: .55, chipScale: .04, chipPolish: .25, chipDiffuse: -.45 } },
-};
-const noWearWorld = structuredClone(wearWorld);
-delete noWearWorld.materials.find(material => material.name === "duct").extras.worldSpecSurface.wear;
-const rolledWear = structuredClone(serviceEdgeWorld);
-const rolledDuct = rolledWear.materials.find(material => material.name === "duct");
-Object.assign(rolledDuct.extras.materialSpecEdge, { width: .38, polish: .17 });
-const creasedWear = structuredClone(rolledWear);
-const creaseDuct = creasedWear.materials.find(material => material.name === "duct");
-Object.assign(creaseDuct.extras.materialSpecEdge, { width: .14, creases: true });
-const creaseDistances = Buffer.alloc(ductPositions.count * 16);
-const xCenter = (ductPositions.min[0] + ductPositions.max[0]) * .5;
-const zCenter = (ductPositions.min[2] + ductPositions.max[2]) * .5;
-for (let vertex = 0; vertex < ductPositions.count; vertex++) {
-  const x = binary.readFloatLE(ductOffset + vertex * 12);
-  const z = binary.readFloatLE(ductOffset + vertex * 12 + 8);
-  creaseDistances.writeFloatLE(x - xCenter, vertex * 16);
-  creaseDistances.writeFloatLE(z - zCenter, vertex * 16 + 4);
-  creaseDistances.writeFloatLE(.5, vertex * 16 + 8);
-  creaseDistances.writeFloatLE(-.5, vertex * 16 + 12);
-}
-const creaseBuffer = creasedWear.buffers.push({ uri: "duct-creases.bin", byteLength: creaseDistances.length }) - 1;
-const creaseView = creasedWear.bufferViews.push({ buffer: creaseBuffer, byteOffset: 0, byteLength: creaseDistances.length, target: 34962 }) - 1;
-const creaseAccessor = creasedWear.accessors.push({ bufferView: creaseView, componentType: 5126, count: ductPositions.count, type: "VEC4" }) - 1;
-creasedWear.meshes.find(mesh => mesh.name === "duct").primitives[0].attributes._MS_CREASE = creaseAccessor;
-const arrisWorld = structuredClone(noWearWorld);
-delete arrisWorld.scenes[arrisWorld.scene ?? 0].extras.worldSpecFinishes;
-arrisWorld.images = [{ uri: "arris-properties.png" }];
-arrisWorld.textures = [{ source: 0, sampler: 0 }];
-const arrisDuct = arrisWorld.materials.find(material => material.name === "duct");
-delete arrisDuct.extras.worldSpecSurface;
-arrisDuct.extras.worldSpecScreenArris = 1;
-arrisDuct.pbrMetallicRoughness.metallicRoughnessTexture.index = 0;
-const arrisTile = new PNG({ width: 32, height: 32 });
-for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
-  arrisTile.data.set([20 + 14 * Math.abs(15 - x), 185, 165, 255], 4 * (y * 32 + x));
-}
-const arrisControl = structuredClone(arrisWorld);
-delete arrisControl.materials.find(material => material.name === "duct").extras.worldSpecScreenArris;
 const horizonWorld = structuredClone(styledWorld);
 horizonWorld.scenes[horizonWorld.scene ?? 0].extras.worldSpecRender.style.occlusion = {
   method: "horizon", radius: .45, intensity: 3, thickness: .25, tint: .8,
@@ -450,7 +362,7 @@ worktopProbeWorld.materials.find(material => material.name === worktopDrain.name
   live: [{ id: "reflectionProbe", version: 2, stage: "environment-reflection", arguments: { brightness: { value: 1.8 } } }],
 } };
 const portableReflectionFiles = new Map();
-for (const scope of ["ordinary", "world"]) for (const mode of ["off", "local", "unavailable", "legacy"]) {
+for (const scope of ["ordinary", "world"]) for (const mode of ["off", "local", "unavailable"]) {
   const world = structuredClone(worktopProbeWorld);
   const scene = world.scenes[world.scene ?? 0];
   const reflections = worktopReflections;
@@ -460,7 +372,6 @@ for (const scope of ["ordinary", "world"]) for (const mode of ["off", "local", "
   const material = world.materials.find(entry => entry.name === worktopDrain.name);
   material.name = "authored-probe-receiver";
   if (mode === "off") delete material.extras;
-  if (mode === "legacy") material.extras = { worldSpecSurface: { reflection: "box" } };
   world.extras.superspec.lighting = { version: 1, lights: [], ambient: { intensity: 0 },
     environment: { source: "none", intensity: 0 }, toneMapping: "none" };
   portableReflectionFiles.set(`/fixtures/reflection-${scope}-${mode}.gltf`, JSON.stringify(world));
@@ -540,28 +451,18 @@ const probeBuffer = probeWorld.buffers.push({ uri: "probes.bin", byteLength: pro
 const probeView = probeWorld.bufferViews.push({ buffer: probeBuffer, byteOffset: 0, byteLength: probeBytes.byteLength }) - 1;
 probeWorld.scenes[probeWorld.scene ?? 0].extras.superspec = { lighting: { version: 1,
   probes: { version: 1, encoding: "rgb16f", bufferView: probeView, origin: originProbe, dimensions, spacing } } };
-const probeEdge = structuredClone(probeWorld);
-const probeMask = new PNG({ width: 1, height: 1 });
-probeMask.data.set([255, 160, 0, 255]);
-probeEdge.images = [{ uri: "probe-ao.png" }];
-probeEdge.textures = [{ source: 0 }];
-const probeReceiver = probeEdge.materials[0];
-probeReceiver.occlusionTexture = { index: 0 };
-probeReceiver.extras.materialSpecEdge = { from: 0, to: 1, gain: 2 };
-const atlasProbeEdge = structuredClone(probeEdge);
+const atlasProbePlain = structuredClone(probeWorld);
 // The atlas owns this receiver. Its red and blue distinguish it from the volume.
 const atlasProbeBuf = Buffer.from([0, 0, 157, 78, 255, 255]);
 atlasProbeBuf.writeUInt16LE(DataUtils.toHalfFloat(.2126 + .7152 * .125 + .0722 * .5), 0);
-atlasProbeEdge.extras.superspec.lighting.lights = [{ ...lighting.lights[0], intensity: 0, castsShadow: false }];
-const atlasReceiver = atlasProbeEdge.meshes[0].primitives[0].attributes;
+atlasProbePlain.extras.superspec.lighting.lights = [{ ...lighting.lights[0], intensity: 0, castsShadow: false }];
+const atlasReceiver = atlasProbePlain.meshes[0].primitives[0].attributes;
 atlasReceiver._SUPERSPEC_LIGHT_UV = atlasReceiver.TEXCOORD_0;
-atlasProbeEdge.meshes[0].primitives[0].extras = { superspecLightmapPage: 0 };
-const atlasProbeBuffer = atlasProbeEdge.buffers.push({ uri: "probe-atlas.bin", byteLength: 6 }) - 1;
-const atlasProbeTransport = atlasProbeEdge.bufferViews.push({ buffer: atlasProbeBuffer, byteOffset: 0, byteLength: 5 }) - 1;
-const atlasProbeShadow = atlasProbeEdge.bufferViews.push({ buffer: atlasProbeBuffer, byteOffset: 5, byteLength: 1 }) - 1;
-atlasProbeEdge.scenes[atlasProbeEdge.scene ?? 0].extras.superspec.lighting.lightmapPages = [lightmapPage(atlasProbeTransport, atlasProbeShadow)];
-const atlasProbePlain = structuredClone(atlasProbeEdge);
-delete atlasProbePlain.materials[0].extras.materialSpecEdge;
+atlasProbePlain.meshes[0].primitives[0].extras = { superspecLightmapPage: 0 };
+const atlasProbeBuffer = atlasProbePlain.buffers.push({ uri: "probe-atlas.bin", byteLength: 6 }) - 1;
+const atlasProbeTransport = atlasProbePlain.bufferViews.push({ buffer: atlasProbeBuffer, byteOffset: 0, byteLength: 5 }) - 1;
+const atlasProbeShadow = atlasProbePlain.bufferViews.push({ buffer: atlasProbeBuffer, byteOffset: 5, byteLength: 1 }) - 1;
+atlasProbePlain.scenes[atlasProbePlain.scene ?? 0].extras.superspec.lighting.lightmapPages = [lightmapPage(atlasProbeTransport, atlasProbeShadow)];
 const atlasProbePigment = structuredClone(atlasProbePlain);
 atlasProbePigment.scenes[atlasProbePigment.scene ?? 0].extras.worldSpecRender.style.indirect = {
   look: "painted", charted: "pigment", strokeMeters: .28, strokeDetail: .8,
@@ -573,7 +474,6 @@ const probePaintScenarios = [
 ].map(([id, options]) => {
   const world = structuredClone(probeWorld);
   // Uncovered strokes change the wall and floor, and the wash leaves emission separate.
-  delete world.materials[0].extras.worldSpecConcrete;
   world.materials[0].emissiveFactor = [.022, .016, .032];
   world.scenes[world.scene ?? 0].extras.worldSpecRender.style.indirect = { look: "painted", strokeMeters: .36, ...options };
   const control = options.filter ? { gifilter: "0" } : { gi: "smooth" };
@@ -584,30 +484,16 @@ const probeFloorScenarios = new Map(["off", "emission", "floor"].map(mode => {
   world.scenes[world.scene ?? 0].extras.worldSpecRender.style.indirect = { look: "painted", strokeMeters: .36 };
   const material = world.materials[0];
   const [red, green, blue] = [.03125, .125, .0625];
-  delete material.extras.worldSpecConcrete;
   if (mode === "emission") material.emissiveFactor = [red, green, blue];
-  if (mode === "floor") material.extras.materialSpec = {
+  if (mode === "floor") material.extras = { materialSpec: {
     live: [{ id: "lightFloor", version: 2, stage: "lighting-composition", arguments: { color: { components: [{ value: red }, { value: green }, { value: blue }] } } }],
-  };
+  } };
   return [`probe-floor-${mode}.gltf`, JSON.stringify(world)];
 }));
 const graphicsProfile = {
   version: 1, quality: "high", overrides: { cpu: { geometryLodBias: 1 }, gpu: { renderScale: .75, sunShadowSize: 2048 } },
   diagnostics: { lighting: { fixtures: false }, effects: { displayAA: false } },
 };
-const lawnWorld = structuredClone(styledWorld);
-lawnWorld.extras.superspec.lighting = {
-  ...lighting, lights: [{ ...lighting.lights[0], castsShadow: false }], environment: { source: "none", intensity: 0 },
-};
-const illustratedTurfWorld = structuredClone(lawnWorld);
-const illustratedTurfStyle = illustratedTurfWorld.scenes[illustratedTurfWorld.scene ?? 0].extras.worldSpecRender.style;
-illustratedTurfStyle.shadow = { look: "illustration" };
-illustratedTurfStyle.post = ["bloom"];
-illustratedTurfWorld.extras.superspec.lighting.lights = [{ ...lighting.lights[0], direction: [.8, 0, .6] }];
-illustratedTurfWorld.materials[0].extras = { grassField: true };
-illustratedTurfWorld.materials[0].pbrMetallicRoughness.baseColorFactor = [.12, .16, .03, 1];
-const grassRoleControl = structuredClone(illustratedTurfWorld);
-delete grassRoleControl.materials[0].extras.grassField;
 const crownWorld = structuredClone(styledWorld);
 crownWorld.extras.superspec.lighting = { ...lighting, lights: [{ ...lighting.lights[0], intensity: 2, castsShadow: false }],
   ambient: { intensity: 0 }, environment: { source: "none", intensity: 0 }, toneMapping: "none" };
@@ -646,21 +532,13 @@ const fixtures = new Map([
   ["/fixtures/bloom.gltf", JSON.stringify(bloomWorld)],
   ["/fixtures/bloom-ordinary.gltf", JSON.stringify(bloomOrdinary)],
   ["/fixtures/service-form.gltf", JSON.stringify(serviceWorld)],
-  ["/fixtures/service-form-edge.gltf", JSON.stringify(serviceEdgeWorld)],
-  ["/fixtures/service-form-linked-edge.gltf", JSON.stringify(combinedSunEdgeWorld)],
   ...Array.from(satinOperations, ([name, scene]) => [`/fixtures/${name}`, JSON.stringify(scene)]),
   ...Array.from(specularBandWorlds, ([name, scene]) => [`/fixtures/${name}`, JSON.stringify(scene)]),
   ...Array.from(authoredSpecularBands, ([name, scene]) => [`/fixtures/${name}`, JSON.stringify(scene)]),
-  ["/fixtures/concrete-grain.gltf", JSON.stringify(grainWorld)], ["/fixtures/concrete-grain.png", PNG.sync.write(grainTile)],
+  ["/fixtures/drain-base.png", PNG.sync.write(drainTile)],
   ["/fixtures/radial.gltf", JSON.stringify(radialWorld)], ["/fixtures/radial-control.gltf", JSON.stringify(radialControl)],
   ...virtualSkyFixtures(radialWorld),
   ["/fixtures/drain-uv.bin", drainUv],
-  ["/fixtures/finish-wear.gltf", JSON.stringify(wearWorld)], ["/fixtures/no-finish-wear.gltf", JSON.stringify(noWearWorld)],
-  ["/fixtures/finish-rolled-wear.gltf", JSON.stringify(rolledWear)], ["/fixtures/finish-creased-wear.gltf", JSON.stringify(creasedWear)],
-  ["/fixtures/duct-creases.bin", creaseDistances],
-  ["/fixtures/finish-details.png", PNG.sync.write(finishTile)], ["/fixtures/duct-uv.bin", ductUv],
-  ["/fixtures/screen-arris.gltf", JSON.stringify(arrisWorld)], ["/fixtures/no-screen-arris.gltf", JSON.stringify(arrisControl)],
-  ["/fixtures/arris-properties.png", PNG.sync.write(arrisTile)],
   ["/fixtures/horizon.gltf", JSON.stringify(horizonWorld)],
   ["/fixtures/standalone-horizon.gltf", JSON.stringify(standaloneHorizon)],
   ["/fixtures/standalone-edges.gltf", JSON.stringify(standaloneEdges)],
@@ -681,14 +559,11 @@ const fixtures = new Map([
   ["/fixtures/photoreal.gltf", JSON.stringify(styledWorld)], ["/fixtures/baked-standard.gltf", JSON.stringify(bakedWorld)],
   ["/fixtures/baked-painted.gltf", JSON.stringify(paintedWorld)], ["/fixtures/light.bin", Buffer.from([0, 0, 85, 85, 255, 255])],
   ["/fixtures/probe.gltf", JSON.stringify(probeWorld)], ["/fixtures/probes.bin", probeBytes],
-  ["/fixtures/probe-edge.gltf", JSON.stringify(probeEdge)], ["/fixtures/probe-ao.png", PNG.sync.write(probeMask)],
-  ["/fixtures/probe-atlas.gltf", JSON.stringify(atlasProbePlain)], ["/fixtures/probe-atlas-edge.gltf", JSON.stringify(atlasProbeEdge)],
+  ["/fixtures/probe-atlas.gltf", JSON.stringify(atlasProbePlain)],
   ["/fixtures/probe-atlas-pigment.gltf", JSON.stringify(atlasProbePigment)],
   ["/fixtures/probe-atlas.bin", atlasProbeBuf],
   ...probePaintScenarios.map(({ path, value }) => [`/fixtures/${path}`, value]),
   ...Array.from(probeFloorScenarios, ([name, value]) => [`/fixtures/${name}`, value]),
-  ["/fixtures/illustrated-turf.gltf", JSON.stringify(illustratedTurfWorld)],
-  ["/fixtures/grass-role-control.gltf", JSON.stringify(grassRoleControl)],
   ["/fixtures/crown.gltf", JSON.stringify(crownWorld)], ["/fixtures/crown-control.gltf", JSON.stringify(crownControl)],
   ["/fixtures/crown.bin", crownGeometry], ["/fixtures/crown.png", crownStamp],
   ["/fixtures/mapped-crown.gltf", JSON.stringify(mappedCrown)], ["/fixtures/tangent-crown.gltf", JSON.stringify(tangentCrown)],
@@ -886,16 +761,12 @@ try {
   const worldShadow = () => page.evaluate(() => {
     const { scene } = window.__worldSpecView;
     const sun = scene.children.find(node => node.isDirectionalLight);
-    let edgeCoverage = false;
-    scene.traverse(node => {
-      if (node.material?.userData.worldSpecConcrete && node.material.outputNode) edgeCoverage = true;
-    });
-    return { live: !!sun.shadow.map, painted: !!sun.shadow.filterNode, edgeCoverage };
+    return { live: !!sun.shadow.map, painted: !!sun.shadow.filterNode };
   });
-  for (const [edgeCoverage, control, material] of [
+  for (const [sceneEdges, control, material] of [
     [false, "photoreal.gltf", "material-edge.gltf"], [true, "scene-edge.gltf", "both-edges.gltf"],
   ]) {
-    const expected = { live: true, painted: false, edgeCoverage };
+    const expected = { live: true, painted: false };
     await open(page, control, "webgpu", "webgpu");
     assert.deepEqual(await worldShadow(), expected);
     const baseline = await image();
@@ -907,13 +778,15 @@ try {
     for (let pixel = 0; pixel < glint.data.length; pixel += 4) {
       if ([0, 1, 2].every(channel => glint.data[pixel + channel] - baseline.data[pixel + channel] >= 8)) brighter++;
     }
-    assert.ok(brighter >= 100, `The slab's edge glint should brighten visible pixels with scene edge lighting ${edgeCoverage ? "on" : "off"} (${brighter} lit pixels)`);
+    assert.ok(brighter >= 100, `The slab's edge glint should brighten visible pixels with scene edge lighting ${sceneEdges ? "on" : "off"} (${brighter} lit pixels)`);
     await open(page, material, "webgpu", "webgpu", { paint: "off" });
     assert.ok((await image()).data.equals(glint.data), "A legacy scene-pass link preserves the material's edge glint");
   }
   await open(page, "material-edge.gltf", "webgpu", "webgpu", { edgeboost: "on" });
-  assert.deepEqual(await worldShadow(), { live: true, painted: false, edgeCoverage: true });
-  for (const backend of ["webgl", "webgpu"]) {
+  assert.deepEqual(await worldShadow(), { live: true, painted: false });
+  // Live material operations draw only on WebGPU. WebGL draws plain PBR.
+  {
+    const backend = "webgpu";
     const view = { camera: "4 -4 3", target: "1 -1 1", fov: "42", edgeboost: "off", ao: "off", aa: "off" };
     const reference = new Map();
     for (const scope of ["ordinary", "world"]) {
@@ -945,7 +818,8 @@ try {
       assert.ok((await capture("missing-uv")).equals(off), `${backend} ${scope} requires UV0 for packed parameters`);
     }
   }
-  for (const backend of ["webgl", "webgpu"]) {
+  {
+    const backend = "webgpu";
     const view = { camera: "4 -4 3", target: "1 -1 1", fov: "42", edgeboost: "off", ao: "off", aa: "off", profile: "/fixtures/portable-diffuse-profile.json" };
     const diffuse = async (light, scope, mode) => {
       await open(page, `portable-diffuse-${light}-${scope}-${mode}.gltf`, backend, backend, view);
@@ -982,7 +856,8 @@ try {
     assert.ok(hasGain(await diffuse("metal", "ordinary", "dark"), metal), `${backend} the metal fixture draws direct specular`);
     assert.ok(metal.equals(await diffuse("metal", "ordinary", "numeric")), `${backend} leaves specular unchanged`);
   }
-  for (const backend of ["webgl", "webgpu"]) {
+  {
+    const backend = "webgpu";
     const view = { edgeboost: "off", ao: "off", aa: "off", profile: "/fixtures/portable-diffuse-profile.json" };
     const enamelView = { camera: "1.7 -2.5 2.28", target: ".25 .65 2.1", fov: "29", "view-height": "2.4" };
     const matteView = { camera: "4 -4 3", target: "1 -1 1", fov: "42", "view-height": "5.5" };
@@ -1010,7 +885,7 @@ try {
   }
   await checkScaleSpecular(page, open, image);
   await checkGrazingFalloff(page, open, image);
-  for (const backend of ["webgl", "webgpu"]) for (const scope of ["ordinary", "world"]) {
+  for (const backend of ["webgpu"]) for (const scope of ["ordinary", "world"]) {
     const view = { camera: "1.7 -2.5 2.28", target: ".25 .65 2.1", fov: "29", edgeboost: "off", ao: "off", aa: "off",
       profile: "/fixtures/portable-diffuse-profile.json" };
     const reflect = async mode => {
@@ -1197,7 +1072,8 @@ try {
       if ([0, 1, 2].some(c => Math.abs(a.data[i + c] - b.data[i + c]) > threshold)) pixels++;
     return pixels;
   };
-  for (const backend of ["webgl", "webgpu"]) {
+  {
+    const backend = "webgpu";
     const view = { camera: "18.58 3.15 1.35", target: "18.31 3.44 .945", fov: "36", edgeboost: "off", ao: "off", aa: "off",
       profile: "/fixtures/portable-diffuse-profile.json" };
     const probes = async (scope, mode, overrides = {}) => {
@@ -1212,9 +1088,6 @@ try {
       assert.equal(changes(ordinary, await probes(scope, "local"), 0), 0, `${backend} binds the same probe in ${scope}`);
       assert.equal(changes(off, await probes(scope, "unavailable"), 0), 0, `${backend} preserves the surface without a reflection field`);
       assert.equal(changes(off, await probes(scope, "local", { reflectionprobes: "off" }), 0), 0, `${backend} respects the probe pass setting`);
-      const legacy = changes(off, await probes(scope, "legacy"), 0);
-      if (scope === "ordinary") assert.equal(legacy, 0, `${backend} uses only explicit material operations in ordinary glTF`);
-      else assert.ok(legacy > 100, `${backend} keeps the existing WorldSpec box reflection (${legacy} pixels)`);
     }
   }
   for (const backend of ["webgl", "webgpu"]) {
@@ -1323,38 +1196,10 @@ try {
     ["baked-painted.gltf", "auto", true], ["baked-painted.gltf", "castShadow:standard", false],
   ]) {
     await open(page, asset, "webgpu", "webgpu", { paint });
-    assert.deepEqual(await worldShadow(), { live: expected, painted: expected, edgeCoverage: false });
+    assert.deepEqual(await worldShadow(), { live: expected, painted: expected });
   }
-  const serviceReport = {};
-  for (const backend of ["webgl", "webgpu"]) {
-    const view = { camera: "4 -4 3", target: "1 -1 1", fov: "42" };
-    await open(page, "service-form.gltf", backend, backend, { ...view, shadowform: "0", shadowformfill: "0" });
-    const neutral = await image();
-    const status = await open(page, "service-form.gltf", backend === "webgpu" ? "auto" : backend, backend,
-      { ...view, shadowform: "1", shadowformfill: "1" });
-    assert.equal(status.appearance, "standard");
-    const filled = await image();
-    let brighter = 0, sum = 0;
-    for (let pixel = 0; pixel < filled.data.length; pixel += 4) {
-      const gain = [0, 1, 2].reduce((total, channel) => total + filled.data[pixel + channel] - neutral.data[pixel + channel], 0) / 3;
-      if (gain > 6) brighter++;
-      sum += gain;
-    }
-    serviceReport[backend] = { brighter, mean: sum / (filled.width * filled.height) };
-    assert.ok(brighter > 100, `${backend} service metal should catch form light (${JSON.stringify(serviceReport[backend])})`);
-    const edge = async (form, fill) => {
-      await open(page, "service-form-edge.gltf", backend, backend, { ...view, shadowform: form, shadowformfill: fill });
-      return (await image()).data;
-    };
-    const neutralEdge = await edge("0", "0"), sunward = await edge("1", "0"), fillward = await edge("0", "1");
-    assert.ok(!fillward.equals(neutralEdge) && !sunward.equals(fillward),
-      `${backend} uses separate sunward and fill contributions on edged service metal`);
-    await open(page, "service-form-linked-edge.gltf", backend, backend, { ...view, shadowform: "0", shadowformfill: "1" });
-    assert.ok(fillward.equals((await image()).data), `${backend} binds the sun edge once with both material descriptions`);
-  }
-  assert.ok(serviceReport.webgpu.brighter > serviceReport.webgl.brighter * .6,
-    `Service metal form light should cover the same duct across backends: ${JSON.stringify(serviceReport)}`);
-  for (const backend of ["webgl", "webgpu"]) {
+  {
+    const backend = "webgpu";
     const view = { camera: "4 -4 3", target: "1 -1 1", fov: "42", ao: "off", aa: "off" };
     await open(page, "service-form.gltf", backend, backend, view);
     const untreated = await image();
@@ -1374,7 +1219,7 @@ try {
     }
     assert.ok(changed > 100, `${backend} should draw the authored satin response on the service duct (${changed} pixels)`);
   }
-  for (const backend of ["webgl", "webgpu"]) for (const surface of ["metal", "dielectric"]) {
+  for (const backend of ["webgpu"]) for (const surface of ["metal", "dielectric"]) {
     const view = { camera: "4 -4 3", target: "1 -1 1", fov: "42", ao: "off", aa: "off" };
     await open(page, `specular-${surface}-off.gltf`, backend, backend, view);
     const neutral = (await image()).data;
@@ -1395,7 +1240,7 @@ try {
     if (event.type() === "warning" && event.text().includes("specularBands")) bandWarnings.add(event.text());
   };
   page.on("console", onBandWarning);
-  for (const backend of ["webgl", "webgpu"]) for (const scope of ["ordinary", "world"]) {
+  for (const backend of ["webgpu"]) for (const scope of ["ordinary", "world"]) {
     const view = { camera: "4 -4 3", target: "1 -1 1", fov: "42", ao: "off", aa: "off" };
     const band = async mode => {
       await open(page, `specular-authored-${scope}-${mode}.gltf`, backend, backend, view);
@@ -1423,27 +1268,9 @@ try {
     console.log(`${backend} ${scope} authored specular band response ${partialDelta}, ${fullDelta}.`);
   }
   page.off("console", onBandWarning);
-  const grainReport = {};
-  for (const backend of ["webgl", "webgpu"]) {
-    const view = { camera: "4 -4 3", target: "1 -1 1", fov: "42" };
-    await open(page, "concrete-grain.gltf", backend, backend, { ...view, grain: "off" });
-    const neutral = await image();
-    const status = await open(page, "concrete-grain.gltf", backend === "webgpu" ? "auto" : backend, backend, view);
-    assert.equal(status.appearance, "standard");
-    const textured = await image();
-    let changed = 0, magnitude = 0;
-    for (let pixel = 0; pixel < textured.data.length; pixel += 4) {
-      const gain = [0, 1, 2].reduce((total, channel) => total + Math.abs(textured.data[pixel + channel] - neutral.data[pixel + channel]), 0) / 3;
-      if (gain > 3) changed++;
-      magnitude += gain;
-    }
-    grainReport[backend] = { changed, mean: magnitude / (textured.width * textured.height) };
-    assert.ok(changed > 100, `${backend} should show the authored concrete grain (${JSON.stringify(grainReport[backend])})`);
-  }
-  const grainRatio = grainReport.webgpu.changed / grainReport.webgl.changed;
-  assert.ok(grainRatio > .6 && grainRatio < 1.67, `Concrete grain should cover the same receiver: ${JSON.stringify(grainReport)}`);
   const radialReport = {};
-  for (const backend of ["webgl", "webgpu"]) {
+  {
+    const backend = "webgpu";
     const [x, y, z] = drainCenter;
     const view = { camera: [x + .35, -z - .15, y + .32].join(" "), target: [x, -z, y].join(" "), fov: "35" };
     await open(page, "radial-control.gltf", backend, backend, view);
@@ -1460,72 +1287,7 @@ try {
     radialReport[backend] = { brighter, mean: magnitude / (grooved.width * grooved.height) };
     assert.ok(brighter > 100, `${backend} should show the radial reflection (${JSON.stringify(radialReport[backend])})`);
   }
-  const radialRatio = radialReport.webgpu.brighter / radialReport.webgl.brighter;
-  assert.ok(radialRatio > .6 && radialRatio < 1.67, `Radial reflection should cover the same receiver: ${JSON.stringify(radialReport)}`);
   const virtualSkyReport = await checkVirtualSky(page, open, image, drainCenter);
-  const wearReport = {};
-  for (const backend of ["webgl", "webgpu"]) {
-    const view = { camera: "2.4 -2.6 2.4", target: ".75 -.25 1.9", fov: "37" };
-    await open(page, "no-finish-wear.gltf", backend, backend, view);
-    const plainFinish = await image();
-    const status = await open(page, "finish-wear.gltf", backend === "webgpu" ? "auto" : backend, backend, view);
-    assert.equal(status.appearance, "standard");
-    const worn = await image();
-    let changed = 0, magnitude = 0;
-    for (let i = 0; i < worn.data.length; i += 4) {
-      const delta = [0, 1, 2].map(c => Math.abs(worn.data[i + c] - plainFinish.data[i + c]));
-      if (Math.max(...delta) > 3) changed++;
-      magnitude += (delta[0] + delta[1] + delta[2]) / 3;
-    }
-    wearReport[backend] = { changed, mean: magnitude / (worn.width * worn.height) };
-    assert.ok(changed > 150, `${backend} should show authored duct wear (${JSON.stringify(wearReport[backend])})`);
-  }
-  const wearRatio = wearReport.webgpu.changed / wearReport.webgl.changed;
-  assert.ok(wearRatio > .6 && wearRatio < 1.67, `Wear should affect the same receiver: ${JSON.stringify(wearReport)}`);
-  const metalWearReport = {};
-  for (const backend of ["webgl", "webgpu"]) {
-    const view = { camera: "2.4 -2.6 2.4", target: ".75 -.25 1.9", fov: "37", ao: "off", aa: "off" };
-    await open(page, "service-form-edge.gltf", backend, backend, view);
-    const thin = (await image()).data;
-    const responses = [];
-    for (const source of ["finish-rolled-wear.gltf", "finish-creased-wear.gltf"]) {
-      await open(page, source, backend, backend, view);
-      const wide = (await image()).data;
-      let changed = 0;
-      for (let i = 0; i < thin.length; i += 4) {
-        if ([0, 1, 2].some(channel => Math.abs(thin[i + channel] - wide[i + channel]) > 3)) changed++;
-      }
-      assert.ok(changed > 100, `${backend} ${source} changed ${changed} pixels`);
-      responses.push(changed);
-    }
-    metalWearReport[backend] = responses;
-  }
-  console.log(JSON.stringify({ metalWearReport }));
-  const arrisReport = [];
-  for (const scale of [1, .75]) {
-    const profile = JSON.stringify({ version: 1, quality: "medium", overrides: { gpu: { renderScale: scale } } });
-    const view = { camera: "2.4 -2.6 2.4", target: ".75 -.25 1.9", fov: "37", profile };
-    const bands = new Map();
-    for (const backend of ["webgl", "webgpu"]) {
-      await open(page, "no-screen-arris.gltf", backend, backend, view);
-      const plain = await image();
-      const status = await open(page, "screen-arris.gltf", backend === "webgpu" ? "auto" : backend, backend, view);
-      assert.equal(status.appearance, "standard");
-      assertScale(await graphics(), scale);
-      const polished = await image();
-      const changed = new Set();
-      for (let pixel = 0; pixel < polished.data.length; pixel += 4) {
-        if ([0, 1, 2].some(channel => Math.abs(polished.data[pixel + channel] - plain.data[pixel + channel]) > 3)) changed.add(pixel);
-      }
-      assert.ok(changed.size > 50, `${backend} should show the authored arris at scale ${scale} (${changed.size} pixels)`);
-      bands.set(backend, changed);
-    }
-    const webgl = bands.get("webgl"), webgpu = bands.get("webgpu");
-    const shared = [...webgl].filter(pixel => webgpu.has(pixel)).length;
-    const coverage = { scale, webgl: webgl.size, webgpu: webgpu.size, shared };
-    assert.ok(shared > Math.min(webgl.size, webgpu.size) * .6, JSON.stringify(coverage));
-    arrisReport.push(coverage);
-  }
   // The unlit Test Scene surfaces isolate irradiance: three differently facing planes,
   // plus a point beyond the volume. The ramp along all three grid axes checks interpolation.
   const receivers = [
@@ -1575,7 +1337,7 @@ try {
   }
   assert.ok(tintReport.webgpu.every((color, i) => color.every((channel, c) => Math.abs(channel - tintReport.webgl[i][c]) <= 3)),
     JSON.stringify(tintReport));
-  const probeReport = {}, probeEdges = { volume: {}, atlas: {} };
+  const probeReport = {};
   for (const backend of ["webgl", "webgpu"]) {
     await open(page, "probe.gltf", backend, backend, { ...probeCamera, gi: "off" });
     const disabled = await readProbeColors();
@@ -1592,12 +1354,7 @@ try {
       assert.ok(actual[index].every((channel, i) => Math.abs(channel - expected[i]) <= 3),
         `${backend} probe at ${point} reads ${actual[index]}, expected ${expected}`);
     });
-    await open(page, "probe-edge.gltf", backend === "webgpu" ? "auto" : "webgl", backend, probeCamera);
-    const edge = (await readProbeColors())[2];
-    assert.ok(edge[2] - actual[2][2] >= 20, `${backend} volume edge ${edge} should brighten blue at the receiver`);
-    probeEdges.volume[backend] = edge;
     await open(page, "probe-atlas.gltf", backend, backend, probeCamera);
-    const atlas = (await readProbeColors())[2];
     const unfiltered = (await image()).data;
     await open(page, "probe-atlas-pigment.gltf", backend, backend, probeCamera);
     const pigment = (await image()).data;
@@ -1605,16 +1362,10 @@ try {
     for (let at = 0; at < pigment.length; at += 4)
       if (Math.abs(pigment[at] - unfiltered[at]) >= 3) pigmentPixels++;
     assert.ok(pigmentPixels >= 100, `${backend} paints charted transport (${pigmentPixels} pixels)`);
-    await open(page, "probe-atlas-edge.gltf", backend, backend, probeCamera);
-    const atlasEdge = (await readProbeColors())[2];
-    assert.ok(atlasEdge[0] - atlas[0] >= 20, `${backend} atlas edge ${atlasEdge} should brighten red from ${atlas}`);
-    probeEdges.atlas[backend] = atlasEdge.map((channel, i) => channel - atlas[i]);
   }
-  for (const [source, readings] of Object.entries(probeEdges))
-    assert.ok(readings.webgpu.every((channel, i) => Math.abs(channel - readings.webgl[i]) <= 3),
-      `${source} probe edge differs between backends (${JSON.stringify(readings)})`);
   const probePaintReport = {};
-  for (const backend of ["webgl", "webgpu"]) {
+  {
+    const backend = "webgpu";
     let smoothEmission;
     for (const gi of ["smooth", "painted"]) {
       const view = { ...probeCamera, gi, edgeboost: "off", ao: "off", aa: "off", profile: "/fixtures/portable-diffuse-profile.json" };
@@ -1681,19 +1432,6 @@ try {
       };
     }
   });
-  const grassReport = {};
-  for (const backend of ["webgl", "webgpu"]) {
-    await open(page, "grass-role-control.gltf", backend, backend, probeCamera);
-    const ordinary = (await readProbeColors())[2];
-    const turfStatus = await open(page, "illustrated-turf.gltf", backend === "webgpu" ? "auto" : "webgl", backend, probeCamera);
-    assert.equal(turfStatus.appearance, "standard");
-    const turf = (await readProbeColors())[2];
-    const shade = turf.map((level, channel) => level - ordinary[channel]);
-    assert.ok(shade.some(level => Math.abs(level) > 8), `${backend} should shade the authored turf differently (${shade})`);
-    grassReport[backend] = { turf, shade };
-  }
-  assert.ok(grassReport.webgpu.turf.every((level, i) => Math.abs(level - grassReport.webgl.turf[i]) <= 5), JSON.stringify(grassReport));
-  console.log(JSON.stringify({ grassReport }));
   const crownReport = {};
   const crownViews = ["4 -1.28 1.55", ".65 -1.28 1.55"].map(camera => ({ camera, target: "1.45 -1.28 1.55", fov: "42" }));
   for (const backend of ["webgl", "webgpu"]) {
@@ -1807,6 +1545,6 @@ try {
   await open(page, "malformed.gltf", "webgl", "error");
   assert.equal(await page.locator("#viewport canvas").count(), 0, "A WebGL parse failure should release its canvas");
   assert.deepEqual(errors, [], "Unexpected browser or GPU errors");
-  console.log(JSON.stringify({ passed: true, adapter, bakedWashroom: fixtures.has("/fixtures/baked.glb"), probeReport, probeEdges,
-    bloomReport, horizonReport, standaloneEdgeReport, standaloneBlurReport, standaloneCastReport, standaloneShadeReport, shopReport, skyReport, serviceReport, grainReport, radialReport, virtualSkyReport, wearReport, arrisReport }));
+  console.log(JSON.stringify({ passed: true, adapter, bakedWashroom: fixtures.has("/fixtures/baked.glb"), probeReport,
+    bloomReport, horizonReport, standaloneEdgeReport, standaloneBlurReport, standaloneCastReport, standaloneShadeReport, shopReport, skyReport, radialReport, virtualSkyReport }));
 } finally { await browser?.close(); await new Promise(done => server.close(done)); }

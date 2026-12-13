@@ -87,7 +87,7 @@ const test = () => {
   add(1, 0, -2, new THREE.MeshBasicMaterial({ map: cutout, alphaTest: .5 }), 1.5);
   add(-.6, 0, -.5, new THREE.MeshBasicMaterial({ transparent: true }));
   const shadowOnly = add(1.4, 0, -.4);
-  shadowOnly.material.userData.shadowOnly = true;
+  shadowOnly.material.userData.materialSpec = { version: 2, shadowOnly: true };
   const hiddenLayer = add(-.6, 0, -.1);
   hiddenLayer.layers.set(2);
 

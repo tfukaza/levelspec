@@ -19,7 +19,7 @@ const { values } = parseArgs({ options: {
 assert.ok(["webgl", "webgpu", "both"].includes(values.renderer), "Choose webgl, webgpu, or both.");
 assert.ok(["all", "hybrid"].includes(values.receivers), "Choose all or hybrid receivers.");
 const hybrid = values.receivers === "hybrid";
-const cli = nativeExecutable("superspec", process.env.RUST_CLI);
+const cli = nativeExecutable("levelspec-compiler", process.env.RUST_CLI);
 const studio = studioExecutable();
 const ui = resolve(process.env.STUDIO_UI_ROOT ?? "generated/native-viewer");
 for (const file of values["bake-only"] ? [cli] : [cli, studio, join(ui, "native.html")]) {

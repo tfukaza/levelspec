@@ -15,7 +15,8 @@ import { build } from "vite";
 import { launchBrowser } from "../../tools/browser.mjs";
 
 const root = resolve("generated/tinted-instances-browser");
-await build({ configFile: false, root: "tests/browser", publicDir: false, logLevel: "warn",
+// One three.js: the linked SuperSpec adapter would otherwise bundle its own copy, and the page's `instanceof` checks fail across them.
+await build({ configFile: false, root: "tests/browser", publicDir: false, logLevel: "warn", resolve: { dedupe: ["three"] },
   build: { outDir: root, emptyOutDir: true, rollupOptions: { input: resolve("tests/browser/tinted-instances.html") } } });
 const server = createServer(async (request, response) => {
   try {

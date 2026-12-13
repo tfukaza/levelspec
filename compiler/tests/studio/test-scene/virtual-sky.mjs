@@ -55,7 +55,7 @@ export function virtualSkyFixtures(base) {
       for (const primitive of fixture.meshes.find(mesh => mesh.name === "drain").primitives) delete primitive.attributes.TEXCOORD_0;
     }
     if (arguments_) {
-      drain.extras.materialSpec = { version: 1, live: [{ id: "virtualSky",
+      drain.extras.materialSpec = { version: 2, live: [{ id: "virtualSky",
         ...(name !== "retired-world" && { version: 2 }), stage: "environment-reflection", arguments: arguments_ }] };
     } else delete drain.extras.materialSpec;
     return [`/fixtures/virtual-sky-${name}.glb`, binaryFixture(fixture)];
@@ -72,7 +72,7 @@ export async function checkVirtualSky(page, open, image, [x, y, z]) {
     return pixels;
   };
   const report = {};
-  for (const backend of ["webgl", "webgpu"]) {
+  for (const backend of ["webgpu"]) { // WebGL draws plain PBR: live operations are WebGPU only.
     const warnings = [];
     const recordWarning = message => { if (message.type() === "warning") warnings.push(message.text()); };
     page.on("console", recordWarning);

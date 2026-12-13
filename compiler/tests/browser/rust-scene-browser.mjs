@@ -9,7 +9,7 @@ import { PNG } from 'pngjs';
 import { launchBrowser, waitForFrames } from '../../tools/browser.mjs';
 
 const root = resolve('generated/rust-scene-browser');
-await build({ configFile: false, root: 'tests/browser', publicDir: false,
+await build({ configFile: false, resolve: { dedupe: ["three"] }, root: 'tests/browser', publicDir: false,
   build: { outDir: root, emptyOutDir: true, rollupOptions: { input: resolve('tests/browser/rust-scene.html') } } });
 await mkdir(`${root}/inputs`, { recursive: true });
 for (const file of ['superspec_kernel_acceptance.js', 'superspec_kernel_acceptance_bg.wasm']) {

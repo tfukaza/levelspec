@@ -227,7 +227,7 @@ test("a mobile pack discards resources exclusive to omitted primitives and keeps
     materials: [
       { pbrMetallicRoughness: { baseColorTexture: { index: 0 } } },
       { normalTexture: { index: 1 } },
-      { normalTexture: { index: 2 }, extras: { worldSpecSurface: { detailTexture: 0 } } },
+      { normalTexture: { index: 2 } },
     ],
     accessors: [{ bufferView: 0 }, { bufferView: 1 }, { bufferView: 2 }],
     textures: [{ source: 0 }, { source: 1 }, { source: 2 }],

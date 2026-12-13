@@ -204,7 +204,7 @@ test("original and alternate packet looks share the exact map, alpha, live-opera
   assert.deepEqual(far.normalScale.toArray(), [.4, .4]); assert.deepEqual(far.color.toArray(), [.2, .4, .6]);
   assert.equal(far.alphaTest, .3); assert.equal(far.transparent, false); assert.equal(far.side, THREE.FrontSide);
   assert.equal(far.aoMapIntensity, .7); assert.equal(far.emissiveIntensity, 2); assert.equal(far.vertexColors, true);
-  for (const look of [near, far]) assert.deepEqual([look.userData.castsShadow, look.userData.worldSpecOutline], [false, false]);
+  for (const look of [near, far]) assert.deepEqual([look.userData.materialSpec.castsShadow, look.userData.materialSpec.outline], [false, false]);
   assert.deepEqual(requests.slice(0, 5), [["color", true, clamp], ["normal", false, undefined], ["mr", false, nearest],
     ["emission", true, undefined], ["ao", false, undefined]]);
   near.dispose(); far.dispose(); textures.forEach(texture => texture.dispose());

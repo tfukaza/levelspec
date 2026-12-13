@@ -241,12 +241,12 @@ async function main() {
     out: { type: "string" }, cache: { type: "string" }, cli: { type: "string" }, workers: { type: "string" }, help: { type: "boolean" },
     "gpu-textures": { type: "string" }, "color-codec": { type: "string" }, psnr: { type: "boolean" }, streaming: { type: "string" },
   } });
-  if (values.help) { console.log("Usage: node tools/world-delivery/city-data-textures.mjs ENTRY.glb --out STAGED.glb [--cache DIR --cli PATH --workers 4]\nOpt-in UASTC metallic/roughness atlases; preserves original PNG/JPEG fallback and all other maps. Source and output directories must differ.\n\n  --gpu-textures medium|low|very-low  Publish the tier's KTX2 textures with the native materials CLI.\n  --color-codec etc1s|uastc           Colour pages with --gpu-textures (etc1s). --psnr measures each encoded texture.\n  --streaming off|policy|all          Quarter-edge distant companions: none, the Medium texture LOD policy, or every surface family."); return; }
+  if (values.help) { console.log("Usage: node tools/world-delivery/city-data-textures.mjs ENTRY.glb --out STAGED.glb [--cache DIR --cli PATH --workers 4]\nOpt-in UASTC metallic/roughness atlases; preserves original PNG/JPEG fallback and all other maps. Source and output directories must differ.\n\n  --gpu-textures medium|low|very-low  Publish the tier's KTX2 textures with the native materials CLI.\n  --color-codec etc1s|uastc           Colour pages with --gpu-textures (etc1s). --psnr measures each encoded texture.\n  --streaming off|all                 Quarter-edge distant companions: none, or every surface family."); return; }
   if (positionals.length !== 1 || !values.out) throw Error("Supply ENTRY.glb and --out STAGED.glb. Use --help for usage.");
   if (values["gpu-textures"]) {
     const { gpuTextureTiers, stageCityGpuTextures } = await import("./city-gpu-textures.mjs");
-    const tier = gpuTextureTiers[values["gpu-textures"]], streaming = { off: false, policy: true, all: "all" }[values.streaming ?? ""];
-    if (!tier || values.streaming !== undefined && streaming === undefined) throw Error("--gpu-textures takes medium, low or very-low and --streaming takes off, policy or all.");
+    const tier = gpuTextureTiers[values["gpu-textures"]], streaming = { off: false, all: "all" }[values.streaming ?? ""];
+    if (!tier || values.streaming !== undefined && streaming === undefined) throw Error("--gpu-textures takes medium, low or very-low and --streaming takes off or all.");
     const report = await stageCityGpuTextures({ source: positionals[0], destination: values.out, tier: values["gpu-textures"],
       maps: values.streaming === undefined ? tier : { ...tier, streaming },
       colorCodec: values["color-codec"], cacheDirectory: values.cache, workers: values.workers && Number(values.workers), measure: values.psnr, cli: values.cli });

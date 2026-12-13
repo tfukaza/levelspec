@@ -172,10 +172,22 @@ export default defineMaterial({ delivery: "linked",
     assert.ok(publishedBlur[name] > 15, `Published ${name} pipe receives the authored glint blur.`);
   }
   const unmarked = variant(true, true);
-  assert.ok((await capture("neutral", "msaa", unmarked)).equals(await capture("neutral", "smooth", unmarked)),
-    "Quality alone cannot add a glint to an unmarked material.");
+  // Smooth also filters the whole frame (its line filter), so the frames are not compared: the material binds no glint.
+  await capture("neutral", "smooth", unmarked);
+  const glinted = () => page.evaluate(() => {
+    const names = [];
+    window.__worldSpecView.scene.traverse(object => {
+      if (!object.isMesh) return;
+      for (const material of [object.material].flat()) {
+        if (material.edgeGlints?.length || material.customProgramCacheKey?.().includes("|edge-glint-footprint")) names.push(material.name);
+      }
+    });
+    return names;
+  });
+  assert.deepEqual(await glinted(), [], "Quality alone cannot add a glint to an unmarked material.");
+  // WebGL draws plain PBR: neither the portable glint nor its authored blur binds there.
   const portable = variant(true);
-  assert.ok((await capture("webgl-original", "msaa", portable, "webgl")).equals(
-    await capture("webgl-blur", "msaa", withBlur(portable), "webgl")), "WebGL keeps the same portable glint with an authored blur record.");
+  await capture("webgl-blur", "msaa", withBlur(portable), "webgl");
+  assert.deepEqual(await glinted(), [], "WebGL binds no portable glint, with or without an authored blur record.");
   return { editable, ...published, blur: { editable: editableBlur, ...publishedBlur } };
 }

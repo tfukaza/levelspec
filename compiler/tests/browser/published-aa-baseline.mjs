@@ -74,7 +74,7 @@ const alias = three && [
   { find: /^three\/tsl$/, replacement: resolve(three, "build/three.tsl.js") },
   { find: /^three\/addons\//, replacement: resolve(three, "examples/jsm") + "/" },
 ];
-await build({ configFile: false, root: repository, publicDir: false, resolve: alias ? { alias } : undefined, build: {
+await build({ configFile: false, root: repository, publicDir: false, resolve: { dedupe: ["three"], ...(alias ? { alias } : {}) }, build: {
   target: "esnext", outDir: resolve(output, "app"), minify: false,
   rollupOptions: { input: fixture, output: { entryFileNames: "benchmark.js" } },
 } });

@@ -78,8 +78,6 @@ export function pruneMobileResources(json) {
     const resources = materialResources(material);
     authored.set(material, resources);
     for (const argument of resources.textures) textureIds.add(argument.texture);
-    const detail = material.extras?.worldSpecSurface?.detailTexture;
-    if (detail !== undefined) textureIds.add(detail);
     for (const alternate of material.extensions?.MSFT_lod?.ids ?? []) visitMaterial(alternate);
   };
   const lightmapPages = new Set();
@@ -96,10 +94,6 @@ export function pruneMobileResources(json) {
   // A material table's members are drawn through it, not named by a primitive.
   const tables = json.extras?.superspecMaterialTables?.tables ?? [];
   for (const table of tables) for (const id of table.materials) visitMaterial(id);
-  for (const scene of json.scenes) {
-    const texture = scene.extras?.worldSpecConcreteDetail?.texture;
-    if (texture !== undefined) textureIds.add(texture);
-  }
   const material = compact(json.materials ?? [], materialIds, "material");
   const accessor = compact(json.accessors, accessorIds, "accessor");
   const texture = compact(json.textures ?? [], textureIds, "texture");
@@ -121,8 +115,6 @@ export function pruneMobileResources(json) {
   for (const item of json.materials) {
     for (const info of textureInfos(item)) info.index = texture.remap(info.index);
     for (const argument of authored.get(item).textures) argument.texture = texture.remap(argument.texture);
-    const surface = item.extras?.worldSpecSurface;
-    if (surface?.detailTexture !== undefined) surface.detailTexture = texture.remap(surface.detailTexture);
     const chain = item.extensions?.MSFT_lod;
     if (chain) chain.ids = chain.ids.map(material.remap);
   }
@@ -137,11 +129,7 @@ export function pruneMobileResources(json) {
     const webp = item.extensions?.EXT_texture_webp;
     if (webp) webp.source = image.remap(webp.source);
   }
-  for (const scene of json.scenes) {
-    retainLightmapPages(scene.extras, lightmapPages);
-    const concrete = scene.extras?.worldSpecConcreteDetail;
-    if (concrete?.texture !== undefined) concrete.texture = texture.remap(concrete.texture);
-  }
+  for (const scene of json.scenes) retainLightmapPages(scene.extras, lightmapPages);
   const materialViews = [...authored.values()].flatMap(resources => resources.views);
   const views = [
     ...json.images,

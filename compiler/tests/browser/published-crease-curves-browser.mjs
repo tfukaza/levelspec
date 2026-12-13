@@ -47,7 +47,7 @@ try {
     if (process.argv.includes("--allow-missing-software-adapter")) { console.warn(message); throw skipUnavailableSoftware; }
     throw Error(message);
   }
-  server = await createServer({ configFile: false, plugins: [fixture],
+  server = await createServer({ configFile: false, resolve: { dedupe: ["three"] }, plugins: [fixture],
     optimizeDeps: { noDiscovery: true, include: ["three", "three/webgpu", "three/tsl"] },
     server: { host: "127.0.0.1", port: 0, watch: null },
   });

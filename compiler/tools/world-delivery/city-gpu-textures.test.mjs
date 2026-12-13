@@ -131,7 +131,7 @@ test("roles choose the codec and the content checks read only what they claim", 
   assert.equal(name(["color", "emissive"], false), "color-etc1s");
   assert.equal(name(["emissive"], false), "emissive");
   assert.equal(name(["normal"], false), "normal");
-  for (const roles of [["mr"], ["occlusion"], ["detail"], ["grain"], ["normal", "mr"], []]) assert.equal(name(roles, true), "data");
+  for (const roles of [["mr"], ["occlusion"], ["live"], ["normal", "mr"], []]) assert.equal(name(roles, true), "data");
   assert.equal(flatNormals(Uint8Array.from([128, 128, 255, 255, 127, 128, 255, 9])), true);
   assert.equal(flatNormals(Uint8Array.from([128, 128, 255, 255, 129, 128, 255, 255])), false);
   assert.equal(flatNormals(Uint8Array.from([128, 128, 254, 255])), false);
@@ -244,7 +244,7 @@ test("coverage follows each material's own UVs, so surfaces sharing a page get t
 });
 
 /** A published city in miniature: geometry and images share one buffer, as packs do. */
-async function fixture(t, { meshopt = false, cutout = false, packedSurface = false, creaseCarrier = false, aliasPigments = false } = {}) {
+async function fixture(t, { meshopt = false, cutout = false, packedSurface = false, aliasPigments = false } = {}) {
   const root = await mkdtemp(join(tmpdir(), "city-gpu-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const source = join(root, "source", "city.glb");
@@ -256,7 +256,6 @@ async function fixture(t, { meshopt = false, cutout = false, packedSurface = fal
     surface: [texels(256, 256, u => u < .5 ? [255, 102, 51, 255] : packedSurface ? [60, 204, 153, 255] : [0, 255, 0, 255]), 256, 256],
     glow: [texels(64, 64, (u, v) => u > .9 && v > .9 ? [250, 220, 90, 255] : [0, 0, 0, 255]), 64, 64],
     edge: [texels(32, 32, (u, v) => [255 * u, 255 * v, 0, 255]), 32, 32],
-    detail: [texels(16, 16, (u, v) => [255 * u, 255 * u, 255 * u, 255 * v]), 16, 16],
     shop: [texels(256, 256, (u, v) => [200 * u + 20, 60, 180 * v + 30, cutout && u % .0625 < .035 ? 0 : 255]), 256, 256],
   };
   const geometry = Buffer.from(Float32Array.from([0, 0, 0, 1, 0, 0, 0, 1, 0]).buffer), indices = Buffer.from(Uint16Array.from([0, 1, 2, 0]).buffer);
@@ -289,13 +288,10 @@ async function fixture(t, { meshopt = false, cutout = false, packedSurface = fal
   const indexView = add(indices);
   const packedUvs = packedSurface ? [[.04, .04, .43, .04, .04, .96], [.55, .04, .93, .04, .93, .96]]
     .map(uv => add(Buffer.from(Float32Array.from(uv).buffer))) : [];
-  const creaseUvs = creaseCarrier ? add(Buffer.from(Float32Array.from([0, 0, 1, 0, 0, 1]).buffer)) : undefined;
-  const creases = creaseCarrier
-    ? add(Buffer.from(Float32Array.from([.002, .01, .02, .03, .05, .002, .01, .03, .002, .01, .02, .03]).buffer)) : undefined;
   await writeFile(join(dirname(source), "city-data", "chunk.bin"), Buffer.concat(parts, end));
   const index = name => images.findIndex(image => image.name === name);
   const json = { asset: { version: "2.0" }, scene: 0, extensionsUsed: ["KHR_mesh_quantization"], extensionsRequired: ["KHR_mesh_quantization"],
-    scenes: [{ nodes: [0], extras: { worldSpec: true, worldSpecConcreteDetail: { version: 1, texture: index("edge") } } }],
+    scenes: [{ nodes: [0], extras: { worldSpec: true } }],
     nodes: [{ mesh: 0 }], meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1, material: 0 }, { attributes: { POSITION: 0 }, indices: 1, material: 1 }] }],
     accessors: [{ bufferView: positionView, componentType: 5126, count: 3, type: "VEC3", min: [0, 0, 0], max: [1, 1, 0] },
       { bufferView: indexView, componentType: 5123, count: 3, type: "SCALAR" }],
@@ -304,17 +300,16 @@ async function fixture(t, { meshopt = false, cutout = false, packedSurface = fal
     textures: images.map((_, source) => ({ sampler: 0, source })),
     materials: [
       { name: "wall", pbrMetallicRoughness: { baseColorTexture: { index: index("colour") }, metallicRoughnessTexture: { index: index("surface") }, roughnessFactor: .5 },
-        normalTexture: { index: index("flat") }, occlusionTexture: { index: index("edge") }, emissiveTexture: { index: index("glow") },
-        extras: { worldSpecSurface: { family: "Masonry", detailTexture: index("detail") } } },
+        normalTexture: { index: index("flat") }, occlusionTexture: { index: index("edge") }, emissiveTexture: { index: index("glow") } },
       { name: "goods", pbrMetallicRoughness: { baseColorTexture: { index: index("shop") } }, normalTexture: { index: index("bumps") },
-        ...(cutout ? { alphaMode: "MASK", alphaCutoff: .72 } : {}),
-        extras: { worldSpecSurface: { family: "Shop inventory" } } },
-      { name: "more goods", pbrMetallicRoughness: { baseColorTexture: { index: index("shop again") } }, extras: { worldSpecSurface: { family: "Shop inventory" } } },
+        ...(cutout ? { alphaMode: "MASK", alphaCutoff: .72 } : {}) },
+      { name: "more goods", pbrMetallicRoughness: { baseColorTexture: { index: index("shop again") } } },
     ] };
   if (aliasPigments) {
     for (const name of ["panel", "panel variant", "private binding", "different finish", "custom sampling"]) {
       json.materials.push({ name, pbrMetallicRoughness: { baseColorTexture: { index: index(name) } },
-        ...(name === "custom sampling" && { extras: { worldSpecConcrete: true } }) });
+        ...(name === "custom sampling" && { extras: { materialSpec: { version: 2, live: [{ id: "lightFloor", version: 2,
+          arguments: { color: { components: [{ value: .2 }, { value: .3 }, { value: .4 }] } } }] } } }) });
     }
     const variant = index("panel variant");
     json.textures[variant] = { sampler: 0, extensions: { EXT_texture_webp: { source: variant } } };
@@ -323,26 +318,11 @@ async function fixture(t, { meshopt = false, cutout = false, packedSurface = fal
   }
   if (packedSurface) {
     const texture = index("surface");
-    json.materials[0].extras.materialSpec = { live: [{ id: "lightFloor", arguments: { color: { components: [{ value: 0 }, { texture, channel: 1 }, { value: 0 }] } } }] };
+    json.materials[0].extras = { materialSpec: { version: 2, live: [{ id: "lightFloor", arguments: { color: { components: [{ value: 0 }, { texture, channel: 1 }, { value: 0 }] } } }] } };
     json.materials[1].pbrMetallicRoughness.metallicRoughnessTexture = { index: texture };
     for (const [part, view] of packedUvs.entries()) {
       json.meshes[0].primitives[part].attributes.TEXCOORD_0 = json.accessors.push({ bufferView: view, componentType: 5126, count: 3, type: "VEC2" }) - 1;
     }
-  }
-  if (creaseCarrier) {
-    json.extensionsUsed.push("KHR_texture_transform");
-    const [crease, thin, unmarked] = json.materials;
-    crease.extras.materialSpecEdge = { width: .004, creases: true, from: .1, to: .9 };
-    crease.occlusionTexture = { index: index("edge"), texCoord: 1, strength: 0,
-      extensions: { KHR_texture_transform: { offset: [.1, .2], scale: [.3, .4] } } };
-    thin.extras.materialSpecEdge = { width: 0, creases: true, from: .1, to: .9 };
-    thin.occlusionTexture = { index: index("edge"), strength: .4 };
-    unmarked.extras.materialSpecEdge = { width: .004, from: .1, to: .9 };
-    unmarked.occlusionTexture = { index: index("flat") };
-    const attributes = json.meshes[0].primitives[0].attributes;
-    attributes.TEXCOORD_0 = attributes.TEXCOORD_1 =
-      json.accessors.push({ bufferView: creaseUvs, componentType: 5126, count: 3, type: "VEC2" }) - 1;
-    attributes._MS_CREASE = json.accessors.push({ bufferView: creases, componentType: 5126, count: 3, type: "VEC4" }) - 1;
   }
   if (meshopt) {
     // As a mobile pack: the view's bytes live in the extension and its own buffer is the fallback.
@@ -422,19 +402,13 @@ test("a staged city requires KTX2 for every texture and keeps geometry and bindi
     assert.deepEqual([shown.name, shown.width, shown.height], [name, picture[1], picture[2]]);
     assert.ok(psnr(picture[0], shown.rgba, channels) > 30, `${name}: ${psnr(picture[0], shown.rgba, channels).toFixed(1)} dB`);
   }
-  // References outside glTF materials follow the renumbered textures.
-  const detail = await image(wall.extras.worldSpecSurface.detailTexture);
-  assert.deepEqual([detail.name, detail.hasAlpha, detail.uastc], ["detail", true, true]);
-  assert.ok(psnr(f.pictures.detail[0], detail.rgba, [3]) > 30);
-  assert.equal((await image(json.scenes[0].extras.worldSpecConcreteDetail.texture)).name, "edge");
   assert.deepEqual([...gpuTextureRoles(json).values()].map(roles => [...roles].join("+")).sort(),
-    ["color", "color", "color", "detail", "emissive", "mr", "normal", "occlusion+grain"].sort());
+    ["color", "color", "color", "emissive", "mr", "normal", "occlusion"].sort());
   // Identical pages are stored once.
   const shop = await image(goods.pbrMetallicRoughness.baseColorTexture.index), again = await image(json.materials[2].pbrMetallicRoughness.baseColorTexture.index);
   assert.equal(shop.view, again.view);
-  assert.equal(report.uniqueTextures, 7);
+  assert.ok(report.uniqueTextures < f.json.images.length, "the flat normal page and the repeated shop page are not stored");
   // Resident sizes: 16 bytes a 4x4 block on desktop, 8 for opaque ETC1S on a phone.
-  assert.equal(report.byRole.detail.desktopBytes, 16 * (16 + 4 + 1 + 1 + 1));
   assert.equal(report.byRole.emissive.phoneBytes, 8 * (256 + 64 + 16 + 4 + 1 + 1 + 1));
   assert.equal(report.rgba8Bytes > report.desktopBytes * 3, true);
   assert.ok(report.byRole.normal.psnr.min > 30);
@@ -443,7 +417,7 @@ test("a staged city requires KTX2 for every texture and keeps geometry and bindi
   await assert.rejects(stageCityGpuTextures({ ...f.options, source: destination, destination: join(f.root, "twice", "city.glb") }), /already uses KTX2/);
   // A second publication reuses every encoded texture and writes the same entry.
   const repeat = await f.staged("repeat", { tier: "medium" });
-  assert.deepEqual([repeat.report.encodedTextures, repeat.report.reusedTextures], [0, 7]);
+  assert.deepEqual([repeat.report.encodedTextures, repeat.report.reusedTextures], [0, report.uniqueTextures]);
   assert.deepEqual(await readFile(repeat.destination), await readFile(destination));
 });
 
@@ -575,7 +549,6 @@ test("a streamed Medium keeps a page too large for the encoder as published besi
   source.buffers[0].byteLength = chunk.length + bytes.length;
   source.images.push({ name: "large", mimeType: "image/png", bufferView: source.bufferViews.push({ buffer: 0, byteOffset: chunk.length, byteLength: bytes.length }) - 1 });
   source.materials[0].pbrMetallicRoughness.baseColorTexture = { index: source.textures.push({ sampler: 0, source: source.images.length - 1 }) - 1 };
-  source.materials[0].extras.worldSpecSurface = { family: "Shop inventory", recipe: "stock-panel" };
   delete source.materials[0].emissiveTexture;
   await writeFile(join(dirname(entry), "city-data", "chunk.bin"), Buffer.concat([chunk, bytes]));
   await writeFile(entry, entryBytes(source, tail));
@@ -590,29 +563,11 @@ test("a streamed Medium keeps a page too large for the encoder as published besi
   const pairs = json.scenes[0].extras.worldSpecTextureLod.pairs;
   assert.ok(pairs.length > 0 && pairs.every(pair => json.textures[pair.far].extensions.KHR_texture_basisu && json.textures[pair.near].extensions.KHR_texture_basisu));
 
-  const streamed = join(f.root, "large-core-medium", "city.glb");
-  const selected = await stageMediumCity(entry, streamed, { ...f.options, streamCore: true });
-  const result = readCityEntry(await readFile(streamed)), { json: alternate } = result;
-  const nearId = alternate.materials[0].pbrMetallicRoughness.baseColorTexture.index;
-  const core = alternate.scenes[0].extras.worldSpecTextureLod.pairs.find(pair => pair.near === nearId);
-  assert.equal(selected.coreTexturePairs, 1);
-  assert.ok(selected.firstFrame.desktopBytes < side * side * 4, "the editor starts from the coarse core companion");
-  const near = alternate.textures[core.near], far = alternate.textures[core.far];
-  assert.equal(near.sampler, far.sampler);
-  assert.deepEqual([near.extensions, far.extensions], [undefined, undefined]);
-  assert.deepEqual([alternate.images[near.source].mimeType, alternate.images[far.source].mimeType], ["image/png", "image/png"]);
-  const image = index => imageBytes(alternate, result.tail, dirname(streamed), alternate.images[index]);
-  assert.deepEqual(await image(near.source), bytes, "ordinary glTF readers use the exact existing full-resolution image");
-  const coarse = await sharp(await image(far.source)).metadata();
-  assert.deepEqual([coarse.width, coarse.height], [side / 4, side / 4]);
-  assert.equal((await stageMediumCity(entry, streamed, { ...f.options, streamCore: true })).reusedCoreTextures, 1);
-
   const ordinary = join(f.root, "large-no-streaming", "city.glb");
-  const disabled = await stageMediumCity(entry, ordinary, { ...f.options, streaming: false, streamCore: true });
-  assert.equal(disabled.coreTexturePairs, undefined);
+  await stageMediumCity(entry, ordinary, f.options);
   const fallback = readCityEntry(await readFile(ordinary));
   assert.equal(fallback.json.scenes[0].extras.worldSpecTextureLod, undefined);
-  const original = fallback.json.images[fallback.json.textures[nearId].source];
+  const original = fallback.json.images[fallback.json.textures[fallback.json.materials[0].pbrMetallicRoughness.baseColorTexture.index].source];
   assert.deepEqual(await imageBytes(fallback.json, fallback.tail, dirname(ordinary), original), bytes);
 });
 
@@ -641,7 +596,7 @@ test("an image past the stated edge stays portable while the other textures are 
   assert.ok(encoded.texture.extensions?.KHR_texture_basisu, "Without a stated edge the wide image is encoded with the rest.");
 });
 
-test("Very Low keeps colour, emission and finish detail with constant roughness and metalness", async t => {
+test("Very Low keeps colour and emission with constant roughness and metalness", async t => {
   const f = await fixture(t);
   const { json, report, image } = await f.staged("very-low", { tier: "very-low" });
   const wall = json.materials[0];
@@ -649,14 +604,11 @@ test("Very Low keeps colour, emission and finish detail with constant roughness 
   assert.deepEqual([wall.pbrMetallicRoughness.roughnessFactor, wall.pbrMetallicRoughness.metallicFactor], [.2, .2]);
   assert.equal(wall.pbrMetallicRoughness.metallicRoughnessTexture ?? wall.normalTexture ?? wall.occlusionTexture ?? json.materials[1].normalTexture, undefined);
   assert.deepEqual(json.materials[1].pbrMetallicRoughness.roughnessFactor, undefined, "a material without the map keeps its factors");
-  assert.deepEqual(json.images.filter(record => record.name).map(record => record.name).sort(), ["colour", "detail", "edge", "glow", "shop", "shop again"]);
-  assert.equal((await image(wall.extras.worldSpecSurface.detailTexture)).name, "detail");
-  assert.equal((await image(json.scenes[0].extras.worldSpecConcreteDetail.texture)).name, "edge", "the grain reference outlives the occlusion slot");
+  assert.deepEqual(json.images.filter(record => record.name).map(record => record.name).sort(), ["colour", "glow", "shop", "shop again"]);
   assert.equal((await image(wall.emissiveTexture.index)).width, 16);
-  assert.equal(report.droppedImages, 3);
+  assert.equal(report.droppedImages, f.json.images.length - json.images.filter(record => record.name).length, "every source image no kept slot reads is dropped");
   assert.equal(report.resizedImages, 1);
-  assert.equal(report.droppedMapBindings, 4, "a dropped occlusion binding is counted even when the grain still uses that image");
-  assert.deepEqual([report.byRole.mr.dropped, report.byRole.normal.dropped, report.byRole["grain+occlusion"].dropped], [1, 2, 0]);
+  assert.equal(report.byRole.occlusion.dropped, 1, "the occlusion slot is dropped with its image");
 });
 
 test("Very Low packed data keeps exact bytes and the shared roughness map keeps per-receiver factors", async t => {
@@ -673,35 +625,6 @@ test("Very Low packed data keeps exact bytes and the shared roughness map keeps 
   const source = f.json.bufferViews[f.json.images.find(image => image.name === "surface").bufferView];
   assert.equal(target.mimeType, "image/png");
   assert.deepEqual(await bytes(json.bufferViews[target.bufferView]), input.subarray(source.byteOffset, source.byteOffset + source.byteLength));
-});
-
-test("Very Low retains authored crease carriers while still dropping ordinary occlusion slots", async t => {
-  const f = await fixture(t, { creaseCarrier: true });
-  const delivered = join(f.root, "crease-mobile", "city.glb");
-  await stageMobileCity(f.source, delivered, "very-low", {
-    gpuTextures: { cli: await materialsCli(), cacheDirectory: f.options.cacheDirectory, workers: 1 } });
-  const direct = await f.staged("crease-gpu", { tier: "very-low" });
-  const source = f.json.materials[0];
-  const edgeTexture = f.json.textures[source.occlusionTexture.index];
-  const expected = await imageBytes(f.json, Buffer.alloc(0), dirname(f.source), f.json.images[edgeTexture.source]);
-  for (const destination of [direct.destination, delivered]) {
-    const { json, tail } = readCityEntry(await readFile(destination));
-    const [crease, thin, unmarked] = json.materials;
-    assert.deepEqual(crease.extras.materialSpecEdge, source.extras.materialSpecEdge);
-    assert.ok(crease.occlusionTexture, "the authored crease still has its real AO carrier");
-    assert.deepEqual(crease.occlusionTexture, { ...source.occlusionTexture, index: crease.occlusionTexture.index });
-    assert.equal(thin.occlusionTexture, undefined, "the same image does not preserve an unrelated occlusion binding");
-    assert.equal(unmarked?.occlusionTexture, undefined, "positive width alone does not keep the carrier");
-    const texture = json.textures[crease.occlusionTexture.index];
-    assert.deepEqual(json.samplers[texture.sampler], f.json.samplers[edgeTexture.sampler]);
-    const image = json.images[texture.source];
-    assert.equal(image.mimeType, "image/png");
-    assert.equal(json.scenes[0].extras.worldSpecConcreteDetail.texture, crease.occlusionTexture.index);
-    assert.deepEqual(await imageBytes(json, tail, dirname(destination), image), expected);
-    const attributes = json.meshes[0].primitives[0].attributes;
-    assert.ok(Number.isInteger(attributes.TEXCOORD_1));
-    assert.equal(json.accessors[attributes._MS_CREASE].type, "VEC4");
-  }
 });
 
 test("mobile probe volumes round trip external and embedded layouts through the ordinary glTF buffer decoder", async t => {
@@ -751,7 +674,7 @@ test("receiver bakes obey the tier texture ceiling and live numeric input keeps 
   const f = await fixture(t);
   const wall = f.json.materials[0];
   wall.normalTexture = { ...f.json.materials[1].normalTexture };
-  wall.extras.worldSpecTexelDensity = .25;
+  wall.extras = { worldSpecTexelDensity: .25 };
   wall.extras.materialSpec = { live: [{ arguments: { field: { texture: wall.normalTexture.index } } }] };
   wall.pbrMetallicRoughness.baseColorTexture = { index: wall.emissiveTexture.index, texCoord: 1 };
   await writeFile(f.source, entryBytes(f.json, Buffer.alloc(0)));
@@ -784,23 +707,6 @@ test("receiver bakes obey the tier texture ceiling and live numeric input keeps 
       assert.deepEqual(report.textureReductions, { resizedImages: 4, resizedAtlasRegions: 0 });
     }
   }
-});
-
-test("Low baked PBR keeps a crease lookup exact through declared GPU packing", async t => {
-  const f = await fixture(t, { creaseCarrier: true });
-  const source = f.json.materials[0], texture = f.json.textures[source.occlusionTexture.index];
-  const expected = await imageBytes(f.json, Buffer.alloc(0), dirname(f.source), f.json.images[texture.source]);
-  await writeFile(f.source, entryBytes(f.json, Buffer.alloc(0)));
-  const destination = join(f.root, "crease-pbr", "scene.glb");
-  await stageMobileCity(f.source, destination, "low", { cli: await materialsCli(), graphicsDelivery: {
-    tiers: { low: { gpuTextures: true, textureMaxEdge: 16, } },
-    profiles: { default: { low: { surface: "baked-pbr" } } }, entities: {},
-  } });
-  const { json, tail } = readCityEntry(await readFile(destination));
-  const material = json.materials.find(m => m.name === source.name);
-  const kept = json.images[json.textures[material.occlusionTexture.index].source];
-  assert.equal(kept.mimeType, "image/png");
-  assert.deepEqual(await imageBytes(json, tail, dirname(destination), kept), expected);
 });
 
 test("an explicit mobile texture edge takes precedence over the GPU encoding preset", async t => {

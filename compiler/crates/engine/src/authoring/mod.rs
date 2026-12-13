@@ -210,7 +210,9 @@ pub struct Request {
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub features: BTreeMap<String, Vec<program::NamedFeature>>,
     /// Shared edges of a procedural solid, assigned to each of its separate face receivers.
-    #[serde(skip)]
+    /// They key each receiver's layout, so a pending bake carries them to the sessions that
+    /// bake its shares.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub part_edges: BTreeMap<String, Vec<program::SharedPartEdge>>,
     /// Resolved visual seam overlays, keyed by receiver identity.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]

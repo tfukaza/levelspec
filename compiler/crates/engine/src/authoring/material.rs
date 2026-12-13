@@ -2483,6 +2483,7 @@ fn assemble(
     if declared.double_sided {
         material.double_sided = Some(true);
     }
+    declared.record_drawing(&mut material);
     if declared.shading == program::Shading::Painted && !inspecting {
         material.shading = Some(superspec_types::material::Shading::Painted);
         material.program = live.cloned();

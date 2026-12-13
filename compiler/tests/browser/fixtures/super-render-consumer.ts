@@ -1,4 +1,4 @@
-import { BoxGeometry, Color, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, Vector2, WebGLRenderer } from "three";
+import { BoxGeometry, Color, Group, Mesh, MeshStandardMaterial, Object3D, PerspectiveCamera, Scene, Vector2, WebGLRenderer } from "three";
 import { disposeRenderGltfLoader, openScene } from "@superspec/render";
 import { createRenderRuntimeProfile, openScene as openRuntimeScene } from "@superspec/render/runtime";
 import type { PublishedScene } from "@superspec/render";
@@ -76,7 +76,9 @@ async function material(backend: Backend, light: "day" | "night", applyMaterial:
     const finish = await view.loadMaterial(asset("material.glb"), { selector: 0 });
     binding = await finish.bind(mesh);
     assert(mesh.material !== original, "MaterialSpec did not replace the target material.");
-    assert(binding.mode !== "pbr", "The UV-based live operations did not bind to the host mesh.");
+    // WebGL draws plain PBR; the live operations bind on WebGPU.
+    if (backend === "webgl") assert(binding.mode === "pbr", `WebGL bound ${binding.mode} instead of plain PBR.`);
+    else assert(binding.mode !== "pbr", "The UV-based live operations did not bind to the host mesh.");
     await draw();
     if (addModels) {
       const [item, tree] = await Promise.all([view.loadAsset(asset("item.glb")), view.loadAsset(asset("tree.glb"))]);
@@ -84,15 +86,20 @@ async function material(backend: Backend, light: "day" | "night", applyMaterial:
       item.model.position.set(-1.05, 0, -0.2);
       tree.model.position.set(1.1, 0, 0.05);
       tree.model.scale.setScalar(0.52);
+      // Declared LOD levels past the first stay detached and join the asset only while a frame draws
+      // them, so count any mesh drawn under either asset rather than the meshes it holds now.
       const drawn = new Set<string>();
-      for (const [kind, asset] of [["item", item], ["tree", tree]] as const) {
-        asset.model.traverse(object => {
-          if (object instanceof Mesh) object.onAfterRender = (_renderer, _scene, drawCamera) => {
-            if (drawCamera === camera) drawn.add(kind);
-          };
-        });
-      }
-      await draw();
+      const roots = new Map<Object3D, string>([[item.model, "item"], [tree.model, "tree"]]);
+      const onAfterRender = Object3D.prototype.onAfterRender;
+      Object3D.prototype.onAfterRender = function (this: Object3D, _renderer, _scene, drawCamera) {
+        if (drawCamera !== camera || !(this instanceof Mesh)) return;
+        for (let node: Object3D | null = this; node; node = node.parent) {
+          const kind = roots.get(node);
+          if (kind) { drawn.add(kind); break; }
+        }
+      };
+      try { await draw(); }
+      finally { Object3D.prototype.onAfterRender = onAfterRender; }
       assert(drawn.size === 2, `Drawn standalone assets: ${[...drawn].join(", ")}.`);
       item.dispose();
       tree.dispose();

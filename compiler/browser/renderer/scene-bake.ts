@@ -84,18 +84,35 @@ function wantedFields(target: SceneBakeTarget): WantedField[] {
 export type FieldSource = (requests: { mesh: string; names: string[]; planes: string[][] }[]) =>
   Promise<Map<string, { width: number; height: number; fields: Float32Array[]; keys?: string[] } | { error: string }> | null>;
 
+/** Which renderer draws a run's looks: the WebGL view itself, or the WebGPU editor from maps read over (`SceneBakeHost.bakedLook`). */
+export type SceneBakeBackend = "webgl" | "webgpu";
+
 /** What the scene view gives the baker. */
 export interface SceneBakeHost {
   baker(): GpuBaker;
   /** Prepares a standard material for the scene (shadow style, view settings) before maps and live operations go on. */
   style(material: THREE.MeshStandardMaterial): void;
-  /** Compiles materials as they will be drawn (each on its mesh's shadow settings, with a geometry), without blocking the page. */
-  compile(items: { mesh: THREE.Mesh; geometry: THREE.BufferGeometry; material: THREE.Material }[]): Promise<void>;
+  /**
+   * Compiles materials as they will be drawn (each on its mesh's shadow settings, with a geometry), without blocking the
+   * page, for the renderer that draws the run they belong to.
+   */
+  compile(items: { mesh: THREE.Mesh; geometry: THREE.BufferGeometry; material: THREE.Material }[], backend: SceneBakeBackend): Promise<void>;
   /** Whether the mesh is still part of the displayed scene. */
   displayed(mesh: THREE.Mesh): boolean;
   /** Draws a frame. */
   draw(): void;
   report(status: SceneBakeStatus): void;
+  /**
+   * For a run the WebGPU editor draws: makes a mesh's baked look from its complete maps before the mesh shows them (the
+   * maps are drawn on another device), its parameter-computed live arguments evaluated from `uniforms` as the bake read
+   * them. Resolves false when the maps were superseded meanwhile, or with the reason the mesh keeps its per-pixel look.
+   */
+  bakedLook?(mesh: THREE.Mesh, maps: AtlasMaps, material: THREE.MeshStandardMaterial, geometry: THREE.BufferGeometry,
+    program: AtlasProgramLayout, uniforms: Uniforms, current: () => boolean): Promise<boolean | { unsupported: string }>;
+  /** For a run the WebGPU editor draws: a displayed mesh's look changed (`material` is the per-pixel look or the baked look's material). */
+  shown?(mesh: THREE.Mesh, look: "shader" | "baked", material: THREE.Material): void;
+  /** A baked look's material is disposed with its scene. */
+  dropped?(material: THREE.MeshStandardMaterial): void;
 }
 
 export interface SceneBakeStatus {
@@ -181,6 +198,7 @@ interface Entry {
 /** The meshes of one shaded scene: prepared, then displayed until the next scene replaces them. */
 interface Run {
   entries: Entry[];
+  backend: SceneBakeBackend;
   fields?: FieldSource;
   fieldsInFlight: boolean;
   fieldsDirty: boolean;
@@ -277,12 +295,14 @@ export class SceneBaker {
    * Starts preparing a newly shaded scene, which is not displayed yet: bake programs and baked-look materials compile,
    * CPU fields are asked for and maps are drawn as each becomes possible. `ready` resolves when every mesh has its
    * baked look ready or is known not to get one; the scene may be committed before that (the rest follows on screen).
-   * A scene prepared earlier and never committed is given up.
+   * A scene prepared earlier and never committed is given up. `backend` is the renderer that draws this scene's looks; a
+   * run keeps its own, so bakes of an earlier scene still in flight go on as that scene's renderer draws them.
    */
-  prepare(targets: SceneBakeTarget[], fields?: FieldSource, vertexTints: boolean | ((id: string) => boolean) = BAKED_TINTS): PreparedScene {
+  prepare(targets: SceneBakeTarget[], fields?: FieldSource, vertexTints: boolean | ((id: string) => boolean) = BAKED_TINTS,
+    backend: SceneBakeBackend = "webgl"): PreparedScene {
     this.discard();
     const baker = this.host.baker();
-    const run: Run = { entries: [], fields, fieldsInFlight: false, fieldsDirty: true, fieldRetries: 0, attached: false, shaderReady: false, closed: false, pumping: false,
+    const run: Run = { entries: [], backend, fields, fieldsInFlight: false, fieldsDirty: true, fieldRetries: 0, attached: false, shaderReady: false, closed: false, pumping: false,
       settleAt: 0, started: performance.now(), nextMapDraw: 0, mapsChanged: false, heldNodes: new Map(), heldBytes: 0,
       totals: { ...NO_TOTALS }, details: [], materials: Promise.resolve() };
     for (const target of targets) {
@@ -323,7 +343,7 @@ export class SceneBaker {
       // batch's per-instance tint into them.
       if ((typeof vertexTints === "function" ? vertexTints(entry.target.mesh.name) : vertexTints) && carryTints(entry.shaderGeometry, entry.display, !!entry.target.materialOrigin)) entry.material.vertexColors = true;
     }
-    run.materials = this.host.compile(fresh.map(entry => ({ mesh: entry.target.mesh, geometry: entry.display!, material: entry.material! }))).catch(() => {});
+    run.materials = this.host.compile(fresh.map(entry => ({ mesh: entry.target.mesh, geometry: entry.display!, material: entry.material! })), backend).catch(() => {});
     const settled = new Promise<void>(resolve => {
       run.idle = () => {
         if (run.closed || run.entries.every(entry => entry.unsupported || entry.done === entry.wanted)) resolve();
@@ -363,7 +383,7 @@ export class SceneBaker {
     for (const entry of run.entries) {
       // The geometry the scene's packet gave the mesh, whichever look it shows.
       entry.target.mesh.userData.sourceGeometry = entry.shaderGeometry;
-      if (!entry.unsupported && entry.done === entry.wanted) this.display(entry);
+      if (!entry.unsupported && entry.done === entry.wanted) this.display(run, entry);
     }
     this.report(run);
     void this.pump(run);
@@ -567,6 +587,7 @@ export class SceneBaker {
     clearTimeout(run.timer);
     for (const entry of run.entries) {
       this.release(entry);
+      if (entry.material) this.host.dropped?.(entry.material);
       entry.material?.dispose(); entry.display?.dispose(); entry.bake?.dispose();
     }
     run.heldNodes.clear();
@@ -590,15 +611,17 @@ export class SceneBaker {
     mesh.geometry = entry.shaderGeometry;
     mesh.material = entry.target.shader;
     mesh.userData.liveOperations = entry.target.shader.userData.liveOperations;
+    if (run.backend === "webgpu") this.host.shown?.(mesh, "shader", entry.target.shader);
   }
 
   /** Puts an entry's baked look on its mesh. */
-  private display(entry: Entry): void {
+  private display(run: Run, entry: Entry): void {
     const mesh = entry.target.mesh;
     mesh.geometry = entry.display!;
     mesh.material = entry.material!;
     mesh.userData.liveOperations = entry.material!.userData.liveOperations;
     entry.showing = "baked";
+    if (run.backend === "webgpu") this.host.shown?.(mesh, "baked", entry.material!);
   }
 
   /** Gives up an entry's maps: complete nodes wait in the graph for another user, others are freed. */
@@ -800,9 +823,20 @@ export class SceneBaker {
     // The material is compiled before its mesh shows it, so the switch does not stall a frame.
     await run.materials;
     if (!current() || entry.maps !== maps || !baker.atlasMapsComplete(maps)) return;
+    if (run.backend === "webgpu" && this.host.bakedLook) {
+      const made = await this.host.bakedLook(target.mesh, maps, entry.material!, entry.display!, program, target.uniforms,
+        () => current() && entry.maps === maps && baker.atlasMapsComplete(maps));
+      if (typeof made === "object") {
+        // The mesh keeps the look that evaluates the program per pixel, as one the device cannot bake does.
+        entry.unsupported = made.unsupported;
+        this.report(run);
+        return;
+      }
+      if (!made || !current() || entry.maps !== maps) return;
+    }
     this.show(entry);
     entry.done = version; entry.keepShown = false;
-    if (run.attached) { this.display(entry); run.mapsChanged = true; }
+    if (run.attached) { this.display(run, entry); run.mapsChanged = true; }
   }
 
   private standIns(): { color: THREE.Texture; data: THREE.Texture } {

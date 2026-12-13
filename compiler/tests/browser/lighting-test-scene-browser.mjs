@@ -6,8 +6,8 @@
  *    project and read back.
  * 2. Download GLB carries them: the sun as a `KHR_lights_punctual` light, and the record and the style in the extras.
  * 3. A three.js "game" (tests/browser/rust-game-lighting.fixture.ts) loads that GLB with three's own loader, lights it
- *    from the extras through the packaged WebGL adapter. It also binds the
- *    exported live material operations and draws the Studio's picture of the same project, from the same camera.
+ *    from the extras through the packaged WebGL adapter. It lists the exported live material operations, draws the
+ *    baked maps as plain PBR and so draws the Studio's picture of the same project, from the same camera.
  *
  * RESOLUTION (default 128) sets the texture size; SCREENSHOTS names a directory for the compared pictures. The Studio
  * page runs with `ao=off&preview=bake` (QUERY replaces it): baked maps are what the GLB holds.
@@ -27,7 +27,7 @@ const resolution = Number(process.env.RESOLUTION ?? 128);
 const query = process.env.QUERY ?? "ao=off&preview=bake";
 const shots = process.env.SCREENSHOTS ? resolve(process.env.SCREENSHOTS) : undefined;
 if (shots) await mkdir(shots, { recursive: true });
-await build({ configFile: false, root: "tests/browser", base: "./", publicDir: false, logLevel: "warn",
+await build({ configFile: false, root: "tests/browser", base: "./", publicDir: false, logLevel: "warn", resolve: { dedupe: ["three"] },
   build: { outDir: gameRoot, emptyOutDir: true, rollupOptions: { input: resolve("tests/browser/rust-game-lighting.html") } } });
 
 let exported;
@@ -110,12 +110,13 @@ try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1100 }, acceptDownloads: true });
   const errors = [];
   context.on("response", response => {
-    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+    // This static server has no geometry catalog; the Studio asks for it and goes on without it.
+    if (response.status() >= 400 && !response.url().includes("/api/geometry-catalog")) errors.push(`${response.status()} ${response.url()}`);
   });
   const open = async () => {
     const page = await context.newPage();
     page.on("pageerror", error => errors.push(error.message));
-    page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+    page.on("console", message => { if (message.type() === "error" && !message.location().url.includes("/api/geometry-catalog")) errors.push(message.text()); });
     await page.goto(`${origin}/geometry.html?${query}`);
     return page;
   };
@@ -135,7 +136,12 @@ try {
   const lighting = page => page.evaluate(() => JSON.parse(document.querySelector("#viewport").dataset.lighting));
   const style = page => page.evaluate(() => JSON.parse(document.querySelector("#viewport").dataset.style));
   const revision = page => page.locator("#viewport").getAttribute("data-input-revision");
-  const picture = async page => { await waitForFrames(page, 3); return page.locator("#viewport canvas").screenshot(); };
+  // The canvas's own pixels: a screenshot of a canvas at a fractional page offset takes in a neighbouring column.
+  const picture = async page => {
+    await waitForFrames(page, 3);
+    const { x, y, width, height } = await page.locator("#viewport canvas").boundingBox();
+    return page.screenshot({ clip: { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) } });
+  };
   const download = async (page, selector) => {
     const [file] = await Promise.all([page.waitForEvent("download", { timeout: 900000 }), page.locator(selector).click()]);
     return readFile(await file.path());
@@ -199,7 +205,8 @@ try {
   const gltf = JSON.parse(exported.subarray(20, 20 + exported.readUInt32LE(12)).toString("utf8"));
   // The test scene's bolts are an instanced batch: saved with the project and exported with the instancing extension.
   assert.equal(savedProject.batches?.length, 1, "the saved project keeps its instanced batches");
-  assert.deepEqual(gltf.extensionsUsed, ["EXT_mesh_gpu_instancing", "KHR_lights_punctual"]);
+  // The concrete's declared distance renditions may add MSFT_lod; the instancing and the sun must be there.
+  for (const extension of ["EXT_mesh_gpu_instancing", "KHR_lights_punctual"]) assert.ok(gltf.extensionsUsed.includes(extension), extension);
   assert.deepEqual(gltf.extensionsRequired, ["EXT_mesh_gpu_instancing"]);
   assert.equal(gltf.nodes.filter(node => node.extensions?.EXT_mesh_gpu_instancing).length, 1);
   const [light] = gltf.extensions.KHR_lights_punctual.lights;
@@ -211,8 +218,12 @@ try {
   const canvas = await page.locator("#viewport canvas").boundingBox();
   const studioPicture = await picture(page);
   assert.equal(difference(editedPicture, studioPicture).differing, 0);
-  const live = await page.evaluate(() => JSON.parse(document.querySelector("#viewport").dataset.liveOperations ?? "{}"));
-  assert.ok(Object.keys(live).length > 0, "the test scene exercises live material operations");
+  const { live, backend } = await page.evaluate(() => {
+    const viewport = document.querySelector("#viewport");
+    return { live: JSON.parse(viewport.dataset.liveOperations ?? "{}"), backend: viewport.dataset.backend };
+  });
+  // A baked preview draws on WebGL, which shows the plain baked PBR maps without live operations.
+  if (backend === "webgl") assert.deepEqual(live, {}, "the WebGL Studio draws the plain baked material");
   await page.close();
 
   // Opened again, the project has the record: the viewport and the panel show it.
@@ -241,7 +252,8 @@ try {
   const view = { width: canvas.width, height: canvas.height, position: studioCamera.position, target: studioCamera.target, fov: studioCamera.fov, overrides };
   const shown = await game.evaluate(view => window.gameLighting.show("/game/export.glb", view), view);
   checkRecord(shown.stated, shown.style, "the record and style the game read from the GLB");
-  // The Studio reports what its WebGPU look draws; the GLB must carry each of them on the same mesh.
+  assert.ok(Object.keys(shown.liveOperations).length > 0, "the test scene's GLB carries live material operations");
+  // On WebGPU the Studio reports what its look draws; the GLB must carry each of them on the same mesh.
   for (const [mesh, operations] of Object.entries(live)) {
     for (const id of operations) assert.ok(shown.liveOperations[mesh]?.includes(id), `the GLB carries ${id} on ${mesh}, as the Studio draws it`);
   }

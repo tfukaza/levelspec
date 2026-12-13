@@ -13,7 +13,7 @@ import { listening } from "../../tools/still-capture.mjs";
 
 const input = resolve("tests/studio/test-scene/water.aml");
 const aml = await readFile(input, "utf8");
-const cli = nativeExecutable("superspec", process.env.RUST_CLI);
+const cli = nativeExecutable("levelspec-compiler", process.env.RUST_CLI);
 const { values: { renderer: requested } } = parseArgs({ options: { renderer: { type: "string", default: "both" } } });
 assert.ok(["webgl", "webgpu", "both"].includes(requested), "Choose webgl, webgpu, or both.");
 initSync({ module: await readFile("generated/wasm/superspec_wasm_bg.wasm") });
@@ -79,6 +79,13 @@ try {
     };
     const still = changes(await capture("still", 0), await capture("still", 1));
     const moving = changes(await capture("water", 0), await capture("water", 1));
+    // WebGL draws plain PBR: ripples are a live operation, so the water holds still there.
+    if (renderer === "webgl") {
+      assert.ok(moving <= Math.max(10, 3 * still), `webgl draws water without live ripples: ${moving} animated pixels and ${still} still pixels.`);
+      assert.deepEqual(errors, []);
+      await page.close();
+      continue;
+    }
     assert.ok(moving > Math.max(10, 3 * still), `${renderer} changed ${moving} animated pixels and ${still} still pixels.`);
     // Fixed phases verify the shader. An ordinary idle viewer must also request its next frame.
     const elapsed = async model => {

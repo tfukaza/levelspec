@@ -28,8 +28,9 @@ const driver = {
         bounds: instanced ? [mesh.boundingBox!.min.toArray(), mesh.boundingBox!.max.toArray()] : null,
         sphere: instanced ? [...mesh.boundingSphere!.center.toArray(), mesh.boundingSphere!.radius] : null,
         castShadow: mesh.castShadow, receiveShadow: mesh.receiveShadow, frustumCulled: mesh.frustumCulled,
-        tints: instanced && mesh.instanceColor ? Array.from(mesh.instanceColor.array) : null,
-        values: mesh.geometry.hasAttribute("msInstance") ? Array.from(mesh.geometry.getAttribute("msInstance").array) : null,
+        tints: instanced && mesh.instanceColor ? Array.from(mesh.instanceColor.array.subarray(0, mesh.count * 3)) : null,
+        // Only the drawn instances: a batch that takes rows keeps spare capacity past `count` (instancedBatch).
+        values: mesh.geometry.hasAttribute("msInstance") ? Array.from(mesh.geometry.getAttribute("msInstance").array.subarray(0, (instanced ? mesh.count : 1) * 4)) : null,
         valuesInstanced: (mesh.geometry.getAttribute("msInstance") as THREE.InstancedBufferAttribute | undefined)?.isInstancedBufferAttribute === true,
         roughness: material.roughness, metalness: material.metalness, vertices: mesh.geometry.getAttribute("position").count,
         // The second instance's matrix, column-major.
@@ -105,7 +106,8 @@ const driver = {
       }
       const attribute = (name: string) => mesh.geometry.hasAttribute(name) ? Array.from(mesh.geometry.getAttribute(name).array) : null;
       meshes.push({ name: mesh.name, instanced, count: instanced ? mesh.count : 1, placed, geometry: mesh.geometry.uuid,
-        instance: attribute("_INSTANCE"), tint: attribute("_TINT"), extras: mesh.userData,
+        // Tints are exported as `_COLOR_0`, which the stock loader reads as the instance colour.
+        instance: attribute("_INSTANCE"), tint: instanced && mesh.instanceColor ? Array.from(mesh.instanceColor.array) : null, extras: mesh.userData,
         material: (mesh.material as THREE.MeshStandardMaterial).name });
     });
     return { issues: report.issues, used: gltf.parser.json.extensionsUsed ?? [], meshes };

@@ -26,7 +26,7 @@ export default defineImageMaterial({
         "live": [
           {
             "id": "virtualSky",
-            "version": 1,
+            "version": 2,
             "stage": "environment-reflection",
             "requires": [
               "reflection-direction",
@@ -40,7 +40,7 @@ export default defineImageMaterial({
           },
           {
             "id": "lightFloor",
-            "version": 1,
+            "version": 2,
             "stage": "lighting-composition",
             "requires": [
               "view-direction",
@@ -53,14 +53,8 @@ export default defineImageMaterial({
               "to": {
                 "value": 0.012
               },
-              "red": {
-                "value": 1.13
-              },
-              "green": {
-                "value": 1.12
-              },
-              "blue": {
-                "value": 1.09
+              "color": {
+                "components": [{ "value": 1.13 }, { "value": 1.12 }, { "value": 1.09 }]
               }
             }
           }

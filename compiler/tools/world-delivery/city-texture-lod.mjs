@@ -1,13 +1,8 @@
-import { copyImmutable, writeImmutable } from "../delivery/immutable-file.mjs";
-import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
-import { basename, dirname, extname, relative, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
-import { parseArgs } from "node:util";
+import { writeImmutable } from "../delivery/immutable-file.mjs";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import sharp from "sharp";
-import { assertDeclaredGeometryLods, cityCompanionUris, entryBytes, imageBytes, localPath, readCityEntry, realDestination } from "./city-data-textures.mjs";
-import { nativeTextureCodec } from "./native-texture-codec.mjs";
-import { findMaterialsCli, pngFilterCommands } from "../delivery/materials-cli.mjs";
 
 export const TEXTURE_LOD_RECIPE = `superspec-city-mip2-lanczos3-linear-colour-v1-sharp${sharp.versions.sharp}-vips${sharp.versions.vips}`;
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -18,26 +13,10 @@ const slotProfiles = { baseColorTexture: "color", normalTexture: "normal", metal
 // Keep large normals on the faster libvips decode measured by the Stoa replay.
 const encodedPngFilterTexels = 2 * 1024 * 1024;
 
-function materialSlots(material) {
-  const surface = material.extras?.worldSpecSurface, finishes = material.extras?.sourceFinishes;
-  if ((material.alphaMode ?? "OPAQUE") === "MASK" || material.alphaCutoff !== undefined
-    || material.emissiveTexture || material.emissiveFactor?.some(value => value > 0)
-    || material.extensions?.KHR_materials_emissive_strength || material.extras?.cityDetailKeep
-    || finishes !== undefined && (!Array.isArray(finishes) || finishes.some(value => typeof value !== "string"
-      || /\b(?:sign|signage|lettering|poster|posters|tube-light|lens|emissive)\b/i.test(value)))) return [];
-  if (!surface || /\b(?:sign|signage|lettering|poster|posters|tube-light|lens|emissive)\b/i.test(surface.recipe ?? "")) return [];
-  const detail = surface.family === "Shop inventory"
-    || surface.family === "Building atlases" && ["Mixed surfaces with metal", "Transparent surfaces"].includes(surface.surface);
-  if (detail) return ["baseColorTexture", "normalTexture", "metallicRoughnessTexture"];
-  if (surface.family === "Building atlases" || surface.family === "Masonry" && surface.recipe === "architectural-concrete")
-    return ["metallicRoughnessTexture"];
-  return [];
-}
-
-/** A texture and its image must be exclusive to supported material slots. Any
+/** A texture and its image must be exclusive to the material slots `allowedSlots` admits. Any
  * unknown index/extras alias, AO/edge/emission use or shared protected material
  * disqualifies it. Color and data uses cannot share one generated image. */
-export function exclusiveTextureLods(json, allowedSlots = materialSlots) {
+export function exclusiveTextureLods(json, allowedSlots) {
   const uses = new Map(), blocked = new Set(), opaque = new Set();
   const policies = (json.materials ?? []).map(allowedSlots);
   const walk = (value, path = [], unknown = false) => {
@@ -75,28 +54,6 @@ export function exclusiveTextureLods(json, allowedSlots = materialSlots) {
     && !opaque.has(index) && !json.images?.[index]?.extensions)
     .map(([index, group]) => [index, { textures: group.textures, space: [...group.spaces][0],
       profile: group.roles.size === 1 ? slotProfiles[[...group.roles][0]] : undefined }]));
-}
-
-/** Encoded-content aliases keep the restrictions of every material that reads the source. */
-export async function admitCoreTextureLods(json, readSource) {
-  const policy = exclusiveTextureLods(json), identities = new Map(), forbidden = new Set(), spaces = new Map();
-  if (!policy.size) return policy;
-  for (const index of (json.images ?? []).keys()) {
-    const digest = hash(await readSource(index)), allowed = policy.get(index);
-    identities.set(index, digest);
-    if (!allowed) forbidden.add(digest);
-    else {
-      const used = spaces.get(digest) ?? new Set();
-      used.add(allowed.space);
-      spaces.set(digest, used);
-    }
-  }
-  for (const [index, allowed] of policy) {
-    const digest = identities.get(index);
-    if (forbidden.has(digest) || spaces.get(digest).size > 1) policy.delete(index);
-    else allowed.sourceSha256 = digest;
-  }
-  return policy;
 }
 
 export async function resizeTextureLod(bytes, { width, height, space }) {
@@ -193,107 +150,3 @@ export async function cachedCoreTextureLod(bytes, metadata, admission, cache, na
   return cachedImage(job, cache, filter, () => bytes);
 }
 
-/** Publish optional quarter-size companions without changing any existing glTF
- * texture/material binding. A matching adapter chooses near/far texture indices.
- * All outputs are staged in a separate directory and the entry is published last. */
-export async function stageCityTextureLods({ source, destination, cacheDirectory = "generated/city-texture-lod-cache", workers = 2,
-  resize = resizeTextureLod, cli }) {
-  source = await realpath(resolve(source)); destination = resolve(destination);
-  const directory = dirname(source), output = await realDestination(dirname(destination)), cache = resolve(cacheDirectory);
-  if (!relative(directory, output)) throw Error("Stage into a separate directory; the source pack must remain unchanged.");
-  destination = resolve(output, basename(destination));
-  const occupied = await realpath(destination).catch(error => { if (error.code !== "ENOENT") throw error; });
-  if (occupied && !relative(source, occupied)) throw Error("Staged entry must not alias the source entry.");
-  const original = await readFile(source);
-  const { entry, report } = await attachCityTextureLods(destination, original, { directory, cacheDirectory: cache, workers, resize, cli });
-  for (const uri of cityCompanionUris(readCityEntry(original).json))
-    await copyImmutable(localPath(directory, uri), localPath(output, uri));
-  await mkdir(output, { recursive: true });
-  const pending = destination + "." + randomUUID() + ".tmp";
-  try {
-    await writeFile(pending, entry, { flag: "wx" });
-    if (!(await readFile(source)).equals(original)) throw Error("Source entry changed during texture LOD publication.");
-    await rename(pending, destination);
-  } finally { await rm(pending, { force: true }); }
-  return { source, destination, ...report };
-}
-
-/** Attach distant images to the pending pack. The caller publishes the returned entry last. */
-export async function attachCityTextureLods(destination, original, { directory = dirname(destination),
-  cacheDirectory = "generated/city-texture-lod-cache", workers = 2, resize = resizeTextureLod, cli } = {}) {
-  const output = dirname(destination), cache = resolve(cacheDirectory);
-  if (!Number.isInteger(workers) || workers < 1 || workers > 4) throw Error("workers must be an integer from 1 to 4.");
-  const started = performance.now(), { json, tail, compactProvenance } = readCityEntry(original);
-  const scene = json.scenes?.[json.scene ?? 0];
-  if (!scene) throw Error("Texture LOD publication requires a default scene.");
-  if (scene.extras?.worldSpecTextureLod) throw Error("Entry already has texture LOD companions; stage from its original publication.");
-  assertDeclaredGeometryLods(json);
-  const candidates = await admitCoreTextureLods(json, index => imageBytes(json, tail, directory, json.images[index]));
-  const native = cli && candidates.size ? await nativeTextureCodec(cli, workers) : undefined;
-  const nativeRecipe = profileRecipe(native);
-  const records = [], jobs = new Map();
-  for (const [index, admission] of candidates) {
-    const { textures, sourceSha256 } = admission;
-    const image = json.images[index];
-    if (!["image/png", "image/jpeg"].includes(image.mimeType ?? ({ ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg" }[extname(image.uri ?? "")]))) continue;
-    const bytes = await imageBytes(json, tail, directory, image), metadata = await sharp(bytes).metadata();
-    if (!(metadata.width * metadata.height >= 1024 * 1024)) continue;
-    const job = imageJob(bytes, metadata, admission, native, sourceSha256), { key } = job;
-    if (!jobs.has(key)) jobs.set(key, { image: index, ...job });
-    records.push({ image: index, textures, key });
-  }
-  const queue = [...jobs.values()], results = new Map();
-  let cursor = 0, failure;
-  const encodeStarted = performance.now();
-  await Promise.all(Array.from({ length: Math.min(workers, queue.length) }, async () => {
-    while (!failure && cursor < queue.length) {
-      const job = queue[cursor++];
-      try { results.set(job.key, await cachedImage(job, cache, job.profile ? (bytes, settings) => resizePreparedTextureLod(bytes, settings, native) : resize,
-        index => imageBytes(json, tail, directory, json.images[index]))); }
-      catch (error) { failure ??= error; }
-    }
-  }));
-  if (failure) {
-    await native?.close(true).catch(() => {});
-    throw failure;
-  }
-  await native?.close();
-  const encodeMs = performance.now() - encodeStarted, folder = basename(destination, ".glb") + "-data", appended = new Map(), pairs = [];
-  for (const record of records) {
-    const artifact = results.get(record.key);
-    if (!appended.has(artifact.artifactSha256)) {
-      const uri = folder + "/texture-lod-" + artifact.artifactSha256 + ".png";
-      await copyImmutable(artifact.imagePath, localPath(output, uri));
-      appended.set(artifact.artifactSha256, json.images.push({ mimeType: "image/png", uri }) - 1);
-    }
-    for (const near of record.textures) {
-      const far = json.textures.push({ ...structuredClone(json.textures[near]), source: appended.get(artifact.artifactSha256) }) - 1;
-      pairs.push({ near, far });
-    }
-    Object.assign(record, artifact); delete record.imagePath;
-  }
-  if (pairs.length) {
-    (scene.extras ??= {}).worldSpecTextureLod = { version: 1, pairs };
-  }
-  const unique = [...results.values()];
-  return { entry: pairs.length ? entryBytes(json, tail, { compactProvenance }) : original, report: { sourceSha256: hash(original), recipe: nativeRecipe ?? TEXTURE_LOD_RECIPE,
-    pairs: pairs.length, images: records.length, uniqueImages: unique.length, reused: unique.filter(row => row.reused).length,
-    encodedBytes: unique.reduce((sum, row) => sum + row.byteLength, 0),
-    sourceRgbaMipBytes: unique.reduce((sum, row) => sum + Math.round(row.sourceWidth * row.sourceHeight * 16 / 3), 0),
-    farRgbaMipBytes: unique.reduce((sum, row) => sum + Math.round(row.width * row.height * 16 / 3), 0),
-    encodeMs, elapsedMs: performance.now() - started, records } };
-}
-
-async function main() {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-    out: { type: "string" }, cache: { type: "string" }, workers: { type: "string" }, cli: { type: "string" }, help: { type: "boolean" },
-  } });
-  if (values.help) { console.log("Usage: node tools/world-delivery/city-texture-lod.mjs ENTRY.glb --out STAGED.glb [--cache DIR --workers 2 --cli PATH|js]\nOptional quarter-dimension detail textures, with the native filter when available. Source and output directories must differ."); return; }
-  if (positionals.length !== 1 || !values.out) throw Error("Supply ENTRY.glb and --out STAGED.glb. Use --help for usage.");
-  const cli = await findMaterialsCli(values.cli, pngFilterCommands);
-  const report = await stageCityTextureLods({ source: positionals[0], destination: values.out, cacheDirectory: values.cache, workers: Number(values.workers ?? 2), cli });
-  await writeFile(resolve(dirname(report.destination), "city-texture-lod.json"), JSON.stringify(report, null, 2));
-  const { records, ...summary } = report; console.log(JSON.stringify(summary));
-}
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)
-  main().catch(error => { console.error(error.message); process.exitCode = 1; });

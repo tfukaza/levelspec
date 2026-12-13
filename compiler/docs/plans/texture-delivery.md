@@ -345,6 +345,8 @@ finished optimizing dependencies completed with the same map and adapter.
 
 ### Retained Medium texture companions
 
+Removed on 2026-12-12 with the material overhaul: the companion admission keyed on the archived city's surface labels, which no live delivery carries, so `--stream-core`, `--no-streaming` and the label policy went with it. The record below is kept as history.
+
 `city-medium-delivery.mjs --stream-core` uses the ordinary texture companion
 admission, role filters and cache receipts for oversized PNG and JPEG pages.
 The publisher keeps the full-size encoded images and their glTF texture slots.

@@ -67,7 +67,8 @@ function industrialCourtyard(): Plugin {
 export default defineConfig(({ mode }) => {
   const native = mode === "native";
   return {
-    resolve: { alias: [
+    // One three.js: the linked SuperSpec adapter would otherwise resolve its own copy, and `instanceof` checks fail across them.
+    resolve: { dedupe: ["three"], alias: [
       ...(native ? [{ find: /^(?:\.\.?\/)+compiler-host\.ts$/, replacement: resolve("editor/native-host.ts") }] : []),
     ] },
     base: "./",

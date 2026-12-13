@@ -20,7 +20,7 @@ async function swiftShader() {
 const ramp = (count: number, at: (t: number) => number) => Array.from({ length: count }, (_, i) => at(i / (count - 1)));
 const curve = (values: number[]) => ({ signal: "creaseDistance", reach: REACH, values });
 const glint = (mask: number[], coverage: number[], distance: number[]) => ({ pbrMetallicRoughness: { baseColorFactor: [.25, .25, .25, 1], metallicFactor: 0, roughnessFactor: .6 },
-  extras: { materialSpec: { version: 1, live: [{ id: "edgeGlint", version: 2, stage: "shading-normal", arguments: {
+  extras: { materialSpec: { version: 2, live: [{ id: "edgeGlint", version: 2, stage: "shading-normal", arguments: {
     mask: curve(mask), coverage: curve(coverage), distance: curve(distance), screenWidth: { value: 1.5 }, brightness: { value: 6 },
   } }] } } });
 

@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { bakedLightingResources, LodDebugView, openScene, readPostProcessingQuery, type LodDebugMode, type PostProcessingProfile, type ResolvedRenderProfile } from "#render-engine";
 import { parseView, viewCamera } from "../browser/renderer/view.ts";
-import { installConnectorDrag } from "./demos/connector-drag.ts";
 import type { PublishedViewerProgress } from "./published-loading.ts";
 import { studioCaptureContext } from "./studio-render-profiles.ts";
 
@@ -118,11 +117,6 @@ async function createGltfView(url: URL, host: HTMLElement, query: URLSearchParam
   }
   ready = true;
   controls.enabled = true;
-  const stopDrag = installConnectorDrag(model, camera, canvas, controls, () => {
-    world.invalidateShadows();
-    render();
-  });
-  if (stopDrag) onDispose(stopDrag);
   const probe = window as Window & { __worldSpecView?: { renderer: unknown } };
   if (diagnostics.instrumentation.gpuProbe) Object.assign(probe, { __worldSpecView: {
     backend: "webgl", renderer, scene, camera, controls, render, warmup, initialColor: world.initialColor, firstTextures: world.firstTextures,

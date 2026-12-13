@@ -3,20 +3,21 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { execFileSync } from 'node:child_process';
 import { readFile, writeFile, copyFile, cp, mkdir } from 'node:fs/promises';
-import { resolve, sep, extname } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, resolve, sep, extname } from 'node:path';
 import { build } from 'vite';
 import { PNG } from 'pngjs';
 import { launchBrowser, waitForFrames } from '../../tools/browser.mjs';
 
 const root=resolve('generated/rust-export-browser');
-await build({configFile:false,root:'tests/browser',publicDir:false,
+await build({configFile:false,resolve:{dedupe:['three']},root:'tests/browser',publicDir:false,
   build:{outDir:root,emptyOutDir:true,rollupOptions:{input:resolve('tests/browser/rust-export.html')}}});
 for(const file of ['superspec_wasm.js','superspec_wasm_bg.wasm'])await copyFile(resolve('generated/wasm',file),resolve(root,file));
 // wasm-bindgen snippets hold the KTX2 encoder module that superspec_wasm.js imports.
 await cp(resolve('generated/wasm/snippets'),resolve(root,'snippets'),{recursive:true});
 // Three's Basis Universal transcoder for the KTX2 sample, served where the loader expects it.
 await mkdir(resolve(root,'basis'),{recursive:true});
-for(const file of ['basis_transcoder.js','basis_transcoder.wasm'])await copyFile(resolve('node_modules/three/examples/jsm/libs/basis',file),resolve(root,'basis',file));
+for(const file of ['basis_transcoder.js','basis_transcoder.wasm'])await copyFile(resolve(dirname(createRequire(import.meta.url).resolve('three')),'../examples/jsm/libs/basis',file),resolve(root,'basis',file));
 const executable=resolve(process.env.RUST_CLI??`target/release/levelspec-compiler${process.platform==='win32'?'.exe':''}`);
 const pixels={color:[231,48,72,255],normal:[112,145,242,255],data:[0,73,198,255]};
 for(const [name,pixel] of Object.entries(pixels)) {

@@ -197,8 +197,8 @@ async function attachResources(json, model, atlas, directory, folder) {
     if (!indices.length) continue;
     const [alphaMode, side] = group.split("/");
     const surface = { name: "Block proxy " + group, doubleSided: side === "double", alphaMode,
-      extras: { worldSpecBlockAtlas: true, materialSpecNormalFrame: true,
-        worldSpecSurface: { family: "Building atlases", recipe: alphaMode === "BLEND" ? "architectural-glazing" : "opaque-building-atlas" } },
+      extras: { materialSpecNormalFrame: true,
+        ...(alphaMode === "BLEND" ? { materialSpec: { version: 2, pane: true } } : {}) },
       pbrMetallicRoughness: { baseColorTexture: textures.color, metallicRoughnessTexture: textures.mr },
       emissiveTexture: textures.emission, emissiveFactor: [1,1,1], normalTexture: textures.normal };
     if (atlas.scale > 1) {

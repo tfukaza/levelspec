@@ -14,7 +14,7 @@ assert.ok(["webgl", "webgpu", "both"].includes(renderer));
 const root = resolve("generated/water-optics-review");
 await mkdir(root, { recursive: true });
 const out = await mkdtemp(join(root, "river-"));
-const glb = execFileSync(nativeExecutable("superspec", process.env.RUST_CLI),
+const glb = execFileSync(nativeExecutable("levelspec-compiler", process.env.RUST_CLI),
   ["glb", "tests/studio/test-scene/water.aml", "--textures", "png"], { windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
 const end = 20 + glb.readUInt32LE(12), scene = JSON.parse(glb.toString("utf8", 20, end));
 scene.buffers[0].uri = "river.bin";
@@ -83,7 +83,7 @@ const exited = once(studio, "close");
 let browser;
 try {
   const origin = await listening(studio, exited);
-  browser = await launchBrowser();
+  browser = await launchBrowser({ webgpu: renderer !== "webgl" });
   for (const backend of renderer === "both" ? ["webgl", "webgpu"] : [renderer]) {
     const page = await browser.newPage({ viewport: { width: 860, height: 640 } });
     page.setDefaultNavigationTimeout(60_000);
@@ -219,6 +219,11 @@ try {
     console.log(backend + " water optics measurements and screenshots: " + out);
     assert.deepEqual(errors, []);
     const delta = (a, b) => Math.max(...a.map((channel, i) => Math.abs(channel - b[i])));
+    // WebGL draws plain PBR: water optics and material reflection probes are live operations, so only WebGPU is measured.
+    if (backend === "webgl") {
+      await page.close();
+      continue;
+    }
     assert.ok(empty.outside[0] - empty.deep[0] > 22, "The shallower bed must transmit more of the neutral stone.");
     assert.ok(moved.deep[0] - empty.deep[0] > 22, "Raising the step must restore the shallow transmission on the next frame.");
     // Difference the bright and black bed at each location to remove reflection and pigment.

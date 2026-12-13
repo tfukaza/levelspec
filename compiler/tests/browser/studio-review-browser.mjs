@@ -23,7 +23,7 @@ let internal;
 try {
   // The fixture's private packaged catalog lets the same binaries observe source edits
   // without touching any checkout assets or the tests' native tool installations.
-  const rust = nativeExecutable("superspec", process.env.RUST_CLI);
+  const rust = nativeExecutable("levelspec-compiler", process.env.RUST_CLI);
   const studio = studioExecutable();
   const tools = join(temporary, "tools");
   const library = join(tools, "libraries/standard/preview");

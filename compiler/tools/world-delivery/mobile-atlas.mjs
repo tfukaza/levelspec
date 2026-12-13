@@ -26,10 +26,7 @@ import { materialResources } from "../delivery/material-resources.mjs";
  * wide, and the full gutter would quadruple their texels. `chartJoin` joins islands
  * that lie within that many baked texels of each other, as the faces of one part do.
  * `unify` lists the material differences the tier gives up:
- *   "noEdge"        hardware loses its edge mask ("edge" instead gives every chart one);
- *   "plain"         surfaces without a finish (masonry, concrete, painted atlas) fold together;
- *   "hardware"      shop fittings take the building hardware's finish;
- *   "glazingSides"  window glass is drawn from outside only, in one pass;
+ *   "glazingSides"  window panes are drawn from outside only, in one pass;
  *   "glazingGlow"   lit and unlit panes share a material.
  * `mergeBlend` also merges the glazing. `linearLight` averages colour in linear light,
  * as a mip level does. `placedMeshes` names separately placed meshes whose atlas-mapped
@@ -45,21 +42,20 @@ import { materialResources } from "../delivery/material-resources.mjs";
  * A sharing chart is tinted only when its colour is more than `sameColour` from its
  * representative's: closer than that, the difference is weathering, which it now shares. */
 export const atlasTiers = {
-  low: { pageLimit: 4096, gutter: 4, smallGutter: 2, chartJoin: 3, meshes: "^building-\\d+$", unify: ["noEdge", "plain", "hardware", "glazingSides", "glazingGlow"], mergeBlend: true, flatColours: true,
+  low: { pageLimit: 4096, gutter: 4, smallGutter: 2, chartJoin: 3, meshes: "^building-\\d+$", unify: ["glazingSides", "glazingGlow"], mergeBlend: true, flatColours: true,
     linearLight: true, primitiveIndexLimit: 0, placedMeshes: "^(brush-\\d+|masonry-)", placedCells: 3, share: { representatives: 2, maxDifference: .25, sameColour: .3 } },
-  "very-low": { pageLimit: 4096, gutter: 4, smallGutter: 2, chartJoin: 3, meshes: "^building-\\d+$", unify: ["noEdge", "plain", "hardware", "glazingSides", "glazingGlow"], mergeBlend: true, flatColours: true,
+  "very-low": { pageLimit: 4096, gutter: 4, smallGutter: 2, chartJoin: 3, meshes: "^building-\\d+$", unify: ["glazingSides", "glazingGlow"], mergeBlend: true, flatColours: true,
     linearLight: true, primitiveIndexLimit: 0, placedMeshes: "^(brush-\\d+|masonry-)", placedCells: 3, share: { representatives: 2, maxDifference: .25, sameColour: .3 } },
 };
 
 const SIGNS = /\b(?:sign|signage|lettering|poster|posters|tube-light|lens|emissive)\b/i;
-const ROLES = ["base", "normal", "surface", "edge", "emissive", "detail"];
-const NEUTRAL = { base: [255, 255, 255, 255], normal: [128, 128, 255, 255], surface: [0, 255, 0, 255], edge: [0, 0, 0, 255],
-  emissive: [0, 0, 0, 255], detail: [128, 128, 128, 0] };
+const ROLES = ["base", "normal", "surface", "occlusion", "emissive"];
+const NEUTRAL = { base: [255, 255, 255, 255], normal: [128, 128, 255, 255], surface: [0, 255, 0, 255], occlusion: [255, 255, 255, 255],
+  emissive: [0, 0, 0, 255] };
 const COMPONENTS = { 5120: [1, "getInt8", 127], 5121: [1, "getUint8", 255], 5122: [2, "getInt16", 32767], 5123: [2, "getUint16", 65535],
   5125: [4, "getUint32", 1], 5126: [4, "getFloat32", 1] };
 const WIDTHS = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 const STRIDE = 28, CHAINS = ["levels", "detailLevels", "distantLevels"];
-const pow2 = value => 2 ** Math.ceil(Math.log2(Math.max(1, value)));
 
 function hash(text) {
   let value = 0x811c9dc5;
@@ -79,60 +75,29 @@ const fromLinear = Uint8Array.from({ length: 4097 }, (_, i) => {
 function roleInfos(material) {
   const pbr = material.pbrMetallicRoughness ?? {};
   return { base: pbr.baseColorTexture, normal: material.normalTexture, surface: pbr.metallicRoughnessTexture,
-    edge: material.occlusionTexture, emissive: material.emissiveTexture };
+    occlusion: material.occlusionTexture, emissive: material.emissiveTexture };
 }
 
 /** The material a class of charts shares, and the key that says which materials may
  * share it. Everything the viewer keys a shader program or a rendering path on stays in
- * the key: alpha mode, sides, the maps present, the finish and wear, emission, and
+ * the key: alpha mode, sides, the maps present, the material record, emission, and
  * whether a sign keeps the hardware from being simplified away. */
 export function materialClass(material, unify = []) {
   if (usesAuthoredSampling(material)) return;
-  const merged = structuredClone(material), extras = merged.extras ??= {}, surface = extras.worldSpecSurface;
+  const merged = structuredClone(material), extras = merged.extras ??= {};
   // Remapping the charts moves their aspect into the resulting vertex stream.
   if (normalFrame(extras)?.kind === "material") extras.materialSpecNormalFrame = true;
-  const alpha = merged.alphaMode ?? "OPAQUE";
+  const alpha = merged.alphaMode ?? "OPAQUE", pane = extras.materialSpec?.pane === true && alpha === "BLEND";
   const emissive = !!merged.emissiveTexture || !!merged.emissiveFactor?.some(value => value > 0);
-  let sign = Array.isArray(extras.sourceFinishes) && extras.sourceFinishes.some(finish => SIGNS.test(finish));
+  const sign = Array.isArray(extras.sourceFinishes) && extras.sourceFinishes.some(finish => SIGNS.test(finish));
   delete merged.name;
   delete extras.sourceName;
   delete extras.sourceFinishes;
-  if (surface) delete surface.label;
-  const detail = surface?.detailTexture !== undefined;
-  if (surface) delete surface.detailTexture;
-  if (unify.includes("hardware") && surface?.recipe === "stock-hardware" && surface.family === "Building atlases" && alpha === "OPAQUE" && !emissive) {
-    // Shop fittings take the building hardware's finish and are simplified with it.
-    Object.assign(surface, { recipe: "weathered-steel", finish: "weathered-steel", wear: "worn", reflection: "box" });
-    delete extras.worldSpecOutline;
-  }
   // One pass draws a pane's outward face; its inward face is only seen from indoors.
-  if (unify.includes("glazingSides") && surface?.recipe === "architectural-glazing" && alpha === "BLEND") delete merged.doubleSided;
-  if (unify.includes("noEdge") && alpha === "OPAQUE" && merged.occlusionTexture && extras.materialSpecEdge) {
-    delete merged.occlusionTexture;
-    delete extras.materialSpecEdge;
-  }
-  const plain = alpha === "OPAQUE" && !emissive && surface && surface.finish === undefined && !detail;
-  if (plain && unify.includes("plain")) {
-    // Without a finish nothing but grain, probes and the edge polish told these apart,
-    // and the reduced tiers switch the first two off.
-    merged.extras = { ...(extras.materialSpecNormalFrame ? { materialSpecNormalFrame: true } : {}),
-      // Arena concrete keeps its smooth bounce light and its front-face shadow side.
-      ...(extras.worldSpecConcrete && !extras.materialSpecNormalFrame ? { worldSpecConcrete: true } : {}),
-      ...(extras.superspec?.geometryDetail !== undefined ? { superspec: { geometryDetail: extras.superspec.geometryDetail } } : {}),
-      worldSpecSurface: { family: "Masonry", surface: "Concrete and masonry", recipe: "architectural-concrete", reflection: "none",
-        ...(surface.probeFilter !== undefined ? { probeFilter: surface.probeFilter } : {}) } };
-    delete merged.occlusionTexture;
-    sign = false;
-  }
-  let edge;
-  if (merged.occlusionTexture && merged.extras.materialSpecEdge && unify.includes("edge") && !plain) {
-    edge = { occlusion: { ...merged.occlusionTexture, index: undefined }, edge: merged.extras.materialSpecEdge };
-    delete merged.occlusionTexture;
-    delete merged.extras.materialSpecEdge;
-  }
+  if (unify.includes("glazingSides") && pane) delete merged.doubleSided;
   // Lit and unlit panes share a material: an unlit pane emits black.
   let glow;
-  if (unify.includes("glazingGlow") && surface?.recipe === "architectural-glazing" && alpha === "BLEND" && merged.emissiveTexture
+  if (unify.includes("glazingGlow") && pane && merged.emissiveTexture
       && !merged.emissiveTexture.texCoord && !merged.emissiveTexture.extensions) {
     glow = { emissiveTexture: { ...merged.emissiveTexture, index: undefined }, emissiveFactor: merged.emissiveFactor, extensions: merged.extensions };
     delete merged.emissiveTexture; delete merged.emissiveFactor; delete merged.extensions;
@@ -142,10 +107,9 @@ export function materialClass(material, unify = []) {
     if (info.texCoord || info.extensions) return;
     delete info.index;
   }
-  if (detail) roles.push("detail");
   const shareable = alpha === "OPAQUE" && !emissive && !sign;
-  return { key: JSON.stringify([merged, detail, sign]), template: merged, roles, alpha, sign, edge, glow, shareable,
-    edgeKey: edge ? JSON.stringify(edge) : "", glowKey: glow ? JSON.stringify(glow) : "" };
+  return { key: JSON.stringify([merged, sign]), template: merged, roles, alpha, sign, glow, shareable,
+    glowKey: glow ? JSON.stringify(glow) : "" };
 }
 
 function hasDenseAccessors(json, primitive) {
@@ -348,18 +312,6 @@ function chartPixels(slot, source) {
     size: [slot.width, slot.height] };
 }
 
-/** Repeat each chart's border through its cell, then give the unused page the mean. */
-async function shrink(source, width, height, factor, native) {
-  if (factor === 1) return { data: source, width, height };
-  const w = width / factor, h = height / factor, rect = { x: 0, y: 0, width, height };
-  if (native?.canFilter(width, height) && Number.isInteger(w) && Number.isInteger(h)) {
-    return { data: await native.filter(source, width, height, w, h, "data"), width: w, height: h };
-  }
-  const data = new Uint8Array(w * h * 4);
-  resample(source, width, height, rect, data, w, 0, 0, w, h, "data");
-  return { data, width: w, height: h };
-}
-
 const samplerOf = (json, info) => json.textures[info.index].sampler;
 const imageOf = (json, texture) => {
   const item = json.textures[texture];
@@ -501,7 +453,6 @@ export async function mergeFlatColours(json, mesh, { bytesOf, replacement }) {
     const shared = structuredClone(material);
     delete shared.name;
     delete shared.pbrMetallicRoughness?.baseColorFactor;
-    if (shared.extras?.worldSpecSurface) delete shared.extras.worldSpecSurface.label;
     const key = JSON.stringify([shared, primitive.extras ?? null, !!position.normalized, normal.componentType, !!normal.normalized]);
     (groups.get(key) ?? groups.set(key, { shared, members: [] }).get(key)).members.push({ primitive, material });
   }
@@ -539,8 +490,7 @@ export async function mergeFlatColours(json, mesh, { bytesOf, replacement }) {
     const indexView = json.bufferViews.push({ buffer, byteLength: indexBytes.length, target: 34963 }) - 1;
     replacement.set(indexView, { bytes: indexBytes, mode: "TRIANGLES", stride: indices.BYTES_PER_ELEMENT });
     const accessor = (type, componentType, byteOffset, extra = {}) => json.accessors.push({ type, componentType, count: vertexCount, bufferView: vertexView, byteOffset, ...extra }) - 1;
-    const material = { ...shared, name: `${mesh.name} / ${blocks[0].material.extras?.worldSpecSurface?.recipe ?? "flat"} colours` };
-    if (material.extras?.worldSpecSurface) material.extras.worldSpecSurface.label = material.name;
+    const material = { ...shared, name: `${mesh.name} / flat colours` };
     const primitive = { mode: 4, material: json.materials.push(material) - 1, attributes: { COLOR_0: accessor("VEC3", 5121, 0, { normalized: true }),
       POSITION: accessor("VEC3", 5122, 4, { normalized: blocks[0].position.normalized || undefined, min, max }),
       NORMAL: accessor("VEC3", blocks[0].normal.type, 12, { normalized: blocks[0].normal.normalized || undefined }) },
@@ -624,25 +574,15 @@ async function buildMobileAtlases(json, { tier, read, replacement = new Map(), t
         && charted && hasDenseAccessors(json, primitive) && !material.extensions?.MSFT_lod && material.pbrMetallicRoughness?.baseColorTexture
         && !material.pbrMetallicRoughness.baseColorFactor && materialClass(material, unify);
       if (!cls || cls.alpha !== "OPAQUE" && !tier.mergeBlend) { report.skipped++; continue; }
-      // The outline exemption went with the shop fittings' own finish.
-      if (unify.includes("hardware") && primitive.extras?.worldSpecOutline === false && !cls.template.extras?.worldSpecOutline
-          && json.materials[primitive.material].extras?.worldSpecOutline === false) {
-        delete primitive.extras.worldSpecOutline;
-        if (!Object.keys(primitive.extras).length) delete primitive.extras;
-      }
       const key = cls.key + JSON.stringify(primitive.extras ?? null);
       if (!groups.has(key)) groups.set(key, { cls, members: [] });
       groups.get(key).members.push({ primitive, material, cls, frame });
     }
     const removed = new Set(), inserted = new Map();
     for (const group of groups.values()) {
-      // An edge mask needs one set of edge parameters for the class.
-      const edges = new Set(group.members.map(member => member.cls.edgeKey).filter(Boolean));
-      if (edges.size > 1) { report.skipped += group.members.length; continue; }
-      const edge = group.members.find(member => member.cls.edge)?.cls.edge;
       if (new Set(group.members.map(member => member.cls.glowKey).filter(Boolean)).size > 1) { report.skipped += group.members.length; continue; }
       const glow = group.members.find(member => member.cls.glow)?.cls.glow;
-      const roles = [...new Set(group.members.flatMap(member => member.cls.roles).concat(edge ? ["edge"] : [], glow ? ["emissive"] : []))]
+      const roles = [...new Set(group.members.flatMap(member => member.cls.roles).concat(glow ? ["emissive"] : []))]
         .sort((a, b) => ROLES.indexOf(a) - ROLES.indexOf(b));
       // 2. Read the geometry and find the charts on each source page.
       const sourcePages = new Map(), members = [];
@@ -660,9 +600,7 @@ async function buildMobileAtlases(json, { tier, read, replacement = new Map(), t
           continue;
         }
         const sources = { base };
-        for (const role of ["normal", "surface", "edge", "emissive"]) if (infos[role]) sources[role] = imageOf(json, infos[role].index);
-        const detail = material.extras?.worldSpecSurface?.detailTexture;
-        if (detail !== undefined) sources.detail = imageOf(json, detail);
+        for (const role of ["normal", "surface", "occlusion", "emissive"]) if (infos[role]) sources[role] = imageOf(json, infos[role].index);
         const chartAspect = frame?.kind === "material" ? frame.aspect
           : Float32Array.from(aspect.raw, value => aspect.normalized ? value / aspect.divisor : value);
         Object.assign(member, { uv: coordinates, position, normal, color, index: index.raw, aspect: chartAspect, size, sources,
@@ -772,7 +710,7 @@ async function buildMobileAtlases(json, { tier, read, replacement = new Map(), t
       report.pages += packed.pages.length;
       for (const [index, page] of packed.pages.entries()) for (const item of page.items) Object.assign(item.slot, { target: index, x: item.x, y: item.y });
       if (tier.dryRun) {
-        report.groups.push({ mesh: mesh.name, material: group.cls.template.extras?.worldSpecSurface?.recipe, alpha: group.cls.alpha, roles,
+        report.groups.push({ mesh: mesh.name, alpha: group.cls.alpha, roles,
           primitives: members.length, charts: charts.length, slots: slots.length, pages: packed.pages.map(page => [page.width, page.height]),
           chartTexels: slots.reduce((sum, slot) => sum + slot.width * slot.height, 0), pageTexels: packed.texels,
           ...(measure ? { chartList: charts.map(chart => ({ identity: chart.identity, width: chart.width, height: chart.height,
@@ -781,19 +719,11 @@ async function buildMobileAtlases(json, { tier, read, replacement = new Map(), t
       }
       // 5. Paint the merged pages, one role and one source image at a time.
       const sampler = samplerOf(json, roleInfos(members[0].material).base), bufferOf = json.bufferViews[json.images[members[0].sources.base].bufferView].buffer;
-      const label = [mesh.name, group.cls.template.extras?.worldSpecSurface?.recipe ?? "surface", group.cls.alpha === "OPAQUE" ? "" : group.cls.alpha.toLowerCase(),
+      const label = [mesh.name, group.cls.template.extras?.materialSpec?.pane ? "pane" : "surface", group.cls.alpha === "OPAQUE" ? "" : group.cls.alpha.toLowerCase(),
         group.cls.sign ? "signs" : ""].filter(Boolean).join(" / ");
       const textures = packed.pages.map(() => ({}));
       for (const role of roles) {
         const mode = !tier.linearLight || !["base", "emissive"].includes(role) ? "data" : role === "base" && group.cls.alpha !== "OPAQUE" ? "alpha" : "color";
-        // The finish detail image is baked at a fraction of its page. Keep that fraction.
-        let factor = 1;
-        if (role === "detail") {
-          const ratios = [];
-          for (const slot of slots) if (slot.page.sources.detail !== undefined)
-            ratios.push(pow2(slot.page.size.finalWidth / (await imageSize(slot.page.sources.detail)).finalWidth - 1e-6));
-          factor = Math.max(1, Math.min(tier.gutter, ...ratios));
-        }
         const targets = packed.pages.map(page => {
           const texels = new Uint8Array(page.width * page.height * 4);
           new Uint32Array(texels.buffer).fill(new Uint32Array(Uint8Array.from(NEUTRAL[role]).buffer)[0]);
@@ -810,7 +740,7 @@ async function buildMobileAtlases(json, { tier, read, replacement = new Map(), t
           const source = await decode(image);
           const regions = users.map(slot => chartPixels(slot, source));
           for (const { rect, size: [width, height] } of regions) {
-            if (width / factor + 1e-6 < rect.width || height / factor + 1e-6 < rect.height) report.resizedRegions++;
+            if (width + 1e-6 < rect.width || height + 1e-6 < rect.height) report.resizedRegions++;
           }
           if (painter && source.width * source.height <= painter.limits.pixels) {
             let index = 0;
@@ -827,9 +757,9 @@ async function buildMobileAtlases(json, { tier, read, replacement = new Map(), t
         }
         for (const [index, page] of packed.pages.entries()) {
           fillCells(targets[index], page, NEUTRAL[role]);
-          const out = await shrink(targets[index], page.width, page.height, factor, native);
+          const out = { data: targets[index], width: page.width, height: page.height };
           // An opaque surface never reads coverage, whatever its page carried for a neighbour.
-          for (let i = 3; i < out.data.length && !alpha && (group.cls.alpha !== "OPAQUE" || role === "detail"); i += 4) alpha = out.data[i] !== 255;
+          for (let i = 3; i < out.data.length && !alpha && group.cls.alpha !== "OPAQUE"; i += 4) alpha = out.data[i] !== 255;
           let image = sharp(out.data, { raw: { width: out.width, height: out.height, channels: 4 } });
           if (!alpha) image = image.removeAlpha();
           const bytes = await image.webp({ lossless: true, exact: true, effort: 0 }).toBuffer();
@@ -864,18 +794,13 @@ async function buildMobileAtlases(json, { tier, read, replacement = new Map(), t
         material.name = `${label} / atlas ${target}`;
         material.extras.sourceFinishes = [...new Set(all.flatMap(part => part.member.material.extras?.sourceFinishes ?? []))].sort();
         if (!members.some(member => member.material.extras?.sourceFinishes)) delete material.extras.sourceFinishes;
-        if (material.extras.worldSpecSurface) material.extras.worldSpecSurface.label = material.name;
         pbr.baseColorTexture = { ...pbr.baseColorTexture, index: textures[target].base };
         if (textures[target].surface !== undefined) pbr.metallicRoughnessTexture = { ...pbr.metallicRoughnessTexture, index: textures[target].surface };
         if (textures[target].normal !== undefined) material.normalTexture = { ...material.normalTexture, index: textures[target].normal };
         if (glow) Object.assign(material, { emissiveTexture: { ...glow.emissiveTexture, index: textures[target].emissive },
           ...(glow.emissiveFactor ? { emissiveFactor: glow.emissiveFactor } : {}), ...(glow.extensions ? { extensions: structuredClone(glow.extensions) } : {}) });
         else if (textures[target].emissive !== undefined) material.emissiveTexture = { ...material.emissiveTexture, index: textures[target].emissive };
-        if (edge) {
-          material.occlusionTexture = { ...edge.occlusion, index: textures[target].edge };
-          material.extras.materialSpecEdge = edge.edge;
-        } else if (textures[target].edge !== undefined) material.occlusionTexture = { ...material.occlusionTexture, index: textures[target].edge };
-        if (textures[target].detail !== undefined) material.extras.worldSpecSurface.detailTexture = textures[target].detail;
+        if (textures[target].occlusion !== undefined) material.occlusionTexture = { ...material.occlusionTexture, index: textures[target].occlusion };
         const materialIndex = json.materials.push(material) - 1;
         materialsAfter.add(materialIndex);
         // The viewer cuts a primitive over 36000 indices into spatial cells, each with its own

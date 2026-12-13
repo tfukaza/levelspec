@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { nativeExecutable } from "../../tools/native-executable.mjs";
 import { decodePacket, type Manifest } from "../../browser/model/packet.ts";
 
-const executable = nativeExecutable("superspec", process.env.RUST_CLI);
+const executable = nativeExecutable("levelspec-compiler", process.env.RUST_CLI);
 const native = execFileSync(executable, ["scene", "tests/fixtures/aml/rust-stage1.aml"], { env: { ...process.env, PATH: "" } });
 
 /** Gives the decoder an owned buffer with no Node Buffer offset. */

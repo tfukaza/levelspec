@@ -48,7 +48,7 @@ try {
   await writeFile(specimenPath, specimenAml);
   await checkBranchExports(async source => {
     await writeFile(join(output, "tree.tree.json"), source);
-    const { stdout } = await promisify(execFile)(nativeExecutable("superspec"), ["glb", specimenPath, "--textures", "png"],
+    const { stdout } = await promisify(execFile)(nativeExecutable("levelspec-compiler"), ["glb", specimenPath, "--textures", "png"],
       { encoding: "buffer", maxBuffer: 16 << 20, windowsHide: true });
     return stdout;
   });
@@ -100,7 +100,7 @@ try {
   <box id="ground" position="-1 -1 -0.2" width="2" depth="2" height="0.2"/>
   <foliage id="tussock" src="@standard/trees/painterly/oatgrass-tussock.tree.json" position="0 0 0"/>
 </architecture>`);
-  const { stdout: glb } = await promisify(execFile)(nativeExecutable("superspec"),
+  const { stdout: glb } = await promisify(execFile)(nativeExecutable("levelspec-compiler"),
     ["glb", source, "--textures", "png"], { encoding: "buffer", maxBuffer: 8 << 20, windowsHide: true });
   await writeFile(join(output, "tussock.glb"), glb);
   const view = new URL("native.html", origin);

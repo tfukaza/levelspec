@@ -27,6 +27,10 @@ const exe = windows ? ".exe" : "";
 const cacheDir = windows ? process.env.LOCALAPPDATA : process.env.XDG_CACHE_HOME;
 const sharedCache = cacheDir && isAbsolute(cacheDir) ? cacheDir : join(homedir(), ".cache");
 const targetDir = resolve(root, process.env.CARGO_TARGET_DIR ?? join(sharedCache, "superspec-target"));
+// `adapters/three` links into SuperSpec, whose node_modules holds a second copy of three; every Node
+// run resolves three from this package so the adapter and the tests share one copy.
+const nodeFlags = ["--import", "./tools/one-three.mjs"];
+const nodeCommand = (stepFlags = []) => ["node", ...nodeFlags, ...stepFlags];
 
 // ---------------------------------------------------------------- arguments
 
@@ -180,12 +184,12 @@ function plan(selected, { skipPlainCargo = false } = {}) {
     runs.push({ label: `cargo ${e.pkg} unit tests${e.all ? "" : ` (${[...e.filters].join(", ")})`}`, owners: [...e.owners], cmd: ["cargo", "test", "--locked", "-p", e.pkg, ...feat, "--lib", ...filters] });
   }
   for (const e of nodeRuns.values()) {
-    runs.push({ label: `node --test (${e.files.size} files)`, owners: [...e.owners], needs: [...e.needs], cmd: ["node", ...e.flags, "--test", ...e.files] });
+    runs.push({ label: `node --test (${e.files.size} files)`, owners: [...e.owners], needs: [...e.needs], cmd: [...nodeCommand(e.flags), "--test", ...e.files] });
   }
   for (const { feature, step } of others) {
     if (step.kind === "command") runs.push({ label: step.name, owners: [feature], needs: step.needs ?? [], cmd: step.run });
     else runs.push({ label: step.file, owners: [feature], needs: step.needs ?? [], env: step.env,
-      cmd: ["node", ...(step.flags ?? []), step.file, ...(step.args ?? [])] });
+      cmd: [...nodeCommand(step.flags), step.file, ...(step.args ?? [])] });
   }
   return runs;
 }

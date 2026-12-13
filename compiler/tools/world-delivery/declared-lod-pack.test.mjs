@@ -53,7 +53,7 @@ async function fixture() {
       {mesh:0,extras:{objectId:"item",collidable:true}},{mesh:1,extras:{objectId:"item",collidable:false}}],
     meshes:[0,1].map(material=>({name:"building-12",primitives:[{attributes:{POSITION:0},indices:1,material}]})),
     materials:[{name:"near-paint",pbrMetallicRoughness:{baseColorTexture:{index:0}},extensions:{MSFT_lod:{ids:[1]}},extras:{MSFT_screencoverage:[0.1,0]}},
-      {name:"far-paint",pbrMetallicRoughness:{baseColorTexture:{index:0}},extras:{materialSpec:{version:1,
+      {name:"far-paint",pbrMetallicRoughness:{baseColorTexture:{index:0}},extras:{materialSpec:{version:2,
         live:[{id:"test",arguments:{mask:{texture:0,channel:0}}}],wgslImageViews:{"linked.png":2}}}}],
     textures:[{source:0,sampler:0}],samplers:[{}],images:[{mimeType:"image/png",bufferView:2}],
     accessors:[{bufferView:0,componentType:5126,type:"VEC3",count:3,min:[0,0,0],max:[1,1,0]}, {bufferView:1,componentType:5125,type:"SCALAR",count:3}],

@@ -33,13 +33,15 @@ const server = createServer(async (request, response) => {
   } catch { response.writeHead(404).end(); }
 });
 await new Promise(done => server.listen(0, "127.0.0.1", done));
-const browser = await launchBrowser();
+// The Studio GPU-bakes its preview under its WebGPU editor; its WebGL fallback draws plain PBR.
+const browser = await launchBrowser({ webgpu: true });
 try {
   const picture = async (search, gpu) => {
     const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+    // The item catalog is served by the native Studio alone; this static server answers it with 404, which the page ignores.
+    page.on("console", message => { if (message.type() === "error" && !message.location().url.includes("/api/geometry-catalog")) errors.push(message.text()); });
     await page.goto(`http://127.0.0.1:${server.address().port}/geometry.html?${search}`);
     await page.waitForFunction(() => document.querySelector("#status")?.dataset.state === "ready", {}, { timeout: 600000 });
     await page.locator("#open-project").setInputFiles({ name: "zones.studio.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(project)) });
@@ -64,7 +66,8 @@ try {
       s.camera.position.set(center.x, box.min.y - 9, center.z); s.controls.target.copy(center); s.controls.update(); s.draw();
     });
     await waitForFrames(page, 6);
-    const bytes = await page.locator("#viewport canvas").screenshot();
+    // The canvas on show: the WebGPU one under the WebGPU editor, the WebGL one otherwise.
+    const bytes = await page.locator("#viewport canvas").locator("visible=true").first().screenshot();
     assert.equal(errors.length, 0, errors.join("\n"));
     await page.close();
     return { png: PNG.sync.read(bytes), bytes, bake };

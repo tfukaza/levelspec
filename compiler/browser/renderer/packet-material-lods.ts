@@ -33,14 +33,12 @@ export async function configurePacketMaterial(material: THREE.MeshStandardMateri
   material.roughness = definition?.roughness ?? (context.batch ? .9 : .8);
   material.metalness = definition?.metalness ?? 0;
   if (!definition || !context.visible) return;
-  material.userData.castsShadow = definition.castsShadow;
-  material.userData.shadowOnly = definition.shadowOnly;
   // The adapter reads these record fields as a glTF carries them; the foliage crown draws the light ramp.
   // The WebGPU look registers `liveSource` with the renderer's operation set. WebGL draws plain PBR.
   material.userData.materialSpec = { faces: definition.faces, coverage: definition.coverage, bounce: definition.bounce,
+    castsShadow: definition.castsShadow, shadowOnly: definition.shadowOnly, outline: definition.outline,
     live: definition.live?.filter(operation => operation.id === "lightRamp") };
   material.userData.liveSource = { operations: definition.live ?? [], lookup: context.lookup } satisfies LiveSource;
-  material.userData.worldSpecOutline = definition.outline;
   if (definition.emissiveFactor) material.emissive.fromArray(definition.emissiveFactor);
   else material.emissive.set(definition.emissive ?? "#000000");
   material.emissiveIntensity = definition.emissiveStrength ?? 1;

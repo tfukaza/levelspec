@@ -195,7 +195,7 @@ test("a delivery leaves a page baked at its tier alone and scales the rest by wh
     images: Array.from({ length: 7 }, () => ({})),
     textures: [{ source: 0 }, { source: 1 }, { extensions: { EXT_texture_webp: { source: 2 } } }, { source: 3 }, { source: 4 }, { source: 5 }, { source: 6 }],
     materials: [
-      { extras: { worldSpecTexelDensity: 0.25, worldSpecSurface: { detailTexture: 2 } }, pbrMetallicRoughness: { baseColorTexture: texture(0) }, normalTexture: texture(1) },
+      { extras: { worldSpecTexelDensity: 0.25 }, pbrMetallicRoughness: { baseColorTexture: texture(0) }, normalTexture: texture(1), emissiveTexture: texture(2) },
       { extras: { worldSpecTexelDensity: 1 }, pbrMetallicRoughness: { baseColorTexture: texture(3), metallicRoughnessTexture: texture(4) } },
       // A catalogue prop states nothing, and so does every image it shares.
       { pbrMetallicRoughness: { baseColorTexture: texture(5) }, emissiveTexture: texture(4) },

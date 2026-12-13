@@ -8,10 +8,10 @@ import { basename, dirname, relative, resolve } from "node:path";
 import { MeshoptDecoder } from "meshoptimizer";
 import sharp from "sharp";
 import { bakedLightingBufferViews } from "../../adapters/three/src/lighting/bakedResources.ts";
-import { creaseCarrier, creaseCarrierImages, materialResources, textureImage as imageOf } from "../delivery/material-resources.mjs";
+import { materialResources, textureImage as imageOf } from "../delivery/material-resources.mjs";
 import { chartCoverage, fillDeliveryAtlas } from "./atlas-coverage.mjs";
 import { assertDeclaredGeometryLods, cityCompanionUris, entryBytes, localPath, readCityEntry, realDestination, settlePublishedFiles } from "./city-data-textures.mjs";
-import { admitCoreTextureLods, cachedCoreTextureLod, exclusiveTextureLods } from "./city-texture-lod.mjs";
+import { exclusiveTextureLods } from "./city-texture-lod.mjs";
 import { copyImmutable, writeImmutable } from "../delivery/immutable-file.mjs";
 import { requireGpuMaterialsCli } from "../delivery/materials-cli.mjs";
 import { bakedTexelDensities } from "./chart-atlas.mjs";
@@ -27,8 +27,8 @@ const MAX_ENCODER_TEXELS = 12 * 1024 * 1024;
 /** Map content per delivery tier. Medium changes no map; the reduced tiers
  * trade the maps the project owner allowed them to lose, and publish quarter
  * edge companions so a viewer starts on those and fetches near textures later.
- * `streaming: true` pairs what the Medium texture LOD policy pairs; "all" pairs
- * every surface family. A viewer that does not stream shows the near textures. */
+ * `streaming: "all"` pairs every streamable image. A viewer that does not stream
+ * shows the near textures. */
 export const gpuTextureTiers = Object.freeze({
   // Medium and High keep every map as authored, and colour in the codec that shows it best.
   medium: Object.freeze({ colorCodec: "uastc" }),
@@ -38,7 +38,7 @@ export const gpuTextureTiers = Object.freeze({
   // the roughness pages, and compresses data maps harder.
   low: Object.freeze({ emissiveScale: .25, normalScale: .5, dataScale: .5, weakNormalRms: 6, streaming: "all",
     profiles: Object.freeze({ data: "data-small" }) }),
-  // Very Low is colour, emission and finish detail with constant roughness and metalness.
+  // Very Low is colour and emission with constant roughness and metalness.
   "very-low": Object.freeze({ emissiveScale: .25, constantSurface: true, streaming: "all",
     profiles: Object.freeze({ "color-etc1s": "color-etc1s-small", data: "data-small" }) }),
 });
@@ -54,10 +54,7 @@ function streamableImages(json) {
   };
   for (const material of json.materials ?? []) {
     for (const [role, owner, key] of slots(material)) use(owner[key].index, role);
-    const detail = material.extras?.worldSpecSurface?.detailTexture;
-    if (detail !== undefined) blocked.add(detail);
   }
-  for (const scene of json.scenes ?? []) if (scene.extras?.worldSpecConcreteDetail?.texture !== undefined) blocked.add(scene.extras.worldSpecConcreteDetail.texture);
   const images = new Map();
   for (const [index, texture] of (json.textures ?? []).entries()) {
     const image = imageOf(texture), group = images.get(image) ?? { textures: [], roles: new Set(), blocked: false };
@@ -84,7 +81,7 @@ const slots = material => [
   ["color", material.pbrMetallicRoughness, "baseColorTexture"], ["mr", material.pbrMetallicRoughness, "metallicRoughnessTexture"],
   ["normal", material, "normalTexture"], ["occlusion", material, "occlusionTexture"], ["emissive", material, "emissiveTexture"],
 ].filter(([, owner, key]) => owner?.[key]);
-const reducesSlot = (role, material) => role === "mr" || role === "normal" || role === "occlusion" && !creaseCarrier(material);
+const reducesSlot = role => role === "mr" || role === "normal" || role === "occlusion";
 export { imageOf as gpuTextureImage };
 /** Roles whose pages are atlases with unused area that must not bleed into charts.
  * Emission is left alone: its unused area is black, which is no emission. */
@@ -102,12 +99,6 @@ export function gpuTextureRoles(json) {
   for (const material of json.materials ?? []) {
     for (const [role, owner, key] of slots(material)) add(owner[key].index, role);
     for (const argument of materialResources(material).textures) add(argument.texture, "live");
-    const detail = material.extras?.worldSpecSurface?.detailTexture;
-    if (detail !== undefined) add(detail, "detail");
-  }
-  for (const scene of json.scenes ?? []) {
-    const grain = scene.extras?.worldSpecConcreteDetail?.texture;
-    if (grain !== undefined) add(grain, "grain");
   }
   return roles;
 }
@@ -238,9 +229,9 @@ export async function stageCityGpuTextures({ source, destination, tier, maps = g
       && Object.keys(webp).length === 1 && Number.isInteger(webp.source)) return { ...fields, source: webp.source };
     return texture;
   });
-  // A finish can change its map's sampling in the renderer (e.g. grain
-  // anisotropy or a brushed duct). Admit plain materials and ordinary baked
-  // receivers; custom material behaviors keep their own mutable texture.
+  // A material record can change its map's sampling in the renderer. Admit plain
+  // materials and ordinary baked receivers; custom material behaviors keep their
+  // own mutable texture.
   const plainSlots = material => !material.extensions && Object.keys(material.extras ?? {}).every(key => key === "worldSpecLightmap")
     ? ["baseColorTexture"] : [];
   const colorOnly = new Set([...exclusiveTextureLods({ ...json, textures: sourceTextures }, plainSlots)]
@@ -248,12 +239,11 @@ export async function stageCityGpuTextures({ source, destination, tier, maps = g
       && textures.every(id => !json.textures[id].extras && !json.textures[id].name))
     .map(([image]) => image));
   const remaining = new Map([...original].map(([image, roles]) => [image, new Set(roles)]));
-  const carriers = creaseCarrierImages(json);
   const bakedDensity = maps.textureCeiling && bakedTexelDensities(json);
   if (maps.constantSurface) for (const [image, roles] of remaining) {
     roles.delete("mr");
     roles.delete("normal");
-    if (!carriers.has(image)) roles.delete("occlusion");
+    roles.delete("occlusion");
   }
   const buffers = new Map(), sourceBuffers = json.buffers.map(buffer => ({ ...buffer })), sourceViews = json.bufferViews;
   const bufferBytes = index => {
@@ -283,8 +273,6 @@ export async function stageCityGpuTextures({ source, destination, tier, maps = g
 
   const native = await nativeTextureCodec(cli, workers), { profiles } = native;
   await mkdir(cache, { recursive: true });
-  const coreStreamed = maps.streaming && maps.streamCore
-    ? await admitCoreTextureLods(json, index => viewBytes(json.bufferViews[json.images[index].bufferView])) : undefined;
   const records = new Array(json.images?.length ?? 0), encoding = new Map();
   let encodeMs = 0, encoded = 0, reused = 0;
   // Encoded bytes stay in the cache until the buffers are written; only their
@@ -307,15 +295,14 @@ export async function stageCityGpuTextures({ source, destination, tier, maps = g
     })());
     return { key, path, bytes: await encoding.get(key) };
   };
-  // Distant companions follow the publisher's existing material policy, read
-  // from the materials as this tier will publish them.
+  // Distant companions are chosen from the materials as this tier will publish them.
   const streamed = new Map();
-  if (maps.streaming) {
+  if (maps.streaming === "all") {
     const planned = structuredClone(json);
     planned.textures = (planned.textures ?? []).map(texture => ({ sampler: texture.sampler, source: imageOf(texture) }));
     if (maps.constantSurface) for (const material of planned.materials ?? [])
-      for (const [role, owner, key] of slots(material)) if (reducesSlot(role, material)) delete owner[key];
-    for (const [image, value] of maps.streaming === "all" ? streamableImages(planned) : exclusiveTextureLods(planned)) streamed.set(image, value);
+      for (const [role, owner, key] of slots(material)) if (reducesSlot(role)) delete owner[key];
+    for (const [image, value] of streamableImages(planned)) streamed.set(image, value);
   }
   const encodeStarted = performance.now();
   try {
@@ -344,7 +331,7 @@ export async function stageCityGpuTextures({ source, destination, tier, maps = g
         (!maps.preserveDimensions || width % 4 === 0 && height % 4 === 0);
       const canDropNormal = roles.size === 1 && roles.has("normal");
       // An image past the stated edge stays portable for the publisher's spatial subdivision.
-      const preservedInput = before.has("live") || carriers.has(index)
+      const preservedInput = before.has("live")
         || maps.keepEdgeAbove !== undefined && Math.max(decoded.width, decoded.height) > maps.keepEdgeAbove;
       const surfaceRoles = [...before].filter(role => role !== "live");
       const atlas = surfaceRoles.length > 0 && surfaceRoles.every(role => atlasFillRoles.includes(role));
@@ -371,15 +358,6 @@ export async function stageCityGpuTextures({ source, destination, tier, maps = g
         // Retain the source bytes of authored numeric inputs.
         Object.assign(record, { width: decoded.width, height: decoded.height, alpha: hasAlpha(decoded.rgba), kept: true, bytes: bytes.length,
           key: "kept:" + index });
-        const admission = preservedInput ? undefined : coreStreamed?.get(index);
-        if (admission && streamed.has(index) && ["image/png", "image/jpeg"].includes(image.mimeType) && Math.min(decoded.width, decoded.height) >= 64) {
-          const metadata = await sharp(bytes).metadata();
-          // The ordinary companion ignores ICC. Reuse prepared rows when decoding did too.
-          const artifact = await cachedCoreTextureLod(bytes, metadata, admission, cache, native,
-            metadata.hasProfile ? undefined : decoded.rgba);
-          record.far = { width: artifact.width, height: artifact.height, bytes: artifact.byteLength,
-            path: artifact.imagePath, key: "core:" + artifact.key, core: true, reused: artifact.reused };
-        }
         return;
       }
       // Unused atlas area takes the colour of the charts around it before any
@@ -420,7 +398,7 @@ export async function stageCityGpuTextures({ source, destination, tier, maps = g
         owner.metallicFactor = +((owner.metallicFactor ?? 1) * value.metalness).toFixed(4);
         delete owner[key];
         droppedMapBindings++;
-      } else if (maps.constantSurface && reducesSlot(role, material) || role === "normal" && flat.has(image)) {
+      } else if (maps.constantSurface && reducesSlot(role) || role === "normal" && flat.has(image)) {
         delete owner[key];
         droppedMapBindings++;
       }
@@ -453,12 +431,6 @@ export async function stageCityGpuTextures({ source, destination, tier, maps = g
       throw Error("Material extension textures cannot be renumbered.");
     for (const [, owner, key] of slots(material)) owner[key].index = texture(owner[key].index);
     for (const argument of materialResources(material).textures) argument.texture = texture(argument.texture);
-    const surface = material.extras?.worldSpecSurface;
-    if (surface?.detailTexture !== undefined) surface.detailTexture = texture(surface.detailTexture);
-  }
-  for (const item of json.scenes ?? []) {
-    const grain = item.extras?.worldSpecConcreteDetail;
-    if (grain?.texture !== undefined) grain.texture = texture(grain.texture);
   }
 
   // Take the images out of the geometry buffers. Buffers keep their indices.
@@ -553,21 +525,19 @@ export async function stageCityGpuTextures({ source, destination, tier, maps = g
   // A group is one open buffer at a time, so each is written before the other starts.
   const live = records.filter(record => !record.dropped), images = new Array(live.length), pairs = [];
   const nearTextures = json.textures.length;
-  let coreTexturePairs = 0;
   for (const [index, record] of live.entries()) if (!record.far) {
     const { name, mimeType } = sourceImages[record.image];
     const shareColor = !record.kept && record.roles === "color" && colorOnly.has(record.image);
     images[index] = { ...(name === undefined ? {} : { name }), mimeType: record.kept ? mimeType : "image/ktx2", bufferView: await place(record, groups.eager, shareColor) };
   }
   for (const record of live) if (record.far) {
-    const core = record.far.core, source = imageIds.get(record.image);
-    const image = images.push({ mimeType: core ? "image/png" : "image/ktx2", bufferView: await place(record.far, groups.eager) }) - 1;
+    const source = imageIds.get(record.image);
+    const image = images.push({ mimeType: "image/ktx2", bufferView: await place(record.far, groups.eager) }) - 1;
     for (let near = 0; near < nearTextures; near++) {
       const definition = json.textures[near];
-      if ((core ? definition.source : definition.extensions?.[BASIS]?.source) !== source) continue;
+      if (definition.extensions?.[BASIS]?.source !== source) continue;
       const far = structuredClone(definition);
-      if (core) { far.source = image; coreTexturePairs++; }
-      else far.extensions = { [BASIS]: { source: image } };
+      far.extensions = { [BASIS]: { source: image } };
       pairs.push({ near, far: json.textures.push(far) - 1 });
     }
   }
@@ -603,7 +573,7 @@ export async function stageCityGpuTextures({ source, destination, tier, maps = g
   // BC7 and ASTC 4x4 are 16 bytes a block. three.js sends ETC1S to ETC2 on a
   // phone: 8 bytes a block when opaque, 16 with alpha.
   const resident = (texture, codec) => {
-    const bytes = block => chainBytes(texture.width, texture.height, texture.kept || texture.core ? undefined : block);
+    const bytes = block => chainBytes(texture.width, texture.height, texture.kept ? undefined : block);
     return { desktop: bytes(16), phone: bytes(codec === "etc1s" && !texture.alpha ? 8 : 16) };
   };
   const byRole = {};
@@ -635,7 +605,6 @@ export async function stageCityGpuTextures({ source, destination, tier, maps = g
     firstFrame, texturePairs: pairs.length, streamedImages: live.filter(record => record.far).length,
     resizedImages: live.filter(record => record.roles !== "unreferenced"
       && (record.width < record.sourceWidth || record.height < record.sourceHeight)).length, droppedMapBindings,
-    ...(maps.streamCore ? { coreTexturePairs, reusedCoreTextures: live.filter(record => record.far?.core && record.far.reused).length } : {}),
     encodedTextures: encoded, reusedTextures: reused, uniqueTextures: new Set(sharedViews.values()).size, identicalPayloadBytesSaved, equivalentColorViews,
     droppedFlatNormals: records.filter(record => record.dropped === "flat").length,
     droppedWeakNormals: records.filter(record => record.dropped === "weak").length, droppedImages: records.filter(record => record.dropped).length, removedFiles,

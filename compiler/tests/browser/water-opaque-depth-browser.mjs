@@ -7,12 +7,12 @@ import { isShaderFailure, launchBrowser } from "../../tools/browser.mjs";
 const evidence = resolve("generated/water-opaque-depth-browser");
 await mkdir(evidence, { recursive: true });
 const outDir = await mkdtemp(join(evidence, "run-"));
-await build({ configFile: false, root: "tests/browser", publicDir: false, logLevel: "error",
+await build({ configFile: false, root: "tests/browser", publicDir: false, logLevel: "error", resolve: { dedupe: ["three"] },
   build: { outDir, rollupOptions: { input: resolve("tests/browser/water-opaque-depth.html") } } });
 const server = await preview({ configFile: false, logLevel: "error", build: { outDir }, preview: { host: "127.0.0.1", port: 0 } });
 let browser;
 try {
-  browser = await launchBrowser();
+  browser = await launchBrowser({ webgpu: true });
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
