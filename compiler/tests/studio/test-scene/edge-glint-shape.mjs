@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PNG } from "pngjs";
-import { edgeGlintCosineLobeWgsl, edgeGlintFilteredLobeWgsl } from "../../../adapters/three/src/lighting/materialLook.generated.ts";
+import { edgeGlintFilteredLobeWgsl } from "../../../adapters/three/src/lighting/materialLook.generated.ts";
 import { resolveRenderProfile } from "../../../adapters/three/src/renderProfile.ts";
 import { waitForFrames } from "../../../tools/browser.mjs";
 
@@ -11,24 +11,18 @@ export async function checkEdgeGlintEnergy(page) {
     const device = window.__worldSpecView.renderer.backend.device;
     const code = lobe + `
 @group(0) @binding(0) var<storage, read_write> measured: array<vec4f>;
-fn measureLobe(cosine: f32, exponent: f32, halo: f32, group: u32) -> f32 {
-  if (group == 0u) { return msEdgeGlintCosineLobe(cosine, exponent, halo); }
-  let variance = array<f32, 3>(0.0, 0.0075, 0.04)[group - 1u];
-  return msEdgeGlintFilteredLobe(cosine, exponent, halo, variance);
-}
 @compute @workgroup_size(1) fn measure(@builtin(global_invocation_id) id: vec3u) {
-  let group = id.x / 9u;
-  let exponent = array<f32, 3>(7.0, 19.0, 36.0)[(id.x / 3u) % 3u];
-  let halo = array<f32, 3>(0.0, 0.35, 1.0)[id.x % 3u];
+  let variance = array<f32, 3>(0.0, 0.0075, 0.04)[id.x / 3u];
+  let exponent = array<f32, 3>(7.0, 19.0, 36.0)[id.x % 3u];
   var integral = 0.0;
   for (var i = 0u; i < 4096u; i++) {
     let cosine = (f32(i) + 0.5) / 4096.0;
-    integral += cosine * measureLobe(cosine, exponent, halo, group);
+    integral += cosine * msEdgeGlintFilteredLobe(cosine, exponent, variance);
   }
   measured[id.x] = vec4f(exponent, integral / 4096.0,
-    measureLobe(1.0, exponent, halo, group), measureLobe(0.45, exponent, halo, group));
+    msEdgeGlintFilteredLobe(1.0, exponent, variance), msEdgeGlintFilteredLobe(0.45, exponent, variance));
 }`;
-    const size = 36 * 4 * Float32Array.BYTES_PER_ELEMENT;
+    const size = 9 * 4 * Float32Array.BYTES_PER_ELEMENT;
     const values = device.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
     const read = device.createBuffer({ size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
     try {
@@ -38,34 +32,25 @@ fn measureLobe(cosine: f32, exponent: f32, halo: f32, group: u32) -> f32 {
         entries: [{ binding: 0, resource: { buffer: values } }] });
       const commands = device.createCommandEncoder();
       const pass = commands.beginComputePass();
-      pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.dispatchWorkgroups(36); pass.end();
+      pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.dispatchWorkgroups(9); pass.end();
       commands.copyBufferToBuffer(values, 0, read, 0, size);
       device.queue.submit([commands.finish()]);
       await read.mapAsync(GPUMapMode.READ);
       return Array.from(new Float32Array(read.getMappedRange()));
     } finally { read.destroy(); values.destroy(); }
-  }, edgeGlintCosineLobeWgsl + edgeGlintFilteredLobeWgsl);
+  }, edgeGlintFilteredLobeWgsl);
   let maxRelativeError = 0;
   for (let i = 0; i < samples.length; i += 4) {
     const [exponent, energy, peak, wing] = samples.slice(i, i + 4);
     maxRelativeError = Math.max(maxRelativeError, Math.abs(energy * (exponent + 2) - 1));
-    if (i % 12 !== 0) {
-      const core = i - i % 12;
-      assert.ok(peak < samples[core + 2] && wing > samples[core + 3], "The normalized tail trades peak for width.");
-    }
-    const group = Math.floor(i / 36);
-    if (group > 0) {
-      const reference = i - 36;
-      if (group === 1) {
-        assert.ok(Math.abs(peak - samples[reference + 2]) <= 1e-6 && Math.abs(wing - samples[reference + 3]) <= 1e-6,
-          "A flat normal keeps the original lobe.");
-      } else {
-        assert.ok(peak < samples[reference + 2] && wing > samples[reference + 3],
-          "More normal variance trades peak for angular coverage in both lobes.");
-      }
+    if (i < 12) {
+      assert.ok(Math.abs(peak - 1) <= 1e-6, "A flat normal keeps the normalized cosine lobe.");
+    } else {
+      assert.ok(peak < samples[i - 12 + 2] && wing > samples[i - 12 + 3],
+        "More normal variance trades peak for angular coverage.");
     }
   }
-  assert.ok(maxRelativeError < .001, "The emitted lobes preserve projected energy through the halo and variance sweeps.");
+  assert.ok(maxRelativeError < .001, "The emitted lobe preserves projected energy through the variance sweep.");
   return maxRelativeError;
 }
 

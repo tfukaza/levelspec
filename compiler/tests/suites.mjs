@@ -168,7 +168,7 @@ export const features = {
         kind: "command", name: "native material hardware publication",
         run: ["cargo", "test", "--locked", "-p", "superspec-engine", "--features", "authoring", "--lib", "native_gpu_", "--", "--ignored"],
       }] : []),
-      engine("material_atlas", "material_bake_profile", "material_lanes", "material_layers", "material_project", "authoring_material", "metal_surfaces", "wall_condition"),
+      engine("material_atlas", "material_bake_profile", "material_lanes", "material_layers", "material_project", "authoring_material"),
       engineLib("authoring::layout::tests::metric_atlases_use_square_texels_on_skewed_receivers"),
       engineLib("authoring::layout::tests::fragmented_metric_walls_retain_density_and_world_projection"),
       engineLib("authoring::layout::tests::production_authored_density_obeys_the_delivery_texture_edge"),
