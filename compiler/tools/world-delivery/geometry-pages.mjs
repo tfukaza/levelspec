@@ -9,7 +9,7 @@ import { MeshoptSimplifier } from "meshoptimizer";
 import { writeImmutable, renameForPublication } from "../delivery/immutable-file.mjs";
 import { readDecodedGeometryView } from "./geometry-reader.mjs";
 import { readGeometryAccessor } from "../delivery/geometry-accessor.mjs";
-import { cityCompanionUris, entryBytes, imageBytes, localPath, readCityEntry } from "./city-data-textures.mjs";
+import { cityCompanionUris, entryBytes, imageBytes, localPath, readCityEntry, settlePublishedFiles } from "./city-data-textures.mjs";
 import { externalizeBufferViews } from "./external-views.mjs";
 import { parseLodSelectionPolicy } from "../../adapters/three/src/lodPolicy.ts";
 import { assemblyNodeRoots } from "../../adapters/three/src/assemblyNodes.ts";
@@ -173,6 +173,9 @@ export async function publishGeometryPages(path, { meshLevelOffset = 0, lodPolic
     const tmp = path + "." + randomUUID() + ".tmp";
     try { await writeFile(tmp, output, { flag: "wx" }); await renameForPublication(tmp, path); }
     finally { await rm(tmp, { force: true }); }
+    // A buffer an earlier step stored and this one replaced is no longer referenced. The entry's
+    // companion record lets it go unless a sibling entry still references it.
+    return settlePublishedFiles(path, json);
   }
   if (lodPolicy !== undefined) {
     const policy = parseLodSelectionPolicy(lodPolicy);
@@ -275,11 +278,12 @@ export async function publishGeometryPages(path, { meshLevelOffset = 0, lodPolic
   let additionalBytes = output.length - original.length;
   for (const [uri, size] of files) if (!beforeFiles.has(uri) && afterFiles.has(uri)) additionalBytes += size;
   for (const uri of beforeFiles) if (!afterFiles.has(uri)) additionalBytes -= (await stat(localPath(directory, uri))).size;
-  await replaceEntry(output);
+  const removedFiles = await replaceEntry(output);
   return {
     geometries: chains.length,
     prunedAuthoredLevels: pruned,
     placements: chains.reduce((n, g) => n + g.nodes.length, 0),
-    additionalBytes
+    additionalBytes,
+    removedFiles
   };
 }

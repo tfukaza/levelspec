@@ -3,7 +3,7 @@ import { readFile, writeFile, rm, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { read as readKtx, write as writeKtx } from "ktx-parse";
 import sharp from "sharp";
-import { cityCompanionUris, entryBytes, imageBytes, localPath, readCityEntry } from "./city-data-textures.mjs";
+import { cityCompanionUris, entryBytes, imageBytes, localPath, readCityEntry, settlePublishedFiles } from "./city-data-textures.mjs";
 import { publishImportedTexturePages } from "./imported-texture-pages.mjs";
 import { cachedCoreTextureLod } from "./city-texture-lod.mjs";
 import { nativeTextureCodec } from "./native-texture-codec.mjs";
@@ -345,7 +345,10 @@ export async function publishMaterialPages(path, cache, cli, { sourceDensityFrac
     } finally {
       await rm(tmp, { force: true });
     }
-    return { pairs: pairs.size, imported, warnings, sourceDensityFraction, resizedImages,
+    // Record what the entry now references, so a later step that replaces a buffer stored here
+    // removes it instead of leaving it beside the entry.
+    const removedFiles = await settlePublishedFiles(path, json);
+    return { pairs: pairs.size, imported, warnings, sourceDensityFraction, resizedImages, removedFiles,
       initialEntryBytes: output.length, additionalBytes: output.length - original.length + companionBytes };
   } finally {
     await native?.close();
