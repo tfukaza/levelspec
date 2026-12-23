@@ -5,6 +5,8 @@
   "description": "Procedural level editor, AML compiler and editable SuperSpec asset exporter",
   "scripts": {
     "dev": "npm --prefix compiler run dev:rust",
+    "plaza": "vite compiler/editor --host 127.0.0.1 --open /plaza.html",
+    "build:plaza": "node compiler/tools/plaza-generator/build.mjs",
     "dev:rust": "npm --prefix compiler run dev:rust",
     "build:viewer": "npm --prefix compiler run build:viewer",
     "build:rust-ui": "npm --prefix compiler run build:rust-ui",

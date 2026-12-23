@@ -1,4 +1,5 @@
-import { plantingCurb } from "./edging.ts";
+import { regionCurb } from "./edging.ts";
+import { entranceLabel } from "./plan-types.ts";
 import { blueprintPaving } from "./paving.ts";
 import { decalDefinitions, drawDecal, safetyYellow } from "./decal-drawing.mjs";
 import { floorInsetDrawing } from "./floor-insets.ts";
@@ -10,8 +11,8 @@ import { area, bounds, edges, offset, polyline } from "./geometry.ts";
 const colors = {
   ink: "#183c36", paper: "#fbf8f0", grid: "#ebe9df", boundary: "#20483e",
   lightConcrete: "#e8e4d9", lane: "#484c4d", lanePaint: "#dfad48",
-  walk: "#f6f1e3", walkBand: "#cfcbbf", walkEdge: "#67756a", court: "#e8e5db",
-  bed: "#ced5a9", bay: "#eee8db", paint: "#c5923b", entrance: "#b65339",
+  walk: "#f6f1e3", walkBand: "#e5e0d4", walkEdge: "#67756a", court: "#e4ccb0",
+  bed: "#aec48c", bay: "#eee8db", paint: "#c5923b", entrance: "#b65339",
 };
 const num = (value) => String(Number(value.toFixed(5)));
 const escapeText = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -24,15 +25,15 @@ const line = (path, attributes) => `<polyline fill="none" points="${points(path)
 
 const keyByTheme = {
   "stoa-plaza": [
-    ["Main walk", colors.walk], ["Stone slabs", colors.court], ["Planting", colors.bed],
+    ["Main walk", colors.walk], ["Stone slabs", "#e8e5db"], ["Planting", colors.bed],
   ],
   "industrial-yard": [
     ["Travel lane", colors.lane], ["Concrete slabs", colors.lightConcrete],
-    ["Service bay", colors.bay], ["Planting", colors.bed],
+    ["Service bay", colors.bay], ["Service strip", "#abb2b1"],
   ],
 };
 
-function pavingPattern(pattern) {
+function pavingPattern(pattern, id = "paving") {
   const [x, y] = pattern.panel;
   const angle = -(pattern.rotationRadians ?? 0) * 180 / Math.PI;
   const [originX, originY] = pattern.origin ?? [0, 0];
@@ -57,7 +58,7 @@ function pavingPattern(pattern) {
   const faces = pattern.surfaceMaterial === "quay-stripe"
     ? overlay + `<g opacity=".10">${panels}</g>`
     : panels + overlay;
-  return `<pattern id="paving" data-floor-pattern="${pattern.kind}" width="${num(columns * x)}" height="${num(rows * y)}" patternUnits="userSpaceOnUse" ${transform}>
+  return `<pattern id="${id}" data-floor-pattern="${pattern.kind}" width="${num(columns * x)}" height="${num(rows * y)}" patternUnits="userSpaceOnUse" ${transform}>
     ${faces}<path d="${joints.join(" ")}" stroke="${joint.color}" stroke-width="${num(joint.width)}" fill="none"/></pattern>`;
 }
 
@@ -147,7 +148,7 @@ function drawRegion(region, perimeter, workingApron, quayPavers) {
         ${polygon(ring, 'stroke="#6c7670" stroke-width=".06"')}</g></g>`;
   }
   if (region.role === "planting") {
-    const { width, runs } = region.curb ?? plantingCurb(region, perimeter);
+    const { width, runs } = region.curb ?? regionCurb(region, perimeter);
     const ink = Math.min(.032, width * .17);
     const face = runs.map(indices => {
       const closed = indices[0] === indices.at(-1);
@@ -164,14 +165,18 @@ function drawRegion(region, perimeter, workingApron, quayPavers) {
       </g></g>`;
   }
   const appearance = {
+    "loading-position": 'fill="#d8d5ca"',
+    "service-strip": 'fill="#abb2b1" stroke="#737e7c" stroke-width=".07"',
     "service-bay": region.surface?.asset === "cast-concrete" ? `fill="url(#${region.id}-concrete)"` : region.workPad ? 'fill="url(#cast-concrete)"' :
       quayPavers ? 'fill="url(#quay-concrete)"' : workingApron ? 'fill="#ece7d5" fill-opacity=".24"' : `fill="${colors.bay}" stroke="#788e82" stroke-width=".075"`,
     "cargo-staging": quayPavers ? 'fill="url(#quay-concrete)"' : 'fill="none"',
     "service-clearance": quayPavers ? 'fill="url(#quay-concrete)"' : 'fill="none"',
-    "gathering-court": region.pattern?.kind === "court-joints" ? `fill="url(#${region.id}-joints)"` : 'fill="none"',
-    "seating-terrace": region.pattern?.kind === "walk-pavers" ? `fill="url(#${region.id}-pavers)"` : 'fill="none"',
-    "staff-walk": `fill="url(#${region.id}-pavers)" stroke="#a39e8d" stroke-width=".05"`,
-    "garden-path": 'fill="none"',
+    "gathering-court": region.pattern?.kind === "court-joints" ? `fill="url(#${region.id}-joints)"` : 'fill="#e7d9c3"',
+    "seating-terrace": region.pattern?.kind === "walk-pavers" ? `fill="url(#${region.id}-pavers)"` : 'fill="#d8c8ae"',
+    "staff-walk": region.pattern ? `fill="url(#${region.id}-pavers)" stroke="#a39e8d" stroke-width=".05"` : 'fill="#e2ded3"',
+    "garden-path": 'fill="#ede0ca" stroke="#bdaf97" stroke-width=".07"',
+    "lawn": 'fill="url(#lawn)" stroke="#769d57" stroke-width=".065"',
+    "timber-deck": `fill="url(#${region.id}-timber)" stroke="#986744" stroke-width=".065"`,
   };
   const floor = polygon(region.polygon, `data-role="${region.role}" ${appearance[region.role]}`);
   if (!region.drainLine) return floor;
@@ -197,6 +202,7 @@ function plotPatterns(plots) {
 }
 
 function programPatterns(regions) {
+  const wood = regions.filter(r => r.role === "timber-deck").map(r => pavingPattern(r.pattern, r.id + "-timber")).join("");
   const footways = regions.filter(r => r.pattern?.kind === "walk-pavers").map(({id, pattern}) => {
     const [w,h] = pattern.panel;
     const [ox,oy] = pattern.origin;
@@ -207,7 +213,7 @@ function programPatterns(regions) {
       <path d="M0 0H${w} M0 ${h}H${w} M0 ${2*h}H${w} M0 0V${h} M${w} 0V${h} M${w/2} ${h}V${2*h}" fill="none" stroke="#adae9e" stroke-width=".032"/>
     </pattern>`;
   }).join("");
-  return footways + plotPatterns(regions.filter(r => r.pattern?.kind === "plot-paving")) + regions.filter((region) => region.pattern?.kind === "court-joints")
+  return wood + footways + plotPatterns(regions.filter(r => r.pattern?.kind === "plot-paving")) + regions.filter((region) => region.pattern?.kind === "court-joints")
     .map(({ id, pattern: { panel: [x, y], rotationRadians } }) =>
       `<pattern id="${id}-joints" width="${x}" height="${y}" patternUnits="userSpaceOnUse" patternTransform="rotate(${num(-rotationRadians * 180 / Math.PI)})">
         <rect width="${x}" height="${y}" fill="${colors.court}"/>
@@ -235,8 +241,9 @@ function drawScale(x, y, length, font) {
 function drawLegend(layout, pattern, x, y, span, font) {
   if (!layout) return "";
   const items = keyByTheme[layout.theme].filter(([label]) => {
-    if (label === "Travel lane" || label === "Main walk") return Boolean(layout.route);
+    if (label === "Travel lane" || label === "Main walk") return Boolean(layout.route || layout.walks);
     if (label === "Planting") return layout.regions.some(r => r.role === "planting");
+    if (label === "Service strip") return layout.regions.some(r => r.role === "service-strip");
     if (label === "Service bay") return layout.route?.court || layout.regions.some(r => r.role === "service-bay");
     return true;
   }).map(([label, color]) => {
@@ -251,8 +258,11 @@ function drawLegend(layout, pattern, x, y, span, font) {
     return [finishLabel, pattern.palette[0]];
   });
   if (pattern.fields?.length) items.push(["Quay pavers", pattern.palette[0]]);
+  if (layout.regions.some(r => r.role === "lawn")) items.push(["Lawn", "#8eb965"]);
+  if (layout.regions.some(r => r.role === "timber-deck")) items.push(["Timber", "#dab285"]);
   if (pattern.insets.length) items.push(["Flush drain", pattern.insets[0].fill]);
   const cell = span / items.length;
+  font = Math.min(font, cell / 11.5);
   const samples = {
     "Quay pavers": '<g transform="scale(.15)"><rect width="6.67" height="6.67" fill="url(#finish-quay-stripe)"/></g>',
     "Main walk": `<path d="M.22 0V1M.71 0V1" stroke="${colors.walkBand}" stroke-width=".20"/>`,
@@ -268,7 +278,7 @@ function drawLegend(layout, pattern, x, y, span, font) {
   return items.map(([label, color], i) =>
     `<g transform="translate(${num(x + cell * i)} ${num(y)})">
       <g transform="translate(0 ${num(-font * .85)}) scale(${num(font * .94)})">
-        <rect width="1" height="1" fill="${color}"/>${samples[label]}
+        <rect width="1" height="1" fill="${color}"/>${samples[label] ?? ""}
         <rect width="1" height="1" fill="none" stroke="${colors.ink}" stroke-width=".055"/>
       </g>
       <text x="${font * 1.38}" y="0" font-size="${font}">${label}</text>
@@ -302,9 +312,9 @@ export function renderBlueprint({ name, boundary, entrances, layout }) {
     if (!position) return "";
     const [x, y] = position;
     const r = longest * 0.0165;
-    return `<g data-entrance="${"AB"[i]}" transform="translate(${num(x)} ${num(-y)})">
+    return `<g data-entrance="${entranceLabel(i)}" transform="translate(${num(x)} ${num(-y)})">
       <circle r="${r * 1.21}" fill="${colors.paper}"/><circle r="${r}" fill="${colors.entrance}"/>
-      <text y=".035em" text-anchor="middle" dominant-baseline="central" fill="#fffaf0" font-weight="700" font-size="${1.12 * r}">${"AB"[i]}</text>
+      <text y=".035em" text-anchor="middle" dominant-baseline="central" fill="#fffaf0" font-weight="700" font-size="${1.12 * r}">${entranceLabel(i)}</text>
     </g>`;
   };
   const perimeter = edges(boundary);
@@ -322,6 +332,10 @@ export function renderBlueprint({ name, boundary, entrances, layout }) {
       <clipPath id="outside-site"><path clip-rule="evenodd" d="M${left} ${top}h${spanX}v${spanY}h${-spanX}Z M${points(boundary)}Z"/></clipPath>
       <pattern id="sheet-grid" width="${major}" height="${major}" patternUnits="userSpaceOnUse">
         <path d="M${major} 0H0V${major}" fill="none" stroke="${colors.grid}" stroke-width=".07"/>
+      </pattern>
+      <pattern id="lawn" width="3.6" height="1.8" patternUnits="userSpaceOnUse">
+        <rect width="3.6" height="1.8" fill="#98bf70"/><rect width="1.8" height="1.8" fill="#92b969"/>
+        <path d="M.4 .5l.04 -.15m-.04 .15l-.09 -.12M1.4 1.5l.03 -.12M2.6 .94l.1 -.13m-.1 .13l-.04 -.12" stroke="#789e57" stroke-width=".04"/>
       </pattern>
       <pattern id="plant" width="1.16" height="1.16" patternUnits="userSpaceOnUse">
         <rect width="1.16" height="1.16" fill="${colors.bed}"/>
@@ -365,7 +379,8 @@ export function blueprintMetrics({ boundary, layout }) {
   const { width, height } = bounds(boundary);
   return {
     width, height, area: area(boundary),
-    route: layout?.route ? polyline(layout.route.centerline).length : null,
+    route: layout?.route ? polyline(layout.route.centerline).length :
+      layout?.walks?.reduce((sum, walk) => sum + polyline(walk).length, 0) ?? null,
     props: layout?.props.length ?? null,
   };
 }

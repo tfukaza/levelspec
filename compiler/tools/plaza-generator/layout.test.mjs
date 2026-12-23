@@ -18,6 +18,78 @@ const request = {
 const siteContains = ([x, y]) => x >= -1e-7 && y >= -1e-7 && x <= 70 + 1e-7 &&
   y <= 55 + 1e-7 && (x <= 30 + 1e-7 || y <= 25 + 1e-7);
 
+test("one open parcel supports interior groves, diagonal courts, islands and a clear event space", () => {
+  const site = {...request, boundary: [[0,0],[60,0],[60,42],[0,42]], longestSide: 60, entrances: []};
+  const center = rectangle([30,21], 0, [34,22]);
+  for (const gardenStyle of ["grove", "mosaic", "islands", "promenade"]) {
+    const plan = generateLayout({...site, gardenStyle});
+    assert.deepEqual(plan, generateLayout({...site, gardenStyle}));
+    const beds = plan.regions.filter(r => r.role === "planting").map(r => r.polygon);
+    if (gardenStyle === "promenade") {
+      assert.ok(beds.length > 0 && beds.every(p => !overlaps(center, p)));
+      assert.ok(plan.props.every(p => !overlaps(center, p.footprint)));
+      continue;
+    }
+    assert.ok(beds.filter(p => overlaps(center, p)).length >= 3);
+    for (const [index, bed] of beds.entries()) {
+      for (const other of beds.slice(0,index)) {
+        for (const a of edges(bed)) for (const b of edges(other)) {
+          assert.ok(segmentDistance(...a, ...b) > 3, "clear paving between planted blocks");
+        }
+      }
+    }
+    const diagonals = beds.flatMap(edges).filter(([[x,y],[u,v]]) => Math.abs(x-u) > 1 && Math.abs(y-v) > 1);
+    if (gardenStyle === "grove") assert.equal(diagonals.length, 0);
+    if (gardenStyle === "mosaic") assert.ok(diagonals.length >= 10);
+    if (gardenStyle === "islands") assert.ok(beds.some(p => p.length >= 20));
+  }
+});
+
+test("a swept L walk keeps its full width with planting in both wings and a timber deck", () => {
+  const plan = generateLayout({...request, gardenStyle: "mosaic"});
+  const surfaces = plan.regions.slice(1);
+  assert.ok(surfaces.some(r => r.role === "planting" && r.polygon.every(([,y]) => y > 25)));
+  assert.ok(surfaces.some(r => r.role === "planting" && r.polygon.every(([x]) => x > 30)));
+  assert.ok(surfaces.some(r => r.role === "timber-deck"));
+  for (const polygon of [...surfaces.map(r => r.polygon), ...plan.props.map(p => p.footprint)]) {
+    assert.ok(polygon.every(siteContains));
+    assert.ok(clearsRoute(polygon, polyline(plan.route.centerline), request.pathWidth / 2));
+  }
+});
+
+test("facing container rows share an aisle, while warehouse docks run perpendicular to the lane", () => {
+  const site = {...request, boundary: [[0,0],[60,0],[60,42],[0,42]], longestSide: 60,
+    entrances: [[0,22],[60,22]], theme: "industrial-yard", pathWidth: 6};
+  const port = generateLayout({...site, yardProgram: "port"});
+  const warehouse = generateLayout({...site, yardProgram: "logistics"});
+  for (const plan of [port,warehouse]) {
+    assert.ok(!plan.regions.some(r => ["lawn","planting","timber-deck"].includes(r.role)));
+    assert.ok(!plan.props.some(p => ["tree","shrub","cafe-table"].includes(p.role)));
+    assert.ok(plan.props.every(p => clearsRoute(p.footprint, polyline(plan.route.centerline), 3)));
+  }
+  const cargo = port.regions.filter(r => r.role === "cargo-staging");
+  assert.ok(cargo.some(r => r.polygon.every(p => p[1] > 25)));
+  const slots = cargo.filter(r => r.polygon.every(p => p[1] < 19));
+  const rows = Map.groupBy(slots, r => Math.round(r.polygon[0][1] * 1000));
+  assert.equal(rows.size, 2);
+  for (const row of rows.values()) {
+    assert.ok(row.length >= 3);
+    const occupied = row.filter(r => port.props.some(p => p.region === r.id && p.role === "freight-container"));
+    assert.ok(occupied.length > 0 && occupied.length < row.length);
+  }
+  const [a,b] = [...rows.values()].map(row => row.flatMap(r => r.polygon)).sort((a,b) => a[0][1] - b[0][1]);
+  const low = Math.max(...a.map(p => p[1])), high = Math.min(...b.map(p => p[1]));
+  assert.ok(high-low >= 3.19);
+  const left = Math.min(...a.map(p => p[0])), right = Math.max(...a.map(p => p[0]));
+  const aisle = [[left,low],[right,low],[right,high],[left,high]];
+  assert.ok(port.props.every(p => !overlaps(p.footprint,aisle)));
+  const docks = warehouse.regions.filter(r => r.role === "loading-position");
+  assert.ok(docks.length >= 5);
+  assert.ok(docks.every(({polygon:[a,b]}) => Math.abs(a[0]-b[0]) < .001 && Math.abs(a[1]-b[1]) > 5));
+  assert.ok(docks.some(r => warehouse.props.some(p => p.region === r.id && p.role === "pallets")));
+  assert.ok(docks.some(r => warehouse.props.every(p => p.region !== r.id)));
+});
+
 test("an open right-angle bend keeps tangent approaches and a smooth outer curb", () => {
   const site = [[0,0],[30,0],[30,30],[0,30]];
   const path = [[0,10],[20,10],[20,30]];
@@ -210,7 +282,7 @@ function checksClearance(layout) {
 }
 
 test("both themes route around a concave corner and generate distinct clear layouts", () => {
-  const plaza = generateLayout(request);
+  const plaza = generateLayout({...request, gardenStyle: "promenade"});
   const yard = generateLayout({ ...request, theme: "industrial-yard", pathWidth: 6 });
   assert.equal(plaza.version, 1);
   assert.equal(plaza.frame.unit, "meter");
@@ -271,7 +343,7 @@ test("offset entrances on opposed sides use an aligned dogleg without directiona
 
 test("a broad plaza frames a connected court with perimeter gardens and small props", () => {
   const rectangle = [[0, 0], [60, 0], [60, 42], [0, 42]];
-  const plan = generateLayout({ ...request, boundary: rectangle, entrances: [[0, 21], [60, 21]], longestSide: 60 });
+  const plan = generateLayout({ ...request, gardenStyle: "promenade", boundary: rectangle, entrances: [[0, 21], [60, 21]], longestSide: 60 });
   const court = plan.regions.find(({ role }) => role === "gathering-court");
   assert.ok(court && court.polygon.some(([, y]) => Math.abs(y - 21) < 2));
   assert.ok(plan.regions.filter(({ form }) => form === "corner").length >= 3);
@@ -279,6 +351,12 @@ test("a broad plaza frames a connected court with perimeter gardens and small pr
   const links = plan.regions.filter(({ role }) => role === "garden-path");
   assert.ok(rooms.length >= 2);
   assert.equal(links.length, rooms.length);
+  for (const link of links) {
+    assert.ok(rooms.some(room => room.id === link.serves && overlaps(room.polygon, link.polygon)));
+    const mouth = link.polygon.filter(([,y]) => Math.abs(y-21) < .001);
+    assert.ok(mouth.length === 2 && distance(...mouth) >= 1.4);
+    assert.ok(plan.props.every(p => !overlaps(p.footprint,link.polygon)));
+  }
   assert.ok(rooms.some(({ polygon }) => polygon.every(([, y]) => y > 21)));
   assert.ok(rooms.some(({ polygon }) => polygon.every(([, y]) => y < 21)));
   for (const role of ["shrub", "bench", "litter-bin", "path-light"]) {
@@ -716,7 +794,7 @@ test("a shaped seat landing shares a walk edge, paver datum and a clear entrance
     assert.ok(Math.abs(distance(...landing.access)-1.4) < 1e-7);
     assert.ok(clearsRoute(landing.polygon,polyline(plan.route.centerline),plan.route.width/2+.55));
     const item = plan.props.find(p => p.region === landing.id);
-    assert.ok(["bench","cafe-table"].includes(item.role));
+    assert.equal(item.role, "bench");
     assert.ok(fitsInside(item.footprint,edges(landing.polygon),.17));
     assert.ok(plan.props.every(p=>edges(p.footprint).every(([a,b])=>segmentDistance(...landing.access,a,b)>.01)));
     shapes.push(landing.polygon);

@@ -246,7 +246,7 @@ function pavingFinish(mode: string, plaza: boolean, panel: Point, tones: number[
   if (mode === "staggered") {
     const tile: Point = [staggeredRows[0].length, staggeredRows.length];
     return { kind: "staggered-saw-cut", tile, tones: Array.from(staggeredRows.join(""), Number), stagger: 0.5,
-      palette: ["#deddd6", "#c9c8c1", "#afb1ab"], joint };
+      palette: plaza ? ["#e8e4db", "#e1ded4", "#d5d3c8"] : ["#deddd6", "#c9c8c1", "#afb1ab"], joint };
   }
   if (mode === "bands") {
     // The first pattern axis follows the long dimension. Full-length courses

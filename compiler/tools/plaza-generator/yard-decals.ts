@@ -44,7 +44,7 @@ export function yardDecals(boundary: Point[], regions: Region[], props: PlazaPro
     reserved.push(rectangle(center, pattern.rotationRadians, pattern.accessPlates!.size));
   const storage = new Set(["freight-container", "pallets", "cable-reel", "utility-cabinet", "lathe", "cooling-unit", "pump-skid"]);
 
-  const staging = regions.filter(r => r.role === "cargo-staging" || r.role === "service-clearance");
+  const staging = regions.filter(r => r.role === "cargo-staging" || r.role === "service-clearance" || r.role === "loading-position");
   const stagedIds = new Set(staging.map(r => r.id));
   for (const prop of props.filter(p => storage.has(p.role) && !stagedIds.has(p.region))) {
     const clearance = .15;

@@ -239,20 +239,28 @@ function guidedRoute(a: Point, b: Point, frame: Frame | null, boundary: Edge[], 
     distance(path[i - 1], point) + distance(point, path[i + 1]) - distance(path[i - 1], path[i + 1]) > epsilon);
 }
 
-export function findRoute(ring: Point[], entrances: Point[], width: number) {
+/** Connect two gates, or one gate and an interior junction which needs no exit lead. */
+export function findRoute(ring: Point[], entrances: Point[], width: number, interiorEnd = false) {
   const boundary = edges(ring);
   const [a, b] = entrances;
   const half = width / 2;
-  if (distance(a, b) <= width) return null;
+  if (distance(a, b) <= (interiorEnd ? half : width)) return null;
   const fromA = trimAtEntrance(boundary, a, 1.5 * half);
-  const fromB = trimAtEntrance(boundary, b, 1.5 * half);
+  const fromB = interiorEnd ? boundary : trimAtEntrance(boundary, b, 1.5 * half);
   const inward = Math.sign(signedArea(ring));
-  if (insideSegment(a, b, boundary) && clearOf(a, b, trimAtEntrance(fromA, b, 1.5 * half), half)) {
+  if (interiorEnd) {
+    const normal = inwardNormal(a, boundary, inward);
+    const lead: Point = [a[0] + normal[0] * half, a[1] + normal[1] * half];
+    if (insideSegment(a, lead, boundary) && clearOf(a, lead, fromA, half) && clearOf(lead, b, boundary, half)) {
+      return [a, lead, b];
+    }
+  } else if (insideSegment(a, b, boundary) && clearOf(a, b, trimAtEntrance(fromA, b, 1.5 * half), half)) {
     return alignToEntrances([a, b], boundary, inward, width);
   }
-  const frame = portalFrame(ring, a, b, boundary);
+  const frame = interiorEnd ? null : portalFrame(ring, a, b, boundary);
   let formal: Point[] | null | undefined;
   const findFormal = () => {
+    if (interiorEnd) return null;
     if (formal === undefined) formal = guidedRoute(a, b, frame, boundary, width, fromA, fromB);
     return formal;
   };
@@ -344,6 +352,7 @@ export function findRoute(ring: Point[], entrances: Point[], width: number) {
     index = next;
   }
   result.push(b);
+  if (interiorEnd) return result;
   const aligned = alignToEntrances(result, boundary, inward, width);
   if (aligned !== result) return aligned;
   const alternative = findFormal();

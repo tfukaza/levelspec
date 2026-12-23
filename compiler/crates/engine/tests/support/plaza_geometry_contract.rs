@@ -464,11 +464,13 @@ fn diagonal_editor_gate_can_wrap_a_convex_corner_but_an_interior_cut_is_rejected
         .collect();
     assert!(kerbs.iter().any(|m| m.bounds[0][0] < 0.01));
     assert!(kerbs.iter().any(|m| m.bounds[1][0] > 87.99));
+    // Keep rest stops on the staff walk and sightlines clear along the lane.
+    assert!(!meshes.iter().any(|m| m.object_id.contains("cafe-table")));
     assert!(
         meshes
             .iter()
             .filter(
-                |m| m.object_id.contains("cafe-table") && m.object_id.ends_with("/collision/table")
+                |m| m.object_id.contains("staff-walk-") && m.object_id.ends_with("/collision/seat")
             )
             .count()
             >= 3

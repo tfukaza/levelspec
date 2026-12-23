@@ -72,7 +72,7 @@ fn composed_parcels_use_their_own_footprints_and_shared_catalog() {
             .filter(|batch| {
                 batch.object_id.starts_with(id)
                     && batch.object_id.contains("/lawn-")
-                    && batch.id.contains("/painted-verge/")
+                    && batch.id.contains("/painted-lawn/")
                     && batch.foliage_wind.is_some()
             })
             .collect();
@@ -303,6 +303,96 @@ fn office_asset_selects_a_dressed_building_in_a_plain_scene() {
 }
 
 #[test]
+fn garden_islands_flank_both_through_walks_and_leave_reserved_approaches_open() {
+    let aml = r#"<architecture version="1" id="site" theme="standard">
+      <floor id="park" points="0 0;30 0;30 30;0 30" program="garden" density="standard"/>
+      <floor id="crossing" points="0 0;30 0;30 30;0 30" position="40 0 0" program="garden"
+        circulation="crossing" gates="0 15;30 15" path-width="4" density="dense" keep-clear="0 0;13 13"/>
+    </architecture>"#;
+    let scene = Session::default().compile(aml, 0, &catalog_asset).unwrap();
+    let faces = upward_faces(&scene, |m| m.visible && m.object_id.contains("/soil-"));
+    // Enough flush turf for a group to sit on, with its blades rooted at grade.
+    let turf: f64 = faces
+        .iter()
+        .filter(|(id, _)| id.starts_with("park/"))
+        .flat_map(|(_, triangles)| triangles)
+        .filter(|(_, z)| *z < 0.01)
+        .map(|([a, b, c], _)| ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) * 0.5)
+        .sum();
+    assert!(turf > 30., "only {turf} m² of walk-on lawn");
+    assert!(
+        scene
+            .manifest
+            .batches
+            .iter()
+            .any(|b| b.object_id.starts_with("park/")
+                && b.id.contains("/painted-lawn/")
+                && b.bounds[0][2] < 0.01)
+    );
+    let paving = upward_faces(&scene, |m| {
+        m.visible && !m.object_id.contains("/soil-") && !scene.manifest.colliders.contains(&m.id)
+    });
+    for (offset, half_width) in [(0., 1.5), (40., 2.)] {
+        // Test inside each quadrant, away from the perimeter where a wall planter could pass.
+        for x in [7., 23.] {
+            for y in [7., 23.] {
+                let planted = faces
+                    .iter()
+                    .flat_map(|(_, triangles)| triangles)
+                    .any(|(t, _)| contains(t, [offset + x, y]));
+                assert_eq!(
+                    planted,
+                    !(offset > 0. && x < 13. && y < 13.),
+                    "soil at {offset}+{x}, {y}"
+                );
+            }
+        }
+        // The visible path crosses both ways and reaches every boundary.
+        for i in 0..30 {
+            let s = f64::from(i) + 0.37;
+            for p in [[offset + s, 15.19], [offset + 15.19, s]] {
+                assert!(
+                    paving
+                        .iter()
+                        .flat_map(|(_, triangles)| triangles)
+                        .any(|(t, z)| (*z - 0.004).abs() < 1e-4 && contains(t, p)),
+                    "missing walk at {p:?}"
+                );
+            }
+        }
+        for m in scene
+            .manifest
+            .meshes
+            .iter()
+            .filter(|m| scene.manifest.colliders.contains(&m.id))
+        {
+            let [[a, b, _], [c, d, top]] = m.bounds;
+            if top < 0.05 || c <= offset || a >= offset + 30. {
+                continue;
+            }
+            // The two aisles are 2 m and at least 3 m across. Include kerbs and seat proxies.
+            assert!(
+                d <= 15. - half_width || b >= 15. + half_width,
+                "on promenade: {}",
+                m.object_id
+            );
+            assert!(
+                c <= offset + 14. || a >= offset + 16.,
+                "on crosswalk: {}",
+                m.object_id
+            );
+            if offset > 0. {
+                assert!(
+                    a >= offset + 13. || b >= 13.,
+                    "in reserved approach: {}",
+                    m.object_id
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn a_planted_plaza_draws_each_species_once_with_one_owner_per_tree() {
     // A garden's trees of one species are rows of that species' batches: one batch per part,
     // its instances the trees, each tree still its own owner for selection and moves.
@@ -327,7 +417,10 @@ fn a_planted_plaza_draws_each_species_once_with_one_owner_per_tree() {
         assert!(rows.iter().all(|row| row.starts_with("garden/")));
         // Each row is its own tile, so a renderer culls each tree and finds its base.
         assert!(
-            batch.attributes.iter().any(|attribute| attribute.name == "tile"),
+            batch
+                .attributes
+                .iter()
+                .any(|attribute| attribute.name == "tile"),
             "{} has no tiles",
             batch.id
         );

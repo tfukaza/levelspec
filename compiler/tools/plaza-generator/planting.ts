@@ -79,7 +79,7 @@ export function populateBed(bed: Bed, props: PlazaProp[], random: ()=>number, si
   const siteSides = site.map(([a,b]):Edge => [offset([0,0],-axis,...a),offset([0,0],-axis,...b)]);
   const corner = bed.kind === "corner";
   const crowns = props.filter((p) => p.crownDiameter);
-  const flank = depth > 2.5 && (bed.kind === "yard-border" || bed.treeRows?.some((row) => row.length > 3));
+  const flank = depth > 2.5 && bed.treeRows?.some((row) => row.length > 3);
   const overhang = flank ? Math.min(0.65, depth * 0.16) : 0;
   const candidates: {position:Point;point:Point;soil:number;crown:number;rank:number}[] = [];
   const pitch = Math.max(
@@ -155,7 +155,6 @@ export function populateBed(bed: Bed, props: PlazaProp[], random: ()=>number, si
     const plant = makeProp(role, best.point, axis, [root, root], id);
     if (isTree) {
       plant.crownDiameter = bestSize;
-      if (bed.kind === "yard-border" && bestSize > 2.6) plant.crownForm = "radial";
       plant.canopy = random() < 0.36 ? "light" : "shade";
     }
     if (isTree) crownsInBed.push(plant);

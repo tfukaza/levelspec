@@ -1,4 +1,5 @@
 import { ShapeUtils, Vector2 } from "three";
+import ClipperLib, { type Path, type PolyTree } from "clipper-lib";
 import { distance, edges, lerp, offset, signedArea, type Point } from "./geometry.ts";
 import type { FloorPattern } from "./plan-types.ts";
 
@@ -50,17 +51,19 @@ export function parallelLine(path: Point[], displacement: number): Point[] {
 export class SurfaceMesh {
   readonly points: Point[] = [];
   readonly triangles: number[][] = [];
-  add(polygon: Point[]) {
+  add(polygon: Point[], holes: Point[][] = []) {
     // Validate the same coordinates the AML compiler and the f32 renderer will receive.
     polygon = polygon.map(([x,y]) => [amlCoordinate(x),amlCoordinate(y)]);
     if (polygon.length < 3 || Math.abs(signedArea(polygon)) < 1e-8) return;
     const base = this.points.length;
-    const triangles = ShapeUtils.triangulateShape(polygon.map(([x,y]) => new Vector2(x,y)), []);
-    this.points.push(...polygon);
+    const vectors = (p: Point[]) => p.map(([x,y]) => new Vector2(x,y));
+    const triangles = ShapeUtils.triangulateShape(vectors(polygon), holes.map(vectors));
+    const vertices = holes.length ? [...polygon, ...holes.flat()] : polygon;
+    this.points.push(...vertices);
     for (const [a,b,c] of triangles) {
-      const [[ax,ay],[bx,by],[cx,cy]] = [a,b,c].map(i=>polygon[i].map(Math.fround));
+      const [[ax,ay],[bx,by],[cx,cy]] = [a,b,c].map(i=>vertices[i].map(Math.fround));
       const area = (bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
-      if (Math.abs(signedArea([polygon[a],polygon[b],polygon[c]])) < 1e-8) continue;
+      if (Math.abs(signedArea([vertices[a],vertices[b],vertices[c]])) < 1e-8) continue;
       if (Math.abs(area) > 1e-8) this.triangles.push((area > 0 ? [a,b,c] : [b,a,c]).map(i => base+i));
     }
   }
@@ -85,29 +88,58 @@ export class SurfaceMesh {
     }
     return result;
   }
-  /** Keep the concrete outside a quay field while the surveyed stone remains visible inside. */
-  without(mask: SurfaceMesh): SurfaceMesh {
-    let pieces = this.triangles.map(face=>face.map(i=>this.points[i]));
-    for (const face of mask.triangles) {
-      const sides = edges(face.map(i=>mask.points[i]));
-      const accepted: Point[][] = [];
-      for (let piece of pieces) {
-        if (sides.some(([a,b])=>piece.every(([x,y])=>(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]) <= 0))) {
-          accepted.push(piece);
-          continue;
-        }
-        for (const [a,b] of sides) {
-          const outside = clipEdge(piece,a,b,-1);
-          if (outside.length >= 3 && Math.abs(signedArea(outside)) > 1e-8) accepted.push(outside);
-          piece = clipEdge(piece,a,b);
-          if (piece.length < 3 || Math.abs(signedArea(piece)) <= 1e-8) break;
-        }
-      }
-      pieces = accepted;
-    }
+  /** Include another footprint in this mask without mutating its source triangles. */
+  include(shape: SurfaceMesh) {
+    const base = this.points.length;
+    this.points.push(...shape.points);
+    for (const face of shape.triangles) this.triangles.push(face.map(i => base + i));
+  }
+  /** Match the AML millimeter grid for shared surface edges. */
+  private paths() {
+    const points = this.points.map(([x,y]) => ({X:Math.round(x*1000), Y:Math.round(y*1000)}));
+    return this.triangles.map(face => face.map(i => points[i]));
+  }
+  /** Rebuild nested islands with holes in their immediate parent polygon only. */
+  private static fromTree(tree: PolyTree) {
+    const meters = (path: Path): Point[] => path.map(p => [p.X/1000, p.Y/1000]);
     const result = new SurfaceMesh();
-    for (const piece of pieces) result.add(piece);
+    for (let node = tree.GetFirst(); node; node = node.GetNext()) {
+      if (!node.IsHole()) result.add(meters(node.Contour()), node.Childs().map(hole => meters(hole.Contour())));
+    }
     return result;
+  }
+  /** Cut all higher surfaces at once, retaining islands and interior holes. */
+  without(mask: SurfaceMesh): SurfaceMesh {
+    if (!this.triangles.length || !mask.triangles.length) return this;
+    const solver = new ClipperLib.Clipper();
+    solver.AddPaths(this.paths(), ClipperLib.PolyType.ptSubject, true);
+    solver.AddPaths(mask.paths(), ClipperLib.PolyType.ptClip, true);
+    const tree = new ClipperLib.PolyTree();
+    const winding = ClipperLib.PolyFillType.pftNonZero;
+    solver.Execute(ClipperLib.ClipType.ctDifference, tree, winding, winding);
+    return SurfaceMesh.fromTree(tree);
+  }
+  /** Reserve a continuous expansion joint around the fitted panel field. */
+  inset(width: number): SurfaceMesh {
+    const outline = ClipperLib.Clipper.SimplifyPolygons(this.paths(), ClipperLib.PolyFillType.pftNonZero);
+    const builder = new ClipperLib.ClipperOffset();
+    builder.AddPaths(outline,ClipperLib.JoinType.jtMiter,ClipperLib.EndType.etClosedPolygon);
+    const tree = new ClipperLib.PolyTree();
+    builder.Execute(tree,-width*1000);
+    return SurfaceMesh.fromTree(tree);
+  }
+  /** Render the sides and underside of a collision-only slab. Its top is the fitted paving. */
+  shell(id: string, material: string, thickness: number) {
+    const length = this.points.length;
+    const points = [0, -thickness].flatMap(z => this.points.map(p => pointText([...p,z])));
+    const triangles = this.triangles.map(([a,b,c]) => [a+length,c+length,b+length]);
+    const ccw = signedArea(this.points) > 0;
+    for (let i=0; i<length; i++) {
+      const j = (i+1)%length;
+      const [a,b] = ccw ? [i,j] : [j,i];
+      triangles.push([a,a+length,b], [b,a+length,b+length]);
+    }
+    return `<terrain id="${id}" points="${points.join("; ")}" triangles="${triangles.map(t => t.join(" ")).join("; ")}" material="${material}" orientation="authored" collidable="false"/>`;
   }
   aml(id: string, material: string, top: number) {
     if (!this.triangles.length) return "";
@@ -118,32 +150,39 @@ export class SurfaceMesh {
 }
 
 /** Follow the fitted course pitch, angle, phase, and stagger on a clipped footprint. */
-export function pavingMeshes(ring: Point[], pattern: FloorPattern): Map<string,SurfaceMesh> {
+export function pavingMeshes(surface: SurfaceMesh, pattern: FloorPattern) {
   const layers = new Map<string,SurfaceMesh>();
+  const joints = new SurfaceMesh();
   const {panel, origin = [0,0], rotationRadians = 0, palette = ["#d8d5cc"], tile = [1,1], tones = [0],
     joint = {width:.032,color:"#a9a99e"}, stagger = 0} = pattern;
-  if (!panel || !panel.every(v => v > 0)) return layers;
-  const local = ring.map(([x,y]) => offset([0,0],-rotationRadians,x-origin[0],y-origin[1]));
-  const indices = ShapeUtils.triangulateShape(local.map(([x,y]) => new Vector2(x,y)), []);
+  if (!panel || !panel.every(v => v > 0)) return {layers, joints:surface};
+  const local = surface.points.map(([x,y]) => offset([0,0],-rotationRadians,x-origin[0],y-origin[1]));
   const mod = (n:number,size:number) => (n%size+size)%size;
-  for (const index of indices) {
+  const project = ([x,y]:Point) => offset(origin,rotationRadians,x,y);
+  const strip = (ring:Point[], axis:number, lo:number, hi:number) =>
+    clipPolygon(clipPolygon(ring,axis,lo,1),axis,hi,-1);
+  const inset = joint.width/2;
+  for (const index of surface.triangles) {
     const triangle = index.map(i => local[i]);
-    const ys = triangle.map(p => p[1]), xs = triangle.map(p => p[0]);
+    const ys = triangle.map(p => p[1]+inset);
     for (let row = Math.floor(Math.min(...ys)/panel[1]); row <= Math.floor(Math.max(...ys)/panel[1]); row++) {
-      const inset = joint.width/2;
-      const stripe = clipPolygon(clipPolygon(triangle,1,row*panel[1]+inset,1),1,(row+1)*panel[1]-inset,-1);
+      const y = row*panel[1];
+      joints.add(strip(triangle,1,y-inset,y+inset).map(project));
+      const stripe = strip(triangle,1,y+inset,y+panel[1]-inset);
       if (stripe.length < 3) continue;
       const shift = mod(row,2) * stagger;
+      const xs = stripe.map(p => p[0]+inset);
       for (let col = Math.floor(Math.min(...xs)/panel[0]+shift); col <= Math.floor(Math.max(...xs)/panel[0]+shift); col++) {
         const start = (col-shift)*panel[0];
-        const panelPiece = clipPolygon(clipPolygon(stripe,0,start+inset,1),0,start+panel[0]-inset,-1);
+        joints.add(strip(stripe,0,start-inset,start+inset).map(project));
+        const panelPiece = strip(stripe,0,start+inset,start+panel[0]-inset);
         if (panelPiece.length < 3) continue;
         const color = palette[tones[mod(row,tile[1])*tile[0]+mod(col,tile[0])]] ?? palette[0];
         let mesh = layers.get(color);
         if (!mesh) layers.set(color, mesh = new SurfaceMesh());
-        mesh.add(panelPiece.map(([x,y]) => offset(origin,rotationRadians,x,y)));
+        mesh.add(panelPiece.map(project));
       }
     }
   }
-  return layers;
+  return {layers,joints};
 }

@@ -20,7 +20,7 @@ function near(actual, expected, tolerance = .0015) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} vs ${expected}`);
 }
 
-test("native and web compilers preserve the fitted metric road, work pads, paint and split forklift collision", async t => {
+test("native and web compilers preserve fitted garden surfaces, road, work pads, paint and split forklift collision", async t => {
   const elevation = 2.3;
   const {layout, aml} = fitPlazaParcel({
     id: "dock", program: "industrial", seed: 19, density: "standard", elevation,
@@ -28,9 +28,15 @@ test("native and web compilers preserve the fitted metric road, work pads, paint
     keepClear: [[[23.84,9.845],[23.90,9.905]], [[3.10,5.345],[3.16,5.405]]],
   });
   const radians = 27*Math.PI/180;
+  const garden = fitPlazaParcel({id:"park", program:"garden", gardenStyle:"lawn", seed:1, density:"standard",
+    boundary:[[0,34],[25,34],[25,56],[0,56]], entrances:[[0,43],[25,43],[12,56]], pathWidth:2.6});
+  const floor = garden.layout.regions.find(r => r.role === "lawn");
+  const deck = garden.layout.regions.find(r => r.role === "timber-deck");
+  assert.ok(floor && deck);
   const world = ([x,y]) => offset([0,0],radians,x,y);
   const source = `<architecture version="1" id="site" theme="modern-industrial">
     ${aml.replace('<group id="dock"','<group id="dock" rotation="0 0 27"')}
+    ${garden.aml}
     <floor id="legacy" points="0 0;26 0;26 9;0 9" position="50 0 0" circulation="crossing" gates="0 1;26 1"
            path-width="2" keep-clear="0 5.1;26 9;8 2;9 5.1;17 2;18 5.1"/>
   </architecture>`;
@@ -60,6 +66,21 @@ test("native and web compilers preserve the fitted metric road, work pads, paint
       return result;
     };
     const ground = mesh("$collision/dock/base/ground");
+    const grass = mesh("park/"+floor.id);
+    const deckJoint = mesh("park/"+deck.id);
+    const boards = scene.meshes.filter(m => m.id.startsWith("park/"+deck.id+"/pavers-"));
+    assert.ok(boards.length > 1);
+    for (const board of boards) {
+      near(board.bounds[1][2],grass.bounds[1][2]);
+      assert.ok(board.bounds[1][2] > deckJoint.bounds[1][2]);
+    }
+    const walk = mesh("park/arrival-walk");
+    near(walk.bounds[0][0],0);
+    near(walk.bounds[1][0],25);
+    near(walk.bounds[1][1],56);
+    assert.ok(scene.colliders.includes("$collision/park/base/ground"));
+    assert.ok(!scene.colliders.some(name => /park\/(lawn-\d+|deck-\d+|arrival-walk)(\/pavers-\w+)?$/.test(name)));
+    assert.ok(scene.colliders.some(name => name.includes("park/"+deck.id+"/cafe-table-1/collision/table")));
     near(ground.bounds[1][2], elevation);
     const road = mesh("dock/route");
     const roadCorners = layout.route.centerline.flatMap(([x,y]) =>

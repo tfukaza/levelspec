@@ -3,18 +3,19 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
 
-const root = fileURLToPath(new URL(".", import.meta.url));
+const root = fileURLToPath(new URL("../../editor/", import.meta.url));
 const target = fileURLToPath(new URL("../../generated/plaza-generator/", import.meta.url));
 const { output } = await build({
   root,
   configFile: false,
   logLevel: "warn",
   build: {
+    rollupOptions: { input: join(root, "plaza.html") },
     write: false, modulePreload: false, cssCodeSplit: false,
     assetsInlineLimit: file => file.endsWith(".woff2") ? true : undefined,
   },
 });
-const index = output.find((item) => item.fileName === "index.html");
+const index = output.find((item) => item.fileName === "plaza.html");
 const script = output.find((item) => item.type === "chunk" && item.isEntry);
 const stylesheet = output.find((item) => item.fileName.endsWith(".css"));
 if (output.length !== 3 || !index || !script || !stylesheet) {

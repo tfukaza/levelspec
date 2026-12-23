@@ -4,7 +4,7 @@ export const perimeterWidth = 0.22;
 
 // Store indices into the authored region ring so the drawing and downstream
 // consumers follow the same face, including any fillet samples.
-export function plantingCurb(region: {polygon:Point[];form?:string}, perimeter: Edge[]) {
+export function regionCurb(region: {polygon:Point[];form?:string}, perimeter: Edge[]) {
   const width = region.form === "groundcover" ? 0.045 : 0.18;
   const sides = edges(region.polygon);
   const sameFace = Math.sign(signedArea(region.polygon) * signedArea(perimeter.map(([a]) => a)));
@@ -38,7 +38,7 @@ export function plantingCurb(region: {polygon:Point[];form?:string}, perimeter: 
 
 export function plantingRegion(id: string, form: string, polygon: Point[], site: Edge[]) {
   const region = { id, form, polygon, role: "planting" };
-  return { ...region, curb: plantingCurb(region, site) };
+  return { ...region, curb: regionCurb(region, site) };
 }
 
 export function siteEdging(boundary: Point[], gates: Point[], width: number, openings: Edge[] = [], path?: Point[]) {

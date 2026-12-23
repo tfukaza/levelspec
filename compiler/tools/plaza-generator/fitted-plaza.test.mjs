@@ -1,12 +1,77 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fitPlazaParcel } from "./fitted-plaza.ts";
-import { rectangle, overlaps } from "./geometry.ts";
+import { area, contains, distance, edges, overlaps, project, rectangle } from "./geometry.ts";
 import { splitParcelRoad } from "./parcel-road.ts";
 import { parcelWalkGates } from "./parcel-walk.ts";
 
 const yard = {id:"east-yard",boundary:[[0,0],[48,0],[48,24],[0,24]],
   program:"industrial",seed:19,density:"standard",pathWidth:3,entrances:[[0,8],[48,8]]};
+
+test("a garden receives zero, one or multiple walks and keeps a stair recess outside the fitted floor", () => {
+  const site = {...yard, program:"garden", gardenStyle:"lawn", pathWidth:4,
+    boundary:[[0,0],[64,0],[64,42],[36,42],[36,23],[28,23],[28,42],[0,42]]};
+  const gates = [[0,12],[64,12],[32,23],[32,0]];
+  const open = fitPlazaParcel({...site, entrances:[]}).layout;
+  assert.equal(open.route,null);
+  assert.equal(open.perimeter,null);
+  assert.equal(open.walks,undefined);
+  for (const count of [1,3,4]) {
+    const entrances = gates.slice(0,count);
+    const {layout,aml} = fitPlazaParcel({...site,entrances});
+    const path = layout.regions.find(r => r.role === "garden-path");
+    assert.ok(aml.includes('id="east-yard/'+path.id+'"'));
+    assert.deepEqual(layout.walks.map(p => p[0]), entrances);
+    for (const walk of layout.walks) {
+      assert.deepEqual(walk.at(-1),layout.walks[0].at(-1));
+      for (const point of walk.slice(1)) assert.ok(contains(point,edges(path.polygon)));
+      assert.ok(layout.perimeter.runs.length > 0);
+      for (const run of layout.perimeter.runs) for (let i=1; i<run.length; i++) {
+        assert.ok(distance(walk[0], project(walk[0],run[i-1],run[i]).point) >= 1.999);
+      }
+    }
+    const recess = rectangle([32,32.5],0,[7.99,18.99]);
+    assert.ok(layout.regions.every(r => !overlaps(recess,r.polygon)));
+    assert.ok(layout.regions.some(r => r.role === "lawn"));
+    assert.ok(layout.regions.some(r => r.role === "planting"));
+    for (const region of layout.regions.filter(r => ["planting","lawn","timber-deck"].includes(r.role))) {
+      assert.ok(edges(region.polygon).every(([a,b]) => distance(a,b) >= 1.799), "no short returns on a lawn or deck");
+      const turns = edges(region.polygon).map(([a,b],i) => {
+        const c = region.polygon[(i+2) % region.polygon.length];
+        return Math.sign((b[0]-a[0])*(c[1]-b[1]) - (b[1]-a[1])*(c[0]-b[0]));
+      });
+      assert.equal(new Set(turns).size, 1, "the stair landing should not leave a protruding tab");
+    }
+    assert.ok(layout.props.every(p => !overlaps(path.polygon,p.footprint)));
+    assert.ok(layout.regions.filter(r => r.role === "planting").every(r => !overlaps(path.polygon,r.polygon)));
+  }
+  assert.throws(() => fitPlazaParcel({...site,entrances:[gates[0],gates[0]]}),/distinct/);
+  assert.throws(() => fitPlazaParcel({...yard,entrances:[[0,8]]}),/two entrances/);
+});
+
+test("fitting three garden arrivals retains an authored pedestrian opening", () => {
+  const {layout} = fitPlazaParcel({...yard, program:"garden", gardenStyle:"grove",
+    entrances:[[0,8],[48,8],[24,24]], walkGates:[[[10,0],[14,0]]]});
+  assert.equal(layout.walks.length,3);
+  const landing = rectangle([12,1.3],0,[4,2.6]);
+  for (const run of layout.perimeter.runs) for (let i=1; i<run.length; i++) {
+    assert.ok(distance([12,0], project([12,0],run[i-1],run[i]).point) >= 1.999);
+  }
+  assert.ok(layout.props.every(p => !overlaps(p.footprint,landing)));
+  assert.ok(layout.regions.filter(r => r.role === "planting").every(r => !overlaps(r.polygon,landing)));
+});
+
+test("the common and café deck share a seam and leave the grass unfurnished", () => {
+  const {layout,aml} = fitPlazaParcel({...yard,program:"garden", gardenStyle:"lawn", entrances:[]});
+  const lawn = layout.regions.find(r => r.role === "lawn");
+  const deck = layout.regions.find(r => r.role === "timber-deck");
+  assert.ok(area(lawn.polygon) > 200);
+  assert.equal(lawn.polygon.filter(a => deck.polygon.some(b => distance(a,b) < .001)).length, 2);
+  assert.ok(layout.props.every(p => !overlaps(lawn.polygon,p.footprint)));
+  assert.ok(layout.props.some(p => p.region === deck.id && p.role === "cafe-table"));
+  assert.ok(aml.includes('id="east-yard/'+deck.id+'/pavers-'));
+  assert.ok(aml.includes('<terrain id="east-yard/'+lawn.id+'"'));
+});
 
 test("an authored road keeps every surveyed waypoint, including a change of heading", () => {
   const centerline = [[0,8],[8,8],[18,14],[31,14],[40,8],[48,8]];

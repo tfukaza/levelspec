@@ -30,13 +30,12 @@ function returnDrain(polygon: Point[], axis: number, furniture: PlazaProp[]) {
   return returns.sort((a,b)=>b.span-a.span)[0]?.nodes;
 }
 
-// Fit a paved strip to the pedestrian face of a long planted border. The
-// furniture occupies its garden side, leaving the lane-side strip continuous.
+/** Fit the staff walk to the utility strip, with equipment along its rear edge. */
 export function staffWalks(site: Edge[], line: ReturnType<typeof polyline>, laneWidth: number, regions: Region[], props: PlazaProp[], metricKit?: typeof stoaMetricKit) {
   const frontages = [];
-  for (const bed of regions.filter((r) => r.role === "planting")) {
-    const outward = -Math.sign(signedArea(bed.polygon));
-    for (const [a, b] of edges(bed.polygon)) {
+  for (const strip of regions.filter((r) => r.role === "service-strip")) {
+    const outward = -Math.sign(signedArea(strip.polygon));
+    for (const [a, b] of edges(strip.polygon)) {
       const length = distance(a, b);
       if (length < 13) continue;
       frontages.push({ length, angle: Math.atan2(b[1] - a[1], b[0] - a[0]), outward, a });
@@ -95,15 +94,15 @@ export function staffWalks(site: Edge[], line: ReturnType<typeof polyline>, lane
     regions.push(walk);
     const groups = Math.max(1, Math.floor(span / 6.5));
     for (let i = 0; i < groups; i++) {
-      const cafe = i % 2 === 1 && width >= 3.6;
-      const dims: Point = (cafe ? metricKit?.cafeTable : metricKit?.bench) ?? (cafe ? [2.05, 2.05] : [2.55, 0.65]);
+      const bench = i === Math.floor(groups / 2);
+      const dims: Point = bench ? metricKit?.bench ?? [2.4, .62] : [1.6, .78];
       const point = offset(
         p,
         angle,
         span * ((i + 0.5) / groups - 0.5),
         outward * (-width / 2 + dims[1] / 2 + 0.38),
       );
-      const item = makeProp(cafe ? "cafe-table" : "bench", point, angle, dims, id);
+      const item = makeProp(bench ? "bench" : "utility-cabinet", point, angle, dims, id);
       if (props.every((prior) => !overlaps(item.footprint, prior.footprint))) props.push(item);
     }
     if (polygon !== core) {

@@ -17,8 +17,9 @@
   "density": 400,
   "maxSlope": 55,
   "lods": [
-    { "segments": 3, "keep": 1, "distance": 0 },
-    { "segments": 2, "keep": 0.67, "distance": 6 },
+    { "segments": 5, "keep": 1, "distance": 0, "modelled": "all" },
+    { "segments": 3, "keep": 1, "distance": 2, "modelled": "highlights" },
+    { "segments": 2, "keep": 0.67, "distance": 8 },
     { "segments": 1, "keep": 0.25, "distance": 30 },
     {"segments": 1, "keep": 0.02, "distance": 65, "turfOnlyCell": 0.25}
   ],
@@ -30,7 +31,7 @@
     "tuftLayout": {
       "nearDensity": 1200,
       "nearDistance": 6,
-      "highlightDensity": 2500,
+      "highlightDensity": 1250,
       "highlightPatchCell": 0.6,
       "highlightPatchRadius": [0.22, 0.4],
       "highlightPatchFloor": 0.14,
@@ -52,11 +53,11 @@
       "highlightCastsShadow": false
     },
     "tuftPalette": {
-      "shade": "#365631",
-      "base": "#50743d",
-      "middle": "#62834a",
-      "warm": "#81974a",
-      "highlight": "#a2b54f"
+      "shade": "#203520",
+      "base": "#465f3a",
+      "middle": "#546c42",
+      "warm": "#627746",
+      "highlight": "#77894d"
     }
   },
   "limits": { "maxVertices": 750000, "maxInstances": 200000 }

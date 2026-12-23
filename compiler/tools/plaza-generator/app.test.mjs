@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { launchBrowser, testContext } from "../browser.mjs";
 
-const root = fileURLToPath(new URL(".", import.meta.url));
+const root = fileURLToPath(new URL("../../editor/", import.meta.url));
 
 async function download(page, id) {
   const [file] = await Promise.all([page.waitForEvent("download"), page.locator(id).click()]);
@@ -22,7 +22,7 @@ async function clickSitePoint(page, x, y) {
 
 test("plaza editor imports, places entrances, recovers and downloads its current drawing", async () => {
   const server = await createServer({ root, configFile: false, logLevel: "error",
-    server: { host: "127.0.0.1", port: 0, strictPort: true } });
+    server: { host: "127.0.0.1", port: 0, strictPort: true, watch: null, hmr: false } });
   let browser;
   try {
     await server.listen();
@@ -31,7 +31,7 @@ test("plaza editor imports, places entrances, recovers and downloads its current
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/`);
+    await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/plaza.html?site=truck-terminal`);
     await page.locator('[data-role="offloading-apron"]').waitFor({state: "attached"});
     const terminal = JSON.parse((await download(page,"#download-json")).text);
     const apron = terminal.regions.find(r => r.id === terminal.route.court);
@@ -94,6 +94,7 @@ test("plaza editor imports, places entrances, recovers and downloads its current
     assert.equal(await page.locator('#blueprint [data-role="travel-lane"] [stroke="url(#finish-asphalt)"]').count(), 1,
       "the asphalt travel lane covers the quay pavers");
     await page.locator("#theme").selectOption("stoa-plaza");
+    await page.locator("#garden-style").selectOption("promenade");
     await page.locator("#demo").selectOption("curved");
     const curved = JSON.parse((await download(page, "#download-json")).text);
     assert.ok(curved.regions.some(({ form }) => form === "curved-edge"));
@@ -310,6 +311,44 @@ test("plaza editor imports, places entrances, recovers and downloads its current
     assert.ok(fitted.regions.some(r => r.workPad));
     const drawing = (await download(page, "#download-svg")).text;
     for (const role of ["apron-hatch","channel-drain"]) assert.ok(drawing.includes(`data-role="${role}"`));
+
+    await page.locator("#demo").selectOption("stair-recess");
+    assert.equal(await page.locator("[data-entrance]").count(), 3);
+    assert.equal(await page.locator("#site-area").textContent(), "2,536 m²");
+    await page.locator('[data-study="port"]').click();
+    assert.equal(await page.locator("[data-entrance]").count(), 2);
+    await page.locator('[data-study="lawn"]').click();
+    assert.equal(await page.locator("[data-entrance]").count(), 3);
+    assert.ok(await page.locator('[data-role="timber-deck"]').count() > 0);
+    await page.locator("#remove-gate").click();
+    await page.locator("#remove-gate").click();
+    assert.equal(await page.locator("[data-entrance]").count(), 1);
+    assert.equal(await page.locator('[data-role="garden-path"]').count(), 1);
+    await page.locator("#add-gate").click();
+    await clickSitePoint(page,64,12);
+    await page.locator("#add-gate").click();
+    await clickSitePoint(page,32,23);
+    const network = JSON.parse((await download(page, "#download-json")).text);
+    assert.equal(network.walks.length, 3);
+    assert.deepEqual(network.entrances.map(g => g.id), ["A","B","C"]);
+    await page.locator("#draw-site").click();
+    const draw = async (x,y) => {
+      const client = await page.locator("#sketch svg").evaluate((svg,[x,y]) => {
+        const p = new DOMPoint(x,-y).matrixTransform(svg.getScreenCTM());
+        return [p.x,p.y];
+      },[x,y]);
+      await page.mouse.click(...client);
+    };
+    for (const [x,y] of [[5,5],[45,5],[45,21],[5,2]]) await draw(x,y);
+    assert.ok(await page.locator("#finish-site").isDisabled());
+    await page.locator("#undo-point").click();
+    for (const [x,y] of [[23,21],[23,35],[5,35]]) await draw(x,y);
+    await page.locator("#finish-site").click();
+    await page.locator('[data-study="mosaic"]').click();
+    const sketch = JSON.parse((await download(page,"#download-json")).text);
+    assert.deepEqual(sketch.boundary, [[0,0],[40,0],[40,16],[18,16],[18,30],[0,30]]);
+    assert.deepEqual(sketch.entrances, []);
+    assert.equal(sketch.parameters.gardenStyle,"mosaic");
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

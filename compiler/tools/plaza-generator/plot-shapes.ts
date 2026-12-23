@@ -209,9 +209,8 @@ function staffLanding({ site, strips, regions, props, shape, metricKit }: PlotCo
       if (!fitsInside(rectangle(at(0, -.50), angle, [1.4, .68]), edges(walk.polygon), .015) ||
           props.some(p => overlaps(access, p.footprint))) continue;
       const id = "plot-terrace";
-      const table = length >= 7;
-      const size:Point = table ? metricKit?.cafeTable ?? [2.05, 2.05] : metricKit?.bench ?? [2.4, .62];
-      const item = makeProp(table ? "cafe-table" : "bench", at(0, depth - size[1] / 2 - .28), angle, size, id);
+      const size:Point = metricKit?.bench ?? [2.4, .62];
+      const item = makeProp("bench", at(0, depth - size[1] / 2 - .28), angle, size, id);
       if (!fitsInside(item.footprint, edges(polygon), .18) || overlaps(access, item.footprint)) continue;
       return {
         region: { id, role: "seating-terrace", plotShape: shape, serves: walk.id, polygon,

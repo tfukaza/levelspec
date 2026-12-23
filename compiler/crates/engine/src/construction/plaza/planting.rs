@@ -21,24 +21,26 @@ impl Floor<'_> {
         name: &str,
         soils: &[Plot],
         frame: Front,
+        base: f64,
     ) -> Result<(), Diagnostic> {
+        let surface = base + 0.004;
         for (i, soil) in soils.iter().enumerate() {
             self.piece(
                 &format!("{name}/soil-{i}"),
                 soil,
-                0.164,
+                surface,
                 0.004,
                 "garden-soil",
                 false,
             );
             if self.planting.lawn {
-                self.lawn(&format!("{name}/lawn-{i}"), soil, frame)?;
+                self.lawn(&format!("{name}/lawn-{i}"), soil, frame, surface)?;
             }
         }
         Ok(())
     }
 
-    fn lawn(&mut self, name: &str, soil: &Plot, f: Front) -> Result<(), Diagnostic> {
+    fn lawn(&mut self, name: &str, soil: &Plot, f: Front, surface: f64) -> Result<(), Diagnostic> {
         let across = normal(f.axis);
         // Keep roots and the short lateral spread of the grass clear of the lip.
         for (i, turf) in inset_profile(soil, 0.065).into_iter().enumerate() {
@@ -90,7 +92,7 @@ impl Floor<'_> {
                             continue;
                         };
                         let mut origin = f.at(a, b);
-                        origin[2] = 0.164;
+                        origin[2] = surface;
                         self.children.push(generated(
                             self.source,
                             "foliage",

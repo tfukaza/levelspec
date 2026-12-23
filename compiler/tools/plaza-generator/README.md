@@ -1,26 +1,36 @@
-# Plaza Generator
+# Plaza Lab
 
-From the LevelSpec compiler directory, run `node tools/plaza-generator/build.mjs` and open
-`generated/plaza-generator/index.html` in a current Chromium browser. This
-single HTML file works offline. For iteration with live reload, run
-`npm exec -- vite tools/plaza-generator --host 127.0.0.1`.
+From the repository root run `npm run plaza` for live reload or `npm run build:plaza`
+for a single offline file at `compiler/generated/plaza-generator/index.html`.
+The editor also serves `/plaza.html` during `npm run dev`. In Level Builder
+select a plaza or draw at least three corners with the Plaza tool, then choose
+**Study outline in Plaza Lab**. This opens a copy of the footprint, elevation,
+program and density. Editing the copy leaves the original level unchanged.
 
-Choose a demo or import an SVG, set entrances A and B, then adjust the theme,
-site size, path width, seed, and prop density. Click an entrance button and
-then click near the edge of the drawing to move it. The range controls adjust
-entrances along the site perimeter and work from the keyboard.
+Choose a demo, import an SVG or parcel manifest, or **Draw outline** on the
+1 m grid. Drag corners to adjust them. Trace the edges of setbacks such as
+stair openings as part of the polygon. The stair recess study leaves an
+8 × 19 m void with an entrance at the landing. The stairs themselves belong
+to the level. The L and four-way studies demonstrate routes around corners.
+
+**Connect entrances** uses one or more garden gates. Add or remove gates,
+then click near the outline or use the keyboard sliders to position them.
+One walk ends at a landing, two gates get a through walk and additional
+gates feed a common junction. A through vehicle lane uses a pair of gates.
+Use **No fixed entrances** for either theme and **Bare floor** to clear the
+furnishings. Reconnecting restores the current site's entrance positions.
 
 Map studies open at 12 CSS pixels per meter. The drawing scale control also
 offers a fit-to-site view. SVG downloads keep a common intrinsic scale in
 either view. On map studies, plazas use 2 × 1 m slabs, yards use 2 × 2 m slabs,
 and a café table with chairs occupies 1.95 × 1.95 m.
 
-Choose **Open area** under Circulation to keep a continuous floor in either
-theme. This also works immediately on SVG import. Benches and planting or
-service equipment can occupy the edges. The center stays available for events
-or assembly. **Bare floor** under Prop density leaves just the paving.
-Switching back to **Path between entrances** restores the gate
-positions for the current site.
+Choose **Lawn & deck** for a grass common beside timber seating, **Grove grid**
+for repeated tree groups, or **Angular gardens** and **Rounded islands** for
+irregular plots. **Edge gardens** with no fixed entrances leaves room for an
+event. **Automatic** uses the seed and the space available. Narrow sites may
+only fit perimeter planting. The Furnishings checkbox hides the symbols in
+the preview. Downloads always include the full design.
 
 **Construction AML** downloads the fitted 3D parcel. Its walking floor, road, bays,
 paint, walkways, paving and furnishings use the measured layout shown in the
@@ -51,12 +61,12 @@ size. **Floor pattern** selects staggered panels, two-tone bands or a concrete
 grid independently of circulation. An open port floor can carry its drains
 and joint pattern with the entire surface available for work.
 
-The editor opens on the 88 × 44 m truck terminal. In an industrial crossing,
+Choose the 88 × 44 m truck terminal to study freight circulation. In an industrial crossing,
 **Road layout** can widen the road into a truck parking turnout or carry it
 through a rectangular unloading apron. The turnout opens along one side of
 the lane. The unloading apron has two road-width openings, a clear through
 aisle and space for freight handling beside the trucks. The generator
-reserves the fitted court before laying out other bays, planting and furniture.
+reserves the fitted court before laying out other bays, utility strips and equipment.
 On a constrained parcel the editor reports when only the through lane fits.
 The exported route identifies its court, whose record contains its footprint,
 openings, aisle and stalls in meters.
@@ -72,10 +82,10 @@ in a reusable 12 × 4 m tile. Its placement frame and metric repeat are
 included in the JSON export. **Floor pattern** controls the larger paving
 fields. **Lane alignment** fits a direct connection, a sweeping alignment or an
 offset service road to the chosen gates. Tight passages use the direct fit
-and the editor reports that choice. **Garden and plot edges** shapes planting
+and the editor reports that choice. **Plot edges** shapes planting
 beds, working aprons around existing cargo bays, and seating pockets attached
 to staff walks. A seating pocket continues the walk’s paver courses and keeps
-a 1.4 m entrance clear beside its bench or café table. A bare open yard keeps
+a 1.4 m entrance clear beside its bench. A bare open yard keeps
 its selected floor finish across the clear working area.
 The chamfered quay and recessed dock are additional design studies. The
 Stoa presets retain their surveyed footprints.
@@ -104,7 +114,22 @@ the width or moving an entrance.
 
 ## Layout rules
 
-Stoa fits gardens to the perimeter and reserves a connected gathering court beside the main walk. It tests where a seating
+Interior layouts align to a long frontage. The grid groups some adjacent
+cells, while irregular gardens partition the site by seeded Voronoi cells.
+The fitter subtracts the walk area and sets opposing plots back to leave
+paved aisles. It rounds narrow tips and fits simple shapes inside awkward
+remainders. Planks and table groups share a local axis. Level Builder's
+**Fit plaza** writes this fitted geometry into the level. A plain AML
+`<floor>` uses the native generator's own grove and verge modules.
+
+The studies draw on the [Floirac tree grid](https://www.baseland.fr/projets/floirac-zac-des-quais/),
+[Brunnsparken's planted gathering areas](https://www.arkitekt.se/landskapsarkitektur/brunnsparken/)
+and [Kaunas's curving islands](https://www.baunetzwissen.de/beton/objekte/oeffentlicher-raum/platz-der-einheit-in-kaunas-7418523).
+The [Port of Mobile terminal](https://www.dcvelocity.com/articles/54666-apm-terminals-to-add-capacity-at-port-of-mobile)
+informed parallel cargo rows with service aisles. Warehouse positions face
+the lane. A fitted aisle does not establish vehicle turning clearance.
+
+The edge garden layout reserves a connected gathering court beside the main walk. It tests where a seating
 terrace and a path can both fit, then scores compatible combinations in a
 bounded beam search. The score favors short connections and distinct areas
 served on both sides of the promenade. Trees, shrubs and furniture fit within
@@ -182,7 +207,7 @@ The street plan fits a continuous service lane through both forecourts and the e
 
 The atlas command accepts `--before-paving PATH_TO_PREVIOUS_STREET_SVG` alongside the freight reference PNG for a registered paving comparison. Pass `--freight-study PATH_TO_CONCEPT_PNG` to compare a full-map AI interpretation with the generated composite. Adding `--previous-freight-study PATH_TO_EARLIER_CONCEPT_PNG` produces a full-site before-and-after sheet.
 
-The atlas also writes `parcels.json`. Use **Import SVG or parcels** in the editor
+The atlas also writes `parcels.json`. Use **Import SVG / JSON** in the editor
 and select a surveyed piece from the site menu. The Stoa handoff splits 23 floor
 brushes into 12 pieces across three elevations. Each piece opens as an independent
 outline at its surveyed size. Generate a treatment for that piece and download
@@ -223,14 +248,19 @@ The browser generates a version 1 JSON plan before drawing the SVG. Boundary
 and region rings omit a repeated closing vertex. Coordinates are in meters
 from the lower-left bound of the site, on the right-handed XY ground plane with
 Z up. Headings are in radians counterclockwise from +X. The route clearance follows a
-round-join, round-cap stroke clipped to the boundary at the entrances. Region
-and prop kinds are prototype roles for a later adapter to map to actual
-materials, items or foliage. Collision, slope and navigation would be evaluated
-when the blueprint is placed in the authored 3D scene.
+round-join, round-cap stroke clipped to the boundary at the entrances. The
+physical adapter converts regions and props to AML surfaces and placements.
+The walking slab retains continuous collision beneath fitted finishes.
+Check navigation in the full level after adding surrounding structures.
 
 In open-area exports, `parameters.circulation` is `open`, `route` and
 `perimeter` are null, and `entrances` and `markings` are empty. The parcel
 outline still defines the paved area in meters.
+
+With one or at least three garden entrances, `walks` gives the individual
+centerlines in entrance order and the `garden-path` region gives the joined
+surface. `route` is reserved for a paired crossing. A lawn is a flush
+`lawn` region and a `timber-deck` carries its local board pattern.
 
 Each planting region exports its curb width in meters and the runs of polygon
 vertex indices on its exposed faces. Raised planters use a 0.18 m curb and

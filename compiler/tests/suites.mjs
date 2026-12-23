@@ -126,7 +126,7 @@ export const features = {
   },
   "plaza-generator": {
     summary: "SVG site import, deterministic plaza and yard layout, and blueprint downloads",
-    owns: ["tools/plaza-generator/**", "crates/engine/tests/plaza_asset.rs", "crates/engine/src/construction/plaza*", "crates/engine/src/construction/plaza/**", "crates/engine/src/construction/assets.rs", "crates/engine/src/construction/assets/**"],
+    owns: ["tools/plaza-generator/**", "editor/plaza.html", "editor/plaza.mjs", "crates/engine/tests/plaza_asset.rs", "crates/engine/src/construction/plaza*", "crates/engine/src/construction/plaza/**", "crates/engine/src/construction/assets.rs", "crates/engine/src/construction/assets/**"],
     smoke: [node(["tools/plaza-generator/layout.test.mjs", "tools/plaza-generator/parcel-road.test.mjs", "tools/plaza-generator/fitted-plaza.test.mjs"])],
     full: [node(["tools/plaza-generator/app.test.mjs"]), ts(["tools/plaza-generator/fitted-world.test.mjs"], {needs:["cli","wasm","contracts"]}), engine("plaza_asset"), engineLib("construction::plaza::walk_paths::", "construction::plaza::layers::")],
   },

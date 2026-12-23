@@ -78,6 +78,7 @@ export default defineConfig(({ mode }) => {
     server: { host: "127.0.0.1", fs: { allow: [".."] }, headers: { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp" } },
     build: { outDir: `../generated/${native ? "native-viewer" : "rust-editor"}`, emptyOutDir: true, rollupOptions: { input: {
       native: "editor/native.html", editor: "editor/index.html", preview: "editor/preview.html",
+      plaza: "editor/plaza.html",
       material: "editor/material.html", item: "editor/geometry.html",
       play: "editor/play.html", game: "editor/gate-game.html", office: "editor/office.html",
     } } },

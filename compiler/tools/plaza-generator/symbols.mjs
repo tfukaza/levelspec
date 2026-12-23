@@ -23,9 +23,10 @@ function canopy(prop, variant) {
     return "M"+polar(a,.025)+"Q"+polar(a+.08,.25)+" "+polar(a,radius(a)*.98);
   }).join("") : "";
   const tone = (
-    prop.canopy === "light" ? ["#ced095", "#c2c991", "#bec98d"] : ["#a6b174", "#b1bd80", "#b7be83"]
+    prop.canopy === "light" ? ["#ccd882", "#adcb74", "#c7d880"] : ["#739f67", "#8db66b", "#63966c"]
   )[variant % 3];
-  return `<path d="${contour}Z" fill="${tone}" stroke="#3b5033" stroke-width=".019"/>
+  return `<path d="${contour}Z" transform="translate(.055 .075)" fill="#263e2c" stroke="none" opacity=".21"/>
+    <path d="${contour}Z" fill="${tone}" stroke="#3b5033" stroke-width=".014"/>
     <path d="${branches}" stroke="#69794c" stroke-width=".009" fill="none"/>
     <path d="${ticks}" fill="none" stroke="#778259" stroke-width=".006"/>
     <circle r=".016" fill="#586c48" stroke="none"/>`;

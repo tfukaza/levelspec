@@ -4,6 +4,7 @@ mod apron;
 mod compact;
 mod curves;
 mod furniture;
+mod groves;
 mod layers;
 mod linework;
 mod marshalling;
@@ -29,6 +30,7 @@ type Plot = Vec<Vec<V3>>;
 #[derive(Clone, Copy, Default)]
 pub(super) struct PlantingPalette {
     pub lawn: bool,
+    pub shade: bool,
     pub pine: bool,
     pub dogwood: bool,
 }
@@ -365,7 +367,7 @@ impl Floor<'_> {
             // An inset clipped on this same fitted bed gives constant kerb width even
             // where a diagonal road splits the frontage.
             let soils = superspec_geometry::clipping::inset_profile(&bed, 0.14);
-            self.plant_bed(&name, &soils, f)?;
+            self.plant_bed(&name, &soils, f, 0.16)?;
             for (i, tree, p) in plants {
                 let slot = if tree && self.planting.pine && i % 2 == 1 && fits(&bed, p, 1.1) {
                     "pine-tree"
@@ -578,7 +580,7 @@ fn fit(
             let receivers = if shallow {
                 Vec::new()
             } else {
-                floor.yard_frontages(&ring, &walls, Some(&road), frontage.take())?
+                floor.yard_frontages(&walls, Some(&road), frontage.take())?
             };
             frontages_generated = true;
             let runs = road.frontages();
@@ -600,7 +602,7 @@ fn fit(
                 loading = floor.compact_loading(&road);
             }
             if shallow {
-                floor.yard_frontages(&ring, &walls, Some(&road), frontage)?;
+                floor.yard_frontages(&walls, Some(&road), frontage)?;
             }
         }
         floor.road(&road, &loading);
@@ -617,9 +619,10 @@ fn fit(
     }
     if industrial {
         if !frontages_generated {
-            floor.yard_frontages(&ring, &walls, None, open_frontages)?;
+            floor.yard_frontages(&walls, None, open_frontages)?;
         }
     } else {
+        floor.plant_groves(&ring, walls[0], through_road.as_ref())?;
         let mut gardens = 0;
         for &wall in walls.iter().take(16).filter(|f| f.span >= 4.) {
             if floor.garden(wall, gardens)? {

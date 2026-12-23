@@ -4,15 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Turn an SVG site outline into a plaza or industrial yard blueprint.">
-  <title>Plaza Generator</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
+  <title>Plaza Lab · LevelSpec</title>
+  <script type="module" src="./plaza.mjs"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="masthead-content">
-      <h1>Plaza Generator</h1>
-      <p>Lay out paving, planting and props inside an SVG site.</p>
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#215849"/><path d="M6 6h11l-4 9H6zm0 12h6l4 8H6zm14-12h6v12l-10-3zm-4 12 10 3v5h-7z" fill="#daf0c7"/></svg>
+      <h1>Plaza Lab</h1><p>LevelSpec</p>
     </div>
     <div class="downloads">
       <button type="button" id="download-json" disabled>Layout JSON</button>
@@ -26,10 +25,12 @@
         <h2 id="site-settings">Site outline</h2>
         <label for="demo" class="sr-only">Demo site</label>
         <select id="demo"></select>
-        <label class="button upload" for="outline-file">
-          <span>Import SVG or parcels</span>
+        <div class="site-actions">
+        <button type="button" id="draw-site">Draw outline</button>
+        <label class="button upload" for="outline-file" title="Import an SVG outline or a parcel manifest">
+          <span>Import SVG / JSON</span>
           <input id="outline-file" type="file" accept=".svg,image/svg+xml,.json,application/json">
-        </label>
+        </label></div>
       </section>
       <section aria-labelledby="layout-settings">
         <h2 id="layout-settings">Layout</h2>
@@ -37,18 +38,22 @@
           <label for="theme">Theme</label>
           <select id="theme"></select>
         </div>
+        <div class="field" id="garden-field">
+          <label for="garden-style">Garden layout</label>
+          <select id="garden-style"></select>
+        </div>
         <div class="field">
           <label for="circulation">Circulation</label>
           <select id="circulation">
-            <option value="crossing">Path between entrances</option>
-            <option value="open">Open area</option>
+            <option value="crossing">Connect entrances</option>
+            <option value="open">No fixed entrances</option>
           </select>
         </div>
         <div class="field" id="yard-program-field" hidden>
           <label for="yard-program">Yard use</label>
           <select id="yard-program">
             <option value="port">Port cargo apron</option>
-            <option value="logistics">Freight handling</option>
+            <option value="logistics">Warehouse loading</option>
             <option value="utilities">Utility plant</option>
             <option value="workshop">Machine workshop</option>
           </select>
@@ -98,8 +103,8 @@
             <input id="path-width" type="number" min="2" max="12" step="0.1">
           </div>
         </div>
-        <div class="field">
-          <label for="plot-shape">Garden and plot edges</label>
+        <div class="field" id="plot-shape-field">
+          <label for="plot-shape">Plot edges</label>
           <select id="plot-shape">
             <option value="site">Site layout</option>
             <option value="chamfered">Clipped corners</option>
@@ -125,23 +130,30 @@
       </section>
       <section aria-labelledby="entrance-settings">
         <h2 id="entrance-settings">Entrances</h2>
-        <div class="gate" data-gate="0">
-          <button type="button" aria-pressed="false"><span aria-hidden="true">A</span> Entrance A</button>
-          <input type="range" min="0" max="999" step="1" aria-label="Entrance A position along the boundary">
-        </div>
-        <div class="gate" data-gate="1">
-          <button type="button" aria-pressed="false"><span aria-hidden="true">B</span> Entrance B</button>
-          <input type="range" min="0" max="999" step="1" aria-label="Entrance B position along the boundary">
+        <div id="gates"></div>
+        <div class="site-actions" id="gate-count">
+          <button type="button" id="remove-gate">− Entrance</button>
+          <button type="button" id="add-gate">+ Entrance</button>
         </div>
         <p id="gate-hint" class="field-note">Select an entrance to move it on the plan.</p>
       </section>
     </aside>
     <section class="drawing" aria-labelledby="site-name">
+      <nav class="presets" aria-label="Layout studies">
+        <button type="button" data-study="lawn">Lawn &amp; deck</button>
+        <button type="button" data-study="grove">Grove grid</button>
+        <button type="button" data-study="mosaic">Angular gardens</button>
+        <button type="button" data-study="islands">Rounded islands</button>
+        <button type="button" data-study="promenade">Edge gardens</button>
+        <button type="button" data-study="port">Container port</button>
+        <button type="button" data-study="logistics">Warehouse</button>
+      </nav>
       <div class="drawing-header">
         <div>
           <h2 id="site-name"></h2>
           <p class="field-note" id="site-note"></p>
         </div>
+        <label class="layers"><input type="checkbox" id="show-props" checked> Furnishings</label>
         <div class="scale-control">
           <label for="drawing-scale">Drawing scale</label>
           <select id="drawing-scale">
@@ -158,8 +170,23 @@
         <div><dt>Site area</dt><dd id="site-area"></dd></div>
         <div><dt>Route length</dt><dd id="route-length"></dd></div>
         <div><dt>Props</dt><dd id="prop-count"></dd></div>
+        <div><dt id="usage-label">Planting</dt><dd id="usage"></dd></div>
       </dl>
     </section>
   </main>
+  <dialog id="sketch" aria-labelledby="sketch-title">
+    <h2 id="sketch-title">Draw a site</h2>
+    <p>Click to add corners. Drag a point to move it. Each square is 1 m.</p>
+    <svg viewBox="-1 -57 82 58" aria-label="Outline grid, 80 by 56 meters">
+      <defs>
+        <pattern id="minor" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0 1V0H1" fill="none" stroke="#dcded8" stroke-width=".1"/></pattern>
+        <pattern id="major" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="url(#minor)"/><path d="M0 5V0H5" fill="none" stroke="#b1bcb4" stroke-width=".16"/></pattern>
+      </defs>
+      <rect y="-56" width="80" height="56" fill="url(#major)" stroke="#9baaa3" stroke-width=".1"/>
+      <g id="sketch-lines"></g>
+    </svg>
+    <output aria-live="polite"></output>
+    <div><button id="undo-point">Undo point</button><button id="cancel-site">Cancel</button><button class="primary" id="finish-site">Use outline</button></div>
+  </dialog>
 </body>
 </html>

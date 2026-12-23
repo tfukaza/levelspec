@@ -5,9 +5,10 @@ import type { Decal, FloorPattern, PlazaLayout } from "./plan-types.ts";
 
 const safety = "#e5aa32", concrete = "#d8d5cc", joint = "#a3a59c", drain = "#596761";
 const stems: Record<string,string> = {
+  "service-strip":"#abb2b1",
   "service-bay":"#e2dfcf","offloading-apron":"#d6d5ca","truck-parking":"#d6d5ca","gathering-court":"#d8d5cc",
   "paved-plot":"#c9c8ba","staff-walk":"#e2ded3","seating-terrace":"#d8d6c9","garden-path":"#dfddcf",
-  planting:"#6f8454","cargo-staging":"#cdcabe","service-clearance":"#cdccc5",
+  planting:"#6f8454",lawn:"#8eb965","cargo-staging":"#cdcabe","service-clearance":"#cdccc5",
 };
 
 /** Emit measured regions, roads, markings and placements as ordinary AML scene geometry. */
@@ -41,22 +42,26 @@ export function plazaFragment(id: string, plan: PlazaLayout, placement: [number,
     for (const path of runs) shape.stroke(path,width);
     mesh(key,shape.clippedTo(parcel),color,z);
   };
-  const paving = (key:string,polygon:Point[],pattern:FloorPattern,z:number) => {
-    for (const [color,shape] of pavingMeshes(polygon,pattern)) mesh(key+"/pavers-"+color.slice(1),shape,color,z);
+  const covered = new SurfaceMesh();
+  const surfaces: {key:string; shape:SurfaceMesh; color:string; z:number; pattern?:FloorPattern}[] = [];
+  const ribbon = (key:string, path:Point[], width:number, color:string, z:number) => {
+    const shape = new SurfaceMesh();
+    shape.stroke(path,width);
+    surfaces.push({key,shape:shape.clippedTo(parcel),color,z});
   };
   const ground = plan.regions[0].pattern!;
   const quay = ground.surfaceMaterial === "quay-stripe";
   const frame = quay ? ` paving="quay-stripe" paving-origin="${pointText(ground.origin!)}" paving-angle="${n((ground.rotationRadians ?? 0)*180/Math.PI)}"` : "";
   // The canonical walking floor also informs the neighboring building entrance fitter.
-  parts.push(`<floor id="${id}/base" src="@standard/plaza.prefab.json" points="${plan.boundary.map(pointText).join("; ")}" program="${plan.theme === "industrial-yard" ? "industrial" : "garden"}" seed="${plan.seed}" use="pedestrian" circulation="open" density="none"${frame}/>`);
+  parts.push(`<floor id="${id}/base" src="@standard/plaza.prefab.json" points="${plan.boundary.map(pointText).join("; ")}" program="${plan.theme === "industrial-yard" ? "industrial" : "garden"}" seed="${plan.seed}" use="pedestrian" circulation="open" density="none"${quay ? frame : ' visible="false" thickness="0.2"'}/>`);
   if (!quay) {
-    fill("joints",plan.boundary,ground.joint?.color ?? joint,.001);
-    paving("ground",plan.boundary,ground,.002);
+    parts.push(parcel.shell(id+"/foundation",material(concrete),.2));
+    surfaces.push({key:"ground",shape:parcel,color:ground.joint?.color ?? joint,z:.001,pattern:ground});
   } else if (ground.baseMaterial === "cast-concrete" && ground.fields) {
     // Industrial sites can reserve the striped finish for fitted pedestrian fields.
     const fields = new SurfaceMesh();
     for (const field of ground.fields) fields.add(field.polygon);
-    mesh("cast-concrete",parcel.without(fields),concrete,.001);
+    surfaces.push({key:"cast-concrete",shape:parcel.without(fields),color:concrete,z:.001});
   }
 
   if (plan.route) {
@@ -70,7 +75,7 @@ export function plazaFragment(id: string, plan: PlazaLayout, placement: [number,
     if (distance(survey[0],centerline[0]) < .001) road.unshift(extend(survey[0],survey[1]));
     if (distance(survey.at(-1)!,centerline.at(-1)!) < .001) road.push(extend(survey.at(-1)!,survey.at(-2)!));
     const industrial = plan.theme === "industrial-yard";
-    strokes("route",[road],width,industrial ? "#55595a" : "#dedcd0",.009);
+    ribbon("route",road,width,industrial ? "#55595a" : "#dedcd0",.009);
     for (const [i,side] of [-1,1].entries()) {
       // Gaps in the rim across fitted shoulders leave entrances to the work pads open.
       const rail = parallelLine(road,side*(width-treatment.edgeWidth)/2);
@@ -95,11 +100,11 @@ export function plazaFragment(id: string, plan: PlazaLayout, placement: [number,
       strokes("route-edge-"+i,sections,treatment.edgeWidth,industrial ? safety : joint,.010);
     }
     if (treatment.bandLayout === "longitudinal") {
-      strokes("promenade-inlay",[road],(treatment.decoratedWidth ?? width)*.75,"#c8c5b7",.011);
-      strokes("promenade-center",[road],(treatment.decoratedWidth ?? width)*.44,"#eeeae0",.012);
+      ribbon("promenade-inlay",road,(treatment.decoratedWidth ?? width)*.75,"#c8c5b7",.011);
+      ribbon("promenade-center",road,(treatment.decoratedWidth ?? width)*.44,"#eeeae0",.012);
     } else if (treatment.bandLayout === "bridge-landing") {
-      if (treatment.bridge) strokes("bridge",[treatment.bridge],treatment.bridgeWidth!,concrete,.011);
-      if (treatment.landing) strokes("landing",[treatment.landing],treatment.landingWidth!,"#e6e2d8",.012);
+      if (treatment.bridge) ribbon("bridge",treatment.bridge,treatment.bridgeWidth!,concrete,.011);
+      if (treatment.landing) ribbon("landing",treatment.landing,treatment.landingWidth!,"#e6e2d8",.012);
     } else if (treatment.jointSpacing) {
       const run = polyline(centerline), bands: Point[][] = [];
       const half = (treatment.decoratedWidth ?? width)/2-treatment.edgeWidth;
@@ -114,20 +119,41 @@ export function plazaFragment(id: string, plan: PlazaLayout, placement: [number,
   const heights = new Map<string,number>();
   for (const region of plan.regions.slice(1)) {
     const {id:key,role,polygon} = region;
-    const top = role === "planting" ? .14 : (region.outerEdges || role === "service-bay") ? .018 : .005;
+    // Access spurs run under their receiving courts, terraces and the main walk.
+    const top = role === "planting" ? .14 : (region.outerEdges || role === "service-bay") ? .018
+      : role === "garden-path" ? .003 : role === "seating-terrace" ? .007 : .005;
     heights.set(key,top);
+    const pattern = region.pattern ?? region.surface;
+    // Recess the timber joints so board tops, seating and adjoining turf meet at grade.
+    const base = role === "timber-deck" ? top - .001 : top;
+    const finish = role === "timber-deck" ? pattern?.joint?.color : stems[role];
     if (role === "planting") {
+      covered.add(polygon);
       const outline = id+"/"+key+"-outline";
       resources.push(`<profile id="${outline}" points="${polygon.map(pointText).join("; ")}"/>`);
       parts.push(`<extrusion id="${id}/${key}" profile="${outline}" distance="${top}" material="${material(stems.planting)}"/>`);
-    } else fill(key,polygon,stems[role] ?? concrete,top);
-    const pattern = region.pattern ?? region.surface;
-    if (pattern?.panel) paving(key,polygon,pattern,top+.001);
+    } else {
+      const shape = new SurfaceMesh();
+      shape.add(polygon);
+      surfaces.push({key,shape:shape.clippedTo(parcel),color:finish ?? concrete,z:base,pattern});
+    }
     if (region.curb) {
       strokes(key+"/curb",region.curb.runs.map(indices=>indices.map(i=>polygon[i])),region.curb.width,"#bec0ae",top+.002);
     }
     if (region.drainLine) strokes(key+"/drain",[region.drainLine],.18,drain,top+.002);
     if (region.outerEdges) strokes(key+"/rim",region.outerEdges,.13,safety,top+.002);
+  }
+  // Cut only broad surfaces. Paint and grates remain independent overlays on the receiving slab.
+  for (const {key,shape,color,z,pattern} of surfaces.reverse().sort((a,b) => b.z-a.z)) {
+    const visible = shape.without(covered);
+    if (pattern?.panel) {
+      const field = key === "ground" ? visible : visible.inset(pattern.joint?.width ?? .032);
+      const {layers,joints} = pavingMeshes(field,pattern);
+      if (field !== visible) joints.include(visible.without(field));
+      mesh(key === "ground" ? "joints" : key,joints,color,z);
+      for (const [tone,panels] of layers) mesh(key+"/pavers-"+tone.slice(1),panels,tone,z+.001);
+    } else mesh(key,visible,color,z);
+    covered.include(shape);
   }
   for (const [i,mark] of plan.markings.entries()) {
     const key = (mark.owner || "ground")+"/"+mark.role+"-"+i;

@@ -52,6 +52,16 @@ try {
     await page.locator('[data-value="vertex-y"]').fill(String(y));
     await page.locator('[data-action="add-vertex"]').click();
   }
+  const beforeStudy = await aml.inputValue();
+  const [study] = await Promise.all([
+    page.context().waitForEvent("page"), page.getByRole("button", {name:/Study outline in Plaza Lab/}).click(),
+  ]);
+  await study.getByRole("heading", {name:"study",exact:true}).waitFor();
+  assert.equal(await study.locator("#dimensions").textContent(), "20 × 18 m");
+  assert.equal(await study.locator("#site-area").textContent(), "360 m²");
+  assert.ok(await study.locator("#download-aml").isEnabled());
+  await study.close();
+  assert.equal(await aml.inputValue(),beforeStudy);
   await page.locator('[data-action="finish-outline"]').click();
   await ready();
   const beforeFit = await aml.inputValue();

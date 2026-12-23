@@ -1,6 +1,16 @@
 import type { Point } from "./geometry.ts";
 
 export type Program = "garden" | "industrial";
+export const gardenStyles = {
+  auto: "Automatic", lawn: "Lawn & deck", grove: "Grove grid", mosaic: "Angular gardens",
+  islands: "Rounded islands", promenade: "Edge gardens",
+};
+export type GardenStyle = keyof typeof gardenStyles;
+
+/** Compact gate names for the drawing, controls and machine-readable plan. */
+export function entranceLabel(index: number) {
+  return "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[index] ?? String(index + 1);
+}
 export type Density = "none" | "sparse" | "standard" | "dense";
 export type PavingFrame = {origin: Point; rotationRadians: number};
 
@@ -8,7 +18,8 @@ export type PavingFrame = {origin: Point; rotationRadians: number};
 export interface PlazaParcelRequest {
   id: string;
   boundary: Point[];
-  entrances?: [Point, Point];
+  /** A garden may have any number of entrances. A vehicle lane needs a pair. */
+  entrances?: Point[];
   centerline?: Point[];
   walkGates?: [Point, Point][];
   keepClear?: [Point, Point][];
@@ -17,6 +28,7 @@ export interface PlazaParcelRequest {
   density: Density;
   elevation?: number;
   pathWidth?: number;
+  gardenStyle?: GardenStyle;
   yardProgram?: "logistics" | "port" | "utilities" | "workshop";
   courtMode?: "none" | "parking" | "offloading";
   roadShape?: "direct" | "sweep" | "offset";
@@ -137,6 +149,8 @@ export interface PlazaLayout {
   entrances: {id: string; position: Point}[];
   perimeter: {width: number; runs: Point[][]} | null;
   route: PlazaRoute | null;
+  /** Paths from individual gates to the common garden junction in plan meters. */
+  walks?: Point[][];
   props: PlazaProp[];
   regions: Region[];
   markings: Marking[];

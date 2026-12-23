@@ -14,17 +14,18 @@ export function fitPlazaParcel(request: PlazaParcelRequest): {layout: PlazaLayou
   if (!Array.isArray(boundary) || boundary.length > 4096 || !boundary.every(finitePoint) || !simpleRing(boundary))
     throw Error("Draw a simple plaza boundary with at least three finite XY vertices.");
   if (request.program !== "garden" && request.program !== "industrial") throw Error("Choose a garden or industrial program.");
-  if (entrances) {
+  if (entrances?.length) {
     const perimeter = edges(boundary);
-    if (entrances.length !== 2 || !entrances.every(p => finitePoint(p) && perimeter.some(([a,b]) => distance(p, project(p,a,b).point) <= .001)) ||
-        distance(...entrances) <= .001) throw Error("Place two distinct plaza entrances on the parcel boundary.");
+    if (!entrances.every((p, i) => finitePoint(p) && perimeter.some(([a,b]) => distance(p, project(p,a,b).point) <= .001) &&
+        entrances.slice(0, i).every(other => distance(p, other) > .001)))
+      throw Error("Place distinct plaza entrances on the parcel boundary.");
   } else if (centerline) throw Error("An authored road needs two entrances.");
   if (request.pavingFrame && (!finitePoint(request.pavingFrame.origin) || !Number.isFinite(request.pavingFrame.rotationRadians)))
     throw Error("Provide a finite paving origin and rotation.");
   const {width, height} = bounds(boundary);
   const theme = request.program === "garden" ? "stoa-plaza" : "industrial-yard";
   const layout = generateLayout({...request, theme, longestSide: Math.max(width,height), entrances: entrances ?? [],
-    pathWidth: request.pathWidth ?? themes[theme].pathWidth, circulation: entrances ? "crossing" : "open"});
+    pathWidth: request.pathWidth ?? themes[theme].pathWidth, circulation: entrances?.length ? "crossing" : "open"});
   if (request.courtMode && request.courtMode !== "none" && !layout.route?.court)
     throw Error("The selected truck court needs more straight frontage or vehicle clearance.");
   const reserved = (keepClear ?? []).map(([a,b]): Point[] => {
@@ -32,7 +33,8 @@ export function fitPlazaParcel(request: PlazaParcelRequest): {layout: PlazaLayou
     return [a,[b[0],a[1]],b,[a[0],b[1]]];
   });
   if (request.walkGates?.length) {
-    if (!layout.route || !entrances) throw Error("Connect pedestrian openings to a crossing parcel.");
+    const width = layout.parameters.pathWidth;
+    if (!width || !entrances?.length) throw Error("Connect pedestrian openings to a crossing parcel.");
     const walls = edges(boundary);
     const winding = Math.sign(signedArea(boundary));
     for (const [i,[a,b]] of request.walkGates.entries()) {
@@ -46,9 +48,10 @@ export function fitPlazaParcel(request: PlazaParcelRequest): {layout: PlazaLayou
       if (!fitsInside([inward(a,.003),inward(b,.003),...polygon.slice(2)],walls,.0001))
         throw Error("The pedestrian opening needs more space inside the parcel.");
       reserved.push(polygon);
-      layout.regions.push({id:"walk-gate-"+(i+1),role:"staff-walk",polygon});
+      const role = request.program === "garden" ? "garden-path" : "staff-walk";
+      layout.regions.push({id:"walk-gate-"+(i+1),role,polygon});
     }
-    layout.perimeter = siteEdging(boundary,entrances,layout.route.width,request.walkGates,layout.route.centerline);
+    layout.perimeter = siteEdging(boundary,entrances,width,request.walkGates,layout.route?.centerline);
   }
   if (reserved.length) reserveClearances(layout,reserved);
   return {layout, aml: plazaFragment(request.id, layout, [0,0,elevation])};

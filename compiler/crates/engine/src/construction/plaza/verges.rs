@@ -13,14 +13,17 @@ struct WalkDetails {
     white: Lines,
 }
 
+// The industrial verge is a low grass strip behind the protected walk.
+const VERGE_DEPTH: f64 = 0.85;
+
 pub(super) struct FrontagePlan {
-    bed_depth: f64,
+    setback: f64,
     outer: f64,
     bed_limit: Vec<Plot>,
     paths: WalkPaths,
 }
 
-fn extent(ring: &[V3], origin: V3, axis: V3) -> (f64, f64) {
+pub(super) fn extent(ring: &[V3], origin: V3, axis: V3) -> (f64, f64) {
     ring.iter()
         .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), &p| {
             let d = dot(sub(p, origin), axis);
@@ -65,17 +68,17 @@ impl Floor<'_> {
         let wall = walls[0];
         let (lo, hi) = extent(ring, wall.start, normal(wall.axis));
         let short = hi - lo;
-        let depth = (area.sqrt() * 0.059).clamp(1.25, 3.).min(short * 0.10);
-        if depth < 0.85 {
+        let setback = (area.sqrt() * 0.059).clamp(1.25, 3.).min(short * 0.10);
+        if setback < VERGE_DEPTH {
             return None;
         }
         let site = vec![ring.to_vec()];
-        let interior = inset_profile(&site, depth);
+        let interior = inset_profile(&site, VERGE_DEPTH);
         if interior.is_empty() {
             return None;
         }
         let walk_width = (area.sqrt() * 0.078).clamp(2.6, 5.).min(short * 0.18);
-        let outer = depth + walk_width;
+        let outer = setback + walk_width;
         let aisle = outer - traffic::AISLE_OFFSET;
         let gates = self.source.points("walk-gates");
         let paths = if walk_width >= 2.6 && (has_road || !gates.is_empty()) {
@@ -91,7 +94,7 @@ impl Floor<'_> {
             }
         }
         Some(FrontagePlan {
-            bed_depth: depth,
+            setback,
             outer,
             bed_limit: interior,
             paths,
@@ -100,13 +103,12 @@ impl Floor<'_> {
 
     pub(super) fn yard_frontages(
         &mut self,
-        ring: &[V3],
         walls: &[Front],
         road: Option<&Road>,
         plan: Option<FrontagePlan>,
     ) -> Result<Vec<Front>, Diagnostic> {
         let Some(FrontagePlan {
-            bed_depth: depth,
+            setback,
             outer,
             bed_limit,
             paths,
@@ -114,7 +116,6 @@ impl Floor<'_> {
         else {
             return Ok(Vec::new());
         };
-        let site = vec![ring.to_vec()];
         let wall = walls[0];
         let aisle = outer - traffic::AISLE_OFFSET;
         let mut beds = self.free.clone();
@@ -128,7 +129,6 @@ impl Floor<'_> {
             beds = available_after_cut(beds, opening);
         }
         beds.sort_by(|a, b| surface_area(b).total_cmp(&surface_area(a)));
-        let mut stations = Vec::<(V3, f64)>::new();
         for (i, bed) in beds
             .iter()
             .take(8)
@@ -145,98 +145,13 @@ impl Floor<'_> {
                 "garden-kerb-concrete",
                 true,
             );
-            self.plant_bed(&id, &inset_profile(bed, 0.13), wall)?;
-            let pitches: [f64; 4] = if self.planting.lawn {
-                [0., 4.2, 3.05, 2.55]
-            } else {
-                [0., 5.6, 3.65, 2.9]
-            };
-            let pitch = pitches[self.density].max(walls.iter().map(|f| f.span).sum::<f64>() / 92.);
-            for (j, &f) in walls.iter().enumerate().take(128) {
-                let count = (f.span / pitch).round().clamp(1., 48.) as usize;
-                for k in 0..count {
-                    let x = (k as f64 + 0.5) * f.span / count as f64;
-                    let phase = (k + j + (self.seed % 7) as usize) % 7;
-                    let (slot, offset, clear): (&str, f64, f64) = match phase {
-                        0 if depth > 2.5 => ("shade-tree", depth * 0.70, 1.80),
-                        0 if self.planting.lawn => ("street-tree", depth * 0.53, 1.05),
-                        3 if self.planting.pine && depth >= 1.25 && j % 2 == 0 => {
-                            ("pine-tree", depth * 0.54, 1.34)
-                        }
-                        3 => ("street-tree", depth * 0.51, 1.05),
-                        2 | 6 if self.planting.dogwood && depth >= 1.25 => {
-                            ("tall-shrub", depth * 0.53, 0.74)
-                        }
-                        2 | 6 if self.planting.lawn => ("shrub", depth * 0.53, 0.62),
-                        2 | 6 => ("verge-grass", depth * 0.34, 0.46),
-                        _ => ("shrub", depth * 0.48, 0.68),
-                    };
-                    let available = |p| {
-                        fits(bed, p, clear.min(0.55))
-                            && !stations
-                                .iter()
-                                .any(|&(q, r)| length(sub(p, q)) < r + clear + 0.16)
-                            && (slot != "shade-tree" || fits(&site, p, clear))
-                            && (!matches!(slot, "shade-tree" | "pine-tree" | "street-tree")
-                                || !road.is_some_and(|r| {
-                                    r.ring
-                                        .iter()
-                                        .zip(r.ring.iter().cycle().skip(1))
-                                        .any(|(&a, &b)| distance_to(p, a, b) < clear + 0.24)
-                                }))
-                    };
-                    let tree = matches!(slot, "shade-tree" | "pine-tree" | "street-tree");
-                    let variation = if self.planting.lawn {
-                        if tree { 0.87 } else { 0.46 }
-                    } else {
-                        0.
-                    };
-                    let dx = (self.plant_noise(j, k, 0) - 0.5) * f.span / count as f64 * variation;
-                    let dy = (self.plant_noise(j, k, 1) - 0.5) * depth * variation * 0.70;
-                    let Some(p) = [1., 0.55, 0.]
-                        .into_iter()
-                        .map(|amount| f.at(x + dx * amount, offset + dy * amount))
-                        .find(|&p| available(p))
-                    else {
-                        continue;
-                    };
-                    self.placement(
-                        &format!("{id}/{slot}-{j}-{k}"),
-                        slot,
-                        p,
-                        0.164,
-                        if self.planting.lawn {
-                            360. * self.plant_noise(j, k, 2)
-                        } else {
-                            ((self.seed % 360) as f64 + 137.5 * (k + j) as f64) % 360.
-                        },
-                        true,
-                    );
-                    stations.push((p, clear));
-                    if !self.planting.lawn && slot == "shrub" && self.density > 1 && k % 2 == 0 {
-                        let q = f.at(x + 1.05, depth * 0.72);
-                        if fits(bed, q, 0.37)
-                            && !stations.iter().any(|&(a, r)| length(sub(q, a)) < r + 0.38)
-                        {
-                            self.placement(
-                                &format!("{id}/grass-{j}-{k}"),
-                                "verge-grass",
-                                q,
-                                0.164,
-                                (k * 53) as f64,
-                                true,
-                            );
-                            stations.push((q, 0.38));
-                        }
-                    }
-                }
-            }
+            self.plant_bed(&id, &inset_profile(bed, 0.13), wall, 0.16)?;
         }
         let mut receiving = Vec::new();
         let longest = walls.first().map_or(0., |wall| wall.span);
         let mut details = WalkDetails::default();
         for (i, &wall) in walls.iter().take(4).enumerate() {
-            if outer - depth < 2.6 - 1e-9 || wall.span < (longest * 0.59).max(9.) {
+            if outer - setback < 2.6 - 1e-9 || wall.span < (longest * 0.59).max(9.) {
                 continue;
             }
             if road.is_some() {
@@ -263,7 +178,7 @@ impl Floor<'_> {
             {
                 let name = format!("staff-walk-{i}-{j}");
                 let (min, max) = extent(&walk[0], wall.start, wall.axis);
-                self.walk_seats(&name, &walk, wall, depth, outer, min, max, &paths.surface);
+                self.walk_seats(&name, &walk, wall, outer, min, max, &paths.surface);
                 self.occupy(&walk);
                 let paving = if self.paving_datum.is_some() && i == 0 {
                     "quay-stripe"
@@ -274,7 +189,7 @@ impl Floor<'_> {
                 Self::walk_details(
                     &walk,
                     wall,
-                    depth,
+                    VERGE_DEPTH,
                     outer,
                     min,
                     max,
@@ -350,7 +265,6 @@ impl Floor<'_> {
         id: &str,
         walk: &Plot,
         wall: Front,
-        near: f64,
         far: f64,
         min: f64,
         max: f64,
@@ -361,7 +275,7 @@ impl Floor<'_> {
         let inner_edge = aisle - traffic::AISLE_HALF;
         // A road can split one long walk into separate pieces. Chainage belongs
         // to the wall, so the furniture and drainage retain phase across the cut.
-        let spacing = [0., 12.6, 7.2, 5.4][self.density];
+        let spacing = [0., 21., 16., 12.][self.density];
         let first = (min / spacing - 0.5).ceil();
         for k in 0..((span / spacing).ceil() as usize + 1).min(24) {
             let station = first + k as f64;
@@ -369,26 +283,15 @@ impl Floor<'_> {
             if x >= max {
                 break;
             }
-            let table = (station + f64::from(self.seed % 2)).rem_euclid(2.) == 1.
-                && inner_edge - near > 2.32;
-            let (slot, y, half_length, half_depth) = if table {
-                ("cafe-table", near + 1.18, 1.12, 1.12)
-            } else {
-                ("bench", (near + 1.18).min(inner_edge - 0.36), 0.98, 0.29)
-            };
+            let y = (VERGE_DEPTH + 0.7).min(inner_edge - 0.36);
             let p = wall.at(x, y);
             // The seating pad is fitted beside the occupied walk corridor.
-            let seat = wall.bounds(
-                x - half_length,
-                x + half_length,
-                y - half_depth,
-                y + half_depth,
-            );
+            let seat = wall.bounds(x - 0.98, x + 0.98, y - 0.29, y + 0.29);
             if encloses(walk, &seat) && paths.iter().any(|path| fits(path, wall.at(x, aisle), 0.28))
             {
                 self.placement(
-                    &format!("{id}/{slot}-{k}"),
-                    slot,
+                    &format!("{id}/bench-{k}"),
+                    "bench",
                     p,
                     0.012,
                     wall.angle(),

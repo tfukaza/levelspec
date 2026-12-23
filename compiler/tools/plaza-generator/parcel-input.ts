@@ -4,7 +4,7 @@ import type { Density } from "./plan-types.ts";
 export type SurveyParcel = { id: string; placement: [number, number, number]; boundary: Point[]; program?: "industrial" | "garden"; keepClear?: Point[]; seed?: number; density?: Density; paving?: "site" | "quay-stripe" };
 export type SurveyRoad = { elevation: number; width: number; centerline: Point[]; sidewalkReach?: number };
 export type Survey = { version: 1; frame: {unit:"meter"; up:"Z"; boundary:"parcel-local"}; pavingDatum: {worldOrigin: Point; rotationRadians: number}; parcels: SurveyParcel[]; roads?: SurveyRoad[] };
-type DrawingSite = { name: string; note: string; longestSide: number; outline: Point[]; parcel: Pick<SurveyParcel,"id" | "placement">; circulation: "open"; pavingFrame: { origin: Point; rotationRadians: number } };
+type DrawingSite = Pick<SurveyParcel, "program" | "density" | "seed"> & { name: string; note: string; longestSide: number; outline: Point[]; parcel: Pick<SurveyParcel,"id" | "placement">; circulation: "open"; pavingFrame: { origin: Point; rotationRadians: number } };
 
 const vector = (value: unknown, length: number) => Array.isArray(value) && value.length === length && value.every(Number.isFinite);
 
@@ -31,12 +31,13 @@ export function readParcelManifest(source: string): Survey {
 export function readParcelSites(source: string) {
   const { pavingDatum, parcels } = readParcelManifest(source);
   const sites = new Map<string, DrawingSite>();
-  for (const { id, placement, boundary } of parcels) {
+  for (const { id, placement, boundary, program, density, seed } of parcels) {
     const { min, width, height } = bounds(boundary);
     const longestSide = Math.max(width, height);
     if (longestSide < 10 || longestSide > 200) throw Error(`The longest side of ${id} must be 10–200 m.`);
     const editorOrigin: [number,number,number] = [placement[0] + min[0], placement[1] + min[1], placement[2]];
     sites.set(id, {
+      program, density, seed,
       name: id, note: `Surveyed parcel · elevation ${placement[2]} m`, longestSide,
       outline: boundary.map(([x,y]) => [(x-min[0])/longestSide, (y-min[1])/longestSide]),
       parcel: { id, placement: editorOrigin }, circulation: "open",

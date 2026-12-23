@@ -422,7 +422,7 @@ function addSeating(site: Edge[], line: Walk, pathWidth: number, context: Garden
     const paving=fitTerracePaving(polygon,angle,{site,line,routeClearance:pathWidth/2+.18,
       obstacles,wallClearance:.25,reach:Math.min(4.5,context.scale*.13)},context.metricKit);
     regions.push({ id, role: "seating-terrace", ...paving });
-    return { id: `garden-path-${i + 1}`, role: "garden-path", polygon: join };
+    return { id: `garden-path-${i + 1}`, role: "garden-path", polygon: join, serves: id };
   });
 }
 

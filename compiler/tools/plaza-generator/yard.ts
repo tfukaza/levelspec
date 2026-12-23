@@ -9,11 +9,10 @@ type Bay = {center:Point;angle:number;side:number;dimensions:Point;polygon:Point
 type BayFixture = {region:Region;props:PlazaProp[];markings:(Marking & {width:number;points:Point[]})[]};
 type FitOptions = Parameters<typeof fitFloorEdge>[2] & {line:Line};
 
-import { plantingRegion } from "./edging.ts";
+import { regionCurb } from "./edging.ts";
 import { fitFloorEdge } from "./floor-edge.ts";
 import { staffWalks } from "./staff-walk.ts";
-import { stagingRegions } from "./staging.ts";
-import { populateBed } from "./planting.ts";
+import { stagingRegions, warehouseDocks } from "./staging.ts";
 import {
   clearsRoute,
   distance,
@@ -203,12 +202,12 @@ function fitBayFrontages(bays: Bay[], fixtures: BayFixture[], site: Edge[], line
   for (const [i, bay] of bays.entries()) {
     const {region, markings: [rim]} = fixtures[i];
     // The occupied pad is kept in the same equipment frame, even where the
-    // back curb changes direction to meet a wall, terrace or planting edge.
+    // back curb changes direction to meet a wall or staff walk.
     const core = cores[i];
     const obstacles = regions.filter(other => other !== region).map(other => other.polygon);
     const options = {
       site, line, routeClearance: width / 2 + .3, obstacles: obstacles.concat(looseProps),
-      wallClearance: .13, gap: .035, reach: Math.min(26, bay.dimensions[0] * 3.2),
+      wallClearance: .13, gap: .035, reach: bay.equipment ? 3.5 : Math.min(26, bay.dimensions[0] * 3.2),
     };
     const endFit = {...options, reach: Math.min(4, bay.dimensions[1] * .75)};
     const fitted = fitBayEdge(core, 2, options) ?? fitBayEdge(core, 1, endFit) ?? fitBayEdge(core, 3, endFit);
@@ -406,7 +405,8 @@ function portBays(line: Line, site: Edge[], pathWidth: number, density: Exclude<
   return selected;
 }
 
-function borderWalk(ring: Point[], line: Line, clearance: number, bays: {polygon:Point[]}[], density: Exclude<Density,"none">, random: ()=>number) {
+/** A flush concrete utility strip wraps the frontage and stops at the lane mouths. */
+function borderWalk(ring: Point[], line: Line, clearance: number, bays: {polygon:Point[]}[], port: boolean) {
   const site = edges(ring),
     inward = Math.sign(signedArea(ring));
   const normals = site.map(([a, b]) => {
@@ -414,7 +414,7 @@ function borderWalk(ring: Point[], line: Line, clearance: number, bays: {polygon
     return [(inward * (a[1] - b[1])) / length, (inward * (b[0] - a[0])) / length];
   });
   // Give each service frontage a single curb line parallel to its boundary and its loading bays.
-  const nominalDepth = Math.min(3, Math.max(0.43, Math.sqrt(Math.abs(signedArea(ring))) * 0.061));
+  const nominalDepth = Math.min(port ? 1.05 : 3, Math.max(0.43, Math.sqrt(Math.abs(signedArea(ring))) * 0.061));
   const bayEdges = bays.flatMap((b) => edges(b.polygon));
   const depths = site.map(([a, b]) =>
     Math.min(nominalDepth, ...bayEdges.map(([c, d]) => Math.max(0.13, segmentDistance(a, b, c, d) - 0.28))),
@@ -458,8 +458,7 @@ function borderWalk(ring: Point[], line: Line, clearance: number, bays: {polygon
       });
     }
   }
-  const regions:Region[] = [],
-    props:PlazaProp[] = [];
+  const regions:Region[] = [];
   const inside = (poly: Point[]) =>
     fitsInside(poly, site, 0.02) &&
     clearsRoute(poly, line, clearance) &&
@@ -494,12 +493,7 @@ function borderWalk(ring: Point[], line: Line, clearance: number, bays: {polygon
       const back = simplify(outer, 0.007);
       const smoothPolygon = [...back, ...rounded.toReversed()];
       const polygon = inside(smoothPolygon) ? smoothPolygon : [...back, ...curb.toReversed()];
-      const region = plantingRegion(id, "yard-border", polygon, site);
-      regions.push(region);
-      const widths = outer.map((point, i) => distance(point, inner[i])).sort((a,b) => a-b);
-      const centerline = outer.map((point,i) => lerp(point,inner[i],.5));
-      populateBed({ ...region, kind: "yard-border", depth: widths[Math.floor(widths.length/2)], treeRows: [centerline] },
-        props, random, site, line, clearance, density, bayEdges);
+      regions.push({ id, role: "service-strip", polygon, curb: regionCurb({ polygon }, site) });
     }
     outer = [];
     inner = [];
@@ -519,7 +513,7 @@ function borderWalk(ring: Point[], line: Line, clearance: number, bays: {polygon
     inner.push(next.inner);
   }
   flush();
-  return { regions, props };
+  return regions;
 }
 
 function staffFrontage(site: Edge[], line: Line, width: number, regions: Region[], props: PlazaProp[], metricKit: Kit|undefined) {
@@ -551,16 +545,20 @@ function staffFrontage(site: Edge[], line: Line, width: number, regions: Region[
   }
 }
 
-function stageEquipment(slots: Region[], program: string, density: Exclude<Density,"none">) {
+function stageEquipment(slots: Region[], program: string, density: Exclude<Density,"none">, random: () => number) {
   if (!slots.length || program === "workshop") return [];
   const cargo = program === "port";
   const fixture:Equipment = cargo ? freightContainer : { role: "cable-reel", dimensions: [1.55, 1.05] };
   // Leave a receiving position even on the busiest container bank.
-  const count = cargo ? Math.min(slots.length - 1, density === "dense" ? Math.ceil(slots.length * 2 / 3)
-    : Math.floor(slots.length / 2)) : 1;
+  const fraction = { sparse: .38, standard: .72, dense: .88 }[density];
+  const count = cargo ? Math.min(slots.length - 1, Math.round(slots.length * fraction)) : 1;
   const props = [];
   for (let i = 0; i < count; i++) {
-    const { id, polygon } = slots[Math.floor((i + 0.5) * slots.length / count)];
+    // Pick one load in each interval so vacancies do not repeat in lockstep.
+    const first = Math.floor(i * slots.length / count);
+    const after = Math.floor((i + 1) * slots.length / count);
+    const index = cargo ? first + Math.floor(random() * (after - first)) : first;
+    const { id, polygon } = slots[index];
     const [a, b, c] = polygon;
     const center = lerp(a, c, 0.5);
     const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
@@ -568,7 +566,7 @@ function stageEquipment(slots: Region[], program: string, density: Exclude<Densi
     // Both ends of the shore-power pad stay available for striped access.
     const usable = cargo ? polygon : rectangle(center, angle, [distance(a, b) - 2.2, distance(b, c)]);
     if (!fitsInside(prop.footprint, edges(usable), 0.12)) continue;
-    if (cargo) prop.finish = i % 2 === 0 ? "oxide" : "teal";
+    if (cargo) prop.finish = ["teal", "oxide", "slate"][Math.floor(random() * 3)];
     props.push(prop);
   }
   return props;
@@ -580,8 +578,9 @@ export function composeYard(boundary: Point[], line: Line, width: number, densit
   const bays = program === "port" ? portBays(line, site, width, density, metricKit, court?.region)
     : bayRows(line, site, width, density, equipment, court?.region);
   const frontages = court ? [...bays, court.region] : bays;
-  const { regions, props } = borderWalk(boundary, line, width / 2 + 0.25, frontages, density, random);
-  const markings = [];
+  const regions = borderWalk(boundary, line, width / 2 + 0.25, frontages, program === "port");
+  const props: PlazaProp[] = [];
+  const markings: Marking[] = [];
   if (court) {
     regions.push(court.region);
     props.push(...court.props);
@@ -595,10 +594,12 @@ export function composeYard(boundary: Point[], line: Line, width: number, densit
   }
   if (program === "logistics") staffFrontage(site, line, width, regions, props, metricKit);
   fitBayFrontages(bays, fixtures, site, line, width, regions, props);
-  if (program !== "logistics") {
+  if (program === "logistics") {
+    warehouseDocks(site, line, width, regions, props, markings, density, random);
+  } else {
     const slots = stagingRegions(site, line, width, regions, program, density);
     regions.push(...slots);
-    props.push(...stageEquipment(slots, program, density));
+    props.push(...stageEquipment(slots, program, density, random));
   }
   const stripes = Math.max(3, Math.round(width / 0.7));
   for (const station of [0.9, line.length - 0.9]) {

@@ -382,7 +382,6 @@ mod foliage_tests {
             [
                 "@standard/grass/painted-fescue.grass.json",
                 "@standard/grass/painted-oatgrass.grass.json",
-                "@standard/grass/painted-verge.grass.json",
                 "@standard/grass/painted.grass.json",
                 "@standard/trees/birch-twigged.tree.json",
                 "@standard/trees/industrial-courtyard/painterly-young.tree.json",

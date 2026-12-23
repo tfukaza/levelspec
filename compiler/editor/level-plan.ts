@@ -236,6 +236,7 @@ export function mountLevelPlan(source: HTMLTextAreaElement, viewport: HTMLElemen
       <label data-parcel="plaza">Program <select data-value="program"><option value="industrial">Industrial</option><option value="garden">Garden</option></select></label>
       <label data-parcel="plaza">Furnishings <select data-value="density"><option value="none">Clear</option><option value="sparse">Sparse</option><option value="standard">Standard</option><option value="dense">Dense</option></select></label>
       <button type="button" data-action="apply-plaza-furnishings" hidden>Apply furnishings</button>
+      <button type="button" data-action="plaza-lab" hidden>Study outline in Plaza Lab ↗</button>
       <label data-parcel="plaza">Use <select data-value="plaza-use"><option value="">Auto</option><option value="plaza">Plaza</option><option value="pedestrian">Pedestrian</option><option value="road">Road</option><option value="indoor">Indoor</option></select></label>
       <label data-parcel="plaza" data-exterior-paving>Paving <select data-value="plaza-paving"><option value="">Default</option><option value="quay-stripe">Quay stripe</option></select></label>
       <label data-indoor-finish>Finish <select aria-label="Indoor finish">${materialOptions}</select></label>
@@ -433,6 +434,7 @@ export function mountLevelPlan(source: HTMLTextAreaElement, viewport: HTMLElemen
   const plazaDensity = pane.querySelector<HTMLSelectElement>('[data-value="density"]')!;
   const plazaProgram = pane.querySelector<HTMLSelectElement>('[data-value="program"]')!;
   const applyPlazaFurnishings = pane.querySelector<HTMLButtonElement>('[data-action="apply-plaza-furnishings"]')!;
+  const plazaLab = pane.querySelector<HTMLButtonElement>('[data-action="plaza-lab"]')!;
   const indoorFinish = pane.querySelector<HTMLSelectElement>('[aria-label="Indoor finish"]')!;
   const applyIndoor = pane.querySelector<HTMLButtonElement>('[data-action="apply-indoor"]')!;
   const roadControls = new RoadControls(pane);
@@ -800,7 +802,7 @@ export function mountLevelPlan(source: HTMLTextAreaElement, viewport: HTMLElemen
     clear.disabled = !finish;
     blank.disabled = !editable || !(count || plan().runs?.length || plan().platforms?.length || plan().parcels?.length
       || locations.length || plan().props?.length || plan().plants?.length || plan().lights?.length || plan().waters?.length);
-    closeOutline.disabled = parcelPoints.length < 3;
+    updateOutlineActions();
     closeOutline.hidden = !outlines();
     coordinates.hidden = !editable || (!outlines() && !selectedKit() && !isRun(tool) && !["marker", "prop", "plant", "light"].includes(tool));
     coordinateAction.textContent = tool === "marker" ? editingMarker === undefined ? "Place marker" : "Move marker"
@@ -1330,12 +1332,17 @@ export function mountLevelPlan(source: HTMLTextAreaElement, viewport: HTMLElemen
     return true;
   }
 
+  function updateOutlineActions(): void {
+    closeOutline.disabled = parcelPoints.length < 3;
+    plazaLab.hidden = tool !== "plaza" || roadBoundary().length < 3;
+  }
+
   function addOutlinePoint(point: Point): void {
     if (!point.every(Number.isFinite) || parcelPoints.length >= (tool === "water" ? 4096 : 48) ||
         parcelPoints.some(([x, y]) => x === point[0] && y === point[1])) return;
     parcelPoints.push(point);
     if (tool === "building") renderFrontEdges();
-    closeOutline.disabled = parcelPoints.length < 3;
+    updateOutlineActions();
     preview(parcelPoints.map(([x, y]) => [x, y, elevation(false)]));
   }
 
@@ -2072,6 +2079,18 @@ export function mountLevelPlan(source: HTMLTextAreaElement, viewport: HTMLElemen
       }
       return;
     }
+    if (button === plazaLab) {
+      const parcel = selectedPlaza();
+      const url = new URL("./plaza.html", location.href);
+      url.hash = encodeURIComponent(JSON.stringify({
+        version: 1, frame: { unit: "meter", up: "Z", boundary: "parcel-local" },
+        pavingDatum: { worldOrigin: [0, 0], rotationRadians: 0 },
+        parcels: [{ id: "study", boundary: roadBoundary(), placement: [0, 0, parcelPoints.length ? elevation(false) : parcel?.elevation],
+          program: plazaProgram.value, density: plazaDensity.value }],
+      }));
+      window.open(url, "_blank", "noopener");
+      return;
+    }
     if (button === applyPlazaFurnishings) {
       const plaza = selectedPlaza();
       const program = plazaProgram.value as Parcel["program"];
@@ -2211,7 +2230,7 @@ export function mountLevelPlan(source: HTMLTextAreaElement, viewport: HTMLElemen
       if (usesWaypoints()) { dropWaypoint(); return; }
       parcelPoints.pop();
       if (tool === "building") renderFrontEdges();
-      closeOutline.disabled = parcelPoints.length < 3;
+      updateOutlineActions();
       preview(parcelPoints.map(([x, y]) => [x, y, elevation(false)]));
     }
   });

@@ -19,15 +19,37 @@ function surveyedFootprint(outline, portals) {
 export const demos = {
   court: {
     name: "Rectangular court",
+    note: "Compare layouts on the same site or reposition the entrances.",
     source: svg('<rect x="0" y="0" width="60" height="42"/>'),
     longestSide: 60,
     gates: [[0, 20], [60, 20]],
   },
   elbow: {
     name: "L-shaped site",
+    note: "Two wings linked by a turn around the inside corner.",
     source: svg('<polygon points="0,0 30,0 30,30 70,30 70,55 0,55"/>'),
     longestSide: 70,
     gates: [[14, 0], [70, 42]],
+  },
+  "stair-recess": {
+    name: "Plaza · Stair recess",
+    note: "The long inset leaves 8 × 19 m for stairs. Entrance C serves the landing.",
+    source: svg('<polygon points="0,0 28,0 28,19 36,19 36,0 64,0 64,42 0,42"/>'),
+    longestSide: 64, pathWidth: 4, program: "garden", gardenStyle: "lawn",
+    gates: [[0,30], [64,30], [32,19]],
+  },
+  "four-gates": {
+    name: "Four-way garden",
+    note: "Staggered entrances meet at a central clearing.",
+    source: svg('<polygon points="0,9 10,0 55,0 64,9 64,40 55,48 10,48 0,40"/>'),
+    longestSide: 64, pathWidth: 4, program: "garden", gardenStyle: "islands",
+    gates: [[0,30], [64,17], [23,0], [41,48]],
+  },
+  "event-square": {
+    name: "Open event square",
+    note: "Edge seating with an open center and no fixed entrances.",
+    source: svg('<polygon points="0,0 54,0 54,36 36,36 36,42 0,42"/>'),
+    longestSide: 54, circulation: "open", program: "garden", gardenStyle: "promenade",
   },
   curved: {
     name: "Curved edge",
@@ -36,6 +58,7 @@ export const demos = {
     gates: [[0, 26], [60, 26]],
   },
   "truck-terminal": {
+    program: "industrial",
     name: "Port · Truck terminal",
     note: "A freight yard between the west access road and the east gate",
     source: terminalOutline,
@@ -43,12 +66,14 @@ export const demos = {
     yardProgram: "port", courtMode: "offloading", surfaceMaterial: "site",
   },
   "diagonal-yard": {
+    program: "industrial",
     name: "Diagonal loading yard",
     note: "A diagonal freight lane passes forklift bays and two paved staff frontages",
     source: terminalOutline, longestSide: 88, pathWidth: 6.4, gates: [[74,41.3], [40.5,0]],
     surfaceMaterial: "site",
   },
   "quay-apron": {
+    program: "industrial",
     name: "Chamfered quay apron",
     note: "A splayed quay edge and a square loading frontage",
     source: svg('<polygon points="0,8 10,0 47,0 64,12 64,32 0,32"/>'),
@@ -56,6 +81,7 @@ export const demos = {
     roadShape: "sweep", surfaceMaterial: "quay-stripe", plotShape: "chamfered",
   },
   "dock-court": {
+    program: "industrial",
     name: "Recessed dock court",
     note: "Two loading wings enclose a recessed dock",
     source: svg('<polygon points="0,0 18,0 18,10 34,10 34,0 54,0 54,35 46,43 6,43 0,37"/>'),

@@ -411,6 +411,7 @@ impl Dispatch<'_> {
         }
         let planting = super::plaza::PlantingPalette {
             lawn: asset.placements.contains_key("lawn-grass"),
+            shade: asset.placements.contains_key("shade-tree"),
             pine: asset.placements.contains_key("pine-tree"),
             dogwood: asset.placements.contains_key("tall-shrub"),
         };
