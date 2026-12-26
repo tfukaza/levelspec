@@ -52,6 +52,8 @@ jobs:
       - shell: pwsh
         working-directory: levelspec
         run: ./tools/rust.ps1 wasm
+      - run: cargo build --release --locked -p levelspec-cli
+        working-directory: levelspec
       - run: npm run build:viewer:rust && npm run check:rust && npm run test:engine && npm run test:assets
         working-directory: levelspec
       - run: cargo test --locked -p superspec-engine --test plaza_asset
@@ -62,3 +64,5 @@ jobs:
         env:
           LEVELSPEC_EDITOR_MODE: wasm
         working-directory: levelspec
+      - run: node tests/browser/site-generation-browser.mjs
+        working-directory: levelspec/compiler
