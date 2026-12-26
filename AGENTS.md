@@ -31,6 +31,6 @@ request review; they do not authorize automatic geometry changes.
 
 ## Existing commands
 
-Use `npm run levelspec -- init|validate|preview|export ...` from the repository root. Keep Node 24, the pinned Rust toolchain and an external Cargo target directory. Build Wasm with `./tools/rust.ps1 wasm`. Run `npm run dev` for live editing. `npm run test:assets` exercises the editable pack handoff. The compiler's feature suites live in `compiler/tests/suites.mjs`.
+Use `npm run levelspec -- init|validate|preview|export ...` from the repository root. Keep Node 24, the pinned Rust toolchain and an external Cargo target directory. Build Wasm with `./tools/rust.ps1 wasm`. Run `npm run dev:rust` for live AML editing. `npm run test:assets` exercises the editable pack handoff. The compiler's feature suites live in `compiler/tests/suites.mjs`.
 
 Keep authored maps, local assets, project evidence and source-linked behavior tests. Preserve intentional local work and archives. Use [the map delivery workflow](compiler/docs/WORLDSPEC-WORKFLOW.md) for affected game tiers. Check changes from the browser and native CLI independently. Review engine distribution changes before updating source pins.

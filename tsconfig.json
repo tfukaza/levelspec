@@ -1,0 +1,54 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "types": [
+      "node"
+    ],
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "esModuleInterop": true
+  },
+  "include": [
+    "src/generate/**/*.ts",
+    "src/gameplay/**/*.ts",
+    "tools/gameplay.ts",
+    "src/authoring/producers.ts",
+    "tools/producers/**/*.ts",
+    "tools/generate.ts",
+    "tools/plans.ts",
+    "tools/trace.ts",
+    "tools/author.ts",
+    "tools/finalize.ts",
+    "tools/concept.ts",
+    "tests/producers/**/*.ts",
+    "src/vector/**/*.ts",
+    "src/lighting/**/*.ts",
+    "viewer/**/*.ts",
+    "tools/vector*.ts",
+    "tests/vector*.ts",
+    "src/vendor.d.ts",
+    "src/export/vector/**/*.ts",
+    "tools/export/**/*.ts",
+    "vite.config.ts",
+    "website/**/*.ts",
+    "vite.website.config.ts",
+    "tools/site*.ts",
+    "src/reconstruction/**/*.ts",
+    "tools/reconstruct*.ts",
+    "tools/game-export.ts",
+    "game/**/*.ts",
+    "vite.game.config.ts",
+    "tests/game-*.ts",
+    "tests/flight-solids.test.ts",
+    "tests/plan-pipeline.test.ts"
+  ]
+}

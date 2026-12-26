@@ -52,7 +52,11 @@ jobs:
       - shell: pwsh
         working-directory: levelspec
         run: ./tools/rust.ps1 wasm
-      - run: npm run build:viewer && npm run check && npm run test:engine && npm run test:assets
+      - run: npm run build:viewer:rust && npm run check:rust && npm run test:engine && npm run test:assets
+        working-directory: levelspec
+      - run: cargo test --locked -p superspec-engine --test plaza_asset
+        working-directory: levelspec
+      - run: node --experimental-transform-types --test compiler/tools/plaza-generator/fitted-world.test.mjs
         working-directory: levelspec
       - run: npx playwright install chromium && npm run test:rust:browser && npm run test:assets:browser
         env:

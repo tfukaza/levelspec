@@ -1,37 +1,39 @@
-name: Map authoring
+name: Reference authoring
+
 on:
   pull_request:
     paths:
-      - ".agents/skills/**"
-      - "AGENTS.md"
-      - "docs/REFERENCE_AUTHORING.md"
-      - "docs/README.md"
-      - "examples/**"
-      - "demos/**"
-      - "tests/engine/**"
-      - "tools/superspec.mjs"
-      - "tools/capture-level.mjs"
-      - "superspec.lock.json"
-      - "package*.json"
+      - "src/vector/**"
+      - "src/reconstruction/**"
+      - "tools/reconstruct*.ts"
+      - "docs/RECONSTRUCTION.md"
+      - "src/export/vector/**"
+      - "tests/vector*.test.ts"
+      - "viewer/**"
+      - "tools/vector*.ts"
+      - "tools/export/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
       - ".github/workflows/reference-authoring.yml"
-  workflow_dispatch:
-    inputs:
-      superspec_ref:
-        description: Published SuperSpec commit matching superspec.lock.json
-        required: true
-        type: string
+
 permissions:
   contents: read
+
+concurrency:
+  group: reference-authoring-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
-  unavailable:
-    if: ${{ inputs.superspec_ref == '' && vars.SUPERSPEC_REF == '' }}
+  verify:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          echo "::error::SuperSpec acceptance requires a published engine revision. Set SUPERSPEC_REF to the matching commit or dispatch this workflow with superspec_ref. The extraction must be published first."
-          exit 1
-  verify:
-    if: ${{ inputs.superspec_ref != '' || vars.SUPERSPEC_REF != '' }}
-    uses: ./.github/workflows/rust.yml
-    with:
-      superspec_ref: ${{ inputs.superspec_ref || vars.SUPERSPEC_REF }}
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build:viewer

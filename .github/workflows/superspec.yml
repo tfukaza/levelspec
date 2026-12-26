@@ -1,0 +1,38 @@
+name: SuperSpec integration and Plaza Lab
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      superspec_ref:
+        description: Published SuperSpec commit matching superspec.lock.json
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: superspec-integration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plaza:
+    name: Plaza Lab
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: >-
+          node --experimental-transform-types --test
+          compiler/tools/plaza-generator/app.test.mjs
+          compiler/tools/plaza-generator/layout.test.mjs
+          compiler/tools/plaza-generator/parcel-road.test.mjs
+          compiler/tools/plaza-generator/fitted-plaza.test.mjs
+      - run: npm run build:plaza
+  implementation:
+    uses: ./.github/workflows/rust.yml
+    with:
+      superspec_ref: ${{ inputs.superspec_ref || '59163ce911331fd3544b241a6d4a5e05a45e492f' }}

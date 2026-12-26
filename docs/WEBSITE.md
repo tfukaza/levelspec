@@ -1,23 +1,27 @@
-# Browser editor and native preview
+# Interactive introduction
 
-Build Wasm with `./tools/rust.ps1 wasm`, install UI dependencies with `npm ci`, then use `npm run dev`. The editor compiles AML inside a Web Worker using the same Rust compiler as the native executable. Import companion files or a folder to preserve relative paths. Valid edits replace the scene coherently. Failed edits retain the previous scene and identify its older revision.
+Current experience: see [THREE-WORLDS.md](THREE-WORLDS.md) for the three architectural treatments, persistent first-person entry, and surface-stability changes. Verification is in [WALK-STABILITY-VERIFICATION.md](WALK-STABILITY-VERIFICATION.md).
 
-The courtyard button supplies the demo's AML and three local source images. The material library is loaded on demand. A worker retains bounded caches across completed edits. Superseding a busy build terminates its worker, releasing memory.
+The current featured scene is **Lantern Court**, a two-storey architectural courtyard with 15 declared floor regions. See [COURTYARD.md](COURTYARD.md) for authoring, materials, exports and limits.
 
-## File preview
+`website/architecture.ts` emits the SVGX source for the same compiler used by the workbench. `website/demo.level.svgx` is a tested default-state snapshot. The page follows Enter / Reshape / Validate / Export: enter at eye level, change the curve or shared elevation, inspect actual navigation, deliberately disconnect and repair access, then export the compiled result.
 
-Run `npm run build:rust-ui`, then `superspec preview projects/my-level/level.aml`. The native service binds to 127.0.0.1, serves the prebuilt UI, watches AML and actual asset dependencies, and publishes only a coherent accepted revision. File preview is read-only.
+## Run and verify
 
-Drag to orbit, use the wheel to zoom, and click geometry to inspect its source. Click **Walk**, then a supported floor, to start standing inspection. WASD moves and the captured mouse controls looking. Escape returns to orbit. TypeScript controls check the standing capsule and physical support against generated collision geometry. Space jumps, Ctrl/C crouches, and the movement helper can repeat those actions. Walking is an inspection aid and does not establish gameplay reachability.
+Use Node 24. Run `npm ci`, then `npm run dev:site`. Run `npm run check`, `node --test --test-concurrency=2 'tests/*.test.ts'`, and `npm run test:site`.
 
-Camera URLs accept `camera=x,y,z`, `target=x,y,z`, `projection=perspective|orthographic`, `fov`, `view-height`, `roll`, and `appearance=wireframe`. Coordinates use domain Z-up meters.
+Build with `SITE_BASE=/levelspec/ npm run build:site`; output is `dist-site/`. For a root domain use `SITE_BASE=/`. Start `SITE_BASE=/levelspec/ npm run preview:site -- --port 48217 --strictPort`, then run `npm run test:site:browser`. The browser suites accept `BASE_URL`, `QA_OUTPUT`, and `BROWSER_PATH`. They use installed Chrome on macOS or Playwright's installed Chromium elsewhere.
 
-The editor's **Validate** command displays source-linked findings, sampled land and water navigation and witnessed routes. Clicking a spatial finding frames its bounds. **Download GLB** uses Rust export code with the current companion snapshot.
+## Presentation and sharing
 
-## Captures and checks
+Present hides the surrounding introduction. Arrow keys or 1–4 change chapters. Escape leaves walking before exiting presentation. Reset restores the initial source and camera. Shared links preserve bounded curve, elevation, material and validation-demo state without forcing presentation mode.
 
-`node tools/capture-level.mjs SOURCE.aml NEW_OUTPUT VIEWS.json` captures a list of named camera records. Each record contains `id`, `position`, `target` and `projection`, with optional `fov`, `viewHeight`, `roll`, `frameAspect` and `appearance`. The tool checks accepted source/asset identities between views and records actual camera state. Capture output belongs under `generated/`.
+The production service worker precaches compiler code, assets and exports. Wait for **Ready offline on this device**. External GitHub documentation still needs connectivity. An existing tab may need a reload after the service worker updates.
 
-`npm run test:preview:browser` exercises native file watching and recovery. `npm run test:rust:browser` exercises browser Wasm editing and delivery. `npm run test:export:browser` checks native GLB output in the browser loader. These checks need the built native executable, prebuilt UI and a Playwright browser.
+## Contracts
 
-The optional threaded Wasm package requires cross-origin isolation and currently uses experimental Rust atomics support. The native service supplies the required headers. Plain Wasm remains available for hosts without those headers.
+The 25 curve settings and seven elevations (3–6 m) are compiled and validated in the Node suite. New inputs cancel previous workers and immediately invalidate model exports. Failed validation, stale results, network errors and timeouts do not become successful exports.
+
+One Three.js scene owns the 3D preview, using compiled normals and material UVs. Rendering pauses when idle/offscreen. The plan and text remain available without WebGL. Walking follows compiler-derived navigation, not full gameplay physics. Material images are original and bundled locally, not fetched from a CDN. GLB embeds them; glTF and editable-source ZIPs include the required companion images.
+
+Native FBX and BSP2 exports remain CLI workflows with external dependencies. The site does not claim automatic photo reconstruction or finished gameplay scenes. Source, browser tests and generated publishing files are separate; built artifacts are hosted on `gh-pages` and source changes are reviewed through pull requests.

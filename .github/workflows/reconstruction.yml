@@ -2,28 +2,30 @@ name: Image reconstruction
 on:
   pull_request:
     paths:
+      - "src/reconstruction/**"
+      - "src/vector/architecture.ts"
+      - "src/vector/index.ts"
+      - "tools/reconstruct*.ts"
+      - "tests/vector-reconstruction*.test.ts"
       - "docs/RECONSTRUCTION.md"
-      - "tools/superspec.mjs"
-      - "superspec.lock.json"
       - ".github/workflows/reconstruction.yml"
-  workflow_dispatch:
-    inputs:
-      superspec_ref:
-        description: Published SuperSpec commit matching superspec.lock.json
-        required: true
-        type: string
 permissions:
   contents: read
+concurrency:
+  group: image-reconstruction-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
-  unavailable:
-    if: ${{ inputs.superspec_ref == '' && vars.SUPERSPEC_REF == '' }}
+  focused:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - run: |
-          echo "::error::SuperSpec acceptance requires a published engine revision. Set SUPERSPEC_REF to the matching commit or dispatch this workflow with superspec_ref. The extraction must be published first."
-          exit 1
-  verify:
-    if: ${{ inputs.superspec_ref != '' || vars.SUPERSPEC_REF != '' }}
-    uses: ./.github/workflows/rust.yml
-    with:
-      superspec_ref: ${{ inputs.superspec_ref || vars.SUPERSPEC_REF }}
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Reference and reconstruction regression
+        run: node --test tests/vector-reference-fit.test.ts tests/vector-reconstruction.test.ts tests/vector-reconstruction-openai.test.ts tests/vector-reconstruction-output.test.ts
+      - run: npm run build:viewer

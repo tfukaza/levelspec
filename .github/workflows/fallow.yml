@@ -1,0 +1,55 @@
+name: Fallow audit
+
+on:
+  pull_request:
+  schedule:
+    - cron: "17 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fallow-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Staged health baseline: PR #2's reviewed snapshot plus the inherited
+      # core compiler hotspot touched by this extraction. New findings still fail.
+      - uses: fallow-rs/fallow@v3
+        with:
+          command: audit
+          version: 3.23.0
+          gate: new-only
+          health-baseline: fallow-baselines/reference-authoring-health.json
+          fail-on-issues: true
+
+  weekly:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Generate full Fallow report
+        run: |
+          set +e
+          npx -y fallow@3.23.0 --format json --quiet > fallow-report.json
+          status=$?
+          if [ "$status" -gt 1 ]; then exit "$status"; fi
+      - name: Summarize health
+        run: |
+          node -e 'const fs=require("fs"); const j=JSON.parse(fs.readFileSync("fallow-report.json","utf8")); const h=j.health?.health_score ?? {}; const s=j.check?.summary ?? {}; const d=j.dupes?.stats ?? {}; fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `# Fallow weekly report\n\n- Health: **${h.score ?? "n/a"} ${h.grade ?? ""}**\n- Issues: **${s.total_issues ?? 0}**\n- Dead files: **${s.unused_files ?? 0}**\n- Cycles: **${s.circular_dependencies ?? 0}**\n- Duplication: **${Number(d.duplication_percentage ?? 0).toFixed(1)}%**\n`);'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fallow-weekly-report
+          path: fallow-report.json
+          retention-days: 30

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  "minimumVersion": "3.23.0",
+  "entry": [
+    "tools/**/*.ts",
+    "website/main.ts",
+    "website/worker.ts",
+    "viewer/main.ts",
+    "viewer/worker.ts",
+    "viewer/export.ts",
+    "game/main.ts"
+  ],
+  "ignoreDependencies": [
+    "axe-core"
+  ],
+  "audit": {
+    "gate": "new-only"
+  }
+}

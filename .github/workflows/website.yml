@@ -1,29 +1,100 @@
-name: Viewer consumer checks
+name: Website checks
 on:
   pull_request:
   push:
-    branches: [main]
-  workflow_dispatch:
-    inputs:
-      superspec_ref:
-        description: Published SuperSpec commit matching superspec.lock.json
-        required: true
-        type: string
+    branches: [main, feat/interactive-demo-website]
 permissions:
   contents: read
 concurrency:
-  group: viewer-consumer-${{ github.ref }}
+  group: website-checks-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  unavailable:
-    if: ${{ inputs.superspec_ref == '' && vars.SUPERSPEC_REF == '' }}
+  core:
+    name: Core, unit and build checks
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - run: |
-          echo "::error::SuperSpec acceptance requires a published engine revision. Set SUPERSPEC_REF to the matching commit or dispatch this workflow with superspec_ref. The extraction must be published first."
-          exit 1
-  implementation:
-    if: ${{ inputs.superspec_ref != '' || vars.SUPERSPEC_REF != '' }}
-    uses: ./.github/workflows/rust.yml
-    with:
-      superspec_ref: ${{ inputs.superspec_ref || vars.SUPERSPEC_REF }}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      # Preserve every original test and the bounded native/WASM concurrency.
+      - run: node --test --test-concurrency=2 'tests/*.test.ts'
+      - run: npm run test:site
+      - run: npm run build:viewer
+      - run: npm run build:site
+        env:
+          SITE_BASE: /levelspec/
+  browser:
+    name: Browser, accessibility, export and offline checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run build:site
+        env:
+          SITE_BASE: /levelspec/
+      - run: npx playwright install --with-deps chromium
+      - name: Verify the production browser experience
+        run: |
+          npm run preview:site -- --host 127.0.0.1 --port 48217 --strictPort > /tmp/levelspec-site.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID"' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:48217/levelspec/ > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:site:browser
+        env:
+          SITE_BASE: /levelspec/
+  migration:
+    name: Legacy and v2 migration corpus
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: node tools/vector-migrate.ts --validate
+  producers:
+    name: V2 generator and tracing tools
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: python3 -m pip install numpy==2.3.5 Pillow==12.3.0
+      - run: npm run test:producers
+  verify:
+    # Keep the existing required check name; both independent suites must pass.
+    needs: [core, browser, migration, producers]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every suite to succeed
+        env:
+          CORE_RESULT: ${{ needs.core.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+          MIGRATION_RESULT: ${{ needs.migration.result }}
+          PRODUCERS_RESULT: ${{ needs.producers.result }}
+        run: |
+          test "$CORE_RESULT" = success
+          test "$BROWSER_RESULT" = success
+          test "$MIGRATION_RESULT" = success
+          test "$PRODUCERS_RESULT" = success
