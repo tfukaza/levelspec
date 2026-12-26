@@ -35,7 +35,7 @@ jobs:
           path: superspec
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: '24'
+          node-version: '24.11.1'
           cache: npm
           cache-dependency-path: |
             superspec/package-lock.json
@@ -63,6 +63,8 @@ jobs:
       - run: npx playwright install chromium && npm run test:rust:browser && npm run test:assets:browser
         env:
           LEVELSPEC_EDITOR_MODE: wasm
+        working-directory: levelspec
+      - run: node --experimental-transform-types --test compiler/tools/plaza-generator/app.test.mjs
         working-directory: levelspec
       - run: node tests/browser/site-generation-browser.mjs
         working-directory: levelspec/compiler
